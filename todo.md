@@ -11,7 +11,7 @@
 - [x] React Router
 - [x] React Hook Form
 - [x] Zod 4
-- [ ] TanStack Table
+- [x] TanStack Table
 - [x] TanStack Query
 - [ ] Zustand
 - [ ] Recharts
