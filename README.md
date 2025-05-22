@@ -1,54 +1,82 @@
-# React + TypeScript + Vite
+# Projeto Base
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Projeto base com Vite, React, TailwindCSS e Shadcn/UI.
 
-Currently, two official plugins are available:
+## Comandos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Executar o projeto:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Instalar as dependências:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
 ```
+pnpm install
+```
+
+Buildar o projeto:
+
+```
+pnpm build
+```
+
+Executar o projeto buildado:
+
+```
+pnpm preview
+```
+
+## Stack
+
+**→ Package Manager** (como utilizamos vários projetos diferentes, ter as mesmas dependencias já no cache vai ajudar bastante com poupar espaço e aumentar a velocidade)
+
+- https://pnpm.io/
+
+**→ Bundler:**
+
+- https://vite.dev/
+
+**→ Linting e formatting:**
+
+- https://eslint.org/
+- https://prettier.io/
+- https://github.com/prettier/eslint-config-prettier
+
+**→ CSS Library and Design System**
+
+- https://tailwindcss.com/
+- Shadcn with https://tweakcn.com/editor/theme
+- Ícones: https://tabler.io/icons
+
+**→ Roteamento:**
+
+- https://reactrouter.com/ (modo declarativo)
+
+**→ Formulários:**
+
+- https://react-hook-form.com/
+- https://zod.dev/ 4
+- https://www.shadcn-form.com/playground
+
+**→ Tabelas:**
+
+- https://tanstack.com/table/latest
+
+**→ Gerenciamento de estados:**
+
+- https://tanstack.com/query/latest
+- https://zustand-demo.pmnd.rs/ (caso necessário)
+
+**→ Charts:**
+
+- https://ui.shadcn.com/docs/components/chart (recharts)
+
+**→ Geral:**
+
+- **Datas:** https://date-fns.org/
+- **Requisições HTTP:** https://axios-http.com/docs/intro
+- **Máscaras** https://github.com/uNmAnNeR/imaskjs/tree/master/packages/react-imask
+- **Testes front-end**: https://vitest.dev/
+- **Internacionalização**: https://react.i18next.com/
