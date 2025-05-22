@@ -7,20 +7,17 @@
 - [x] eslint-config-prettier
 - [x] Tailwind CSS
 - [x] Shadcn UI
-- [] Tabler Icons
-- [] React Router
-- [ ] React Hook Form
-- [ ] Zod
-- [ ] Shadcn Form
+- [x] Tabler Icons
+- [x] React Router
+- [x] React Hook Form
+- [x] Zod 4
 - [ ] TanStack Table
-- [ ] TanStack Query
+- [x] TanStack Query
 - [ ] Zustand
 - [ ] Recharts
 - [ ] date-fns
-- [ ] Axios
+- [x] Axios
 - [ ] React IMask
-- [ ] Vitest
-- [ ] react-i18next
 
 ## Authentication
 
