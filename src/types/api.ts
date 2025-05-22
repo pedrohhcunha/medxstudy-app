@@ -1,0 +1,45 @@
+export type BaseEntity = {
+  id: string;
+  _id: string;
+  createdAt: string;
+};
+
+export type Entity<T> = {
+  [K in keyof T]: T[K];
+} & BaseEntity;
+
+export type Meta = {
+  page: string;
+  total: number;
+  limit: string;
+};
+
+export type AuthResponse = {
+  message: string;
+  data?: Data;
+  error?: string;
+  statusCode?: number;
+};
+
+export type Data = {
+  accessToken: string;
+  user: User;
+};
+
+export type User = Entity<{
+  fullName: string;
+  email: string;
+  emailConfirmed: boolean;
+  role: 'ADMINISTRATOR' | 'USER';
+  failedLoginAttempts: number;
+  lastLogin?: Date;
+  lockUntil?: Date;
+}>;
+
+export type Movie = Entity<{
+  name: string;
+  description: string;
+  movieGenre: string;
+  trailerLink: string;
+  releaseDate: Date;
+}>;
