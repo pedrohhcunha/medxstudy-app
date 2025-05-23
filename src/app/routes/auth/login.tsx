@@ -1,6 +1,6 @@
 import { LoginForm } from '@/features/auth/components/login-form';
 
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { paths } from '@/config/paths';
 import logo from '@/assets/images/epicora.png';
 import { AuthLayout } from '@/components/layouts/auth-layout';
@@ -15,12 +15,15 @@ export default function LoginPage() {
       <div className='grid min-h-svh lg:grid-cols-2'>
         <div className='flex flex-col gap-4 p-6 md:p-10'>
           <div className='flex justify-center gap-2 md:justify-start'>
-            <a href='#' className='flex items-center gap-2 font-medium'>
+            <Link
+              to={paths.home.path}
+              className='flex items-center gap-2 font-medium'
+            >
               <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
                 <img src={logo} alt='Logo' className='h-6 w-6' />
               </div>
               Projeto Base
-            </a>
+            </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
             <div className='w-full max-w-xs'>
