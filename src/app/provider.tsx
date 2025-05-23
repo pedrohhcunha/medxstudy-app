@@ -5,6 +5,8 @@ import { queryConfig } from '@/lib/react-query';
 import { Spinner } from '@/components/ui/spinner';
 import { ErrorBoundary } from 'react-error-boundary';
 import { MainErrorFallback } from '@/components/errors/main';
+import { AuthLoader } from '@/lib/auth';
+import { Toaster } from '@/components/ui/sonner';
 
 type AppProviderProps = {
   children: React.ReactNode;
@@ -29,7 +31,16 @@ export const AppProvider = ({ children }: AppProviderProps) => {
       <ErrorBoundary FallbackComponent={MainErrorFallback}>
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
-            {children}
+            <Toaster position='top-center' />
+            <AuthLoader
+              renderLoading={() => (
+                <div className='flex h-screen w-screen items-center justify-center'>
+                  <Spinner size='xl' />
+                </div>
+              )}
+            >
+              {children}
+            </AuthLoader>
           </QueryClientProvider>
         </ThemeProvider>
       </ErrorBoundary>

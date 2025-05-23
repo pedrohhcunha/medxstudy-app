@@ -11,8 +11,14 @@ import { api } from './api-client';
 // api call definitions for auth (types, schemas, requests):
 // these are not part of features as this is a module shared across features
 
-const getUser = async (): Promise<User> => {
+const getUser = async (): Promise<User | null> => {
+  const token = tokenStorage.getToken();
+  if (!token) {
+    return null;
+  }
+
   const response = await api.get('/auth/authenticated-user');
+  console.log('get user', response);
   return response.data;
 };
 
@@ -23,7 +29,7 @@ const logout = (): Promise<void> => {
 
 export const loginInputSchema = z.object({
   email: z.string().min(1, 'Obrigatório').email('Email inválido'),
-  password: z.string().min(5, 'Obrigatório'),
+  password: z.string().min(1, 'Obrigatório'),
 });
 
 export type LoginInput = z.infer<typeof loginInputSchema>;
@@ -39,8 +45,6 @@ const authConfig = {
     return response.data?.user;
   },
   logoutFn: logout,
-  userKey: ['authenticated-user'],
-  loadUser: () => tokenStorage.hasToken(),
   registerFn: () => Promise.resolve(undefined),
 };
 

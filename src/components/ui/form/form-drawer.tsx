@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { useDisclosure } from '@/hooks/use-disclosure';
 
-import { Button } from './button';
+import { Button } from '../button';
 import {
   Drawer,
   DrawerClose,
@@ -11,7 +11,7 @@ import {
   DrawerHeader,
   DrawerTrigger,
   DrawerTitle,
-} from './drawer';
+} from '../drawer';
 
 type FormDrawerProps = {
   isDone: boolean;

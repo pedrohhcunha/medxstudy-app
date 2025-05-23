@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Spinner } from './spinner';
 
 import { cn } from '@/lib/utils';
 
@@ -39,11 +40,16 @@ function Button({
   className,
   variant,
   size,
+  children,
   asChild = false,
+  isLoading = false,
+  icon,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
+    isLoading?: boolean;
+    icon?: React.ReactNode;
   }) {
   const Comp = asChild ? Slot : 'button';
 
@@ -52,7 +58,11 @@ function Button({
       data-slot='button'
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {isLoading && <Spinner size='sm' className='text-current' />}
+      {!isLoading && icon && <span className='mr-2'>{icon}</span>}
+      <span className='mx-2'>{children}</span>
+    </Comp>
   );
 }
 

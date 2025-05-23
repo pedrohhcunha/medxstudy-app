@@ -1,8 +1,8 @@
 import Axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/config/env';
-import { paths } from '@/config/paths';
 import { tokenStorage } from './token';
+import { toast } from 'sonner';
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {
   if (config.headers) {
@@ -27,13 +27,11 @@ api.interceptors.response.use(
     return response.data;
   },
   (error) => {
+    const message = error.response?.data?.message || error.message;
+    toast.error(message);
+
     if (error.response?.status === 401) {
       tokenStorage.removeToken();
-
-      const searchParams = new URLSearchParams();
-      const redirectTo =
-        searchParams.get('redirectTo') || window.location.pathname;
-      window.location.href = paths.auth.login.getHref(redirectTo);
     }
 
     return Promise.reject(error);
