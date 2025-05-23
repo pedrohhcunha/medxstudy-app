@@ -101,7 +101,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     //   icon: Users,
     // },
     {
-      name: 'Users',
+      name: 'Usuários',
       to: paths.app.users.getHref(),
       icon: IconUsers,
     },
