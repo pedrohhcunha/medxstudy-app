@@ -1,6 +1,11 @@
-import { Home, PanelLeft, User2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useNavigation } from 'react-router';
+import {
+  IconUsers,
+  IconLayoutGrid,
+  IconUser,
+  IconLayoutSidebar,
+} from '@tabler/icons-react';
 
 import logo from '@/assets/images/epicora.png';
 import { Button } from '@/components/ui/button';
@@ -84,19 +89,28 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   });
   // const { checkAccess } = useAuthorization();
   const navigation = [
-    { name: 'Dashboard', to: paths.app.dashboard.getHref(), icon: Home },
+    {
+      name: 'Dashboard',
+      to: paths.app.dashboard.getHref(),
+      icon: IconLayoutGrid,
+    },
     // { name: 'Discussions', to: paths.app.discussions.getHref(), icon: Folder },
     // checkAccess({ allowedRoles: [ROLES.ADMIN] }) && {
     //   name: 'Users',
     //   to: paths.app.users.getHref(),
     //   icon: Users,
     // },
+    {
+      name: 'Users',
+      to: paths.app.users.getHref(),
+      icon: IconUsers,
+    },
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
     <div className='flex min-h-screen w-full flex-col bg-muted/40'>
       <aside className='fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar sm:flex'>
-        <nav className='flex flex-col items-center gap-4 px-2 py-4'>
+        <nav className='flex flex-col items-center gap-1 px-2 py-4'>
           <div className='flex h-16 shrink-0 items-center px-4'>
             <Logo />
           </div>
@@ -133,12 +147,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 variant='outline'
                 className='sm:hidden transition-colors duration-75'
               >
-                <PanelLeft className='size-5' />
+                <IconLayoutSidebar className='size-5' />
                 <span className='sr-only'>Toggle Menu</span>
               </Button>
             </DrawerTrigger>
             <DrawerContent className='bg-sidebar border-sidebar-border pt-10 text-sidebar-foreground sm:max-w-60'>
-              <nav className='grid gap-6 text-lg font-medium'>
+              <nav className='grid gap-2 text-lg font-medium'>
                 <div className='flex h-16 shrink-0 items-center px-4'>
                   <Logo />
                 </div>
@@ -176,7 +190,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   className='overflow-hidden transition-colors duration-75'
                 >
                   <span className='sr-only'>Open user menu</span>
-                  <User2 className='rounded-full' />
+                  <IconUser className='rounded-full' />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end'>

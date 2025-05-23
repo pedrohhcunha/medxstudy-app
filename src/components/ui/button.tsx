@@ -36,6 +36,13 @@ const buttonVariants = cva(
   }
 );
 
+export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    isLoading?: boolean;
+    icon?: React.ReactNode;
+  };
+
 function Button({
   className,
   variant,
@@ -45,12 +52,7 @@ function Button({
   isLoading = false,
   icon,
   ...props
-}: React.ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-    isLoading?: boolean;
-    icon?: React.ReactNode;
-  }) {
+}: ButtonProps) {
   const Comp = asChild ? Slot : 'button';
 
   return (

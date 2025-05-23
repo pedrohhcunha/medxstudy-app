@@ -50,10 +50,10 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () =>
             import('./routes/app/dashboard').then(convert(queryClient)),
         },
-        //     {
-        //       path: paths.app.users.path,
-        //       lazy: () => import('./routes/app/users').then(convert(queryClient)),
-        //     },
+        {
+          path: paths.app.users.path,
+          lazy: () => import('./routes/app/users').then(convert(queryClient)),
+        },
         //     {
         //       path: paths.app.profile.path,
         //       lazy: () => import('./routes/app/profile').then(convert(queryClient)),

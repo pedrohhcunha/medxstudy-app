@@ -1,0 +1,37 @@
+import { Spinner } from '@/components/ui/spinner';
+import { Table } from '@/components/ui/table';
+import { useUsers } from '../api/get-users';
+import { useSearchParams } from 'react-router';
+
+export const UsersList = () => {
+  const [searchParams] = useSearchParams();
+  const usersQuery = useUsers({
+    page: Number(searchParams.get('page') ?? 1),
+  });
+
+  if (usersQuery.isLoading) {
+    return <Spinner />;
+  }
+
+  const users = usersQuery.data?.data;
+  const meta = usersQuery.data?.metadata;
+
+  if (!users) return null;
+
+  return (
+    <Table
+      data={users}
+      columns={[
+        { title: 'Nome', field: 'fullName' },
+        { title: 'Email', field: 'email' },
+      ]}
+      pagination={{
+        currentPage: Number(meta?.page ?? 1),
+        totalPages: Math.ceil(
+          Number(meta?.total ?? 0) / Number(meta?.limit ?? 10)
+        ),
+        rootUrl: '',
+      }}
+    />
+  );
+};
