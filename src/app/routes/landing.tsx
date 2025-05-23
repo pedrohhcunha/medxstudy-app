@@ -1,5 +1,36 @@
+import {
+  IconBrandReact,
+  IconBrandTypescript,
+  IconBrandTailwind,
+  IconBrandVite,
+} from '@tabler/icons-react';
+import { Link } from '@/components/ui/link';
+import { paths } from '@/config/paths';
+
 const LandingPageRoute = () => {
-  return <div>this is my landing page</div>;
+  return (
+    <div className='min-h-screen flex flex-col items-center justify-center text-foreground p-8'>
+      <h1 className='text-5xl font-bold mb-4'>Projeto Base</h1>
+      <p className='text-xl text-muted-foreground mb-8 text-center max-w-2xl'>
+        O projeto base é um template para criar aplicativos web modernos e
+        escaláveis.
+      </p>
+
+      <div className='flex gap-8 mb-12'>
+        <IconBrandReact size={48} className='text-blue-400' stroke={1.5} />
+        <IconBrandTypescript size={48} className='text-blue-500' stroke={1.5} />
+        <IconBrandTailwind size={48} className='text-cyan-400' stroke={1.5} />
+        <IconBrandVite size={48} className='text-purple-400' stroke={1.5} />
+      </div>
+
+      <Link
+        to={paths.auth.login.getHref()}
+        className='bg-primary hover:bg-primary/90 px-8 py-3 rounded-lg text-lg font-medium transition-colors text-white hover:text-white'
+      >
+        Acessar
+      </Link>
+    </div>
+  );
 };
 
 export default LandingPageRoute;

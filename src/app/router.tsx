@@ -40,6 +40,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
       ),
       ErrorBoundary: AppRootErrorBoundary,
       children: [
+        {
+          path: paths.app.dashboard.path,
+          lazy: () =>
+            import('./routes/app/dashboard').then(convert(queryClient)),
+        },
         //     {
         //       path: paths.app.users.path,
         //       lazy: () => import('./routes/app/users').then(convert(queryClient)),
@@ -48,11 +53,6 @@ export const createAppRouter = (queryClient: QueryClient) =>
         //       path: paths.app.profile.path,
         //       lazy: () => import('./routes/app/profile').then(convert(queryClient)),
         //     },
-        {
-          path: paths.app.dashboard.path,
-          lazy: () =>
-            import('./routes/app/dashboard').then(convert(queryClient)),
-        },
       ],
     },
     {
