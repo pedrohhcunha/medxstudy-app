@@ -166,38 +166,40 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </nav>
             </DrawerContent>
           </Drawer>
-          <ThemeModeToggle />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant='outline'
-                size='icon'
-                className='overflow-hidden transition-colors duration-75'
-              >
-                <span className='sr-only'>Open user menu</span>
-                <User2 className='rounded-full' />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end'>
-              <DropdownMenuItem
-                onClick={() => navigate(paths.app.profile.getHref())}
-                className={cn(
-                  'block px-4 py-2 text-sm transition-colors duration-75'
-                )}
-              >
-                Perfil
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className={cn(
-                  'block px-4 py-2 text-sm w-full transition-colors duration-75'
-                )}
-                onClick={() => logout.mutate({})}
-              >
-                Sair
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className='flex items-center gap-2'>
+            <ThemeModeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant='outline'
+                  size='icon'
+                  className='overflow-hidden transition-colors duration-75'
+                >
+                  <span className='sr-only'>Open user menu</span>
+                  <User2 className='rounded-full' />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align='end'>
+                <DropdownMenuItem
+                  onClick={() => navigate(paths.app.profile.getHref())}
+                  className={cn(
+                    'block px-4 py-2 text-sm transition-colors duration-75'
+                  )}
+                >
+                  Perfil
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className={cn(
+                    'block px-4 py-2 text-sm w-full transition-colors duration-75'
+                  )}
+                  onClick={() => logout.mutate({})}
+                >
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
         <main className='grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8'>
           {children}

@@ -19,6 +19,10 @@ export const paths = {
           redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
         }`,
     },
+    forgotPassword: {
+      path: '/auth/forgot-password',
+      getHref: () => '/auth/forgot-password',
+    },
   },
 
   app: {

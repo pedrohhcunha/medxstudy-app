@@ -7,6 +7,7 @@ import { type AuthResponse, type User } from '@/types/api';
 import { tokenStorage } from '@/lib/token';
 
 import { api } from './api-client';
+import { useMutation } from '@tanstack/react-query';
 
 // api call definitions for auth (types, schemas, requests):
 // these are not part of features as this is a module shared across features
@@ -50,6 +51,32 @@ const authConfig = {
 
 export const { useUser, useLogin, useLogout, AuthLoader } =
   configureAuth(authConfig);
+
+export const forgotPasswordInputSchema = z.object({
+  email: z.string().min(1, 'Obrigatório').email('Email inválido'),
+});
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordInputSchema>;
+
+export const useForgotPassword = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess: () => void;
+  onError: () => void;
+}) => {
+  const forgotPassword = useMutation({
+    mutationFn: (data: ForgotPasswordInput) => {
+      return api.post('/auth/forgot-password', data);
+    },
+    onSuccess,
+    onError,
+  });
+
+  return {
+    forgotPassword,
+  };
+};
 
 export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const user = useUser();
