@@ -26,11 +26,16 @@ export type Data = {
   user: User;
 };
 
+export enum Role {
+  ADMINISTRATOR = 'ADMINISTRATOR',
+  USER = 'USER',
+}
+
 export type User = Entity<{
   fullName: string;
   email: string;
   emailConfirmed: boolean;
-  role: 'ADMINISTRATOR' | 'USER';
+  role: Role;
   failedLoginAttempts: number;
   lastLogin?: Date;
   lockUntil?: Date;
