@@ -7,6 +7,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { MainErrorFallback } from '@/components/errors/main';
 import { AuthLoader } from '@/lib/auth';
 import { Toaster } from '@/components/ui/sonner';
+import ProviderError from '@/components/errors/provider-error';
 
 type AppProviderProps = {
   children: React.ReactNode;
@@ -38,6 +39,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
                   <Spinner size='xl' />
                 </div>
               )}
+              renderError={(error) => <ProviderError error={error} />}
             >
               {children}
             </AuthLoader>
