@@ -1,10 +1,11 @@
+import { IconTrash } from '@tabler/icons-react';
+import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog';
-
 import { useUser } from '@/lib/auth';
+
 import { useDeleteUser } from '../api/delete-user';
-import { toast } from 'sonner';
-import { IconTrash } from '@tabler/icons-react';
 
 type DeleteUserProps = {
   id: number;

@@ -4,9 +4,10 @@ import {
   IconBrandTailwind,
   IconBrandVite,
 } from '@tabler/icons-react';
+
+import logo from '@/assets/images/epicora.png';
 import { Link } from '@/components/ui/link';
 import { paths } from '@/config/paths';
-import logo from '@/assets/images/epicora.png';
 
 const LandingPageRoute = () => {
   return (

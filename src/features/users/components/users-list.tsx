@@ -1,10 +1,13 @@
+import { format } from 'date-fns';
+import { useSearchParams } from 'react-router';
+
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
+
 import { useUsers } from '../api/get-users';
-import { useSearchParams } from 'react-router';
+
 import { DeleteUser } from './delete-user';
 import { UpdateUser } from './update-user';
-import { format } from 'date-fns';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
@@ -50,7 +53,7 @@ export const UsersList = () => {
       pagination={{
         currentPage: Number(meta?.page ?? 1),
         totalPages: Math.ceil(
-          Number(meta?.total ?? 0) / Number(meta?.limit ?? 10)
+          Number(meta?.total ?? 0) / Number(meta?.limit ?? 10),
         ),
         rootUrl: '',
       }}

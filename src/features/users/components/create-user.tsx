@@ -1,12 +1,12 @@
 import { IconPlus } from '@tabler/icons-react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormDrawer, Input, Select } from '@/components/ui/form';
-import { toast } from 'sonner';
 import { Authorization, ROLES } from '@/lib/authorization';
+import { Role } from '@/types/api';
 
 import { createUserInputSchema, useCreateUser } from '../api/create-user';
-import { Role } from '@/types/api';
 
 export const CreateUser = () => {
   const createUserMutation = useCreateUser({

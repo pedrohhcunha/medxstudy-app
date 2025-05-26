@@ -1,13 +1,13 @@
+import { useMutation } from '@tanstack/react-query';
 import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
 import { paths } from '@/config/paths';
-import { type AuthResponse, type User } from '@/types/api';
 import { tokenStorage } from '@/lib/token';
+import { type AuthResponse, type User } from '@/types/api';
 
 import { api } from './api-client';
-import { useMutation } from '@tanstack/react-query';
 
 // api call definitions for auth (types, schemas, requests):
 // these are not part of features as this is a module shared across features

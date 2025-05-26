@@ -1,10 +1,10 @@
-import { useNavigate, useSearchParams } from 'react-router';
-import { paths } from '@/config/paths';
+import { useNavigate, useSearchParams, Link } from 'react-router';
+import { toast } from 'sonner';
+
 import logo from '@/assets/images/epicora.png';
 import { AuthLayout } from '@/components/layouts/auth-layout';
+import { paths } from '@/config/paths';
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
-import { toast } from 'sonner';
-import { Link } from 'react-router';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
                     }`,
                     {
                       replace: true,
-                    }
+                    },
                   );
                 }}
                 onError={() => {

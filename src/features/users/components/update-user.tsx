@@ -1,12 +1,12 @@
 import { IconPencil } from '@tabler/icons-react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormDrawer, Input, Select } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
-import { toast } from 'sonner';
+import { Role, type User } from '@/types/api';
 
 import { useUpdateUser, updateUserInputSchema } from '../api/update-user';
-import { Role, type User } from '@/types/api';
 
 type UpdateUserProps = {
   userId: number;

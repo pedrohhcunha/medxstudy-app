@@ -1,7 +1,8 @@
+import { IconError404 } from '@tabler/icons-react';
+
+import { Button } from '@/components/ui/button';
 import { Link } from '@/components/ui/link';
 import { paths } from '@/config/paths';
-import { Button } from '@/components/ui/button';
-import { IconError404 } from '@tabler/icons-react';
 
 const NotFoundRoute = () => {
   return (
