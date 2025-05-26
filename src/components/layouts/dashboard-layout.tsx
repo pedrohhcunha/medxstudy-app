@@ -21,7 +21,6 @@ import {
   SidebarTrigger,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -153,11 +152,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <div className='flex-1 flex flex-col min-h-screen'>
           <header className='sticky top-0 z-30 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-4 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
             <Progress />
-            <SidebarTrigger className=''>
-              <Button variant='outline' size='icon'>
-                <IconMenu2 className='size-5' />
-                <span className='sr-only'>Toggle Menu</span>
-              </Button>
+            <SidebarTrigger
+              variant='outline'
+              className='p-4 overflow-hidden transition-colors duration-75'
+              size='icon'
+            >
+              <IconMenu2 className='size-5' />
+              <span className='sr-only'>Abrir menu</span>
             </SidebarTrigger>
             <div className='flex items-center gap-2'>
               <ThemeModeToggle />
