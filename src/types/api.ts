@@ -1,5 +1,5 @@
 export type BaseEntity = {
-  id: string;
+  id: number;
   _id: string;
   createdAt: string;
 };

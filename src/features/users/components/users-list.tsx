@@ -2,6 +2,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 import { useUsers } from '../api/get-users';
 import { useSearchParams } from 'react-router';
+import { DeleteUser } from './delete-user';
+import { format } from 'date-fns';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
@@ -24,6 +26,20 @@ export const UsersList = () => {
       columns={[
         { title: 'Nome', field: 'fullName' },
         { title: 'Email', field: 'email' },
+        {
+          title: 'Criado em',
+          field: 'createdAt',
+          Cell: ({ entry: { createdAt } }) => {
+            return <span>{format(new Date(createdAt), 'dd/MM/yyyy')}</span>;
+          },
+        },
+        {
+          title: '',
+          field: 'id',
+          Cell: ({ entry: { id } }) => {
+            return <DeleteUser id={id} />;
+          },
+        },
       ]}
       pagination={{
         currentPage: Number(meta?.page ?? 1),

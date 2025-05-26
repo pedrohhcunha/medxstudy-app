@@ -22,7 +22,7 @@ export const clientLoader =
 const UsersRoute = () => {
   return (
     <ContentLayout title='Usuários'>
-      <div className='flex justify-end'>
+      <div className='flex justify-end pb-2'>
         <CreateUser />
       </div>
       <UsersList />
