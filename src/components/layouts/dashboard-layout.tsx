@@ -25,6 +25,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarProvider,
 } from '@/components/ui/sidebar';
 
 import {
@@ -46,7 +47,7 @@ const Logo = () => {
   return (
     <Link className='flex items-center' to={paths.home.getHref()}>
       <img className='h-8 w-auto' src={logo} alt='Epicora' />
-      <span className='text-lg font-semibold text-sidebar-foreground ml-2'>
+      <span className='text-lg font-semibold text-sidebar-foreground ml-2 group-data-[collapsible=icon]:hidden'>
         Epicora
       </span>
     </Link>
@@ -112,88 +113,90 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
-    <div className='flex min-h-screen w-full flex-col bg-muted/40'>
-      <Sidebar>
-        <SidebarHeader className='border-b border-sidebar-border p-4'>
-          <Logo />
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Menu</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navigation.map((item) => (
-                  <SidebarMenuItem key={item.name}>
-                    <NavLink
-                      to={item.to}
-                      end
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
-                          isActive &&
-                            'bg-sidebar-primary text-sidebar-primary-foreground'
-                        )
-                      }
-                    >
-                      <item.icon className='size-5' />
-                      <span>{item.name}</span>
-                    </NavLink>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
+    <div className='flex min-h-screen w-full bg-muted/40'>
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:p-2 flex justify-center items-center'>
+            <Logo/>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup >
+              <SidebarGroupLabel>Menu</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {navigation.map((item) => (
+                    <SidebarMenuItem key={item.name}>
+                      <NavLink
+                        to={item.to}
+                        end
+                        className={({ isActive }) =>
+                          cn(
+                            'flex items-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
+                            isActive &&
+                              'bg-sidebar-primary text-sidebar-primary-foreground'
+                          )
+                        }
+                      >
+                        <item.icon className='size-5' />
+                        <span className="group-data-[collapsible=icon]:hidden">{item.name}</span>
+                      </NavLink>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
 
-      <div className='flex flex-col sm:gap-4 sm:py-4 sm:pl-60'>
-        <header className='sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:justify-end sm:border-0 sm:bg-transparent sm:px-6'>
-          <Progress />
-          <SidebarTrigger className='sm:hidden'>
-            <Button variant='outline' size='icon'>
-              <IconMenu2 className='size-5' />
-              <span className='sr-only'>Toggle Menu</span>
-            </Button>
-          </SidebarTrigger>
-          <div className='flex items-center gap-2'>
-            <ThemeModeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant='outline'
-                  size='icon'
-                  className='overflow-hidden transition-colors duration-75'
-                >
-                  <span className='sr-only'>Abrir menu de usuário</span>
-                  <IconUser className='rounded-full' />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align='end'>
-                <DropdownMenuItem
-                  onClick={() => navigate(paths.app.profile.getHref())}
-                  className={cn(
-                    'block px-4 py-2 text-sm transition-colors duration-75'
-                  )}
-                >
-                  Perfil
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className={cn(
-                    'block px-4 py-2 text-sm w-full transition-colors duration-75'
-                  )}
-                  onClick={() => logout.mutate({})}
-                >
-                  Sair
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-        <main className='grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8'>
-          {children}
-        </main>
-      </div>
+        <div className='flex-1 flex flex-col min-h-screen'>
+          <header className='sticky top-0 z-30 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
+            <Progress />
+            <SidebarTrigger className=''>
+              <Button variant='outline' size='icon'>
+                <IconMenu2 className='size-5' />
+                <span className='sr-only'>Toggle Menu</span>
+              </Button>
+            </SidebarTrigger>
+            <div className='flex items-center gap-2'>
+              <ThemeModeToggle />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    className='overflow-hidden transition-colors duration-75'
+                  >
+                    <span className='sr-only'>Abrir menu de usuário</span>
+                    <IconUser className='rounded-full' />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end'>
+                  <DropdownMenuItem
+                    onClick={() => navigate(paths.app.profile.getHref())}
+                    className={cn(
+                      'block px-4 py-2 text-sm transition-colors duration-75'
+                    )}
+                  >
+                    Perfil
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className={cn(
+                      'block px-4 py-2 text-sm w-full transition-colors duration-75'
+                    )}
+                    onClick={() => logout.mutate({})}
+                  >
+                    Sair
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </header>
+          <main className='flex-1 p-4 sm:px-6 sm:py-4'>
+            {children}
+          </main>
+        </div>
+      </SidebarProvider>
     </div>
   );
 }
