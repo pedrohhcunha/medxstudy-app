@@ -5,8 +5,8 @@ import { IconError404 } from '@tabler/icons-react';
 
 const NotFoundRoute = () => {
   return (
-    <div className='mt-52 flex flex-col items-center font-semibold'>
-      <IconError404 size={96} />
+    <div className='flex flex-col items-center font-semibold justify-center h-screen text-center'>
+      <IconError404 size={128} />
       <h1 className='text-xl'>Página não encontrada</h1>
       <p className='text-muted-foreground'>
         Desculpe, a página que você está procurando não existe.
