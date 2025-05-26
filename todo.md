@@ -19,16 +19,19 @@
 - [x] Axios
 - [ ] React IMask
 
+## Error Handling
+
+- [ ] Make sure that auth provider errors are handled properly and dont just display the whole error message on the screen
+
 ## Authentication
 
-- [ ] Setup authentication routes (login, register, forgot password)
-- [ ] Create authentication forms with React Hook Form + Zod
-- [ ] Implement authentication API integration with Axios
-- [ ] Add protected routes with React Router
-- [ ] Setup authentication state management with Zustand
-- [ ] Add token management and refresh logic
-- [ ] Implement remember me functionality
-- [ ] Add logout functionality
+- [x] Setup authentication routes (login, register, forgot password)
+- [x] Create authentication forms with React Hook Form + Zod
+- [x] Implement authentication API integration with Axios
+- [x] Add protected routes with React Router
+- [x] Setup authentication state management with React-Query-Auth
+- [x] Add token management and refresh logic (theres no refresh token)
+- [x] Add logout functionality
 
 ## First CRUD Implementation
 
