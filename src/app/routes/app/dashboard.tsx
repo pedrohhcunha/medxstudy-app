@@ -1,13 +1,22 @@
-import { useUser } from '@/lib/auth';
+// import { useUser } from '@/lib/auth';
 import { ContentLayout } from '@/components/layouts';
+import { BigChart } from '@/features/dashboard/components/big-chart';
+import { SmallChartOne } from '@/features/dashboard/components/small-chart-one';
+import { SmallChartTwo } from '@/features/dashboard/components/small-chart-two';
+import { SmallChartThree } from '@/features/dashboard/components/small-chart-three';
+import { SmallChartFour } from '@/features/dashboard/components/small-chart-four';
 
 const DashboardRoute = () => {
-  const { data: user } = useUser();
-
   return (
     <ContentLayout title='Dashboard'>
       <div className='flex flex-col gap-4'>
-        <h1 className='text-2xl font-base'>Bem vindo, {user?.fullName}</h1>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
+          <div><SmallChartOne /></div>
+          <div><SmallChartTwo /></div>
+          <div><SmallChartThree /></div>
+          <div><SmallChartFour /></div>
+        </div>
+        <BigChart />
       </div>
     </ContentLayout>
   );
