@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-import { NavLink, useNavigate, useNavigation } from 'react-router';
 import {
   IconUsers,
   IconLayoutGrid,
@@ -7,13 +5,12 @@ import {
   // IconLayoutSidebar,
   IconMenu2,
 } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
+import { NavLink, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/epicora.png';
-import { Button } from '@/components/ui/button';
-import { paths } from '@/config/paths';
-import { useLogout } from '@/lib/auth';
-import { cn } from '@/lib/utils';
 import { ThemeModeToggle } from '@/components/theme/theme-mode-toggle';
+import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +23,9 @@ import {
   SidebarGroupLabel,
   SidebarProvider,
 } from '@/components/ui/sidebar';
+import { paths } from '@/config/paths';
+import { useLogout } from '@/lib/auth';
+import { cn } from '@/lib/utils';
 
 import {
   DropdownMenu,
@@ -132,7 +132,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           cn(
                             'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
-                              'bg-sidebar-primary text-sidebar-primary-foreground'
+                              'bg-sidebar-primary text-sidebar-primary-foreground',
                           )
                         }
                       >
@@ -177,7 +177,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   <DropdownMenuItem
                     onClick={() => navigate(paths.app.profile.getHref())}
                     className={cn(
-                      'block px-4 py-2 text-sm transition-colors duration-75'
+                      'block px-4 py-2 text-sm transition-colors duration-75',
                     )}
                   >
                     Perfil
@@ -185,7 +185,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className={cn(
-                      'block px-4 py-2 text-sm w-full transition-colors duration-75'
+                      'block px-4 py-2 text-sm w-full transition-colors duration-75',
                     )}
                     onClick={() => logout.mutate({})}
                   >
