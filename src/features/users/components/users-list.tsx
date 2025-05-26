@@ -39,10 +39,10 @@ export const UsersList = () => {
           field: 'id',
           Cell: ({ entry: user }) => {
             return (
-              <>
-                <UpdateUser userId={user.id} user={user} />
+              <div className='flex gap-2 justify-end'>
                 <DeleteUser id={user.id} />
-              </>
+                <UpdateUser userId={user.id} user={user} />
+              </div>
             );
           },
         },

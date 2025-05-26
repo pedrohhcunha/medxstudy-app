@@ -115,12 +115,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className='flex min-h-screen w-full bg-muted/40'>
       <SidebarProvider>
-        <Sidebar collapsible="icon">
-          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:p-2 flex justify-center items-center'>
-            <Logo/>
+        <Sidebar collapsible='icon'>
+          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:px-2 py-4 flex justify-center items-center'>
+            <Logo />
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup >
+            <SidebarGroup>
               <SidebarGroupLabel>Menu</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -138,7 +138,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                         }
                       >
                         <item.icon className='size-5' />
-                        <span className="group-data-[collapsible=icon]:hidden">{item.name}</span>
+                        <span className='group-data-[collapsible=icon]:hidden'>
+                          {item.name}
+                        </span>
                       </NavLink>
                     </SidebarMenuItem>
                   ))}
@@ -149,7 +151,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </Sidebar>
 
         <div className='flex-1 flex flex-col min-h-screen'>
-          <header className='sticky top-0 z-30 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
+          <header className='sticky top-0 z-30 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-4 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
             <Progress />
             <SidebarTrigger className=''>
               <Button variant='outline' size='icon'>
@@ -192,9 +194,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </DropdownMenu>
             </div>
           </header>
-          <main className='flex-1 p-4 sm:px-6 sm:py-4'>
-            {children}
-          </main>
+          <main className='flex-1 p-4 sm:px-6 sm:py-4'>{children}</main>
         </div>
       </SidebarProvider>
     </div>
