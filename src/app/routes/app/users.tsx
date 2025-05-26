@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { ContentLayout } from '@/components/layouts';
 import { getUsersQueryOptions } from '@/features/users/api/get-users';
 import { UsersList } from '@/features/users/components/users-list';
+import { CreateUser } from '@/features/users/components/create-user';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -21,6 +22,9 @@ export const clientLoader =
 const UsersRoute = () => {
   return (
     <ContentLayout title='Usuários'>
+      <div className='flex justify-end'>
+        <CreateUser />
+      </div>
       <UsersList />
     </ContentLayout>
   );

@@ -11,6 +11,7 @@ import {
   DrawerHeader,
   DrawerTrigger,
   DrawerTitle,
+  DrawerDescription,
 } from '../drawer';
 
 type FormDrawerProps = {
@@ -50,15 +51,16 @@ export const FormDrawer = ({
       <DrawerTrigger asChild>{triggerButton}</DrawerTrigger>
       <DrawerContent className='flex max-w-[800px] flex-col justify-between sm:max-w-[540px]'>
         <div className='flex flex-col'>
-          <DrawerHeader>
+          <DrawerHeader className='pb-4'>
             <DrawerTitle>{title}</DrawerTitle>
+            <DrawerDescription className='sr-only'>{title}</DrawerDescription>
           </DrawerHeader>
           <div>{children}</div>
         </div>
         <DrawerFooter>
           <DrawerClose asChild>
             <Button variant='outline' type='submit'>
-              Close
+              Fechar
             </Button>
           </DrawerClose>
           {submitButton}

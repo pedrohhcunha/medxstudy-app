@@ -16,9 +16,10 @@ export const getUsers = ({
   });
 };
 
-export const getUsersQueryOptions = ({ page }: { page?: number }) => {
+export const getUsersQueryOptions = (options?: { page?: number }) => {
+  const { page } = options || {};
   return queryOptions({
-    queryKey: ['users', { page }],
+    queryKey: page ? ['users', { page }] : ['users'],
     queryFn: () => getUsers({ page }),
   });
 };
