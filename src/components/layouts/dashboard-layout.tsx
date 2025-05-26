@@ -130,7 +130,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                         end
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
+                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
                               'bg-sidebar-primary text-sidebar-primary-foreground'
                           )
