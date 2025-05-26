@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { api } from '@/lib/api-client';
 import { type MutationConfig } from '@/lib/react-query';
+import { uploadApi } from '@/lib/upload';
 import { Role, type User } from '@/types/api';
 
 import { getUsersQueryOptions } from './get-users';
@@ -15,6 +16,11 @@ export const updateUserInputSchema = z.object({
   role: z.nativeEnum(Role, {
     message: 'Cargo é obrigatório',
   }),
+  avatarFile: z
+    .instanceof(FileList)
+    .optional()
+    .transform((fileList) => fileList?.[0]),
+  avatarUrl: z.string().optional(),
 });
 
 export type UpdateUserInput = z.infer<typeof updateUserInputSchema>;
@@ -26,7 +32,21 @@ export const updateUser = async ({
   data: UpdateUserInput;
   userId: number;
 }): Promise<User> => {
-  return api.patch(`/users/${userId}`, data);
+  const { avatarFile, avatarUrl, ...userData } = data;
+  let newAvatarUrl = avatarUrl;
+
+  // Only upload if a new file was selected
+  if (avatarFile) {
+    newAvatarUrl = await uploadApi.uploadFile({
+      file: avatarFile,
+    });
+  }
+
+  const response = await api.patch(`/users/${userId}`, {
+    ...userData,
+    ...(newAvatarUrl && { avatarUrl: newAvatarUrl }),
+  });
+  return response.data;
 };
 
 type UseUpdateUserOptions = {

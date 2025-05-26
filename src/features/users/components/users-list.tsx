@@ -1,8 +1,10 @@
 import { format } from 'date-fns';
 import { useSearchParams } from 'react-router';
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
+import { getInitials } from '@/lib/utils';
 
 import { useUsers } from '../api/get-users';
 
@@ -28,7 +30,23 @@ export const UsersList = () => {
     <Table
       data={users}
       columns={[
-        { title: 'Nome', field: 'fullName' },
+        {
+          title: 'Nome',
+          field: 'fullName',
+          Cell: ({ entry: { fullName, avatarUrl } }) => {
+            return (
+              <div className='flex items-center gap-2'>
+                <Avatar>
+                  <AvatarImage src={avatarUrl} />
+                  <AvatarFallback>
+                    {fullName ? getInitials(fullName) : ''}
+                  </AvatarFallback>
+                </Avatar>
+                <span>{fullName}</span>
+              </div>
+            );
+          },
+        },
         { title: 'Email', field: 'email' },
         {
           title: 'Criado em',

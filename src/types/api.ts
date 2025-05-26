@@ -39,6 +39,7 @@ export type User = Entity<{
   failedLoginAttempts: number;
   lastLogin?: Date;
   lockUntil?: Date;
+  avatarUrl?: string;
 }>;
 
 export type Movie = Entity<{

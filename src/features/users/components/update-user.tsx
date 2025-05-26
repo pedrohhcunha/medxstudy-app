@@ -55,35 +55,74 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
             });
           }}
           options={{
-            defaultValues: user,
+            defaultValues: {
+              ...user,
+              avatarFile: undefined,
+              avatarUrl: user.avatarUrl,
+            },
           }}
           schema={updateUserInputSchema}
         >
-          {({ register, formState }) => (
-            <>
-              <Input
-                name='fullName'
-                label='Nome completo'
-                registration={register('fullName')}
-                error={formState.errors.fullName}
-              />
-              <Input
-                name='email'
-                label='Email'
-                registration={register('email')}
-                error={formState.errors.email}
-              />
-              <Select
-                label='Cargo'
-                options={Object.values(Role).map((role) => ({
-                  label: role,
-                  value: role,
-                }))}
-                registration={register('role')}
-                error={formState.errors.role}
-              />
-            </>
-          )}
+          {({ register, formState, watch }) => {
+            const fileList = watch('avatarFile') as FileList | undefined;
+            const currentAvatarUrl = watch('avatarUrl') as string | undefined;
+
+            const previewUrl = fileList?.[0]
+              ? URL.createObjectURL(fileList[0])
+              : currentAvatarUrl;
+
+            return (
+              <>
+                <div className='space-y-4'>
+                  <div className='space-y-2'>
+                    <Input
+                      type='file'
+                      accept='image/*'
+                      label='Avatar'
+                      placeholder='Selecione um arquivo'
+                      error={formState.errors['avatarFile']}
+                      registration={register('avatarFile')}
+                    />
+                    {/* Hidden input to maintain the current avatarUrl */}
+                    <input type='hidden' {...register('avatarUrl')} />
+                    {previewUrl && (
+                      <div className='mt-2'>
+                        <img
+                          src={previewUrl}
+                          alt='Avatar preview'
+                          className='h-20 w-20 rounded-full object-cover'
+                          onLoad={() => {
+                            if (fileList?.[0]) {
+                              URL.revokeObjectURL(previewUrl);
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <Input
+                    label='Nome completo'
+                    error={formState.errors['fullName']}
+                    registration={register('fullName')}
+                  />
+                  <Input
+                    label='Email'
+                    error={formState.errors['email']}
+                    registration={register('email')}
+                  />
+                  <Select
+                    label='Cargo'
+                    error={formState.errors['role']}
+                    registration={register('role')}
+                    options={Object.values(Role).map((role) => ({
+                      label: role.replace('_', ' '),
+                      value: role,
+                    }))}
+                  />
+                </div>
+              </>
+            );
+          }}
         </Form>
       </FormDrawer>
     </Authorization>
