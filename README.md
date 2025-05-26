@@ -1,3 +1,6 @@
+
+![Unnamed Design 1472x832](https://github.com/user-attachments/assets/eef66982-5e78-4f5f-803f-8964d92a00fb)
+
 # Projeto Base
 
 Projeto base com Vite, React, TailwindCSS e Shadcn/UI.
