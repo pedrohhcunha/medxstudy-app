@@ -3,6 +3,7 @@ import { Table } from '@/components/ui/table';
 import { useUsers } from '../api/get-users';
 import { useSearchParams } from 'react-router';
 import { DeleteUser } from './delete-user';
+import { UpdateUser } from './update-user';
 import { format } from 'date-fns';
 
 export const UsersList = () => {
@@ -36,8 +37,13 @@ export const UsersList = () => {
         {
           title: '',
           field: 'id',
-          Cell: ({ entry: { id } }) => {
-            return <DeleteUser id={id} />;
+          Cell: ({ entry: user }) => {
+            return (
+              <>
+                <UpdateUser userId={user.id} user={user} />
+                <DeleteUser id={user.id} />
+              </>
+            );
           },
         },
       ]}

@@ -24,7 +24,7 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
     },
   });
 
-  if (user?.id === id) return null;
+  if (user?.id === id || !user) return null;
 
   return (
     <ConfirmationDialog
