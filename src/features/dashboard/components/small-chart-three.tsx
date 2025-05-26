@@ -2,7 +2,7 @@
 
 // import * as React from 'react';
 // import { TrendingUp } from 'lucide-react';
-import { Pie, PieChart } from 'recharts';
+import { Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import {
   Card,
@@ -74,10 +74,8 @@ export function SmallChartThree() {
         <CardDescription>January - June 2024</CardDescription>
       </CardHeader>
       <CardContent className='flex-1 pb-0'>
-        <ChartContainer
-          config={chartConfig}
-          className='mx-auto aspect-square max-h-[250px]'
-        >
+        <ChartContainer config={chartConfig} className='h-full w-full'>
+          <ResponsiveContainer width='100%' height='100%'>
           <PieChart>
             <ChartTooltip
               content={
@@ -101,6 +99,7 @@ export function SmallChartThree() {
               outerRadius={90}
             />
           </PieChart>
+          </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
       {/* <CardFooter className="flex-col gap-2 text-sm">
