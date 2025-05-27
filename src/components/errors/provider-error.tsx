@@ -1,17 +1,19 @@
-import { MainErrorFallback } from './main';
 import { IconAlertHexagon } from '@tabler/icons-react';
+
 import { Button } from '../ui/button';
+
+import { MainErrorFallback } from './main';
 
 export default function ProviderError({ error }: { error: unknown }) {
   if (process.env.NODE_ENV === 'development') {
     return (
       <div
-        className='flex h-screen w-screen flex-col items-center justify-center text-red-500 p-4'
+        className='flex h-screen w-screen flex-col items-center justify-center p-4'
         role='alert'
       >
-        <IconAlertHexagon size={48} className='text-red-500' stroke={1.5} />
+        <IconAlertHexagon size={48} stroke={1.5} className='text-destructive' />
         <h2 className='text-lg font-semibold mt-4'>Erro na inicialização</h2>
-        <div className='mt-4 max-w-xl overflow-auto p-4 bg-red-50 rounded-md'>
+        <div className='mt-4 max-w-xl overflow-auto p-4 rounded-md'>
           <pre className='text-sm whitespace-pre-wrap break-words'>
             {error instanceof Error
               ? error.message
