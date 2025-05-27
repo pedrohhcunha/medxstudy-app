@@ -29,7 +29,7 @@ const chartData = [
 
 const chartConfig = {
   visitors: {
-    label: 'Visitors',
+    label: 'Novos',
   },
   chrome: {
     label: 'Chrome',
@@ -61,8 +61,8 @@ export function SmallChartOne() {
   return (
     <Card className='flex flex-col w-full h-[320px]'>
       <CardHeader className='items-center pb-0'>
-        <CardTitle className='text-sm'>Browser Usage</CardTitle>
-        <CardDescription className='text-xs'>Jan - June 2024</CardDescription>
+        <CardTitle className='text-sm'>Gráfico 1</CardTitle>
+        <CardDescription className='text-xs'>Janeiro - Maio 2025</CardDescription>
       </CardHeader>
 
       <CardContent className='flex-1 pb-0'>
@@ -103,7 +103,7 @@ export function SmallChartOne() {
                             y={(viewBox.cy || 0) + 20}
                             className='fill-muted-foreground text-xs'
                           >
-                            Visitors
+                            Novos
                           </tspan>
                         </text>
                       );

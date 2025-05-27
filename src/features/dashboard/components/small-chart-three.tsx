@@ -70,8 +70,8 @@ export function SmallChartThree() {
   return (
     <Card className='flex flex-col h-[320px]'>
       <CardHeader className='items-center pb-0'>
-        <CardTitle>Pie Chart - Stacked</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Gráfico 3</CardTitle>
+        <CardDescription>Janeiro - Maio 2025</CardDescription>
       </CardHeader>
       <CardContent className='flex-1 pb-0'>
         <ChartContainer config={chartConfig} className='h-full w-full'>

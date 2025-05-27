@@ -19,12 +19,12 @@ import {
 } from '@/components/ui/chart';
 
 const chartData = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 },
+  { month: 'Janeiro', desktop: 186, mobile: 80 },
+  { month: 'Fevereiro', desktop: 305, mobile: 200 },
+  { month: 'Março', desktop: 237, mobile: 120 },
+  { month: 'Abril', desktop: 73, mobile: 190 },
+  { month: 'Maio', desktop: 209, mobile: 130 },
+  { month: 'Junho', desktop: 214, mobile: 140 },
 ];
 
 const chartConfig = {
@@ -42,8 +42,8 @@ export function SmallChartTwo() {
   return (
     <Card className='h-[320px]'>
       <CardHeader>
-        <CardTitle>Bar Chart - Multiple</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>Gráfico 2</CardTitle>
+        <CardDescription>Janeiro - Maio 2025</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className='h-full w-full'>
@@ -69,10 +69,10 @@ export function SmallChartTwo() {
       </CardContent>
       <CardFooter className='flex-col items-start gap-2 text-sm hidden sm:flex'>
         <div className='flex gap-2 font-medium leading-none'>
-          Trending up by 5.2% this month <TrendingUp className='h-4 w-4' />
+          Aumento de 5.2% no mês atual <TrendingUp className='h-4 w-4' />
         </div>
         <div className='leading-none text-muted-foreground'>
-          Showing total visitors for the last 6 months
+          Mostrando total de visitantes nos últimos meses
         </div>
       </CardFooter>
     </Card>
