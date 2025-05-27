@@ -1,6 +1,5 @@
 export * from './error';
 export * from './field-wrapper';
-export * from './file-upload';
 export * from './form';
 export * from './form-drawer';
 export * from './input';

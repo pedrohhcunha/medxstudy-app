@@ -2,13 +2,7 @@ import { IconPencil } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  FileUpload,
-  Form,
-  FormDrawer,
-  Input,
-  Select,
-} from '@/components/ui/form';
+import { Form, FormDrawer, Input, Select } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role, type User } from '@/types/api';
 
@@ -64,39 +58,48 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
             defaultValues: {
               ...user,
               avatarFile: undefined,
-              avatarUrl: user.avatarUrl ?? null,
+              avatarUrl: user.avatarUrl,
             },
           }}
           schema={updateUserInputSchema}
         >
-          {({ register, formState, watch, setValue }) => {
+          {({ register, formState, watch }) => {
             const fileList = watch('avatarFile') as FileList | undefined;
-            const avatarUrl = watch('avatarUrl');
+            const currentAvatarUrl = watch('avatarUrl') as string | undefined;
+
             const previewUrl = fileList?.[0]
               ? URL.createObjectURL(fileList[0])
-              : avatarUrl;
+              : currentAvatarUrl;
 
             return (
               <>
                 <div className='space-y-4'>
-                  <FileUpload
-                    label='Avatar'
-                    error={formState.errors['avatarFile']}
-                    registration={register('avatarFile')}
-                    preview={previewUrl}
-                    onRemove={() => {
-                      const input = document.querySelector(
-                        'input[name="avatarFile"]',
-                      ) as HTMLInputElement;
-                      if (input) {
-                        input.value = '';
-                        input.dispatchEvent(
-                          new Event('change', { bubbles: true }),
-                        );
-                      }
-                      setValue('avatarUrl', null);
-                    }}
-                  />
+                  <div className='space-y-2'>
+                    <Input
+                      type='file'
+                      accept='image/*'
+                      label='Avatar'
+                      placeholder='Selecione um arquivo'
+                      error={formState.errors['avatarFile']}
+                      registration={register('avatarFile')}
+                    />
+                    {/* Hidden input to maintain the current avatarUrl */}
+                    <input type='hidden' {...register('avatarUrl')} />
+                    {previewUrl && (
+                      <div className='mt-2'>
+                        <img
+                          src={previewUrl}
+                          alt='Avatar preview'
+                          className='h-20 w-20 rounded-full object-cover'
+                          onLoad={() => {
+                            if (fileList?.[0]) {
+                              URL.revokeObjectURL(previewUrl);
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
                   <Input
                     label='Nome completo'
                     error={formState.errors['fullName']}

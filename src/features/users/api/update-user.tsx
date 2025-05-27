@@ -20,7 +20,7 @@ export const updateUserInputSchema = z.object({
     .instanceof(FileList)
     .optional()
     .transform((fileList) => fileList?.[0]),
-  avatarUrl: z.string().nullable(),
+  avatarUrl: z.string().optional(),
 });
 
 export type UpdateUserInput = z.infer<typeof updateUserInputSchema>;
@@ -44,7 +44,7 @@ export const updateUser = async ({
 
   const response = await api.patch(`/users/${userId}`, {
     ...userData,
-    avatarUrl: newAvatarUrl,
+    ...(newAvatarUrl && { avatarUrl: newAvatarUrl }),
   });
   return response.data;
 };
