@@ -69,7 +69,7 @@ export const CreateUser = () => {
                       <div className='mt-2'>
                         <img
                           src={previewUrl}
-                          alt='Avatar preview'
+                          alt='Preview'
                           className='h-20 w-20 rounded-full object-cover'
                           onLoad={() => URL.revokeObjectURL(previewUrl)}
                         />
