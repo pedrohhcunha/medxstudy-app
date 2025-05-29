@@ -85,21 +85,6 @@ export default defineConfig([
               except: ['./auth'],
             },
             {
-              target: './src/features/movies',
-              from: './src/features',
-              except: ['./movies'],
-            },
-            {
-              target: './src/features/users',
-              from: './src/features',
-              except: ['./users'],
-            },
-            {
-              target: './src/features/dashboard',
-              from: './src/features',
-              except: ['./dashboard'],
-            },
-            {
               target: './src/features',
               from: './src/app',
             },

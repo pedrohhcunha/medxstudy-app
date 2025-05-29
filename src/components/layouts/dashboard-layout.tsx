@@ -1,12 +1,6 @@
-import {
-  IconUsers,
-  IconLayoutGrid,
-  IconUser,
-  // IconLayoutSidebar,
-  IconMenu2,
-} from '@tabler/icons-react';
+import { IconUsersGroup, IconLayoutGrid, IconUser } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate, useNavigation } from 'react-router';
+import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/epicora.png';
 import { ThemeModeToggle } from '@/components/theme/theme-mode-toggle';
@@ -46,8 +40,8 @@ const Logo = () => {
   return (
     <Link className='flex items-center' to={paths.home.getHref()}>
       <img className='h-8 w-auto' src={logo} alt='Epicora' />
-      <span className='text-lg font-semibold text-sidebar-foreground ml-2 group-data-[collapsible=icon]:hidden'>
-        Epicora
+      <span className='text-2xl font-bold ml-2 tracking-tight group-data-[collapsible=icon]:hidden'>
+        epicora
       </span>
     </Link>
   );
@@ -107,15 +101,21 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     {
       name: 'Usuários',
       to: paths.app.users.getHref(),
-      icon: IconUsers,
+      icon: IconUsersGroup,
     },
   ].filter(Boolean) as SideNavigationItem[];
 
+  const currentPath = useLocation().pathname;
+  const pathName = navigation.find((item) => item.to === currentPath)?.name;
+
   return (
-    <div className='flex min-h-screen w-full bg-muted/40'>
+    <div className='flex min-h-screen w-full'>
       <SidebarProvider>
-        <Sidebar collapsible='icon'>
-          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:px-2 py-4 flex justify-center items-center'>
+        <Sidebar
+          collapsible='icon'
+          className='p-4 bg-sidebar group-data-[collapsible=icon]:p-0'
+        >
+          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:px-2 py-4 flex justify-center items-start'>
             <Logo />
           </SidebarHeader>
           <SidebarContent>
@@ -130,14 +130,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                         end
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
+                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-xl hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
                               'bg-sidebar-primary text-sidebar-primary-foreground',
                           )
                         }
                       >
-                        <item.icon className='size-5' />
-                        <span className='group-data-[collapsible=icon]:hidden'>
+                        <item.icon className='size-6' />
+                        <span className='group-data-[collapsible=icon]:hidden text-sm'>
                           {item.name}
                         </span>
                       </NavLink>
@@ -150,17 +150,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </Sidebar>
 
         <div className='flex-1 flex flex-col min-h-screen'>
-          <header className='sticky top-0 z-30 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-4 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
+          <header className='sticky top-0 z-5 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-8 px-6 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
             <Progress />
-            <SidebarTrigger
-              variant='outline'
-              className='p-4 overflow-hidden transition-colors duration-75'
-              size='icon'
-            >
-              <IconMenu2 className='size-5' />
-              <span className='sr-only'>Abrir menu</span>
-            </SidebarTrigger>
             <div className='flex items-center gap-2'>
+              <h1 className='text-lg font-semibold'>{pathName}</h1>
+            </div>
+            <div className='flex items-center gap-2'>
+              <SidebarTrigger
+                variant='outline'
+                className='overflow-hidden transition-colors duration-75'
+                size='icon'
+              />
               <ThemeModeToggle />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
