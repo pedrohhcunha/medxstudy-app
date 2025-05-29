@@ -32,9 +32,9 @@
   --sidebar-foreground: #333333;
   --sidebar-primary: #5947fd;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e0f2fe;
-  --sidebar-accent-foreground: #1e3a8a;
-  --sidebar-border: #e5e7eb;
+  --sidebar-accent: #ece0fe;
+  --sidebar-accent-foreground: #6e1e8a;
+  --sidebar-border: #e9e5eb;
   --sidebar-ring: #5947fd;
   --font-sans: 'Poppins', sans-serif;
   --font-serif: Source Serif 4, serif;
@@ -83,8 +83,8 @@
   --sidebar-foreground: #e5e5e5;
   --sidebar-primary: #5947fd;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e3a8a;
-  --sidebar-accent-foreground: #bfdbfe;
+  --sidebar-accent: #6e1e8a;
+  --sidebar-accent-foreground: #e2bffe;
   --sidebar-border: #404040;
   --sidebar-ring: #5947fd;
   --font-sans: 'Poppins', sans-serif;
