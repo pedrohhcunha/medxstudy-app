@@ -1,4 +1,9 @@
-import { IconUsersGroup, IconLayoutGrid, IconUser } from '@tabler/icons-react';
+import {
+  IconUsersGroup,
+  IconLayoutGrid,
+  IconUser,
+  IconMovie,
+} from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
@@ -102,6 +107,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Usuários',
       to: paths.app.users.getHref(),
       icon: IconUsersGroup,
+    },
+    {
+      name: 'Filmes',
+      to: paths.app.movies.getHref(),
+      icon: IconMovie,
     },
   ].filter(Boolean) as SideNavigationItem[];
 
