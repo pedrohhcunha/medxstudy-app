@@ -10,19 +10,7 @@ Este projeto segue a arquitetura bulletproof-react, uma estrutura robusta e bem 
 
 Importante: Antes de implementar uma nova funcionalidade, verifique se ela já está contemplada na arquitetura base do bulletproof-react. Isso garante consistência e evita duplicação de esforços.
 
-### 1. Criar uma branch
-
-```
-git checkout -b feature/nome-da-feature
-```
-
-### 2. Adicionar as alterações
-
-```
-git add .
-```
-
-### 3. Commitar as alterações
+## Padrão de commit
 
 Por favor, utilize o padrão de commit do [Conventional Commits](https://www.conventionalcommits.org/). Este padrão fornece um conjunto simples de regras para criar um histórico de commit explícito.
 
@@ -38,18 +26,6 @@ test: testes
 style: estilos
 perf: performance
 build: configuração de build
-```
-
-### 4. Pushar as alterações
-
-```
-git push origin feature/nome-da-feature
-```
-
-### 5. Criar um pull request
-
-```
-gh pr create --base main --head feature/nome-da-feature --title "Adiciona nome-da-feature" --body "Descrição da feature"
 ```
 
 ## Comandos
