@@ -6,7 +6,9 @@ Projeto base com Vite, React, TailwindCSS e Shadcn/UI.
 
 ## Guia de contribuição
 
-Por favor, leia a [Guia de contribuição](#guia-de-contribuição) antes de começar a contribuir. O projeto utiliza a arquitetura bulletproof-react. Para mais informações, consulte a [documentação completa](https://github.com/alan2207/bulletproof-react). Antes de contribuir e adicionar uma nova funcionalidade, por favor, consulte o repositória da arquitetura e veja se a funcionalidade já foi opinionada por eles.
+Este projeto segue a arquitetura bulletproof-react, uma estrutura robusta e bem estabelecida para aplicações React. Para entender melhor os princípios e padrões utilizados, recomendamos consultar a [documentação oficial](https://github.com/alan2207/bulletproof-react).
+
+Importante: Antes de implementar uma nova funcionalidade, verifique se ela já está contemplada na arquitetura base do bulletproof-react. Isso garante consistência e evita duplicação de esforços.
 
 ### 1. Criar uma branch
 
