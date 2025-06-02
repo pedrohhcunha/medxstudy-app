@@ -160,7 +160,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </Sidebar>
 
         <div className='flex-1 flex flex-col min-h-screen'>
-          <header className='sticky top-0 z-5 flex h-14 items-center justify-between w-full gap-4 border-b bg-background p-8 px-6 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
+          <header className='sticky top-0 z-5 flex h-14 items-center justify-between w-full gap-4 border-b bg-background px-6 pt-8 pb-0 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
             <Progress />
             <div className='flex items-center gap-2'>
               <h1 className='text-lg font-semibold'>{pathName}</h1>
@@ -205,7 +205,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </DropdownMenu>
             </div>
           </header>
-          <main className='flex-1 p-4 sm:px-6 sm:py-4'>{children}</main>
+          <main className='flex-1 p-4 sm:px-6 sm:py-0'>{children}</main>
         </div>
       </SidebarProvider>
     </div>

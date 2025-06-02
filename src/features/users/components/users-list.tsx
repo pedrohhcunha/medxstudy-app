@@ -21,6 +21,11 @@ export const UsersList = () => {
     return <Spinner />;
   }
 
+  if (usersQuery.isError) {
+    console.error(usersQuery.error);
+    return <div>Houve um erro ao carregar os usuários.</div>;
+  }
+
   const users = usersQuery.data?.data;
   const meta = usersQuery.data?.metadata;
 

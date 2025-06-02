@@ -14,9 +14,6 @@ export const CreateUser = () => {
       onSuccess: () => {
         toast.success('Usuário criado com sucesso');
       },
-      onError: (error) => {
-        toast.error(error.message);
-      },
     },
   });
 

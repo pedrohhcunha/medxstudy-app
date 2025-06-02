@@ -19,10 +19,6 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
       onSuccess: () => {
         toast.success('Usuário atualizado com sucesso');
       },
-      onError: (error) => {
-        console.error(error);
-        toast.error('Erro ao atualizar usuário');
-      },
     },
   });
 

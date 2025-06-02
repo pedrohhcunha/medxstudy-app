@@ -9,7 +9,10 @@ import { Role, type User } from '@/types/api';
 import { getUsersQueryOptions } from './get-users';
 
 export const updateUserInputSchema = z.object({
-  fullName: z.string().min(1, { message: 'Nome completo é obrigatório' }),
+  fullName: z
+    .string()
+    .min(1, { message: 'Nome completo é obrigatório' })
+    .max(100, { message: 'Nome completo deve ter no máximo 100 caracteres' }),
   email: z.string().min(1, { message: 'Email é obrigatório' }).email({
     message: 'Email inválido',
   }),

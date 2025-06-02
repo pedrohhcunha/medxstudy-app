@@ -1,5 +1,5 @@
-import { format } from 'date-fns';
 import { useSearchParams } from 'react-router';
+import { formatDate } from '@/lib/utils';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
@@ -34,10 +34,17 @@ export const MoviesList = () => {
           field: 'movieGenre',
         },
         {
+          title: 'Diretor',
+          field: 'director',
+          Cell: ({ entry }) => {
+            return <span>{entry.director?.fullName ?? 'N/A'}</span>;
+          },
+        },
+        {
           title: 'Data de lançamento',
           field: 'releaseDate',
-          Cell: ({ entry: { releaseDate } }) => {
-            return <span>{format(new Date(releaseDate), 'dd/MM/yyyy')}</span>;
+          Cell: ({ entry }) => {
+            return <span>{formatDate(entry.releaseDate)}</span>;
           },
         },
       ]}

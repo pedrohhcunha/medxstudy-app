@@ -8,8 +8,16 @@ import { type Movie } from '@/types/api';
 import { getMoviesQueryOptions } from './get-movies';
 
 export const createMovieInputSchema = z.object({
-  title: z.string().min(1, { message: 'Título é obrigatório' }),
-  description: z.string().min(1, { message: 'Descrição é obrigatória' }),
+  name: z.string().min(1, { message: 'Nome é obrigatório' }),
+  description: z
+    .string()
+    .min(10, { message: 'Descrição deve ter no mínimo 10 caracteres' }),
+  movieGenre: z.string().min(1, { message: 'Gênero é obrigatório' }),
+  trailerLink: z.string().min(1, { message: 'Link do trailer é obrigatório' }),
+  releaseDate: z
+    .string()
+    .min(1, { message: 'Data de lançamento é obrigatória' }),
+  director: z.number().min(1, { message: 'Diretor é obrigatório' }),
 });
 
 export type CreateMovieInput = z.infer<typeof createMovieInputSchema>;
