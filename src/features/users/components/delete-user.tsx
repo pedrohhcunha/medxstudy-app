@@ -19,9 +19,6 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
       onSuccess: () => {
         toast.success('Usuário deletado com sucesso');
       },
-      onError: () => {
-        toast.error('Erro ao deletar usuário');
-      },
     },
   });
 

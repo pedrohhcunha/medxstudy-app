@@ -5,6 +5,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 
 import { useMovies } from '../api/get-movies';
+import { UpdateMovie } from './update-movie';
+import { DeleteMovie } from './delete-movie';
 
 export const MoviesList = () => {
   const [searchParams] = useSearchParams();
@@ -45,6 +47,18 @@ export const MoviesList = () => {
           field: 'releaseDate',
           Cell: ({ entry }) => {
             return <span>{formatDate(entry.releaseDate)}</span>;
+          },
+        },
+        {
+          title: '',
+          field: 'id',
+          Cell: ({ entry: movie }) => {
+            return (
+              <div className='flex gap-0 justify-end'>
+                <DeleteMovie movieId={movie.id} />
+                <UpdateMovie movieId={movie.id} movie={movie} />
+              </div>
+            );
           },
         },
       ]}

@@ -4,8 +4,13 @@ import { api } from '@/lib/api-client';
 import { type QueryConfig } from '@/lib/react-query';
 import { type User } from '@/types/api';
 
-export const getUser = ({ userId }: { userId: number }): Promise<User> => {
-  return api.get(`/users/${userId}`);
+export const getUser = async ({
+  userId,
+}: {
+  userId: number;
+}): Promise<User> => {
+  const response = await api.get(`/users/${userId}`);
+  return response.data;
 };
 
 export const getUserQueryOptions = (userId: number) => {
