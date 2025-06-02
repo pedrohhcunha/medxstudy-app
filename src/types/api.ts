@@ -47,6 +47,6 @@ export type Movie = Entity<{
   description: string;
   movieGenre: string;
   trailerLink: string;
-  releaseDate: Date;
-  directorId: User;
+  releaseDate: string;
+  director: User;
 }>;

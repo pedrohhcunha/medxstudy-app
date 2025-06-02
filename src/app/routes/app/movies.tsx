@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { ContentLayout } from '@/components/layouts';
 import { getMoviesQueryOptions } from '@/features/movies/api/get-movies';
-// import { CreateMovie } from '@/features/movies/components/create-movie';
+import { CreateMovie } from '@/features/movies/components/create-movie';
 import { MoviesList } from '@/features/movies/components/movies-list';
 
 export const clientLoader =
@@ -21,7 +21,7 @@ const MoviesRoute = () => {
   return (
     <ContentLayout title='Filmes'>
       <div className='flex justify-end pb-2 items-center'>
-        {/* <CreateMovie /> */}
+        <CreateMovie />
       </div>
       <MoviesList />
     </ContentLayout>
