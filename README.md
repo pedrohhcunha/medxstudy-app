@@ -42,6 +42,16 @@ build: configuração de build
 
 ### 4. Pushar as alterações
 
+```
+git push origin feature/nome-da-feature
+```
+
+### 5. Criar um pull request
+
+```
+gh pr create --base main --head feature/nome-da-feature --title "Adiciona nome-da-feature" --body "Descrição da feature"
+```
+
 ## Comandos
 
 Executar o projeto:
