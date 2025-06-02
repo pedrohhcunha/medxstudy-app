@@ -1,9 +1,44 @@
-
 ![Unnamed Design 1472x832](https://github.com/user-attachments/assets/eef66982-5e78-4f5f-803f-8964d92a00fb)
 
 # Projeto Base
 
 Projeto base com Vite, React, TailwindCSS e Shadcn/UI.
+
+## Guia de contribuição
+
+Por favor, leia a [Guia de contribuição](#guia-de-contribuição) antes de começar a contribuir. O projeto utiliza a arquitetura bulletproof-react. Para mais informações, consulte a [documentação completa](https://github.com/alan2207/bulletproof-react). Antes de contribuir e adicionar uma nova funcionalidade, por favor, consulte o repositória da arquitetura e veja se a funcionalidade já foi opinionada por eles.
+
+### 1. Criar uma branch
+
+```
+git checkout -b feature/nome-da-feature
+```
+
+### 2. Adicionar as alterações
+
+```
+git add .
+```
+
+### 3. Commitar as alterações
+
+Por favor, utilize o padrão de commit do [Conventional Commits](https://www.conventionalcommits.org/). Este padrão fornece um conjunto simples de regras para criar um histórico de commit explícito.
+
+Os principais tipos de commit são:
+
+```
+feat: adiciona funcionalidade
+fix: corrige bug
+refactor: refatoração
+chore: alterações de CI
+docs: documentação
+test: testes
+style: estilos
+perf: performance
+build: configuração de build
+```
+
+### 4. Pushar as alterações
 
 ## Comandos
 

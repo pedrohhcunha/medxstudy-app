@@ -19,7 +19,6 @@ const getUser = async (): Promise<User | null> => {
   }
 
   const response = await api.get('/auth/authenticated-user');
-  console.log('get user', response);
   return response.data;
 };
 

@@ -1,6 +1,4 @@
 import { QueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { useLoaderData } from 'react-router';
 
 import { ContentLayout } from '@/components/layouts';
 import { getUsersQueryOptions } from '@/features/users/api/get-users';
@@ -32,12 +30,6 @@ export const clientLoader =
   };
 
 const UsersRoute = () => {
-  const data = useLoaderData();
-
-  useEffect(() => {
-    console.log('Users route data:', data);
-  }, [data]);
-
   return (
     <ContentLayout title='Usuários'>
       <div className='flex justify-end pb-2 items-center'>
