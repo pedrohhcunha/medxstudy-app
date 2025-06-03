@@ -14,6 +14,21 @@ export type Meta = {
   limit: string;
 };
 
+export type FilterOperators<T> = {
+  eq?: T;
+  ne?: T;
+  gt?: T;
+  gte?: T;
+  lt?: T;
+  lte?: T;
+  in?: T[];
+  nin?: T[];
+  $regex?: string;
+  $options?: string;
+};
+
+export type FilterValue = string | number | boolean;
+
 export type AuthResponse = {
   message: string;
   data?: Data;
