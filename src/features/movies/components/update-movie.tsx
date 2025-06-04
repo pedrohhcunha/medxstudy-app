@@ -127,12 +127,12 @@ export const UpdateMovie = ({ movieId, movie }: UpdateMovieProps) => {
                       const response = await getUsers({ search });
                       return response.data;
                     }}
+                    fetchItemFunction={async (id) => getUser({ userId: id })}
                     valueAccessor={(user) => user.id}
                     labelAccessor={(user) => user.fullName}
                     placeholder='Buscar diretor...'
                     selectPlaceholder='Selecione um diretor'
                     error={formState.errors['director']}
-                    fetchItemFunction={async (id) => getUser({ userId: id })}
                   />
                 )}
               />

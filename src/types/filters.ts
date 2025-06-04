@@ -1,14 +1,26 @@
 import type { FilterOperators, FilterValue } from './api';
+import type { QueryKey } from '@tanstack/react-query';
 
 export type FilterField = string;
 
 export type FilterCondition<T extends FilterValue> = FilterOperators<T>;
 
+export type QuerySelectConfig = {
+  queryKeyBase: QueryKey;
+  fetchFunction: (searchQuery: string) => Promise<any>;
+  fetchItemFunction?: (id: any) => Promise<any>;
+  valueAccessor: (item: any) => any;
+  labelAccessor: (item: any) => string;
+  placeholder?: string;
+  selectPlaceholder?: string;
+};
+
 export type FilterConfig<TEntity = string> = {
   field: keyof TEntity;
   label: string;
-  type: 'text' | 'number' | 'select' | 'date';
+  type: 'text' | 'number' | 'select' | 'date' | 'query-select';
   options?: { label: string; value: string | number }[];
+  querySelect?: QuerySelectConfig;
 };
 
 export type Filter = {

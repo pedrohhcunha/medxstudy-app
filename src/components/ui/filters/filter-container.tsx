@@ -3,9 +3,6 @@ import { FilterField } from './filter-field';
 import type { FilterConfig, FilterOperation, Filter } from '@/types/filters';
 import type { FilterValue } from '@/types/api';
 import { useFilters } from '@/hooks/use-filters';
-import { X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { FILTER_OPERATION_LABELS } from '@/types/filters';
 
 interface FilterContainerProps<TEntity> {
   configs: FilterConfig<TEntity>[];
@@ -20,16 +17,14 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
 }: FilterContainerProps<TEntity>) => {
   const {
     filters,
-    activeFilters,
+    // activeFilters,
     setFilter,
     clearFilter,
     clearAllFilters,
     getSerializedFilters,
   } = useFilters({
     defaultFilters,
-    onFilterChange: () => {
-      // Remove automatic filter change
-    },
+    onFilterChange: () => {},
   });
 
   const handleFilterChange = (
@@ -41,7 +36,6 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
   };
 
   const handleApplyFilters = () => {
-    // Check if there are any filters with meaningful values
     const hasActiveFilters = Object.entries(filters).some(([_, operations]) => {
       const operation = Object.keys(operations)[0] as FilterOperation;
       const value = operations[operation];
@@ -55,69 +49,38 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
     }
   };
 
+  const handleRemoveFilter = (field: string) => {
+    clearFilter(field);
+    // Immediately apply filters after removing
+    const remainingFilters = { ...filters };
+    delete remainingFilters[field];
+
+    const hasActiveFilters = Object.entries(remainingFilters).some(
+      ([_, operations]) => {
+        const operation = Object.keys(operations)[0] as FilterOperation;
+        const value = operations[operation];
+        return value !== '' && value !== undefined;
+      },
+    );
+
+    if (hasActiveFilters) {
+      onFiltersChange?.(JSON.stringify(remainingFilters));
+    } else {
+      onFiltersChange?.('');
+    }
+  };
+
   const handleClearAllFilters = () => {
     clearAllFilters();
-    // Force a re-render of all filter fields by resetting their values
     configs.forEach((config) => {
       handleFilterChange(config.field as string, 'eq', undefined);
     });
     onFiltersChange?.('');
   };
 
-  const getDisplayValue = (
-    value: FilterValue | FilterValue[] | undefined,
-  ): string => {
-    if (Array.isArray(value)) {
-      return value.join(', ');
-    }
-    return value?.toString() || '';
-  };
-
-  const displayableFilters = activeFilters.filter((field) => {
-    const filterValue = filters[field];
-    const operation = Object.keys(filterValue)[0] as FilterOperation;
-    const value = filterValue[operation];
-    return value !== '' && value !== undefined;
-  });
-
   return (
-    <div className='space-y-4'>
-      <div className='flex flex-wrap gap-2'>
-        {displayableFilters.map((field) => {
-          const config = configs.find((c) => c.field === field);
-          if (!config) return null;
-
-          const filterValue = filters[field];
-          const operation = Object.keys(filterValue)[0] as FilterOperation;
-          const value = filterValue[operation];
-
-          return (
-            <Badge
-              key={field}
-              variant='secondary'
-              className='flex items-center gap-1'
-            >
-              <span>
-                {config.label}: {FILTER_OPERATION_LABELS[operation]}{' '}
-                {getDisplayValue(value)}
-              </span>
-              <Button
-                variant='ghost'
-                size='sm'
-                className='h-4 w-4 p-0'
-                onClick={() => {
-                  clearFilter(field);
-                  handleApplyFilters();
-                }}
-              >
-                <X className='h-3 w-3' />
-              </Button>
-            </Badge>
-          );
-        })}
-      </div>
-
-      <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+    <div className='space-y-4 w-full overflow-hidden p-4'>
+      <div className='grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'>
         {configs.map((config) => {
           const filterValue = filters[config.field as string] || {};
           const operation =
@@ -125,7 +88,6 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
           const value = filterValue[operation];
           const normalizedValue = Array.isArray(value) ? value[0] : value;
 
-          // Don't show empty string values in the input
           const displayValue =
             normalizedValue === '' ? undefined : normalizedValue;
 
@@ -145,23 +107,28 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
                   displayValue,
                 )
               }
+              onRemove={() => handleRemoveFilter(config.field as string)}
             />
           );
         })}
       </div>
 
-      <div className='flex justify-end gap-2'>
-        <div className='flex justify-end'>
-          <Button onClick={handleClearAllFilters} variant='outline'>
-            Limpar todos
-          </Button>
-        </div>
+      <div className='flex flex-col sm:flex-row justify-end gap-2 mt-6'>
+        <Button
+          onClick={handleClearAllFilters}
+          variant='outline'
+          className='w-full sm:w-auto'
+        >
+          Limpar todos
+        </Button>
 
-        <div className='flex justify-end'>
-          <Button onClick={handleApplyFilters} variant='secondary'>
-            Aplicar Filtros
-          </Button>
-        </div>
+        <Button
+          onClick={handleApplyFilters}
+          variant='secondary'
+          className='w-full sm:w-auto'
+        >
+          Aplicar Filtros
+        </Button>
       </div>
     </div>
   );

@@ -8,6 +8,8 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 import type { Movie } from '@/types/api';
+import { getUsers } from '@/features/users/api/get-users';
+import { getUser } from '@/features/users/api/get-user';
 
 const movieFilterConfigs: FilterConfig<Movie>[] = [
   {
@@ -30,6 +32,23 @@ const movieFilterConfigs: FilterConfig<Movie>[] = [
     field: 'releaseDate',
     label: 'Data de lançamento',
     type: 'date',
+  },
+  {
+    field: 'director',
+    label: 'Diretor',
+    type: 'query-select',
+    querySelect: {
+      queryKeyBase: ['directors'],
+      fetchFunction: async (search) => {
+        const response = await getUsers({ search });
+        return response.data;
+      },
+      fetchItemFunction: async (id) => getUser({ userId: id }),
+      valueAccessor: (director) => director._id,
+      labelAccessor: (director) => director.fullName,
+      placeholder: 'Buscar diretor...',
+      selectPlaceholder: 'Selecionar diretor...',
+    },
   },
 ];
 
