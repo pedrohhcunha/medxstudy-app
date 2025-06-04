@@ -62,15 +62,6 @@ export const CreateMovie = () => {
                   error={formState.errors['name']}
                   registration={register('name')}
                 />
-                {/* 
-                <Input
-                  type='text'
-                  label='Gênero'
-                  placeholder='Digite o genero do filme'
-                  error={formState.errors['movieGenre']}
-                  registration={register('movieGenre')}
-                /> */}
-
                 <Select
                   label='Gênero'
                   error={formState.errors['movieGenre']}
@@ -84,14 +75,12 @@ export const CreateMovie = () => {
                     { label: 'Ficção científica', value: 'Science Fiction' },
                   ]}
                 />
-
                 <Textarea
                   label='Descrição'
                   placeholder='Digite a descrição do filme'
                   error={formState.errors['description']}
                   registration={register('description')}
                 />
-
                 <Input
                   type='text'
                   label='Trailer'
@@ -99,7 +88,6 @@ export const CreateMovie = () => {
                   error={formState.errors['trailerLink']}
                   registration={register('trailerLink')}
                 />
-
                 <Input
                   type='date'
                   label='Data de lançamento'
@@ -107,7 +95,6 @@ export const CreateMovie = () => {
                   error={formState.errors['releaseDate']}
                   registration={register('releaseDate')}
                 />
-
                 <Controller
                   control={control}
                   name='director'

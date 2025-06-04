@@ -1,9 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
 import { ContentLayout } from '@/components/layouts';
-import { getUsersQueryOptions } from '@/features/users/api/get-users';
-import { CreateUser } from '@/features/users/components/create-user';
-import { UsersList } from '@/features/users/components/users-list';
+import { getUsersQueryOptions, CreateUser, UsersList } from '@/features/users';
 
 export const clientLoader =
   (queryClient: QueryClient) =>

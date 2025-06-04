@@ -63,7 +63,7 @@ export const MovieFilters: React.FC<MovieFiltersProps> = ({
 }) => {
   return (
     <div className='bg-card rounded-lg border mt-2 mb-4'>
-      <Accordion type='single' collapsible defaultValue='filters'>
+      <Accordion type='single' collapsible>
         <AccordionItem value='filters'>
           <AccordionTrigger className='font-semibold p-4 py-3 cursor-pointer flex items-center justify-between'>
             Filtros

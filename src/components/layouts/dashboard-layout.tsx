@@ -1,9 +1,10 @@
 import {
   IconUsersGroup,
   IconLayoutGrid,
-  IconUser,
   IconMovie,
+  IconLogout,
 } from '@tabler/icons-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
@@ -21,19 +22,15 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarProvider,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
-import { useLogout } from '@/lib/auth';
-import { cn } from '@/lib/utils';
+import { useLogout, useUser } from '@/lib/auth';
+import { cn, getInitials } from '@/lib/utils';
+import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
 import { Link } from '../ui/link';
+import { Role } from '@/types/api';
 
 type SideNavigationItem = {
   name: string;
@@ -92,6 +89,7 @@ const Progress = () => {
 };
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { data: user } = useUser();
   const navigate = useNavigate();
   const logout = useLogout({
     onSuccess: () => navigate(paths.auth.login.getHref(location.pathname)),
@@ -128,7 +126,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:px-2 py-4 flex justify-center items-start'>
             <Logo />
           </SidebarHeader>
-          <SidebarContent>
+          <SidebarContent className='flex flex-col justify-between'>
             <SidebarGroup>
               <SidebarGroupLabel>Menu</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -156,6 +154,34 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2'>
+              <SidebarMenu>
+                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2'>
+                  <Avatar>
+                    <AvatarImage src={user?.avatarUrl} />
+                    <AvatarFallback>
+                      {user?.fullName ? getInitials(user.fullName) : ''}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className='flex flex-col flex-1'>
+                    <span className='text-xs font-bold'>
+                      {getFirstAndLastWord(user?.fullName ?? '')}
+                    </span>
+                    <span className='text-xs text-muted-foreground'>
+                      {getRoleLabel(user?.role ?? Role.USER)}
+                    </span>
+                  </div>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    onClick={() => logout.mutate({})}
+                    title='Sair'
+                  >
+                    <IconLogout className='size-4' />
+                  </Button>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarFooter>
           </SidebarContent>
         </Sidebar>
 
@@ -172,37 +198,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 size='icon'
               />
               <ThemeModeToggle />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant='outline'
-                    size='icon'
-                    className='overflow-hidden transition-colors duration-75'
-                  >
-                    <span className='sr-only'>Abrir menu de usuário</span>
-                    <IconUser className='rounded-full' />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align='end'>
-                  <DropdownMenuItem
-                    onClick={() => navigate(paths.app.profile.getHref())}
-                    className={cn(
-                      'block px-4 py-2 text-sm transition-colors duration-75',
-                    )}
-                  >
-                    Perfil
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className={cn(
-                      'block px-4 py-2 text-sm w-full transition-colors duration-75',
-                    )}
-                    onClick={() => logout.mutate({})}
-                  >
-                    Sair
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </header>
           <main className='flex-1 p-4 sm:px-6 sm:py-0'>{children}</main>

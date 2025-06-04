@@ -10,12 +10,27 @@ import { useUsers } from '../api/get-users';
 
 import { DeleteUser } from './delete-user';
 import { UpdateUser } from './update-user';
+import { UserFilters } from './user-filters';
 
 export const UsersList = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentFilters = searchParams.get('filters');
+
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
+    filters: currentFilters ?? undefined,
   });
+
+  const handleFiltersChange = (newFilters: string) => {
+    setSearchParams((prev) => {
+      if (!newFilters) {
+        prev.delete('filters');
+      } else {
+        prev.set('filters', newFilters);
+      }
+      return prev;
+    });
+  };
 
   if (usersQuery.isLoading) {
     return <Spinner />;
@@ -32,54 +47,60 @@ export const UsersList = () => {
   if (!users) return null;
 
   return (
-    <Table
-      data={users}
-      columns={[
-        {
-          title: 'Nome',
-          field: 'fullName',
-          Cell: ({ entry: { fullName, avatarUrl } }) => {
-            return (
-              <div className='flex items-center gap-2'>
-                <Avatar>
-                  <AvatarImage src={avatarUrl} />
-                  <AvatarFallback>
-                    {fullName ? getInitials(fullName) : ''}
-                  </AvatarFallback>
-                </Avatar>
-                <span>{fullName}</span>
-              </div>
-            );
+    <>
+      <UserFilters
+        onFiltersChange={handleFiltersChange}
+        initialFilters={currentFilters ? JSON.parse(currentFilters) : undefined}
+      />
+      <Table
+        data={users}
+        columns={[
+          {
+            title: 'Nome',
+            field: 'fullName',
+            Cell: ({ entry: { fullName, avatarUrl } }) => {
+              return (
+                <div className='flex items-center gap-2'>
+                  <Avatar>
+                    <AvatarImage src={avatarUrl} />
+                    <AvatarFallback>
+                      {fullName ? getInitials(fullName) : ''}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span>{fullName}</span>
+                </div>
+              );
+            },
           },
-        },
-        { title: 'Email', field: 'email' },
-        {
-          title: 'Criado em',
-          field: 'createdAt',
-          Cell: ({ entry: { createdAt } }) => {
-            return <span>{format(new Date(createdAt), 'dd/MM/yyyy')}</span>;
+          { title: 'Email', field: 'email' },
+          {
+            title: 'Criado em',
+            field: 'createdAt',
+            Cell: ({ entry: { createdAt } }) => {
+              return <span>{format(new Date(createdAt), 'dd/MM/yyyy')}</span>;
+            },
           },
-        },
-        {
-          title: '',
-          field: 'id',
-          Cell: ({ entry: user }) => {
-            return (
-              <div className='flex gap-0 justify-end'>
-                <DeleteUser id={user.id} />
-                <UpdateUser userId={user.id} user={user} />
-              </div>
-            );
+          {
+            title: '',
+            field: 'id',
+            Cell: ({ entry: user }) => {
+              return (
+                <div className='flex gap-0 justify-end'>
+                  <DeleteUser id={user.id} />
+                  <UpdateUser userId={user.id} user={user} />
+                </div>
+              );
+            },
           },
-        },
-      ]}
-      pagination={{
-        currentPage: Number(meta?.page ?? 1),
-        totalPages: Math.ceil(
-          Number(meta?.total ?? 0) / Number(meta?.limit ?? 10),
-        ),
-        rootUrl: '',
-      }}
-    />
+        ]}
+        pagination={{
+          currentPage: Number(meta?.page ?? 1),
+          totalPages: Math.ceil(
+            Number(meta?.total ?? 0) / Number(meta?.limit ?? 10),
+          ),
+          rootUrl: '',
+        }}
+      />
+    </>
   );
 };
