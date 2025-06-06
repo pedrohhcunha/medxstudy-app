@@ -115,7 +115,6 @@ export function ExportDialog({
                       id={field.field}
                       checked={selectedFields.includes(field.field)}
                       onCheckedChange={() => toggleField(field.field)}
-                      className='cursor-pointer data-[state=checked]:bg-main-accent border border-light-gray-blue data-[state=checked]:border-none'
                     />
                     <Label htmlFor={field.field} className='text-gray-2'>
                       {field.label}
