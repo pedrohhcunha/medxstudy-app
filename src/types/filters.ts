@@ -27,6 +27,8 @@ export type Filter = {
   [key: string]: FilterOperators<FilterValue>;
 };
 
+export type FiltersType = Record<string, FilterOperators<FilterValue>>;
+
 export type FilterState = {
   filters: Filter;
   activeFilters: string[];
