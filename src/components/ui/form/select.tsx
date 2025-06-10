@@ -2,13 +2,6 @@ import * as React from 'react';
 import { type UseFormRegisterReturn } from 'react-hook-form';
 
 import { cn } from '@/lib/utils';
-import {
-  Select as SelectPrimitive,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 import {
   FieldWrapper,
@@ -25,41 +18,27 @@ type SelectFieldProps = FieldWrapperPassThroughProps & {
   className?: string;
   defaultValue?: string;
   registration: Partial<UseFormRegisterReturn>;
-  placeholder?: string;
 };
 
 export const Select = (props: SelectFieldProps) => {
-  const {
-    label,
-    options,
-    error,
-    className,
-    defaultValue,
-    registration,
-    placeholder = 'Selecione uma opção',
-  } = props;
-
+  const { label, options, error, className, defaultValue, registration } =
+    props;
   return (
     <FieldWrapper label={label} error={error}>
-      <SelectPrimitive
-        defaultValue={defaultValue?.toString()}
-        onValueChange={(value) =>
-          registration.onChange?.({ target: { value } })
-        }
-        name={registration.name}
+      <select
+        className={cn(
+          'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          className,
+        )}
+        defaultValue={defaultValue}
         {...registration}
       >
-        <SelectTrigger className={cn('w-full', className)}>
-          <SelectValue placeholder={placeholder} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map(({ label, value }) => (
-            <SelectItem key={label?.toString()} value={value.toString()}>
-              {label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </SelectPrimitive>
+        {options.map(({ label, value }) => (
+          <option key={label?.toString()} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
     </FieldWrapper>
   );
 };
