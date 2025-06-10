@@ -1,6 +1,13 @@
 import * as React from 'react';
-import { type UseFormRegisterReturn } from 'react-hook-form';
+import { Controller, type UseFormRegisterReturn } from 'react-hook-form';
 
+import {
+  Select as ShadcnSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 import {
@@ -10,7 +17,7 @@ import {
 
 type Option = {
   label: React.ReactNode;
-  value: string | number | string[];
+  value: string | number;
 };
 
 type SelectFieldProps = FieldWrapperPassThroughProps & {
@@ -18,27 +25,45 @@ type SelectFieldProps = FieldWrapperPassThroughProps & {
   className?: string;
   defaultValue?: string;
   registration: Partial<UseFormRegisterReturn>;
+  placeholder?: string;
 };
 
 export const Select = (props: SelectFieldProps) => {
-  const { label, options, error, className, defaultValue, registration } =
-    props;
+  const {
+    label,
+    options,
+    error,
+    className,
+    defaultValue,
+    registration,
+    placeholder = 'Selecione uma opção',
+  } = props;
+  const { name } = registration;
+
+  if (!name) {
+    return null;
+  }
+
   return (
     <FieldWrapper label={label} error={error}>
-      <select
-        className={cn(
-          'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
-          className,
-        )}
+      <Controller
         defaultValue={defaultValue}
-        {...registration}
-      >
-        {options.map(({ label, value }) => (
-          <option key={label?.toString()} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
+        name={name}
+        render={({ field }) => (
+          <ShadcnSelect onValueChange={field.onChange} value={field.value}>
+            <SelectTrigger ref={field.ref} className={cn('w-full', className)}>
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map(({ label, value }) => (
+                <SelectItem key={label?.toString()} value={String(value)}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </ShadcnSelect>
+        )}
+      />
     </FieldWrapper>
   );
 };
