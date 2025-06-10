@@ -15,3 +15,13 @@ export const Error = ({ errorMessage }: ErrorProps) => {
     </div>
   );
 };
+
+export interface FieldErrorProps {
+  message?: string;
+}
+
+export const FieldError = ({ message }: FieldErrorProps) => {
+  if (!message) return null;
+
+  return <div className='text-sm text-destructive'>{message}</div>;
+};

@@ -2,7 +2,13 @@ import { IconPlus } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Form, FormDrawer, Input, Select } from '@/components/ui/form';
+import {
+  Form,
+  FormDrawer,
+  Input,
+  Select,
+  ImageInput,
+} from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role } from '@/types/api';
 
@@ -44,35 +50,18 @@ export const CreateUser = () => {
           }}
           schema={createUserInputSchema}
         >
-          {({ register, formState, watch }) => {
-            const fileList = watch('avatarFile') as FileList | undefined;
-            const previewUrl = fileList?.[0]
-              ? URL.createObjectURL(fileList[0])
-              : null;
+          {({ register, formState, watch, setValue }) => {
+            const avatarUrl = watch('avatarUrl');
 
             return (
               <>
                 <div className='space-y-4'>
-                  <div className='space-y-2'>
-                    <Input
-                      type='file'
-                      accept='image/*'
-                      label='Avatar'
-                      placeholder='Selecione um arquivo'
-                      error={formState.errors['avatarFile']}
-                      registration={register('avatarFile')}
-                    />
-                    {previewUrl && (
-                      <div className='mt-2'>
-                        <img
-                          src={previewUrl}
-                          alt='Avatar preview'
-                          className='h-20 w-20 rounded-full object-cover'
-                          onLoad={() => URL.revokeObjectURL(previewUrl)}
-                        />
-                      </div>
-                    )}
-                  </div>
+                  <ImageInput
+                    label='Avatar'
+                    error={formState.errors['avatarUrl']}
+                    value={avatarUrl}
+                    onChange={(url) => setValue('avatarUrl', url || '')}
+                  />
                   <Input
                     label='Nome completo'
                     error={formState.errors['fullName']}
