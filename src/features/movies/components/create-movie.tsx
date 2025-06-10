@@ -65,6 +65,7 @@ export const CreateMovie = () => {
                 <Select
                   label='Gênero'
                   error={formState.errors['movieGenre']}
+                  placeholder='Selecione o gênero'
                   registration={register('movieGenre')}
                   options={[
                     { label: 'Ação', value: 'Action' },
