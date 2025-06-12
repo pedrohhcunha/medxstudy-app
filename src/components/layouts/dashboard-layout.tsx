@@ -3,6 +3,7 @@ import {
   IconLayoutGrid,
   IconMovie,
   IconLogout,
+  IconUser,
 } from '@tabler/icons-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useEffect, useState } from 'react';
@@ -36,6 +37,7 @@ type SideNavigationItem = {
   name: string;
   to: string;
   icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
+  hidden?: boolean;
 };
 
 const Logo = () => {
@@ -111,6 +113,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       to: paths.app.movies.getHref(),
       icon: IconMovie,
     },
+    {
+      name: 'Perfil',
+      to: paths.app.profile.getHref(),
+      icon: IconUser,
+      hidden: true,
+    },
   ].filter(Boolean) as SideNavigationItem[];
 
   const currentPath = useLocation().pathname;
@@ -132,7 +140,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {navigation.map((item) => (
-                    <SidebarMenuItem key={item.name}>
+                    <SidebarMenuItem key={item.name} hidden={item.hidden}>
                       <NavLink
                         to={item.to}
                         end
@@ -140,7 +148,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           cn(
                             'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-xl hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
-                              'bg-sidebar-primary text-sidebar-primary-foreground',
+                              'bg-sidebar-primary text-sidebar-primary-foreground'
                           )
                         }
                       >
@@ -154,23 +162,32 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2'>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 group-data-[collapsible=icon]:hidden'>
               <SidebarMenu>
                 <SidebarMenuItem className='flex flex-row items-center justify-between gap-2'>
-                  <Avatar>
-                    <AvatarImage src={user?.avatarUrl} />
-                    <AvatarFallback>
-                      {user?.fullName ? getInitials(user.fullName) : ''}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className='flex flex-col flex-1'>
-                    <span className='text-xs font-bold'>
-                      {getFirstAndLastWord(user?.fullName ?? '')}
-                    </span>
-                    <span className='text-xs text-muted-foreground'>
-                      {getRoleLabel(user?.role ?? Role.USER)}
-                    </span>
-                  </div>
+                  <Button
+                    onClick={() => navigate(paths.app.profile.getHref())}
+                    variant='ghost'
+                    className='w-full justify-between text-left px-0'
+                  >
+                    <div className='flex flex-row justify-between gap-2'>
+                      <Avatar>
+                        <AvatarImage src={user?.avatarUrl} />
+                        <AvatarFallback>
+                          {user?.fullName ? getInitials(user.fullName) : ''}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className='flex flex-col'>
+                        <span className='text-xs font-bold'>
+                          {getFirstAndLastWord(user?.fullName ?? '')}
+                        </span>
+                        <span className='text-xs text-muted-foreground'>
+                          {getRoleLabel(user?.role ?? Role.USER)}
+                        </span>
+                      </div>
+                    </div>
+                  </Button>
+
                   <Button
                     variant='ghost'
                     size='icon'
