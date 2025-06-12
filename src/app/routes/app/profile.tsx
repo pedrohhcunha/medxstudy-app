@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconCheck, IconEdit } from '@tabler/icons-react';
+import { IconCancel, IconCheck, IconEdit } from '@tabler/icons-react';
 
 import { ContentLayout } from '@/components/layouts';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -112,10 +112,22 @@ const ProfileEdit = ({
             </AvatarFallback>
           </Avatar>
           <div className='flex flex-row flex-1 justify-between items-center'>
-            <span className='text-xl font-bold'>
-              {user?.fullName ?? ''}
-            </span>
+            <span className='text-xl font-bold'>{user?.fullName ?? ''}</span>
             <span className='text-xs text-muted-foreground'>
+              <Button
+                variant='ghost'
+                size='icon'
+                type='button'
+                isLoading={updateUserMutation.isPending}
+                title='Cancelar Edição'
+                onClick={() => setIsEditing(false)}
+                className='w-fit'
+              >
+                <div className='flex items-center gap-1 text-muted-foreground hover:text-destructive'>
+                  <span>Cancelar</span>
+                  {/* <IconCancel className='size-4' /> */}
+                </div>
+              </Button>
               <Button
                 variant='ghost'
                 size='icon'
