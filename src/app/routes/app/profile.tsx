@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconCancel, IconCheck, IconEdit } from '@tabler/icons-react';
+import { IconCheck, IconEdit } from '@tabler/icons-react';
 
 import { ContentLayout } from '@/components/layouts';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
