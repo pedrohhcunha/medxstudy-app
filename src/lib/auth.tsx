@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
@@ -50,6 +50,14 @@ const authConfig = {
 
 export const { useUser, useLogin, useLogout, AuthLoader } =
   configureAuth(authConfig);
+
+export const useUpdateAuthenticatedUser = () => {
+  const queryClient = useQueryClient();
+
+  return (updatedUser: User) => {
+    queryClient.setQueryData(['authenticated-user'], updatedUser);
+  };
+};
 
 export const forgotPasswordInputSchema = z.object({
   email: z.string().min(1, 'Obrigatório').email('Email inválido'),
