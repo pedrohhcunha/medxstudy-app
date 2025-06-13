@@ -22,6 +22,7 @@ import { z } from 'zod';
 import { QuerySelect } from '@/components/ui/form/query-select';
 import { Button } from '@/components/ui/button';
 import { IconX } from '@tabler/icons-react';
+import { CalendarIcon } from 'lucide-react';
 
 interface FilterFieldProps<TEntity> {
   config: FilterConfig<TEntity>;
@@ -51,7 +52,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
         onValueChange(newValue === '' ? undefined : newValue);
       }
     },
-    [config.type, onValueChange],
+    [config.type, onValueChange]
   );
 
   const renderInput = () => {
@@ -149,13 +150,14 @@ export const FilterField = <TEntity extends Record<string, any>>({
               }
               onChange={(e) => handleValueChange(e.target.value)}
               placeholder={`${config.label}`}
-              className='pr-8'
+              className='[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-2 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer'
             />
+            <CalendarIcon className='absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none' />
             {value && (
               <Button
                 variant='ghost'
                 size='sm'
-                className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
+                className='absolute right-8 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
                 onClick={onRemove}
               >
                 <IconX className='h-3 w-3' />
