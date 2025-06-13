@@ -9,9 +9,6 @@ import { type AuthResponse, type User } from '@/types/api';
 
 import { api } from './api-client';
 
-// api call definitions for auth (types, schemas, requests):
-// these are not part of features as this is a module shared across features
-
 const getUser = async (): Promise<User | null> => {
   const token = tokenStorage.getToken();
   if (!token) {
@@ -82,6 +79,44 @@ export const useForgotPassword = ({
 
   return {
     forgotPassword,
+  };
+};
+
+export const resetPasswordInputSchema = z.object({
+  password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+  confirmPassword: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+});
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordInputSchema>;
+export const useResetPassword = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess: () => void;
+  onError: () => void;
+}) => {
+  const resetPassword = useMutation({
+    mutationFn: ({
+      data,
+      token,
+    }: {
+      data: ResetPasswordInput;
+      token: string;
+    }) => {
+      if (data.password !== data.confirmPassword) {
+        throw new Error('Senhas não coincidem');
+      }
+      return api.post('/auth/reset-password', {
+        password: data.password,
+        token,
+      });
+    },
+    onSuccess,
+    onError,
+  });
+
+  return {
+    resetPassword,
   };
 };
 

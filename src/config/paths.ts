@@ -16,6 +16,10 @@ export const paths = {
       path: '/auth/forgot-password',
       getHref: () => '/auth/forgot-password',
     },
+    resetPassword: {
+      path: '/auth/reset-password/:token',
+      getHref: (token: string) => `/auth/reset-password/${token}`,
+    },
   },
 
   app: {

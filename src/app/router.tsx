@@ -37,6 +37,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
         import('./routes/auth/forgot-password').then(convert(queryClient)),
     },
     {
+      path: paths.auth.resetPassword.path,
+      lazy: () =>
+        import('./routes/auth/reset-password').then(convert(queryClient)),
+    },
+    {
       path: paths.app.root.path,
       element: (
         <ProtectedRoute>
