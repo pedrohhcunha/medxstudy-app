@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
 import { type UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
+import { AxiosError } from 'axios';
 
 type ChangePasswordFormData = z.infer<typeof changePasswordInputSchema>;
 
@@ -20,6 +21,11 @@ export const ProfileChangePassword = () => {
       onSuccess: () => {
         toast.success('Senha alterada com sucesso');
         formRef.current?.reset();
+      },
+      onError: (error) => {
+        if (!(error instanceof AxiosError)) {
+          toast.error(error.message);
+        }
       },
     },
   });
@@ -53,6 +59,12 @@ export const ProfileChangePassword = () => {
                   label='Nova senha'
                   error={formState.errors['newPassword']}
                   registration={register('newPassword')}
+                />
+                <Input
+                  type='password'
+                  label='Confirmar nova senha'
+                  error={formState.errors['confirmNewPassword']}
+                  registration={register('confirmNewPassword')}
                 />
                 <Button type='submit' isLoading={changePassword.isPending}>
                   Alterar senha

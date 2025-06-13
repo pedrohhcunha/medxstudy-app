@@ -9,6 +9,11 @@ export const changePasswordInputSchema = z.object({
   newPassword: z
     .string({ required_error: 'Nova senha é obrigatória' })
     .min(8, { message: 'Nova senha deve ter no mínimo 8 caracteres' }),
+  confirmNewPassword: z
+    .string({ required_error: 'Confirmar nova senha é obrigatória' })
+    .min(8, {
+      message: 'Confirmar nova senha deve ter no mínimo 8 caracteres',
+    }),
 });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>;
@@ -20,6 +25,10 @@ export const changePassword = async ({
 }): Promise<void> => {
   if (data.newPassword === data.currentPassword) {
     throw new Error('Nova senha não pode ser igual à senha atual');
+  }
+
+  if (data.newPassword !== data.confirmNewPassword) {
+    throw new Error('As senhas não coincidem');
   }
 
   const response = await api.patch('/auth/password', data);
