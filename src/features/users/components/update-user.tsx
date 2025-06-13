@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role, type User } from '@/types/api';
+import { getRoleLabel } from '@/lib/utils';
 
 import { useUpdateUser, updateUserInputSchema } from '../api/update-user';
 
@@ -91,7 +92,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
                     error={formState.errors['role']}
                     registration={register('role')}
                     options={Object.values(Role).map((role) => ({
-                      label: role.replace('_', ' '),
+                      label: getRoleLabel(role),
                       value: role,
                     }))}
                   />

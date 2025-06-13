@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role } from '@/types/api';
+import { getRoleLabel } from '@/lib/utils';
 
 import { createUserInputSchema, useCreateUser } from '../api/create-user';
 
@@ -77,7 +78,7 @@ export const CreateUser = () => {
                     error={formState.errors['role']}
                     registration={register('role')}
                     options={Object.values(Role).map((role) => ({
-                      label: role.replace('_', ' '),
+                      label: getRoleLabel(role),
                       value: role,
                     }))}
                     defaultValue={Role.USER}
