@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Form, Input, ImageInput } from '@/components/ui/form';
 
-import { useUser } from '@/lib/auth';
+import { useUser, useUpdateAuthenticatedUser } from '@/lib/auth';
 import { getInitials, getFirstAndLastWord, getRoleLabel } from '@/lib/utils';
 import { Role } from '@/types/api';
 
@@ -91,10 +91,13 @@ const ProfileEdit = ({
   setIsEditing: (value: boolean) => void;
 }) => {
   const { data: user } = useUser();
+  const updateAuthenticatedUser = useUpdateAuthenticatedUser();
 
   const updateUserMutation = useUpdateUser({
     mutationConfig: {
-      onSuccess: () => {
+      onSuccess: (updatedUser) => {
+        updateAuthenticatedUser(updatedUser);
+
         toast.success('Perfil atualizado com sucesso');
         setIsEditing(false);
       },

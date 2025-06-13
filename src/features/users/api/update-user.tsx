@@ -5,6 +5,7 @@ import { api } from '@/lib/api-client';
 import { type MutationConfig } from '@/lib/react-query';
 import { uploadApi } from '@/lib/upload';
 import { Role, type User } from '@/types/api';
+import { useUser } from '@/lib/auth';
 
 import { getUsersQueryOptions } from './get-users';
 
@@ -58,7 +59,7 @@ type UseUpdateUserOptions = {
 
 export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
   const queryClient = useQueryClient();
-
+  const { data: user } = useUser();
   const { onSuccess, ...restConfig } = mutationConfig || {};
 
   return useMutation({
@@ -66,6 +67,13 @@ export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
       queryClient.invalidateQueries({
         queryKey: getUsersQueryOptions().queryKey,
       });
+      if (user?.id === data.id) {
+        queryClient.setQueryData(['authenticated-user'], {
+          ...user,
+          ...data,
+        });
+      }
+
       onSuccess?.(data, ...args);
     },
     ...restConfig,
