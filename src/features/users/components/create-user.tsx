@@ -49,6 +49,14 @@ export const CreateUser = () => {
           onSubmit={(values) => {
             createUserMutation.mutate(values);
           }}
+          options={{
+            defaultValues: {
+              role: Role.USER,
+              email: '',
+              fullName: '',
+              avatarUrl: '',
+            },
+          }}
           schema={createUserInputSchema}
         >
           {({ register, formState, watch, setValue }) => {

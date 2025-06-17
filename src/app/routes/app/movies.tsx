@@ -22,7 +22,7 @@ export const clientLoader =
 const MoviesRoute = () => {
   return (
     <ContentLayout title='Filmes'>
-      <div className='flex flex-col sm:flex-row gap-2 justify-end pb-2 items-center'>
+      <div className='flex justify-end pb-2 items-center gap-2'>
         <CreateMovie />
       </div>
       <MoviesList />

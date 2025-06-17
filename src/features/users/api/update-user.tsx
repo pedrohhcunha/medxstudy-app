@@ -14,9 +14,6 @@ export const updateUserInputSchema = z.object({
     .string()
     .min(1, { message: 'Nome completo é obrigatório' })
     .max(100, { message: 'Nome completo deve ter no máximo 100 caracteres' }),
-  email: z.string().min(1, { message: 'Email é obrigatório' }).email({
-    message: 'Email inválido',
-  }),
   role: z.nativeEnum(Role, {
     message: 'Cargo é obrigatório',
   }),
@@ -39,7 +36,6 @@ export const updateUser = async ({
   const { avatarFile, avatarUrl, ...userData } = data;
   let newAvatarUrl = avatarUrl;
 
-  // Only upload if a new file was selected
   if (avatarFile) {
     newAvatarUrl = await uploadApi.uploadFile({
       file: avatarFile,

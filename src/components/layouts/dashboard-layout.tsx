@@ -148,7 +148,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           cn(
                             'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-xl hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
-                              'bg-sidebar-primary text-sidebar-primary-foreground'
+                              'bg-sidebar-primary text-sidebar-primary-foreground',
                           )
                         }
                       >
@@ -162,13 +162,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 group-data-[collapsible=icon]:hidden'>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2'>
               <SidebarMenu>
-                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2'>
+                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center'>
                   <Button
                     onClick={() => navigate(paths.app.profile.getHref())}
                     variant='ghost'
-                    className='w-full justify-between text-left px-0'
+                    className='w-full justify-between text-left px-0 group-data-[collapsible=icon]:hidden'
                   >
                     <div className='flex flex-row justify-between gap-2'>
                       <Avatar>
@@ -206,14 +206,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <header className='sticky top-0 z-5 flex h-14 items-center justify-between w-full gap-4 border-b bg-background px-6 pt-8 pb-8 sm:pb-0 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
             <Progress />
             <div className='flex items-center gap-2'>
-              <h1 className='text-lg font-semibold'>{pathName}</h1>
-            </div>
-            <div className='flex items-center gap-2'>
               <SidebarTrigger
                 variant='outline'
                 className='overflow-hidden transition-colors duration-75'
                 size='icon'
               />
+              <h1 className='text-lg font-semibold'>{pathName}</h1>
+            </div>
+            <div className='flex items-center gap-2'>
               <ThemeModeToggle />
             </div>
           </header>

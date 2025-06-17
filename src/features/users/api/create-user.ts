@@ -11,6 +11,7 @@ export const createUserInputSchema = z.object({
   fullName: z
     .string()
     .min(1, { message: 'Nome completo é obrigatório' })
+    .min(3, { message: 'Nome completo deve ter no mínimo 3 caracteres' })
     .max(100, { message: 'Nome completo deve ter no máximo 100 caracteres' }),
   email: z.string().min(1, { message: 'Email é obrigatório' }).email({
     message: 'Email inválido',

@@ -54,16 +54,19 @@ export const MoviesList = () => {
           {
             title: 'Gênero',
             field: 'movieGenre',
+            breakpoint: 'sm',
           },
           {
             title: 'Diretor',
             field: 'director',
+            breakpoint: 'sm',
             Cell: ({ entry }) => {
               return <span>{entry.director?.fullName ?? 'N/A'}</span>;
             },
           },
           {
             title: 'Data de lançamento',
+            breakpoint: 'md',
             field: 'releaseDate',
             Cell: ({ entry }) => {
               return <span>{formatDate(entry.releaseDate)}</span>;

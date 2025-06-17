@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 import type { BaseEntity } from '@/types/api';
+import { useBreakpoints, type ResponsiveBreakpoint } from '@/hooks/use-mobile';
 
 import { TablePagination, type TablePaginationProps } from './pagination';
 
@@ -127,6 +128,7 @@ type TableColumn<Entry> = {
   title: string;
   field: keyof Entry;
   Cell?({ entry }: { entry: Entry }): React.ReactElement;
+  breakpoint?: ResponsiveBreakpoint;
 };
 
 export type TableProps<Entry> = {
@@ -142,6 +144,8 @@ export const Table = <Entry extends BaseEntity>({
   pagination,
   className,
 }: TableProps<Entry>) => {
+  const breakpoints = useBreakpoints();
+
   if (!data?.length) {
     return (
       <div className='flex h-80 flex-col items-center justify-center gap-2'>
@@ -150,12 +154,20 @@ export const Table = <Entry extends BaseEntity>({
       </div>
     );
   }
+
+  const visibleColumns = React.useMemo(() => {
+    return columns.filter((column) => {
+      if (!column.breakpoint) return true;
+      return breakpoints[column.breakpoint];
+    });
+  }, [columns, breakpoints]);
+
   return (
     <>
       <TableElement className={className}>
         <TableHeader>
           <TableRow>
-            {columns.map((column, index) => (
+            {visibleColumns.map((column, index) => (
               <TableHead key={column.title + index}>{column.title}</TableHead>
             ))}
           </TableRow>
@@ -163,7 +175,7 @@ export const Table = <Entry extends BaseEntity>({
         <TableBody>
           {data.map((entry, entryIndex) => (
             <TableRow key={entry?.id || entryIndex}>
-              {columns.map(({ Cell, field, title }, columnIndex) => (
+              {visibleColumns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>
                   {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
                 </TableCell>

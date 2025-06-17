@@ -1,10 +1,9 @@
-import { format } from 'date-fns';
 import { useSearchParams } from 'react-router';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
-import { getInitials } from '@/lib/utils';
+import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
 
 import { useUsers } from '../api/get-users';
 
@@ -72,12 +71,25 @@ export const UsersList = () => {
               );
             },
           },
-          { title: 'Email', field: 'email' },
+          {
+            title: 'Cargo',
+            field: 'role',
+            breakpoint: 'sm',
+            Cell: ({ entry: { role } }) => {
+              return <span>{getRoleLabel(role)}</span>;
+            },
+          },
+          {
+            title: 'Email',
+            field: 'email',
+            breakpoint: 'md',
+          },
           {
             title: 'Criado em',
             field: 'createdAt',
+            breakpoint: 'lg',
             Cell: ({ entry: { createdAt } }) => {
-              return <span>{format(new Date(createdAt), 'dd/MM/yyyy')}</span>;
+              return <span>{formatDate(createdAt)}</span>;
             },
           },
           {
