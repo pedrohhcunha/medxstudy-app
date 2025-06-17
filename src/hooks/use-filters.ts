@@ -69,13 +69,19 @@ export const useFilters = (options: UseFiltersOptions = {}) => {
   }, [options]);
 
   const getSerializedFilters = useCallback(() => {
-    // Only serialize filters that have actual values (not empty strings)
     const filtersToSerialize = Object.entries(filterState.filters).reduce(
       (acc, [field, operations]) => {
         const operation = Object.keys(operations)[0] as FilterOperation;
         const value = operations[operation];
         if (value !== '') {
-          acc[field] = operations;
+          if (operation === '$regex') {
+            acc[field] = {
+              $regex: String(value),
+              $options: 'i',
+            };
+          } else {
+            acc[field] = operations;
+          }
         }
         return acc;
       },

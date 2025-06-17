@@ -146,6 +146,13 @@ export const Table = <Entry extends BaseEntity>({
 }: TableProps<Entry>) => {
   const breakpoints = useBreakpoints();
 
+  const visibleColumns = React.useMemo(() => {
+    return columns.filter((column) => {
+      if (!column.breakpoint) return true;
+      return breakpoints[column.breakpoint];
+    });
+  }, [columns, breakpoints]);
+
   if (!data?.length) {
     return (
       <div className='flex h-80 flex-col items-center justify-center gap-2'>
@@ -154,13 +161,6 @@ export const Table = <Entry extends BaseEntity>({
       </div>
     );
   }
-
-  const visibleColumns = React.useMemo(() => {
-    return columns.filter((column) => {
-      if (!column.breakpoint) return true;
-      return breakpoints[column.breakpoint];
-    });
-  }, [columns, breakpoints]);
 
   return (
     <>

@@ -17,7 +17,6 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
 }: FilterContainerProps<TEntity>) => {
   const {
     filters,
-    // activeFilters,
     setFilter,
     clearFilter,
     clearAllFilters,
@@ -51,7 +50,6 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
 
   const handleRemoveFilter = (field: string) => {
     clearFilter(field);
-    // Immediately apply filters after removing
     const remainingFilters = { ...filters };
     delete remainingFilters[field];
 

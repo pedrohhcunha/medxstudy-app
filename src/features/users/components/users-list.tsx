@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { useMemo } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
@@ -14,6 +15,14 @@ import { UserFilters } from './user-filters';
 export const UsersList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentFilters = searchParams.get('filters');
+
+  const initialFilters = useMemo(() => {
+    try {
+      return currentFilters ? JSON.parse(currentFilters) : undefined;
+    } catch {
+      return undefined;
+    }
+  }, [currentFilters]);
 
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
@@ -32,27 +41,41 @@ export const UsersList = () => {
   };
 
   if (usersQuery.isLoading) {
-    return <Spinner />;
+    return (
+      <>
+        <UserFilters
+          onFiltersChange={handleFiltersChange}
+          initialFilters={initialFilters}
+        />
+        <Spinner />
+      </>
+    );
   }
 
   if (usersQuery.isError) {
     console.error(usersQuery.error);
-    return <div>Houve um erro ao carregar os usuários.</div>;
+    return (
+      <>
+        <UserFilters
+          onFiltersChange={handleFiltersChange}
+          initialFilters={initialFilters}
+        />
+        <div>Houve um erro ao carregar os usuários.</div>
+      </>
+    );
   }
 
   const users = usersQuery.data?.data;
   const meta = usersQuery.data?.metadata;
 
-  if (!users) return null;
-
   return (
     <>
       <UserFilters
         onFiltersChange={handleFiltersChange}
-        initialFilters={currentFilters ? JSON.parse(currentFilters) : undefined}
+        initialFilters={initialFilters}
       />
       <Table
-        data={users}
+        data={users || []}
         columns={[
           {
             title: 'Nome',
