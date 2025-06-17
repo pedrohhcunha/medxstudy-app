@@ -72,17 +72,17 @@ export const CreateUser = () => {
                     onChange={(url) => setValue('avatarUrl', url || '')}
                   />
                   <Input
-                    label='Nome completo'
+                    label='Nome completo *'
                     error={formState.errors['fullName']}
                     registration={register('fullName')}
                   />
                   <Input
-                    label='Email'
+                    label='Email *'
                     error={formState.errors['email']}
                     registration={register('email')}
                   />
                   <Select
-                    label='Cargo'
+                    label='Cargo *'
                     error={formState.errors['role']}
                     registration={register('role')}
                     options={Object.values(Role).map((role) => ({

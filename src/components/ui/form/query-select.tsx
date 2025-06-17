@@ -1,7 +1,7 @@
-// src/components/ui/form/QuerySelect.tsx (or your file path)
 import { useQuery, type QueryKey } from '@tanstack/react-query';
-import { IconCheck } from '@tabler/icons-react'; // Using Tabler icons as per your code
+import { IconCheck } from '@tabler/icons-react';
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import {
   type ControllerRenderProps,
   type FieldValues,
@@ -159,17 +159,16 @@ export const QuerySelect = <
               !initialSelectedItemData)
           }
           className={cn(
-            'flex flex-row items-center !w-full justify-between text-left font-normal px-0 py-2 h-10',
+            'w-full text-left font-normal px-2 py-2 h-10',
             !field.value && 'text-muted-foreground',
-            'truncate hover:bg-transparent hover:text-foreground',
+            'hover:bg-transparent hover:text-foreground',
           )}
           onClick={() => !disabled && setOpen(!open)}
         >
-          <span className='truncate inline-flex flex-1 w-full items-center'>
-            {' '}
-            {displayLabel}
-          </span>
-          {/* <IconChevronDown className='h-4 w-4 shrink-0 opacity-50 inline' /> */}
+          <div className='flex items-center justify-between w-full'>
+            <span className='truncate w-full'>{displayLabel}</span>
+            <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
+          </div>
         </Button>
       </PopoverTrigger>
       <PopoverContent
