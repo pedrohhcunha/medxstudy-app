@@ -10,6 +10,25 @@ import { useMovies } from '../api/get-movies';
 import { UpdateMovie } from './update-movie';
 import { DeleteMovie } from './delete-movie';
 
+const translateMovieGenre = (genre: string) => {
+  switch (genre) {
+    case 'Action':
+      return 'Ação';
+    case 'Adventure':
+      return 'Aventura';
+    case 'Animation':
+      return 'Animação';
+    case 'Comedy':
+      return 'Comédia';
+    case 'Romance':
+      return 'Romance';
+    case 'Science Fiction':
+      return 'Ficção científica';
+    default:
+      return genre;
+  }
+};
+
 export const MoviesList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentFilters = searchParams.get('filters');
@@ -83,6 +102,9 @@ export const MoviesList = () => {
             title: 'Gênero',
             field: 'movieGenre',
             breakpoint: 'sm',
+            Cell: ({ entry }) => {
+              return <span>{translateMovieGenre(entry.movieGenre)}</span>;
+            },
           },
           {
             title: 'Diretor',

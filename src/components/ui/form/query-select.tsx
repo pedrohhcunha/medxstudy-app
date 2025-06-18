@@ -174,23 +174,23 @@ export const QuerySelect = <
           <div className='flex items-center justify-between w-full'>
             <span className='truncate w-full'>{displayLabel}</span>
             <div className='flex items-center ml-2 shrink-0'>
+              <ChevronDown className='h-4 w-4 opacity-50 ml-1' />
               {clearable && hasValue && !disabled && (
                 <div
                   onClick={handleClear}
                   role='button'
                   tabIndex={0}
                   aria-label='Limpar seleção'
-                  className='p-0.5 hover:bg-muted rounded-sm transition-colors cursor-pointer'
+                  className='p-1 rounded-sm transition-colors cursor-pointer hover:bg-muted'
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       handleClear(e as any);
                     }
                   }}
                 >
-                  <X className='h-3 w-3 opacity-50 hover:opacity-100' />
+                  <X className='h-3 w-3' />
                 </div>
               )}
-              <ChevronDown className='h-4 w-4 opacity-50 ml-1' />
             </div>
           </div>
         </Button>

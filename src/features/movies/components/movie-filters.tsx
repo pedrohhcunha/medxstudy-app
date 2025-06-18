@@ -22,10 +22,12 @@ const movieFilterConfigs: FilterConfig<Movie>[] = [
     label: 'Gênero',
     type: 'select',
     options: [
-      { label: 'Ação', value: 'action' },
-      { label: 'Comédia', value: 'comedy' },
-      { label: 'Drama', value: 'drama' },
-      { label: 'Terror', value: 'horror' },
+      { label: 'Ação', value: 'Action' },
+      { label: 'Aventura', value: 'Adventure' },
+      { label: 'Animação', value: 'Animation' },
+      { label: 'Comédia', value: 'Comedy' },
+      { label: 'Romance', value: 'Romance' },
+      { label: 'Ficção científica', value: 'Science Fiction' },
     ],
   },
   {
