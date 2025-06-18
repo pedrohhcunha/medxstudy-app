@@ -17,7 +17,9 @@ export const createMovieInputSchema = z.object({
   releaseDate: z
     .string()
     .min(1, { message: 'Data de lançamento é obrigatória' }),
-  director: z.number().min(1, { message: 'Diretor é obrigatório' }),
+  director: z
+    .number({ invalid_type_error: 'Diretor é obrigatório' })
+    .min(1, { message: 'Diretor é obrigatório' }),
 });
 
 export type CreateMovieInput = z.infer<typeof createMovieInputSchema>;

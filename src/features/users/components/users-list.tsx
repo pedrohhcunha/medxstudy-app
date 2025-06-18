@@ -1,7 +1,8 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useMemo } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
@@ -11,6 +12,8 @@ import { useUsers } from '../api/get-users';
 import { DeleteUser } from './delete-user';
 import { UpdateUser } from './update-user';
 import { UserFilters } from './user-filters';
+import { paths } from '@/config/paths';
+import { EyeIcon } from 'lucide-react';
 
 export const UsersList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -120,7 +123,12 @@ export const UsersList = () => {
             field: 'id',
             Cell: ({ entry: user }) => {
               return (
-                <div className='flex gap-0 justify-end'>
+                <div className='flex gap-0 justify-end items-center'>
+                  <Button variant='ghost' size='icon' asChild>
+                    <Link to={paths.app.user.getHref(user.id.toString())}>
+                      <EyeIcon className='h-4 w-4' />
+                    </Link>
+                  </Button>
                   <DeleteUser id={user.id} />
                   <UpdateUser userId={user.id} user={user} />
                 </div>

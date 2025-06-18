@@ -8,6 +8,7 @@ import { Role, type User } from '@/types/api';
 import { useUser } from '@/lib/auth';
 
 import { getUsersQueryOptions } from './get-users';
+import { getUserQueryOptions } from './get-user';
 
 export const updateUserInputSchema = z.object({
   fullName: z
@@ -62,6 +63,9 @@ export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
     onSuccess: (data, ...args) => {
       queryClient.invalidateQueries({
         queryKey: getUsersQueryOptions().queryKey,
+      });
+      queryClient.invalidateQueries({
+        queryKey: getUserQueryOptions(data.id).queryKey,
       });
       if (user?.id === data.id) {
         queryClient.setQueryData(['authenticated-user'], {

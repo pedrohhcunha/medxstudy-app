@@ -1,7 +1,7 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { IconCheck } from '@tabler/icons-react';
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import {
   type ControllerRenderProps,
   type FieldValues,
@@ -46,6 +46,7 @@ interface QuerySelectProps<
   placeholder?: string;
   selectPlaceholder?: string;
   disabled?: boolean;
+  clearable?: boolean;
   label?: string;
   error?: FieldError | undefined;
 }
@@ -67,6 +68,7 @@ export const QuerySelect = <
     placeholder = 'Buscar...',
     selectPlaceholder = 'Selecionar...',
     disabled = false,
+    clearable = true,
     label,
     error: fieldError,
   } = props;
@@ -79,19 +81,17 @@ export const QuerySelect = <
     | FieldPathValue<TFieldValues, TName>
     | undefined;
 
-  // Main query for the list of options when dropdown is open
   const {
-    data: optionsList, // Renamed to avoid confusion
-    isLoading: isLoadingList, // Renamed
-    error: listQueryError, // Renamed
+    data: optionsList,
+    isLoading: isLoadingList,
+    error: listQueryError,
   } = useQuery<TDataItem[], Error>({
-    queryKey: [queryKeyBase, 'list', debouncedSearchQuery], // Added 'list' for clarity
+    queryKey: [queryKeyBase, 'list', debouncedSearchQuery],
     queryFn: () => fetchFunction(debouncedSearchQuery),
-    enabled: open, // Only fetch when the popover is open
-    staleTime: 1000 * 60 * 2, // 2 minutes
+    enabled: open,
+    staleTime: 1000 * 60 * 2,
   });
 
-  // Determine if the currently selected item is already in the fetched list
   const selectedOptionFromList = React.useMemo(
     () =>
       optionsList?.find(
@@ -100,10 +100,8 @@ export const QuerySelect = <
     [optionsList, currentFieldValue, valueAccessor],
   );
 
-  // Query to fetch the specific selected item if it's not in the list and a value exists
   const { data: initialSelectedItemData, isLoading: isLoadingInitialItem } =
     useQuery<TDataItem | null | undefined, Error>({
-      // Unique query key for fetching a single item
       queryKey: [queryKeyBase, 'detail', currentFieldValue],
       queryFn: async () => {
         if (
@@ -111,15 +109,10 @@ export const QuerySelect = <
           currentFieldValue === undefined ||
           currentFieldValue === null
         ) {
-          return null; // Or undefined
+          return null;
         }
         return fetchItemFunction(currentFieldValue);
       },
-      // Enable this query if:
-      // 1. fetchItemFunction is provided
-      // 2. There's a currentFieldValue
-      // 3. The item is NOT already found in the optionsList
-      // 4. The dropdown is NOT open (as the main list query would be active) - Optional: can fetch even if open
       enabled:
         !!fetchItemFunction &&
         currentFieldValue !== undefined &&
@@ -145,6 +138,19 @@ export const QuerySelect = <
     displayLabel = `ID: ${String(currentFieldValue)}`;
   }
 
+  const hasValue =
+    currentFieldValue !== undefined &&
+    currentFieldValue !== null &&
+    currentFieldValue !== '';
+
+  const handleClear = (e: React.MouseEvent) => {
+    console.log('handleClear');
+    e.preventDefault();
+    e.stopPropagation();
+    field.onChange(null);
+    setSearchQuery('');
+  };
+
   const selectContent = (
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
@@ -167,7 +173,25 @@ export const QuerySelect = <
         >
           <div className='flex items-center justify-between w-full'>
             <span className='truncate w-full'>{displayLabel}</span>
-            <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
+            <div className='flex items-center ml-2 shrink-0'>
+              {clearable && hasValue && !disabled && (
+                <div
+                  onClick={handleClear}
+                  role='button'
+                  tabIndex={0}
+                  aria-label='Limpar seleção'
+                  className='p-0.5 hover:bg-muted rounded-sm transition-colors cursor-pointer'
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      handleClear(e as any);
+                    }
+                  }}
+                >
+                  <X className='h-3 w-3 opacity-50 hover:opacity-100' />
+                </div>
+              )}
+              <ChevronDown className='h-4 w-4 opacity-50 ml-1' />
+            </div>
           </div>
         </Button>
       </PopoverTrigger>

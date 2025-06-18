@@ -170,7 +170,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     variant='ghost'
                     className='w-full justify-between text-left px-0 group-data-[collapsible=icon]:hidden'
                   >
-                    <div className='flex flex-row justify-between gap-2'>
+                    <div className='flex flex-row justify-start gap-2 w-full'>
                       <Avatar>
                         <AvatarImage src={user?.avatarUrl} />
                         <AvatarFallback>

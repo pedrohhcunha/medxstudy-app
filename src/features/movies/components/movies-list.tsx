@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { useMemo } from 'react';
 import { formatDate } from '@/lib/utils';
 import { MovieFilters } from './movie-filters';
 
@@ -12,6 +13,14 @@ import { DeleteMovie } from './delete-movie';
 export const MoviesList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentFilters = searchParams.get('filters');
+
+  const initialFilters = useMemo(() => {
+    try {
+      return currentFilters ? JSON.parse(currentFilters) : undefined;
+    } catch {
+      return undefined;
+    }
+  }, [currentFilters]);
 
   const moviesQuery = useMovies({
     page: Number(searchParams.get('page') ?? 1),
@@ -30,22 +39,41 @@ export const MoviesList = () => {
   };
 
   if (moviesQuery.isLoading) {
-    return <Spinner />;
+    return (
+      <>
+        <MovieFilters
+          onFiltersChange={handleFiltersChange}
+          initialFilters={initialFilters}
+        />
+        <Spinner />
+      </>
+    );
+  }
+
+  if (moviesQuery.isError) {
+    console.error(moviesQuery.error);
+    return (
+      <>
+        <MovieFilters
+          onFiltersChange={handleFiltersChange}
+          initialFilters={initialFilters}
+        />
+        <div>Houve um erro ao carregar os filmes.</div>
+      </>
+    );
   }
 
   const movies = moviesQuery.data?.data;
   const meta = moviesQuery.data?.metadata;
 
-  if (!movies) return null;
-
   return (
     <>
       <MovieFilters
         onFiltersChange={handleFiltersChange}
-        initialFilters={currentFilters ? JSON.parse(currentFilters) : undefined}
+        initialFilters={initialFilters}
       />
       <Table
-        data={movies}
+        data={movies || []}
         columns={[
           {
             title: 'Nome',

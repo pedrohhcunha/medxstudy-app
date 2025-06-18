@@ -52,7 +52,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
         onValueChange(newValue === '' ? undefined : newValue);
       }
     },
-    [config.type, onValueChange]
+    [config.type, onValueChange],
   );
 
   const renderInput = () => {
@@ -71,16 +71,6 @@ export const FilterField = <TEntity extends Record<string, any>>({
               }}
               {...config.querySelect}
             />
-            {value && (
-              <Button
-                variant='ghost'
-                size='sm'
-                className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
-                onClick={onRemove}
-              >
-                <IconX className='h-3 w-3' />
-              </Button>
-            )}
           </div>
         );
       case 'select':

@@ -43,6 +43,10 @@ export const paths = {
       path: 'users',
       getHref: () => '/app/users',
     },
+    user: {
+      path: 'users/:userId',
+      getHref: (userId: string) => `/app/users/${userId}`,
+    },
     profile: {
       path: 'profile',
       getHref: () => '/app/profile',
