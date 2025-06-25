@@ -1,6 +1,7 @@
 import {
   IconUsersGroup,
   IconLayoutGrid,
+  IconMovie,
   IconLogout,
   IconUser,
 } from '@tabler/icons-react';
@@ -8,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
-import logo from '@/assets/images/linkou-logo.png';
+import logo from '@/assets/images/epicora.png';
 import { ThemeModeToggle } from '@/components/theme/theme-mode-toggle';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,9 +43,9 @@ type SideNavigationItem = {
 const Logo = () => {
   return (
     <Link className='flex items-center' to={paths.home.getHref()}>
-      <img className='h-8 w-auto' src={logo} alt='Linkou' />
+      <img className='h-8 w-auto' src={logo} alt='Epicora' />
       <span className='text-2xl font-bold ml-2 tracking-tight group-data-[collapsible=icon]:hidden'>
-        Linkou
+        epicora
       </span>
     </Link>
   );
@@ -106,6 +107,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Usuários',
       to: paths.app.users.getHref(),
       icon: IconUsersGroup,
+    },
+    {
+      name: 'Filmes',
+      to: paths.app.movies.getHref(),
+      icon: IconMovie,
     },
     {
       name: 'Perfil',

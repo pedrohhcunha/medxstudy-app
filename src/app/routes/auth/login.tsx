@@ -2,7 +2,7 @@ import { LoginForm } from '@/features/auth/components/login-form';
 
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { paths } from '@/config/paths';
-import logo from '@/assets/images/linkou-logo.png';
+import logo from '@/assets/images/epicora.png';
 import { AuthLayout } from '@/components/layouts/auth-layout';
 
 export default function LoginPage() {
@@ -22,7 +22,7 @@ export default function LoginPage() {
               <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
                 <img src={logo} alt='Logo' className='h-6 w-6' />
               </div>
-              Linkou
+              Projeto Base
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
