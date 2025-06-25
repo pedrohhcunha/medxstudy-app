@@ -1,7 +1,7 @@
 import { AuthLayout } from '@/components/layouts/auth-layout';
 import { paths } from '@/config/paths';
 import { Link, useParams } from 'react-router';
-import logo from '@/assets/images/epicora.png';
+import logo from '@/assets/images/linkou-logo.png';
 import { ResetPasswordForm } from '@/features/auth/components/reset-password-form';
 
 export default function ResetPasswordPage() {
@@ -19,7 +19,7 @@ export default function ResetPasswordPage() {
               <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
                 <img src={logo} alt='Logo' className='h-6 w-6' />
               </div>
-              Epicora
+              Linkou
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
