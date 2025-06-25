@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams, Link } from 'react-router';
 import { toast } from 'sonner';
 
-import logo from '@/assets/images/epicora.png';
+import logo from '@/assets/images/linkou-logo.png';
 import { AuthLayout } from '@/components/layouts/auth-layout';
 import { paths } from '@/config/paths';
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
               <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
                 <img src={logo} alt='Logo' className='h-6 w-6' />
               </div>
-              Projeto Base
+              Linkou
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
