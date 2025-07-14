@@ -1,8 +1,9 @@
-import { IconTrash } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { Trash2 } from 'lucide-react';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog';
+import { ActionItem } from '@/components/ui/table/action-item';
 import { useDeleteMovie } from '../api/delete-movie';
 
 type DeleteMovieProps = {
@@ -13,7 +14,9 @@ export const DeleteMovie = ({ movieId }: DeleteMovieProps) => {
   const deleteMovieMutation = useDeleteMovie({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Filme deletado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Filme deletado com sucesso',
+        });
       },
     },
   });
@@ -24,9 +27,10 @@ export const DeleteMovie = ({ movieId }: DeleteMovieProps) => {
       title='Remover filme'
       body='Tem certeza que deseja remover este filme?'
       triggerButton={
-        <Button size='icon' variant='ghost'>
-          <IconTrash className='size-4' />
-        </Button>
+        <ActionItem>
+          <Trash2 className='h-4 w-4' />
+          Remover
+        </ActionItem>
       }
       confirmButton={
         <Button

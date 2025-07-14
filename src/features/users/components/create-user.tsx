@@ -1,5 +1,5 @@
 import { IconPlus } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +19,9 @@ export const CreateUser = () => {
   const createUserMutation = useCreateUser({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Usuário criado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Usuário criado com sucesso',
+        });
       },
     },
   });

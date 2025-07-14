@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { IconPhoto, IconUpload, IconX, IconLoader2 } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 import { FieldError, type FieldErrorProps } from '@/components/ui/form';
 import { uploadApi } from '@/lib/upload';
@@ -42,7 +42,9 @@ export const ImageInput = ({
 
       const validation = uploadApi.validateImage(file);
       if (!validation.isValid) {
-        toast.error(validation.error);
+        toast.error('Erro!', {
+          description: validation.error,
+        });
         return;
       }
 
@@ -57,10 +59,14 @@ export const ImageInput = ({
         });
 
         onChange(uploadedUrl);
-        toast.success('Imagem enviada com sucesso!');
+        toast.success('Sucesso!', {
+          description: 'Imagem enviada com sucesso!',
+        });
       } catch (error) {
         console.error('Upload error:', error);
-        toast.error('Erro ao enviar imagem. Tente novamente.');
+        toast.error('Erro!', {
+          description: 'Erro ao enviar imagem. Tente novamente.',
+        });
       } finally {
         setIsUploading(false);
         setUploadProgress(0);

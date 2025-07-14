@@ -3,7 +3,7 @@ import {
   changePasswordInputSchema,
   useChangePassword,
 } from '../api/change-password';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 import { Form, Input } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { useRef } from 'react';
@@ -19,12 +19,16 @@ export const ProfileChangePassword = () => {
   const changePassword = useChangePassword({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Senha alterada com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Senha alterada com sucesso',
+        });
         formRef.current?.reset();
       },
       onError: (error) => {
         if (!(error instanceof AxiosError)) {
-          toast.error(error.message);
+          toast.error('Erro!', {
+            description: error.message,
+          });
         }
       },
     },

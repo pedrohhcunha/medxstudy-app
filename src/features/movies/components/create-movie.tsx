@@ -1,6 +1,6 @@
 import { IconPlus } from '@tabler/icons-react';
 import { Controller } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +20,9 @@ export const CreateMovie = () => {
   const createMovieMutation = useCreateMovie({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Filme criado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Filme criado com sucesso',
+        });
       },
     },
   });

@@ -7,16 +7,14 @@ import {
 } from '@tabler/icons-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
+import { NavLink, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/epicora.png';
-import { ThemeModeToggle } from '@/components/theme/theme-mode-toggle';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarTrigger,
   SidebarMenu,
   SidebarMenuItem,
   SidebarGroup,
@@ -121,9 +119,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     },
   ].filter(Boolean) as SideNavigationItem[];
 
-  const currentPath = useLocation().pathname;
-  const pathName = navigation.find((item) => item.to === currentPath)?.name;
-
   return (
     <div className='flex min-h-screen w-full'>
       <SidebarProvider>
@@ -146,7 +141,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                         end
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-xl hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
+                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
                               'bg-sidebar-primary text-sidebar-primary-foreground',
                           )
@@ -202,21 +197,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </SidebarContent>
         </Sidebar>
 
-        <div className='flex-1 flex flex-col min-h-screen'>
-          <header className='sticky top-0 z-5 flex h-14 items-center justify-between w-full gap-4 border-b bg-background px-6 pt-8 pb-8 sm:pb-0 group-data-[collapsible=icon]:p-2 sm:static sm:h-auto sm:border-0 sm:bg-transparent'>
-            <Progress />
-            <div className='flex items-center gap-2'>
-              <SidebarTrigger
-                variant='outline'
-                className='overflow-hidden transition-colors duration-75'
-                size='icon'
-              />
-              <h1 className='text-lg font-semibold'>{pathName}</h1>
-            </div>
-            <div className='flex items-center gap-2'>
-              <ThemeModeToggle />
-            </div>
-          </header>
+        <div className='flex-1 flex flex-col min-h-screen relative'>
+          <Progress />
           <main className='flex-1 p-4 sm:px-6 sm:py-0'>{children}</main>
         </div>
       </SidebarProvider>

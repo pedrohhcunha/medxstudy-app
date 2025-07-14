@@ -2,7 +2,7 @@ import Axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { env } from '@/config/env';
 import { tokenStorage } from './token';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {
   if (config.headers) {
@@ -28,12 +28,14 @@ api.interceptors.response.use(
   },
   (error) => {
     const message = error.response?.data?.message || error.message;
-    toast.error(message);
+    toast.error('Erro!', {
+      description: message,
+    });
 
     if (error.response?.status === 401) {
       tokenStorage.removeToken();
     }
 
     return Promise.reject(error);
-  }
+  },
 );

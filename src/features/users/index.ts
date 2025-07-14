@@ -6,6 +6,7 @@ import { UsersList } from './components/users-list';
 import { getUsersQueryOptions } from './api/get-users';
 import { UserFilters } from './components/user-filters';
 import { ExportUsers } from './components/export-users';
+import { UserActions } from './components/user-actions';
 
 export {
   getUsers,
@@ -16,4 +17,5 @@ export {
   getUsersQueryOptions,
   UserFilters,
   ExportUsers,
+  UserActions,
 };

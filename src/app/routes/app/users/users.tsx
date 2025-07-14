@@ -34,11 +34,15 @@ export const clientLoader =
 
 const UsersRoute = () => {
   return (
-    <ContentLayout title='Usuários'>
-      <div className='flex justify-end pb-2 items-center gap-2'>
-        <ExportUsers />
-        <CreateUser />
-      </div>
+    <ContentLayout
+      title='Usuários'
+      rightContent={
+        <>
+          <ExportUsers />
+          <CreateUser />
+        </>
+      }
+    >
       <UsersList />
     </ContentLayout>
   );

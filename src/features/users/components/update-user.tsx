@@ -1,5 +1,5 @@
-import { IconPencil } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { Edit } from 'lucide-react';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +9,7 @@ import {
   Select,
   ImageInput,
 } from '@/components/ui/form';
+import { ActionItem } from '@/components/ui/table/action-item';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role, type User } from '@/types/api';
 import { getRoleLabel } from '@/lib/utils';
@@ -24,7 +25,9 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
   const updateUserMutation = useUpdateUser({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Usuário atualizado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Usuário atualizado com sucesso',
+        });
       },
     },
   });
@@ -34,9 +37,10 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
       <FormDrawer
         isDone={updateUserMutation.isSuccess}
         triggerButton={
-          <Button size='icon' variant='ghost'>
-            <IconPencil className='size-4' />
-          </Button>
+          <ActionItem>
+            <Edit className='h-4 w-4' />
+            Editar
+          </ActionItem>
         }
         title='Editar usuário'
         submitButton={

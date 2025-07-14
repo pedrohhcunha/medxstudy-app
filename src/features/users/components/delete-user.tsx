@@ -1,8 +1,9 @@
-import { IconTrash } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { Trash2 } from 'lucide-react';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog/index';
+import { ActionItem } from '@/components/ui/table/action-item';
 import { useUser } from '@/lib/auth';
 
 import { useDeleteUser } from '../api/delete-user';
@@ -17,7 +18,9 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
   const deleteUserMutation = useDeleteUser({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Usuário deletado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Usuário deletado com sucesso',
+        });
       },
     },
   });
@@ -30,9 +33,10 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
       title='Remover usuário'
       body='Tem certeza que deseja remover este usuário?'
       triggerButton={
-        <Button variant='ghost' size='icon'>
-          <IconTrash className='size-4' />
-        </Button>
+        <ActionItem>
+          <Trash2 className='h-4 w-4' />
+          Remover
+        </ActionItem>
       }
       confirmButton={
         <Button

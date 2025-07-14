@@ -1,5 +1,5 @@
 import { resetPasswordInputSchema, useResetPassword } from '@/lib/auth';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 import { Form, Input } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router';
@@ -9,11 +9,15 @@ export function ResetPasswordForm({ token }: { token: string }) {
   const navigate = useNavigate();
   const { resetPassword } = useResetPassword({
     onSuccess: () => {
-      toast.success('Senha redefinida com sucesso');
+      toast.success('Sucesso!', {
+        description: 'Senha redefinida com sucesso',
+      });
       navigate(paths.auth.login.path, { replace: true });
     },
     onError: () => {
-      toast.error('Erro ao redefinir senha');
+      toast.error('Erro!', {
+        description: 'Erro ao redefinir senha',
+      });
     },
   });
 

@@ -1,47 +1,25 @@
-import { Link, useSearchParams } from 'react-router';
-import { useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
+import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useUsers } from '../api/get-users';
 
-import { DeleteUser } from './delete-user';
-import { UpdateUser } from './update-user';
 import { UserFilters } from './user-filters';
-import { paths } from '@/config/paths';
-import { EyeIcon } from 'lucide-react';
+import { UserActions } from './user-actions';
 
 export const UsersList = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const currentFilters = searchParams.get('filters');
-
-  const initialFilters = useMemo(() => {
-    try {
-      return currentFilters ? JSON.parse(currentFilters) : undefined;
-    } catch {
-      return undefined;
-    }
-  }, [currentFilters]);
+  const [searchParams] = useSearchParams();
+  const { currentFilters, initialFilters, handleFiltersChange } =
+    useFilterParams();
 
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
   });
-
-  const handleFiltersChange = (newFilters: string) => {
-    setSearchParams((prev) => {
-      if (!newFilters) {
-        prev.delete('filters');
-      } else {
-        prev.set('filters', newFilters);
-      }
-      return prev;
-    });
-  };
 
   if (usersQuery.isLoading) {
     return (
@@ -124,13 +102,7 @@ export const UsersList = () => {
             Cell: ({ entry: user }) => {
               return (
                 <div className='flex gap-0 justify-end items-center'>
-                  <Button variant='ghost' size='icon' asChild>
-                    <Link to={paths.app.user.getHref(user.id.toString())}>
-                      <EyeIcon className='h-4 w-4' />
-                    </Link>
-                  </Button>
-                  <DeleteUser id={user.id} />
-                  <UpdateUser userId={user.id} user={user} />
+                  <UserActions user={user} />
                 </div>
               );
             },

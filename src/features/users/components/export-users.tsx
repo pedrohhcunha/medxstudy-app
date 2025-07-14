@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ExportDialog } from '@/components/ui/export/export-dialog';
 import { useGetUserExportFields, exportUsers } from '../api/export-users';
 import { type ExportFormat } from '@/types/export';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 import { useSearchParams } from 'react-router';
 import { IconDatabase } from '@tabler/icons-react';
 
@@ -33,9 +33,13 @@ export function ExportUsers() {
 
       window.open(response.data.fileUrl, '_blank');
       setIsOpen(false);
-      toast.success('Arquivo de exportação gerado com sucesso');
+      toast.success('Sucesso!', {
+        description: 'Arquivo de exportação gerado com sucesso',
+      });
     } catch {
-      toast.error('Não foi possível gerar o arquivo de exportação');
+      toast.error('Erro!', {
+        description: 'Não foi possível gerar o arquivo de exportação',
+      });
     } finally {
       setIsExporting(false);
     }

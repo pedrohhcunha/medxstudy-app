@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams, Link } from 'react-router';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 import logo from '@/assets/images/epicora.png';
 import { AuthLayout } from '@/components/layouts/auth-layout';
@@ -30,7 +30,9 @@ export default function ForgotPasswordPage() {
             <div className='w-full max-w-xs'>
               <ForgotPasswordForm
                 onSuccess={() => {
-                  toast.success('Link de recuperação enviado com sucesso');
+                  toast.success('Sucesso!', {
+                    description: 'Link de recuperação enviado com sucesso',
+                  });
                   navigate(
                     `${
                       redirectTo
@@ -43,7 +45,9 @@ export default function ForgotPasswordPage() {
                   );
                 }}
                 onError={() => {
-                  toast.error('Erro ao enviar link de recuperação');
+                  toast.error('Erro!', {
+                    description: 'Erro ao enviar link de recuperação',
+                  });
                 }}
               />
             </div>

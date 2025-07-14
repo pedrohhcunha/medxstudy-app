@@ -1,5 +1,5 @@
 import { IconCheck } from '@tabler/icons-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,9 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
       onSuccess: (updatedUser) => {
         updateAuthenticatedUser(updatedUser);
 
-        toast.success('Perfil atualizado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Perfil atualizado com sucesso',
+        });
         setIsEditing(false);
       },
     },

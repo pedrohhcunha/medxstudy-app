@@ -15,9 +15,13 @@ export function ThemeModeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant='outline' size='icon' className='relative'>
-          <IconFlare className='h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0' />
-          <IconMoonStars className='absolute inset-0 h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 m-auto' />
+        <Button
+          variant='outline'
+          size='icon'
+          className='relative h-8 p-2 rounded-md'
+        >
+          <IconFlare className='h-[1rem] w-[1rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0' />
+          <IconMoonStars className='absolute inset-0 h-[1rem] w-[1rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 m-auto' />
           <span className='sr-only'>Alterar tema</span>
         </Button>
       </DropdownMenuTrigger>

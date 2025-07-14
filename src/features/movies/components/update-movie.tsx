@@ -1,6 +1,6 @@
-import { IconPencil } from '@tabler/icons-react';
+import { Edit } from 'lucide-react';
 import { Controller } from 'react-hook-form';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +11,7 @@ import {
   QuerySelect,
   Textarea,
 } from '@/components/ui/form';
+import { ActionItem } from '@/components/ui/table/action-item';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { getUsers } from '@/features/users/api/get-users';
 import { type Movie } from '@/types/api';
@@ -27,7 +28,9 @@ export const UpdateMovie = ({ movieId, movie }: UpdateMovieProps) => {
   const updateMovieMutation = useUpdateMovie({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Filme atualizado com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Filme atualizado com sucesso',
+        });
       },
     },
   });
@@ -37,9 +40,10 @@ export const UpdateMovie = ({ movieId, movie }: UpdateMovieProps) => {
       <FormDrawer
         isDone={updateMovieMutation.isSuccess}
         triggerButton={
-          <Button size='icon' variant='ghost'>
-            <IconPencil className='size-4' />
-          </Button>
+          <ActionItem>
+            <Edit className='h-4 w-4' />
+            Editar
+          </ActionItem>
         }
         title='Editar filme'
         submitButton={

@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router';
-import { useMemo } from 'react';
 import { formatDate } from '@/lib/utils';
 import { MovieFilters } from './movie-filters';
 
@@ -7,8 +6,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 
 import { useMovies } from '../api/get-movies';
-import { UpdateMovie } from './update-movie';
-import { DeleteMovie } from './delete-movie';
+import { useFilterParams } from '@/hooks/use-filter-params';
+import { MovieActions } from './movie-actions';
 
 const translateMovieGenre = (genre: string) => {
   switch (genre) {
@@ -30,32 +29,14 @@ const translateMovieGenre = (genre: string) => {
 };
 
 export const MoviesList = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const currentFilters = searchParams.get('filters');
-
-  const initialFilters = useMemo(() => {
-    try {
-      return currentFilters ? JSON.parse(currentFilters) : undefined;
-    } catch {
-      return undefined;
-    }
-  }, [currentFilters]);
+  const [searchParams] = useSearchParams();
+  const { currentFilters, initialFilters, handleFiltersChange } =
+    useFilterParams();
 
   const moviesQuery = useMovies({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
   });
-
-  const handleFiltersChange = (newFilters: string) => {
-    setSearchParams((prev) => {
-      if (!newFilters) {
-        prev.delete('filters');
-      } else {
-        prev.set('filters', newFilters);
-      }
-      return prev;
-    });
-  };
 
   if (moviesQuery.isLoading) {
     return (
@@ -128,8 +109,7 @@ export const MoviesList = () => {
             Cell: ({ entry: movie }) => {
               return (
                 <div className='flex gap-0 justify-end'>
-                  <DeleteMovie movieId={movie.id} />
-                  <UpdateMovie movieId={movie.id} movie={movie} />
+                  <MovieActions movie={movie} />
                 </div>
               );
             },
