@@ -21,6 +21,8 @@ export type FilterConfig<TEntity = string> = {
   type: 'text' | 'number' | 'select' | 'date' | 'query-select';
   options?: { label: string; value: string | number }[];
   querySelect?: QuerySelectConfig;
+  transform?: (value: FilterValue) => FilterValue;
+  mask?: string;
 };
 
 export type Filter = {
@@ -37,6 +39,7 @@ export type FilterState = {
 export type UseFiltersOptions = {
   defaultFilters?: Filter;
   onFilterChange?: (filters: Filter) => void;
+  configs?: FilterConfig<any>[];
 };
 
 // Type guard to check if a value is a valid filter value

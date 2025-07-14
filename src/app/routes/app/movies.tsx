@@ -5,7 +5,9 @@ import {
   getMoviesQueryOptions,
   CreateMovie,
   MoviesList,
+  MovieFilters,
 } from '@/features/movies';
+import { useFilterParams } from '@/hooks/use-filter-params';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -20,11 +22,21 @@ export const clientLoader =
   };
 
 const MoviesRoute = () => {
+  const { handleFiltersChange, initialFilters } = useFilterParams();
+
   return (
-    <ContentLayout title='Filmes'>
-      <div className='flex justify-end pb-2 items-center gap-2'>
-        <CreateMovie />
-      </div>
+    <ContentLayout
+      title='Filmes'
+      rightContent={
+        <>
+          <MovieFilters
+            onFiltersChange={handleFiltersChange}
+            initialFilters={initialFilters}
+          />
+          <CreateMovie />
+        </>
+      }
+    >
       <MoviesList />
     </ContentLayout>
   );

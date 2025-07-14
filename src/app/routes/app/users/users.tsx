@@ -6,7 +6,9 @@ import {
   CreateUser,
   UsersList,
   ExportUsers,
+  UserFilters,
 } from '@/features/users';
+import { useFilterParams } from '@/hooks/use-filter-params';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -33,11 +35,17 @@ export const clientLoader =
   };
 
 const UsersRoute = () => {
+  const { handleFiltersChange, initialFilters } = useFilterParams();
+
   return (
     <ContentLayout
       title='Usuários'
       rightContent={
         <>
+          <UserFilters
+            onFiltersChange={handleFiltersChange}
+            initialFilters={initialFilters}
+          />
           <ExportUsers />
           <CreateUser />
         </>

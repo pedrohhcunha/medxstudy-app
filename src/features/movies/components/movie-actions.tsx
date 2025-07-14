@@ -6,7 +6,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { ActionItem } from '@/components/ui/table/action-item';
 import { type Movie } from '@/types/api';
 
 import { DeleteMovie } from './delete-movie';

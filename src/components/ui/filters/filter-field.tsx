@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { FilterConfig, FilterOperation } from '@/types/filters';
 import type { FilterValue } from '@/types/api';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  MaskedInput,
 } from '@/components/ui/form';
 import { FILTER_OPERATIONS, FILTER_OPERATION_LABELS } from '@/types/filters';
 import { z } from 'zod';
@@ -55,7 +56,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
     [config.type, onValueChange],
   );
 
-  const renderInput = () => {
+  const renderInput = (control: any, errors: any, watch: any) => {
     switch (config.type) {
       case 'query-select':
         if (!config.querySelect) return null;
@@ -96,6 +97,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
             </Select>
             {value && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
@@ -118,6 +120,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
             />
             {value && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
@@ -145,6 +148,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
             <CalendarIcon className='absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none' />
             {value && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 className='absolute right-8 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
@@ -156,6 +160,34 @@ export const FilterField = <TEntity extends Record<string, any>>({
           </div>
         );
       default:
+        if (config.mask) {
+          const watchedValue = watch(config.field as string);
+          return (
+            <div className='relative'>
+              <MaskedInput
+                name={config.field as string}
+                type='text'
+                control={control}
+                mask={config.mask}
+                error={errors[config.field]}
+                placeholder={`${config.label}`}
+                className='pr-8'
+              />
+              {watchedValue && (
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
+                  onClick={onRemove}
+                >
+                  <IconX className='h-3 w-3' />
+                </Button>
+              )}
+            </div>
+          );
+        }
+
         return (
           <div className='relative'>
             <Input
@@ -167,6 +199,7 @@ export const FilterField = <TEntity extends Record<string, any>>({
             />
             {value && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 className='absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6 p-0'
@@ -182,39 +215,64 @@ export const FilterField = <TEntity extends Record<string, any>>({
 
   return (
     <div className='space-y-2 w-full'>
-      <Form onSubmit={() => {}} schema={z.object({})}>
-        {() => (
-          <FormItem className='w-full'>
-            <FormLabel className='text-sm font-medium'>
-              {config.label}
-            </FormLabel>
-            <div className='flex flex-col sm:flex-row gap-2 items-center'>
-              <div className='w-full sm:w-[30%] min-w-[120px] max-w-[200px]'>
-                <Select
-                  value={operation}
-                  onValueChange={(op) =>
-                    onOperationChange(op as FilterOperation)
-                  }
-                >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Operação' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableOperations.map((op) => (
-                      <SelectItem key={op} value={op}>
-                        {FILTER_OPERATION_LABELS[op]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+      <Form
+        onSubmit={() => {}}
+        schema={z.object({ [config.field as string]: z.string().optional() })}
+      >
+        {({ control, formState: { errors }, setValue, watch }) => {
+          // Sync external value to form
+          useEffect(() => {
+            if (value !== undefined) {
+              setValue(config.field as string, value?.toString() || '');
+            }
+          }, [value, setValue]);
+
+          // Sync form value to external state
+          useEffect(() => {
+            const subscription = watch((formValue) => {
+              const fieldValue = formValue[config.field as string];
+              if (fieldValue !== value) {
+                onValueChange(fieldValue === '' ? undefined : fieldValue);
+              }
+            });
+            return () => subscription.unsubscribe();
+          }, [watch, onValueChange, value]);
+
+          return (
+            <FormItem className='w-full'>
+              <FormLabel className='text-sm font-medium'>
+                {config.label}
+              </FormLabel>
+              <div className='flex flex-col sm:flex-row gap-2 items-center'>
+                <div className='w-full sm:w-[30%] min-w-[120px] max-w-[200px]'>
+                  <Select
+                    value={operation}
+                    onValueChange={(op) =>
+                      onOperationChange(op as FilterOperation)
+                    }
+                  >
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Operação' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableOperations.map((op) => (
+                        <SelectItem key={op} value={op}>
+                          {FILTER_OPERATION_LABELS[op]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='flex-1 min-w-0'>
+                  <FormControl>
+                    {renderInput(control, errors, watch)}
+                  </FormControl>
+                </div>
               </div>
-              <div className='flex-1 min-w-0'>
-                <FormControl>{renderInput()}</FormControl>
-              </div>
-            </div>
-            <FormMessage />
-          </FormItem>
-        )}
+              <FormMessage />
+            </FormItem>
+          );
+        }}
       </Form>
     </div>
   );

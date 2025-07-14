@@ -1,13 +1,18 @@
 import React from 'react';
 import { FilterContainer } from '@/components/ui/filters/filter-container';
 import type { FilterConfig, Filter } from '@/types/filters';
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from '@/components/ui/accordion';
+
 import { type User, Role } from '@/types/api';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { IconAdjustments } from '@tabler/icons-react';
+import { useState } from 'react';
 
 const userFilterConfigs: FilterConfig<User>[] = [
   {
@@ -40,22 +45,36 @@ export const UserFilters: React.FC<UserFiltersProps> = ({
   onFiltersChange,
   initialFilters,
 }) => {
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  const handleFiltersChange = (newFilters: string) => {
+    onFiltersChange(newFilters);
+    setIsFiltersOpen(false);
+  };
+
   return (
-    <div className='bg-card rounded-lg border mt-2 mb-4'>
-      <Accordion type='single' collapsible>
-        <AccordionItem value='filters'>
-          <AccordionTrigger className='font-semibold p-4 py-3 cursor-pointer flex items-center justify-between'>
-            Filtros
-          </AccordionTrigger>
-          <AccordionContent className='p-4 pt-0'>
-            <FilterContainer<User>
-              configs={userFilterConfigs}
-              onFiltersChange={onFiltersChange}
-              defaultFilters={initialFilters}
-            />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </div>
+    <Dialog open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant='outline'
+          size='sm'
+          icon={<IconAdjustments className='size-4' />}
+        >
+          Filtros
+        </Button>
+      </DialogTrigger>
+      <DialogContent className='sm:max-w-[800px]'>
+        <DialogHeader>
+          <DialogTitle>Filtros</DialogTitle>
+        </DialogHeader>
+        <div className='py-4'>
+          <FilterContainer<User>
+            configs={userFilterConfigs}
+            onFiltersChange={handleFiltersChange}
+            defaultFilters={initialFilters}
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };

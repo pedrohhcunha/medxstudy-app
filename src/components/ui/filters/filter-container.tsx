@@ -24,6 +24,7 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
   } = useFilters({
     defaultFilters,
     onFilterChange: () => {},
+    configs,
   });
 
   const handleFilterChange = (
@@ -78,7 +79,7 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
 
   return (
     <div className='space-y-4 w-full overflow-hidden p-4'>
-      <div className='grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'>
+      <div className='grid gap-6 grid-cols-1 sm:grid-cols-2 '>
         {configs.map((config) => {
           const filterValue = filters[config.field as string] || {};
           const operation =
@@ -116,14 +117,16 @@ export const FilterContainer = <TEntity extends Record<string, any>>({
           onClick={handleClearAllFilters}
           variant='outline'
           className='w-full sm:w-auto'
+          type='button'
         >
           Limpar todos
         </Button>
 
         <Button
           onClick={handleApplyFilters}
-          variant='secondary'
+          variant='default'
           className='w-full sm:w-auto'
+          type='submit'
         >
           Aplicar Filtros
         </Button>

@@ -72,15 +72,27 @@ export const useFilters = (options: UseFiltersOptions = {}) => {
     const filtersToSerialize = Object.entries(filterState.filters).reduce(
       (acc, [field, operations]) => {
         const operation = Object.keys(operations)[0] as FilterOperation;
-        const value = operations[operation];
+        let value = operations[operation];
+
         if (value !== '') {
+          const config = options.configs?.find((c) => c.field === field);
+          if (config?.transform && value !== undefined) {
+            const valueToTransform = Array.isArray(value) ? value[0] : value;
+            if (valueToTransform !== undefined) {
+              const transformedValue = config.transform(valueToTransform);
+              value = Array.isArray(value)
+                ? [transformedValue]
+                : transformedValue;
+            }
+          }
+
           if (operation === '$regex') {
             acc[field] = {
-              $regex: String(value),
+              $regex: String(Array.isArray(value) ? value[0] : value),
               $options: 'i',
             };
           } else {
-            acc[field] = operations;
+            acc[field] = { [operation]: value };
           }
         }
         return acc;
@@ -89,7 +101,7 @@ export const useFilters = (options: UseFiltersOptions = {}) => {
     );
 
     return JSON.stringify(filtersToSerialize);
-  }, [filterState.filters]);
+  }, [filterState.filters, options.configs]);
 
   return {
     filters: filterState.filters,

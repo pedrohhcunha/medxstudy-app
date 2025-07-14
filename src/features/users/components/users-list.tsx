@@ -8,13 +8,11 @@ import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useUsers } from '../api/get-users';
 
-import { UserFilters } from './user-filters';
 import { UserActions } from './user-actions';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
-  const { currentFilters, initialFilters, handleFiltersChange } =
-    useFilterParams();
+  const { currentFilters } = useFilterParams();
 
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
@@ -24,10 +22,6 @@ export const UsersList = () => {
   if (usersQuery.isLoading) {
     return (
       <>
-        <UserFilters
-          onFiltersChange={handleFiltersChange}
-          initialFilters={initialFilters}
-        />
         <Spinner />
       </>
     );
@@ -37,10 +31,6 @@ export const UsersList = () => {
     console.error(usersQuery.error);
     return (
       <>
-        <UserFilters
-          onFiltersChange={handleFiltersChange}
-          initialFilters={initialFilters}
-        />
         <div>Houve um erro ao carregar os usuários.</div>
       </>
     );
@@ -51,10 +41,6 @@ export const UsersList = () => {
 
   return (
     <>
-      <UserFilters
-        onFiltersChange={handleFiltersChange}
-        initialFilters={initialFilters}
-      />
       <Table
         data={users || []}
         columns={[

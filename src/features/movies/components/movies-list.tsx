@@ -1,6 +1,5 @@
 import { useSearchParams } from 'react-router';
 import { formatDate } from '@/lib/utils';
-import { MovieFilters } from './movie-filters';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
@@ -30,8 +29,7 @@ const translateMovieGenre = (genre: string) => {
 
 export const MoviesList = () => {
   const [searchParams] = useSearchParams();
-  const { currentFilters, initialFilters, handleFiltersChange } =
-    useFilterParams();
+  const { currentFilters } = useFilterParams();
 
   const moviesQuery = useMovies({
     page: Number(searchParams.get('page') ?? 1),
@@ -41,10 +39,6 @@ export const MoviesList = () => {
   if (moviesQuery.isLoading) {
     return (
       <>
-        <MovieFilters
-          onFiltersChange={handleFiltersChange}
-          initialFilters={initialFilters}
-        />
         <Spinner />
       </>
     );
@@ -54,10 +48,6 @@ export const MoviesList = () => {
     console.error(moviesQuery.error);
     return (
       <>
-        <MovieFilters
-          onFiltersChange={handleFiltersChange}
-          initialFilters={initialFilters}
-        />
         <div>Houve um erro ao carregar os filmes.</div>
       </>
     );
@@ -68,10 +58,6 @@ export const MoviesList = () => {
 
   return (
     <>
-      <MovieFilters
-        onFiltersChange={handleFiltersChange}
-        initialFilters={initialFilters}
-      />
       <Table
         data={movies || []}
         columns={[
