@@ -106,11 +106,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       to: paths.app.users.getHref(),
       icon: IconUsersGroup,
     },
-    {
-      name: 'Filmes',
-      to: paths.app.movies.getHref(),
-      icon: IconMovie,
-    },
+    // {
+    //   name: 'Filmes',
+    //   to: paths.app.movies.getHref(),
+    //   icon: IconMovie,
+    // },
     {
       name: 'Perfil',
       to: paths.app.profile.getHref(),
@@ -143,7 +143,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           cn(
                             'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
                             isActive &&
-                              'bg-sidebar-primary text-sidebar-primary-foreground',
+                              'bg-sidebar-primary text-sidebar-primary-foreground'
                           )
                         }
                       >
