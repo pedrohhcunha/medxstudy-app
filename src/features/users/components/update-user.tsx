@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
-  FormDrawer,
+  FormDialog,
   Input,
   Select,
   ImageInput,
@@ -34,7 +34,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
 
   return (
     <Authorization allowedRoles={[ROLES.ADMINISTRATOR]}>
-      <FormDrawer
+      <FormDialog
         isDone={updateUserMutation.isSuccess}
         triggerButton={
           <ActionItem>
@@ -100,7 +100,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
             );
           }}
         </Form>
-      </FormDrawer>
+      </FormDialog>
     </Authorization>
   );
 };

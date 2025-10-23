@@ -34,12 +34,14 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
               label='Email'
               error={formState.errors['email']}
               registration={register('email')}
+              placeholder='Digite seu email'
             />
             <Input
               type='password'
               label='Senha'
               error={formState.errors['password']}
               registration={register('password')}
+              placeholder='Digite sua senha'
             />
             <div>
               <Button

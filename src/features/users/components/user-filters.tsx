@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { IconAdjustments } from '@tabler/icons-react';
 import { useState } from 'react';
+import { getRoleLabel } from '@/lib/utils';
 
 const userFilterConfigs: FilterConfig<User>[] = [
   {
@@ -30,7 +31,7 @@ const userFilterConfigs: FilterConfig<User>[] = [
     label: 'Cargo',
     type: 'select',
     options: Object.values(Role).map((role) => ({
-      label: role,
+      label: getRoleLabel(role),
       value: role,
     })),
   },

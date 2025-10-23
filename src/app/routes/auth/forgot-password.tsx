@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
               to={paths.home.path}
               className='flex items-center gap-2 font-medium'
             >
-              <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
+              <div>
                 <img src={logo} alt='Logo' className='h-6 w-auto' />
               </div>
               MedX Study

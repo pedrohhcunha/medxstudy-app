@@ -1,15 +1,10 @@
-import {
-  IconUsersGroup,
-  IconLayoutGrid,
-  // IconMovie,
-  IconLogout,
-  IconUser,
-} from '@tabler/icons-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/medx-vertical.png';
+import icon from '@/assets/images/medx.png';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
@@ -19,32 +14,54 @@ import {
   SidebarMenuItem,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarProvider,
   SidebarFooter,
+  SidebarInset,
 } from '@/components/ui/sidebar';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { paths } from '@/config/paths';
 import { useLogout, useUser } from '@/lib/auth';
 import { cn, getInitials } from '@/lib/utils';
 import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
 
 import { Link } from '../ui/link';
-import { Role } from '@/types/api';
+
+import { UserGroupIcon, Logout01Icon, LayoutGridIcon } from 'hugeicons-react';
+import type { Role } from '@/types/api';
+
+type SideNavigationSubItem = {
+  name: string;
+  to: string;
+};
 
 type SideNavigationItem = {
   name: string;
-  to: string;
+  to?: string;
   icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
+  subItems?: SideNavigationSubItem[];
   hidden?: boolean;
 };
 
 const Logo = () => {
   return (
-    <Link className='flex items-center' to={paths.home.getHref()}>
-      <img className='h-8 w-auto' src={logo} alt='Epicora' />
-      <span className='text-2xl font-bold ml-2 tracking-tight group-data-[collapsible=icon]:hidden'>
-        epicora
-      </span>
+    <Link
+      className='flex items-center justify-center w-full'
+      to={paths.home.getHref()}
+    >
+      <img
+        className='h-8 w-auto object-contain hidden group-data-[collapsible=icon]:block'
+        src={icon}
+        alt='Epicora'
+      />
+      <img
+        className='h-8 w-auto object-contain group-data-[collapsible=icon]:hidden'
+        src={logo}
+        alt='Epicora'
+      />
     </Link>
   );
 };
@@ -99,59 +116,169 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     {
       name: 'Dashboard',
       to: paths.app.dashboard.getHref(),
-      icon: IconLayoutGrid,
+      icon: LayoutGridIcon,
     },
     {
       name: 'Usuários',
       to: paths.app.users.getHref(),
-      icon: IconUsersGroup,
+      icon: UserGroupIcon,
     },
-    // {
-    //   name: 'Filmes',
-    //   to: paths.app.movies.getHref(),
-    //   icon: IconMovie,
-    // },
     {
       name: 'Perfil',
       to: paths.app.profile.getHref(),
-      icon: IconUser,
+      icon: UserGroupIcon,
       hidden: true,
     },
   ].filter(Boolean) as SideNavigationItem[];
+
+  const isSubItemActive = (subItems: SideNavigationSubItem[]) => {
+    return subItems.some((sub) => location.pathname === sub.to);
+  };
+
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    navigation.forEach((item) => {
+      if (item.subItems) {
+        initial[item.name] = isSubItemActive(item.subItems);
+      }
+    });
+    return initial;
+  });
+
+  useEffect(() => {
+    navigation.forEach((item) => {
+      if (item.subItems && isSubItemActive(item.subItems)) {
+        setOpenMenus((prev) => ({ ...prev, [item.name]: true }));
+      }
+    });
+  }, [location.pathname]);
 
   return (
     <div className='flex min-h-screen w-full'>
       <SidebarProvider>
         <Sidebar
           collapsible='icon'
-          className='p-4 bg-sidebar group-data-[collapsible=icon]:p-0'
+          variant='inset'
+          className='p-4 bg-sidebar group-data-[collapsible=icon]:p-0 h-screen'
         >
-          <SidebarHeader className='border-b border-sidebar-border p-4 group-data-[collapsible=icon]:px-2 py-4 flex justify-center items-start'>
+          <SidebarHeader className='group-data-[collapsible=icon]:px-2 pb-8 pt-2 group-data-[collapsible=icon]:py-4 flex justify-center items-start'>
             <Logo />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
             <SidebarGroup>
-              <SidebarGroupLabel>Menu</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className='gap-2'>
                   {navigation.map((item) => (
                     <SidebarMenuItem key={item.name} hidden={item.hidden}>
-                      <NavLink
-                        to={item.to}
-                        end
-                        className={({ isActive }) =>
-                          cn(
-                            'flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors duration-75',
-                            isActive &&
-                              'bg-sidebar-primary text-sidebar-primary-foreground'
-                          )
-                        }
-                      >
-                        <item.icon className='size-6' />
-                        <span className='group-data-[collapsible=icon]:hidden text-sm'>
-                          {item.name}
-                        </span>
-                      </NavLink>
+                      {item.subItems ? (
+                        <>
+                          <div
+                            className={cn(
+                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none group-data-[collapsible=icon]:hidden',
+                              !openMenus[item.name] &&
+                                isSubItemActive(item.subItems)
+                                ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                                : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                            )}
+                            onClick={() =>
+                              setOpenMenus((prev) => ({
+                                ...prev,
+                                [item.name]: !prev[item.name],
+                              }))
+                            }
+                          >
+                            <item.icon className='size-5' />
+                            <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                              {item.name}
+                            </span>
+                            <ChevronDownIcon
+                              className={cn(
+                                'size-4 ml-auto transition-transform duration-200 group-data-[collapsible=icon]:hidden',
+                                openMenus[item.name] ? 'rotate-180' : 'rotate-0'
+                              )}
+                            />
+                          </div>
+
+                          {openMenus[item.name] && (
+                            <ul className='border-l-2 border-sidebar-border ml-4 mt-1 flex flex-col gap-1 group-data-[collapsible=icon]:hidden'>
+                              {item.subItems.map((sub) => (
+                                <li key={sub.name}>
+                                  <NavLink
+                                    to={sub.to}
+                                    end
+                                    className={({ isActive }) =>
+                                      cn(
+                                        'relative flex items-center gap-2 w-full p-2 px-4 rounded-md transition-colors duration-75',
+                                        isActive
+                                          ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                                      )
+                                    }
+                                  >
+                                    {sub.name}
+                                  </NavLink>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <div
+                                className={cn(
+                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none',
+                                  isSubItemActive(item.subItems)
+                                    ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                                    : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                                )}
+                              >
+                                <item.icon className='size-5' />
+                              </div>
+                            </PopoverTrigger>
+                            <PopoverContent side='right' className='w-auto p-2'>
+                              <div className='flex flex-col gap-1'>
+                                <p className='font-medium text-sm mb-1'>
+                                  {item.name}
+                                </p>
+                                {item.subItems.map((sub) => (
+                                  <NavLink
+                                    key={sub.name}
+                                    to={sub.to}
+                                    end
+                                    className={({ isActive }) =>
+                                      cn(
+                                        'text-xs px-2 py-1 rounded hover:bg-accent transition-colors whitespace-nowrap',
+                                        isActive &&
+                                          'bg-primary text-primary-foreground'
+                                      )
+                                    }
+                                  >
+                                    {sub.name}
+                                  </NavLink>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </>
+                      ) : (
+                        <NavLink
+                          to={item.to!}
+                          end
+                          className={({ isActive }) =>
+                            cn(
+                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75',
+                              isActive
+                                ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                                : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                            )
+                          }
+                        >
+                          <item.icon className='size-5' />
+                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                            {item.name}
+                          </span>
+                        </NavLink>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -177,7 +304,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           {getFirstAndLastWord(user?.fullName ?? '')}
                         </span>
                         <span className='text-xs text-muted-foreground'>
-                          {getRoleLabel(user?.role ?? Role.USER)}
+                          {getRoleLabel(user?.role as Role)}
                         </span>
                       </div>
                     </div>
@@ -189,7 +316,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     onClick={() => logout.mutate({})}
                     title='Sair'
                   >
-                    <IconLogout className='size-4' />
+                    <Logout01Icon className='size-4' />
                   </Button>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -197,10 +324,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </SidebarContent>
         </Sidebar>
 
-        <div className='flex-1 flex flex-col min-h-screen relative'>
+        <SidebarInset>
           <Progress />
-          <main className='flex-1 p-4 sm:px-6 sm:py-0'>{children}</main>
-        </div>
+          <main className='flex-1'>{children}</main>
+        </SidebarInset>
       </SidebarProvider>
     </div>
   );

@@ -40,12 +40,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
               label='Senha'
               registration={register('password')}
               error={formState.errors.password}
+              placeholder='Digite sua senha'
             />
             <Input
               type='password'
               label='Confirmar senha'
               registration={register('confirmPassword')}
               error={formState.errors.confirmPassword}
+              placeholder='Digite sua senha novamente'
             />
             <Button
               type='submit'

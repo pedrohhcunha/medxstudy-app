@@ -11,3 +11,4 @@ export * from './query-select';
 export * from './image-input';
 export * from './step-form-drawer';
 export * from './masked-input';
+export * from './form-dialog';

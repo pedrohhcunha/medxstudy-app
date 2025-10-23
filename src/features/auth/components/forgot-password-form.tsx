@@ -36,6 +36,7 @@ export const ForgotPasswordForm = ({
               label='Email'
               error={formState.errors['email']}
               registration={register('email')}
+              placeholder='Digite seu email'
             />
             <div>
               <Button

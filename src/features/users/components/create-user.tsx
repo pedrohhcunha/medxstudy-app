@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import {
   Form,
-  FormDrawer,
+  FormDialog,
   Input,
   Select,
   ImageInput,
@@ -28,7 +28,7 @@ export const CreateUser = () => {
 
   return (
     <Authorization allowedRoles={[ROLES.ADMINISTRATOR]}>
-      <FormDrawer
+      <FormDialog
         isDone={createUserMutation.isSuccess}
         triggerButton={
           <Button size='sm' icon={<IconPlus className='size-4' />}>
@@ -98,7 +98,7 @@ export const CreateUser = () => {
             );
           }}
         </Form>
-      </FormDrawer>
+      </FormDialog>
     </Authorization>
   );
 };

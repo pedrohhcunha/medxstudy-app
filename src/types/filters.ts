@@ -58,7 +58,7 @@ export type FilterOperation = keyof FilterOperators<any>;
 export const FILTER_OPERATIONS: Record<string, FilterOperation[]> = {
   text: ['eq', 'ne', '$regex'],
   number: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin'],
-  select: ['eq', 'ne', 'in', 'nin'],
+  select: ['eq', 'ne'],
   date: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'],
 } as const;
 

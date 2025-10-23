@@ -97,7 +97,7 @@ export const UsersList = () => {
         pagination={{
           currentPage: Number(meta?.page ?? 1),
           totalPages: Math.ceil(
-            Number(meta?.total ?? 0) / Number(meta?.limit ?? 10),
+            Number(meta?.total ?? 0) / Number(meta?.limit ?? 10)
           ),
           rootUrl: '',
         }}
