@@ -11,8 +11,8 @@ export const Head = ({ title = '', description = '' }: HeadProps = {}) => {
   return (
     <Helmet
       helmetData={helmetData}
-      title={title ? `${title} | Projeto Base` : undefined}
-      defaultTitle='Projeto Base'
+      title={title ? `${title} | MedX Study` : undefined}
+      defaultTitle='MedX Study'
     >
       <meta name='description' content={description} />
     </Helmet>

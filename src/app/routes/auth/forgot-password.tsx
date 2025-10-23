@@ -1,8 +1,8 @@
 import { useNavigate, useSearchParams, Link } from 'react-router';
 import { toast } from '@/components/ui/sonner';
 
-import logo from '@/assets/images/epicora.png';
-import { AuthLayout } from '@/components/layouts/auth-layout';
+import logo from '@/assets/images/medx-vertical.png';
+import { AuthLayout, MarketingArea } from '@/components/layouts';
 import { paths } from '@/config/paths';
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
 
@@ -21,9 +21,9 @@ export default function ForgotPasswordPage() {
               className='flex items-center gap-2 font-medium'
             >
               <div className='flex items-center justify-center rounded-md bg-primary text-primary-foreground overflow-hidden'>
-                <img src={logo} alt='Logo' className='h-6 w-6' />
+                <img src={logo} alt='Logo' className='h-6 w-auto' />
               </div>
-              Projeto Base
+              MedX Study
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
                     }`,
                     {
                       replace: true,
-                    },
+                    }
                   );
                 }}
                 onError={() => {
@@ -53,11 +53,7 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
         </div>
-        <div className='relative hidden lg:block overflow-hidden'>
-          <div className='absolute inset-0 bg-gradient-to-br from-primary via-primary/75 to-primary/50 opacity-80' />
-          <div className='absolute inset-0 backdrop-blur-3xl' />
-          <div className='absolute inset-0 mix-blend-overlay bg-[radial-gradient(circle_at_50%_120%,var(--chart-4),transparent_70%)]' />
-        </div>
+        <MarketingArea />
       </div>
     </AuthLayout>
   );

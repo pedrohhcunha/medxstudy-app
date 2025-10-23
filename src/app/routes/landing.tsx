@@ -5,19 +5,15 @@ import {
   IconBrandVite,
 } from '@tabler/icons-react';
 
-import logo from '@/assets/images/epicora.png';
+import logo from '@/assets/images/medx-vertical.png';
 import { Link } from '@/components/ui/link';
 import { paths } from '@/config/paths';
 
 const LandingPageRoute = () => {
   return (
     <div className='min-h-screen flex flex-col items-center justify-center text-foreground p-8'>
-      <img src={logo} alt='Epicora' className='w-20 h-20 mb-4 rounded-lg' />
-      <h1 className='text-5xl font-bold mb-4'>Projeto Base</h1>
-      <p className='text-xl text-muted-foreground mb-8 text-center max-w-2xl'>
-        O projeto base é um template para criar aplicativos web modernos e
-        escaláveis.
-      </p>
+      <img src={logo} alt='MedX' className='w-20 h-auto mb-4 rounded-lg' />
+      <h1 className='text-5xl font-bold mb-4'>MedX Study</h1>
 
       <div className='flex gap-8 mb-12'>
         <IconBrandReact size={48} className='text-blue-400' stroke={1.5} />

@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useNavigation } from 'react-router';
 
-import logo from '@/assets/images/epicora.png';
+import logo from '@/assets/images/medx-vertical.png';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
