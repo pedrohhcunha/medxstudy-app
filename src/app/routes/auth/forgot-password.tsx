@@ -23,7 +23,6 @@ export default function ForgotPasswordPage() {
               <div>
                 <img src={logo} alt='Logo' className='h-6 w-auto' />
               </div>
-              MedX Study
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>

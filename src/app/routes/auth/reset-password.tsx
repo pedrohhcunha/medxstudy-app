@@ -19,7 +19,6 @@ export default function ResetPasswordPage() {
               <div>
                 <img src={logo} alt='Logo' className='h-6 w-auto' />
               </div>
-              MedX
             </Link>
           </div>
           <div className='flex flex-1 items-center justify-center'>
