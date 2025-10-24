@@ -42,6 +42,11 @@ const studentFilterConfigs: FilterConfig<Student>[] = [
     type: 'select',
     options: BRAZILIAN_STATES,
   },
+  {
+    field: 'createdAt',
+    label: 'Data de criação',
+    type: 'date',
+  },
 ];
 
 interface StudentFiltersProps {
