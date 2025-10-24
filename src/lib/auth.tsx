@@ -181,23 +181,24 @@ export const studentSignUpSchema = z.object({
   fullName: z
     .string()
     .min(3, 'Nome deve ter pelo menos 3 caracteres')
-    .max(255, 'Nome muito longo'),
+    .max(100, 'Nome deve ter no máximo 100 caracteres'),
   email: z.string().min(1, 'Obrigatório').email('Email inválido'),
   password: z
     .string()
     .min(8, 'Senha deve ter no mínimo 8 caracteres')
-    .max(255, 'Senha muito longa')
-    .regex(/[A-Z]/, 'Senha deve conter pelo menos uma letra maiúscula')
-    .regex(/[a-z]/, 'Senha deve conter pelo menos uma letra minúscula')
-    .regex(/\d/, 'Senha deve conter pelo menos um número'),
+    .max(50, 'Senha deve ter no máximo 50 caracteres')
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
+      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
+    ),
   course: z
     .string()
-    .min(2, 'Curso deve ter no mínimo 2 caracteres')
+    .min(3, 'Curso deve ter no mínimo 3 caracteres')
     .max(100, 'Curso deve ter no máximo 100 caracteres'),
   semester: z
     .string()
-    .min(1, 'Semestre deve ter no mínimo 1 caractere')
-    .max(20, 'Semestre deve ter no máximo 20 caracteres'),
+    .min(2, 'Semestre deve ter no mínimo 2 caracteres')
+    .max(50, 'Semestre deve ter no máximo 50 caracteres'),
   state: z.enum(
     BRAZILIAN_STATES.map((state) => state.value) as [
       BrazilianStateCode,
