@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Form, Input, Select } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
 import { StepIndicator } from '@/components/ui/stepper';
 import { paths } from '@/config/paths';
 import { useStudentSignUp, studentSignUpSchema } from '@/lib/auth';
+import { z } from 'zod';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { Link } from 'react-router';
 import { toast } from '@/components/ui/sonner';
+import { PrivacyPolicyDialog } from '@/components/legal/privacy-policy-dialog';
+import { TermsOfServiceDialog } from '@/components/legal/terms-of-service-dialog';
 
 type RegisterFormProps = {
   onSuccess: () => void;
@@ -25,6 +29,12 @@ const STEPS = [
   },
 ];
 
+const registerFormSchema = studentSignUpSchema.extend({
+  acceptTerms: z.boolean().refine((val) => val === true, {
+    message: 'Você deve aceitar os termos e política de privacidade',
+  }),
+});
+
 export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -40,7 +50,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
   const handleNextStep = async (trigger?: any) => {
     const fieldsByStep: Record<number, string[]> = {
       1: ['fullName', 'email', 'password'],
-      2: ['course', 'semester', 'state'],
+      2: ['course', 'semester', 'state', 'acceptTerms'],
     };
 
     if (trigger) {
@@ -75,7 +85,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
             signup.mutate(values);
           }
         }}
-        schema={studentSignUpSchema}
+        schema={registerFormSchema}
         options={{
           mode: 'onTouched',
           defaultValues: {
@@ -85,11 +95,12 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
             course: '',
             semester: '',
             state: '' as BrazilianStateCode,
+            acceptTerms: false,
           },
         }}
       >
         {(form) => {
-          const { register, formState, trigger } = form;
+          const { register, formState, trigger, setValue, watch } = form;
 
           return (
             <>
@@ -184,6 +195,53 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                       }
                       placeholder='Selecione o estado'
                     />
+                    <div className='pt-4'>
+                      <div className='flex items-start space-x-2'>
+                        <Checkbox
+                          id='acceptTerms'
+                          checked={watch('acceptTerms') || false}
+                          onCheckedChange={(checked) => {
+                            setValue('acceptTerms', checked as boolean);
+                          }}
+                          className='mt-0.5'
+                        />
+                        <div className='space-y-1'>
+                          <label
+                            htmlFor='acceptTerms'
+                            className='text-sm text-muted-foreground cursor-pointer'
+                          >
+                            Eu aceito os{' '}
+                            <TermsOfServiceDialog>
+                              <button
+                                type='button'
+                                className='inline m-0 p-0 bg-transparent font-normal text-primary underline-offset-4 hover:underline cursor-pointer align-baseline'
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                Termos de Uso
+                              </button>
+                            </TermsOfServiceDialog>{' '}
+                            e a{' '}
+                            <PrivacyPolicyDialog>
+                              <button
+                                type='button'
+                                className='inline m-0 p-0 bg-transparent font-normal text-primary underline-offset-4 hover:underline cursor-pointer align-baseline'
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                Política de Privacidade
+                              </button>
+                            </PrivacyPolicyDialog>
+                          </label>
+                          {formState.touchedFields.acceptTerms &&
+                            formState.errors['acceptTerms'] && (
+                              <p className='text-sm text-destructive'>
+                                {formState.errors['acceptTerms'].message}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
