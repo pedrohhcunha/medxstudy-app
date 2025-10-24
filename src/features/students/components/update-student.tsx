@@ -10,7 +10,7 @@ import { type Student } from '@/types/api';
 import {
   updateStudentInputSchema,
   useUpdateStudent,
-} from '../api/update-student';
+} from '@/features/student/api/update-student';
 
 type UpdateStudentProps = {
   studentId: number;

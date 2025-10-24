@@ -64,11 +64,11 @@ export const paths = {
     },
     dashboard: {
       path: '',
-      getHref: () => '/student',
+      getHref: (studentId: string) => `/student/${studentId}`,
     },
     profile: {
       path: 'profile',
-      getHref: () => '/student/profile',
+      getHref: (studentId: string) => `/student/${studentId}/profile`,
     },
   },
 } as const;

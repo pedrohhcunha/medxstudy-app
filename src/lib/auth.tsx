@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { paths } from '@/config/paths';
 import { tokenStorage } from '@/lib/token';
-import { type AuthResponse, type User } from '@/types/api';
+import { Role, type AuthResponse, type User } from '@/types/api';
 
 import { api } from './api-client';
 
@@ -124,11 +124,53 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const user = useUser();
   const location = useLocation();
 
+  console.log(user.data);
+
   if (!user.data) {
     return (
       <Navigate to={paths.auth.login.getHref(location.pathname)} replace />
     );
   }
 
+  if (user.data.role === Role.STUDENT) {
+    return (
+      <Navigate
+        to={paths.student.root.getHref(
+          user.data.studentId?.id.toString() ?? ''
+        )}
+        replace
+      />
+    );
+  }
+
   return children;
+};
+
+export const StudentProtectedRoute = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  const { data: user, isLoading } = useUser();
+  const location = useLocation();
+
+  if (isLoading) {
+    return <div>Carregando...</div>;
+  }
+
+  if (!user) {
+    return (
+      <Navigate to={paths.auth.login.getHref(location.pathname)} replace />
+    );
+  }
+
+  if (user.role === Role.ADMINISTRATOR) {
+    return children;
+  }
+
+  if (user.role === Role.STUDENT && user.studentId) {
+    return children;
+  }
+
+  return <Navigate to={paths.auth.login.getHref(location.pathname)} replace />;
 };

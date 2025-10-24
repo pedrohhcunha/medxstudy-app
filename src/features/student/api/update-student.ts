@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 import { type MutationConfig } from '@/lib/react-query';
 import { type Student } from '@/types/api';
+import { type BrazilianStateCode } from '@/lib/states';
 
-import { getStudentsQueryOptions } from './get-students';
+import { getStudentsQueryOptions } from '@/features/students/api/get-students';
 
 export const updateStudentInputSchema = z.object({
   fullName: z
@@ -52,7 +53,7 @@ export const updateStudentInputSchema = z.object({
       'SP',
       'SE',
       'TO',
-    ])
+    ] as [BrazilianStateCode, ...BrazilianStateCode[]])
     .optional(),
 });
 

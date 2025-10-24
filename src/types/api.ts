@@ -44,6 +44,7 @@ export type Data = {
 export enum Role {
   ADMINISTRATOR = 'ADMINISTRATOR',
   USER = 'USER',
+  STUDENT = 'STUDENT',
 }
 
 export enum UserStatus {
@@ -53,6 +54,7 @@ export enum UserStatus {
 }
 
 export type User = Entity<{
+  studentId?: Student;
   fullName: string;
   email: string;
   emailConfirmed: boolean;
