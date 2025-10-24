@@ -46,6 +46,12 @@ export enum Role {
   USER = 'USER',
 }
 
+export enum UserStatus {
+  ONBOARDING = 'ONBOARDING',
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+}
+
 export type User = Entity<{
   fullName: string;
   email: string;
@@ -55,6 +61,7 @@ export type User = Entity<{
   lastLogin?: Date;
   lockUntil?: Date;
   avatarUrl?: string;
+  status: UserStatus;
 }>;
 
 export type Movie = Entity<{
@@ -64,4 +71,19 @@ export type Movie = Entity<{
   trailerLink: string;
   releaseDate: string;
   director: User;
+}>;
+
+export type StudentPreferences = {
+  emailNotifications: boolean;
+  timezone?: string;
+  language?: string;
+};
+
+export type Student = Entity<{
+  userId: User;
+  course: string;
+  semester: string;
+  state: string;
+  preferences: StudentPreferences;
+  accountClosureRequestedAt?: Date;
 }>;

@@ -51,5 +51,24 @@ export const paths = {
       path: 'profile',
       getHref: () => '/app/profile',
     },
+    students: {
+      path: 'students',
+      getHref: () => '/app/students',
+    },
+  },
+
+  student: {
+    root: {
+      path: '/student/:studentId',
+      getHref: (studentId: string) => `/student/${studentId}`,
+    },
+    dashboard: {
+      path: '',
+      getHref: () => '/student',
+    },
+    profile: {
+      path: 'profile',
+      getHref: () => '/student/profile',
+    },
   },
 } as const;

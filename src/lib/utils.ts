@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { formatInTimeZone } from 'date-fns-tz';
-import { Role } from '@/types/api';
+import { Role, UserStatus } from '@/types/api';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -17,7 +17,7 @@ export function getInitials(name: string) {
 export function formatDate(
   date: string,
   format: string = 'dd/MM/yyyy',
-  timeZone: string = 'UTC',
+  timeZone: string = 'UTC'
 ) {
   return formatInTimeZone(new Date(date), timeZone, format);
 }
@@ -31,4 +31,15 @@ export function getFirstAndLastWord(name: string) {
 
 export function getRoleLabel(role: Role) {
   return role === Role.ADMINISTRATOR ? 'Administrador' : 'Usuário';
+}
+
+export function getStatusLabel(status: UserStatus) {
+  switch (status) {
+    case UserStatus.ONBOARDING:
+      return 'Em onboarding';
+    case UserStatus.ACTIVE:
+      return 'Ativo';
+    case UserStatus.INACTIVE:
+      return 'Inativo';
+  }
 }
