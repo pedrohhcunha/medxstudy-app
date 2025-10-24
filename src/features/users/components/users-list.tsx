@@ -9,14 +9,25 @@ import { useFilterParams } from '@/hooks/use-filter-params';
 import { useUsers } from '../api/get-users';
 
 import { UserActions } from './user-actions';
+import { Role } from '@/types/api';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
   const { currentFilters } = useFilterParams();
-
+  let parsedFilters = {};
+  try {
+    parsedFilters = currentFilters ? JSON.parse(currentFilters) : {};
+  } catch (error) {
+    parsedFilters = {};
+  }
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
-    filters: currentFilters ?? undefined,
+    filters: JSON.stringify({
+      ...(parsedFilters ? parsedFilters : {}),
+      role: {
+        ne: Role.STUDENT,
+      },
+    }),
   });
 
   if (usersQuery.isLoading) {

@@ -13,6 +13,7 @@ import { type User } from '@/types/api';
 
 import { DeleteUser } from './delete-user';
 import { UpdateUser } from './update-user';
+import { ResendPassword } from './resend-password';
 
 interface UserActionsProps {
   user: User;
@@ -40,6 +41,7 @@ export const UserActions = ({ user }: UserActionsProps) => {
 
         <UpdateUser userId={user.id} user={user} />
         <DeleteUser id={user.id} />
+        <ResendPassword userId={user.id} />
       </PopoverContent>
     </Popover>
   );

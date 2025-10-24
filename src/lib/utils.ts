@@ -30,7 +30,16 @@ export function getFirstAndLastWord(name: string) {
 }
 
 export function getRoleLabel(role: Role) {
-  return role === Role.ADMINISTRATOR ? 'Administrador' : 'Usuário';
+  switch (role) {
+    case Role.ADMINISTRATOR:
+      return 'Administrador';
+    case Role.USER:
+      return 'Aluno';
+    case Role.STUDENT:
+      return 'Estudante';
+    default:
+      return role;
+  }
 }
 
 export function getStatusLabel(status: UserStatus) {

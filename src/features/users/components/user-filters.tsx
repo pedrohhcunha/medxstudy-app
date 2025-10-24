@@ -14,7 +14,7 @@ import {
 import { IconAdjustments } from '@tabler/icons-react';
 import { useState } from 'react';
 import { getRoleLabel } from '@/lib/utils';
-
+const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
 const userFilterConfigs: FilterConfig<User>[] = [
   {
     field: 'fullName',
@@ -30,7 +30,7 @@ const userFilterConfigs: FilterConfig<User>[] = [
     field: 'role',
     label: 'Cargo',
     type: 'select',
-    options: Object.values(Role).map((role) => ({
+    options: nonStudentRoles.map((role) => ({
       label: getRoleLabel(role),
       value: role,
     })),
