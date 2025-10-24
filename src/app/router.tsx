@@ -70,6 +70,18 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () => import('./routes/app/movies').then(convert(queryClient)),
         },
         {
+          path: paths.app.chats.path,
+          lazy: () => import('./routes/app/chat/sessions').then(convert(queryClient)),
+        },
+        {
+          path: paths.app.chat.path,
+          lazy: () => import('./routes/app/chat/chat').then(convert(queryClient)),
+        },
+        {
+          path: paths.app.chatSession.path,
+          lazy: () => import('./routes/app/chat/chat-session').then(convert(queryClient)),
+        },
+        {
           path: paths.app.profile.path,
           lazy: () => import('./routes/app/profile').then(convert(queryClient)),
         },

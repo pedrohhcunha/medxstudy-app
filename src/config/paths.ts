@@ -43,6 +43,18 @@ export const paths = {
       path: 'users',
       getHref: () => '/app/users',
     },
+    chats: {
+      path: 'chat-sessions',
+      getHref: () => '/app/chat-sessions',
+    },
+    chat: {
+      path: 'chat',
+      getHref: () => '/app/chat',
+    },
+    chatSession: {
+      path: 'chat/:chatSession',
+      getHref: (chatSession: string) => `/app/chat/${chatSession}`,
+    },
     user: {
       path: 'users/:userId',
       getHref: (userId: string) => `/app/users/${userId}`,

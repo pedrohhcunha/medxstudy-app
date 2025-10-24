@@ -30,7 +30,7 @@ import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
 
 import { Link } from '../ui/link';
 
-import { UserGroupIcon, Logout01Icon, LayoutGridIcon } from 'hugeicons-react';
+import { UserGroupIcon, Logout01Icon, LayoutGridIcon, ChatBotIcon } from 'hugeicons-react';
 import type { Role } from '@/types/api';
 
 type SideNavigationSubItem = {
@@ -122,6 +122,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Usuários',
       to: paths.app.users.getHref(),
       icon: UserGroupIcon,
+    },
+    {
+      name: 'Chats',
+      to: paths.app.chats.getHref(),
+      icon: ChatBotIcon,
     },
     {
       name: 'Perfil',
