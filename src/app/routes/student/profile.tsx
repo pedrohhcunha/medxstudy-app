@@ -15,22 +15,26 @@ const StudentProfileRoute = () => {
 
   return (
     <ContentLayout title='Perfil do Estudante'>
-      <div className='flex flex-col pb-2 items-center gap-6'>
+      <div className='flex flex-col pb-2 gap-6'>
         <div className='w-full'>
           {!isEditingUser && <ProfileData setIsEditing={setIsEditingUser} />}
           {isEditingUser && <ProfileEdit setIsEditing={setIsEditingUser} />}
         </div>
 
-        <div className='w-full'>
-          {!isEditingStudent && (
-            <StudentProfileData setIsEditing={setIsEditingStudent} />
-          )}
-          {isEditingStudent && (
-            <StudentProfileEdit setIsEditing={setIsEditingStudent} />
-          )}
-        </div>
+        <div className='grid grid-cols-1 xl:grid-cols-2 gap-6'>
+          <div className='w-full'>
+            {!isEditingStudent && (
+              <StudentProfileData setIsEditing={setIsEditingStudent} />
+            )}
+            {isEditingStudent && (
+              <StudentProfileEdit setIsEditing={setIsEditingStudent} />
+            )}
+          </div>
 
-        <ProfileChangePassword />
+          <div className='w-full'>
+            <ProfileChangePassword />
+          </div>
+        </div>
       </div>
     </ContentLayout>
   );

@@ -17,7 +17,7 @@ type UpdateStudentProps = {
   student: Student;
 };
 
-export const UpdateStudent = ({ studentId, student }: UpdateStudentProps) => {
+export const UpdateStudent = ({ student }: UpdateStudentProps) => {
   const updateStudentMutation = useUpdateStudent({
     mutationConfig: {
       onSuccess: () => {
@@ -53,7 +53,6 @@ export const UpdateStudent = ({ studentId, student }: UpdateStudentProps) => {
           onSubmit={(data) => {
             updateStudentMutation.mutate({
               data,
-              studentId,
             });
           }}
           options={{

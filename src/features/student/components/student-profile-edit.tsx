@@ -93,11 +93,12 @@ export const StudentProfileEdit = ({
           schema={updateStudentInputSchema}
         >
           {({ register, formState }) => (
-            <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
               <Input
                 label='Nome completo'
                 error={formState.errors['fullName']}
                 registration={register('fullName')}
+                className='sm:col-span-2 lg:col-span-1'
               />
               <Input
                 label='Curso'
@@ -117,6 +118,7 @@ export const StudentProfileEdit = ({
                   BRAZILIAN_STATES as Array<{ label: string; value: string }>
                 }
                 placeholder='Selecione o estado'
+                className='sm:col-span-2 lg:col-span-1'
               />
             </div>
           )}
