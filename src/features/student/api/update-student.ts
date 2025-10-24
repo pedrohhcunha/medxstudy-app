@@ -61,12 +61,10 @@ export type UpdateStudentInput = z.infer<typeof updateStudentInputSchema>;
 
 export const updateStudent = async ({
   data,
-  studentId,
 }: {
   data: UpdateStudentInput;
-  studentId: number;
 }): Promise<Student> => {
-  const response = await api.patch(`/students/${studentId}`, data);
+  const response = await api.patch(`/students/profile`, data);
   return response.data;
 };
 

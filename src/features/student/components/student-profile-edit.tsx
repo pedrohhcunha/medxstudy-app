@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Form, Input, Select } from '@/components/ui/form';
 import { IconCheck } from '@tabler/icons-react';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useUser } from '@/lib/auth';
 import {
@@ -20,10 +21,14 @@ export const StudentProfileEdit = ({
 }: StudentProfileEditProps) => {
   const { data: user } = useUser();
   const student = user?.studentId;
+  const queryClient = useQueryClient();
 
   const updateStudentMutation = useUpdateStudent({
     mutationConfig: {
       onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['authenticated-user'],
+        });
         toast.success('Sucesso!', {
           description: 'Dados do estudante atualizados com sucesso',
         });
@@ -75,7 +80,7 @@ export const StudentProfileEdit = ({
           id='update-student'
           onSubmit={(data) => {
             if (!student) return;
-            updateStudentMutation.mutate({ data, studentId: student.id });
+            updateStudentMutation.mutate({ data });
           }}
           options={{
             defaultValues: {

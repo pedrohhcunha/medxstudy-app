@@ -166,7 +166,7 @@ export const StudentProtectedRoute = ({
   }
 
   if (user.role === Role.ADMINISTRATOR) {
-    return children;
+    return <Navigate to={paths.app.root.getHref()} replace />;
   }
 
   if (user.role === Role.STUDENT && user.studentId) {
