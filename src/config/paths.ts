@@ -5,6 +5,10 @@ export const paths = {
   },
 
   auth: {
+    register: {
+      path: '/auth/register',
+      getHref: () => '/auth/register',
+    },
     login: {
       path: '/auth/login',
       getHref: (redirectTo?: string | null | undefined) =>

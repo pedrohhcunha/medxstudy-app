@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { paths } from '@/config/paths';
 import { tokenStorage } from '@/lib/token';
 import { Role, type AuthResponse, type User } from '@/types/api';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 
 import { api } from './api-client';
 
@@ -173,4 +174,65 @@ export const StudentProtectedRoute = ({
   }
 
   return <Navigate to={paths.auth.login.getHref(location.pathname)} replace />;
+};
+
+// Student Signup
+export const studentSignUpSchema = z.object({
+  fullName: z
+    .string()
+    .min(3, 'Nome deve ter pelo menos 3 caracteres')
+    .max(255, 'Nome muito longo'),
+  email: z.string().min(1, 'Obrigatório').email('Email inválido'),
+  password: z
+    .string()
+    .min(8, 'Senha deve ter no mínimo 8 caracteres')
+    .max(255, 'Senha muito longa')
+    .regex(/[A-Z]/, 'Senha deve conter pelo menos uma letra maiúscula')
+    .regex(/[a-z]/, 'Senha deve conter pelo menos uma letra minúscula')
+    .regex(/\d/, 'Senha deve conter pelo menos um número'),
+  course: z
+    .string()
+    .min(2, 'Curso deve ter no mínimo 2 caracteres')
+    .max(100, 'Curso deve ter no máximo 100 caracteres'),
+  semester: z
+    .string()
+    .min(1, 'Semestre deve ter no mínimo 1 caractere')
+    .max(20, 'Semestre deve ter no máximo 20 caracteres'),
+  state: z.enum(
+    BRAZILIAN_STATES.map((state) => state.value) as [
+      BrazilianStateCode,
+      ...BrazilianStateCode[]
+    ]
+  ),
+});
+
+export type StudentSignUpInput = z.infer<typeof studentSignUpSchema>;
+
+export const useStudentSignUp = ({
+  onSuccess,
+  onError,
+}: {
+  onSuccess: () => void;
+  onError?: (error: Error) => void;
+}) => {
+  return useMutation({
+    mutationFn: (data: StudentSignUpInput): Promise<AuthResponse> => {
+      return api.post('/students/register', {
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        course: data.course,
+        semester: data.semester,
+        state: data.state,
+      });
+    },
+    onSuccess: async (response) => {
+      const token = response.data?.accessToken;
+      if (token) {
+        tokenStorage.setToken(token);
+      }
+      onSuccess();
+    },
+    onError,
+  });
 };
