@@ -84,7 +84,7 @@ export const UsersList = () => {
           },
           {
             title: '',
-            field: 'id',
+            field: '_id',
             Cell: ({ entry: user }) => {
               return (
                 <div className='flex gap-0 justify-end items-center'>

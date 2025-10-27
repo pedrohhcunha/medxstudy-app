@@ -11,9 +11,9 @@ import { paths } from '@/config/paths';
 export const clientLoader =
   (queryClient: QueryClient) =>
   async ({ params }: LoaderFunctionArgs) => {
-    const userId = Number(params.userId);
+    const userId = params.userId;
 
-    const userQuery = getUserQueryOptions(userId);
+    const userQuery = getUserQueryOptions(userId || "");
 
     const promises = [
       queryClient.getQueryData(userQuery.queryKey) ??
@@ -29,7 +29,7 @@ export const clientLoader =
 
 const UserRoute = () => {
   const params = useParams();
-  const userId = Number(params.userId);
+  const userId = params.userId || "";
 
   return (
     <>

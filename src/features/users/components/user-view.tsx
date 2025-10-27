@@ -15,10 +15,9 @@ import {
   XCircle,
   Clock,
   Lock,
-  Eye,
 } from 'lucide-react';
 
-export function UserView({ userId }: { userId: number }) {
+export function UserView({ userId }: { userId: string }) {
   const userQuery = useGetUser({ userId });
 
   if (userQuery.isLoading) {
@@ -56,7 +55,6 @@ export function UserView({ userId }: { userId: number }) {
     lastLogin,
     lockUntil,
     avatarUrl,
-    id,
     _id,
   } = user;
 
@@ -113,11 +111,6 @@ export function UserView({ userId }: { userId: number }) {
                     Conta Bloqueada
                   </Badge>
                 )}
-
-                <Badge variant='outline' className='flex items-center gap-1'>
-                  <Eye className='h-3 w-3' />
-                  ID: {id}
-                </Badge>
               </div>
             </div>
           </div>
@@ -168,10 +161,6 @@ export function UserView({ userId }: { userId: number }) {
             <div>
               <p className='text-sm text-muted-foreground'>Identificadores</p>
               <div className='mt-2 space-y-1'>
-                <div className='flex justify-between text-sm'>
-                  <span>ID Numérico:</span>
-                  <span className='font-mono'>{id}</span>
-                </div>
                 <div className='flex justify-between text-sm'>
                   <span>ID Único:</span>
                   <span className='font-mono text-xs'>{_id}</span>

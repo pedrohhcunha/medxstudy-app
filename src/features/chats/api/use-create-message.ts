@@ -19,7 +19,7 @@ export const createMessageInputSchema = z.object({
 export type CreateMessageInput = z.infer<typeof createMessageInputSchema>;
 
 export type CreateMessageOutput = {
-  chatSession: ChatSession,
+  chatSessionId: string,
   message: string
 };
 

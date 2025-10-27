@@ -47,9 +47,7 @@ export const getChatSessionsQueryOptions = (options: {
     queryKey: [
       'messages',
       {
-        ...(page && { page }),
-        ...(search && { search }),
-        ...(filters && { filters }),
+        ...(sessionId && { sessionId }),
       },
     ],
     queryFn: () => getChatSessions({ page, search, filters, sessionId }),

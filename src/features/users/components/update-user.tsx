@@ -17,7 +17,7 @@ import { getRoleLabel } from '@/lib/utils';
 import { useUpdateUser, updateUserInputSchema } from '../api/update-user';
 
 type UpdateUserProps = {
-  userId: number;
+  userId: string;
   user: User;
 };
 

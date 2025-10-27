@@ -14,14 +14,25 @@ type ChatInterfaceProps = {
 };
 
 export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const [input, setInput] = useState('');
   const [sessionId, setSessionId] = useState(currentSessionId);
-  const { mutateAsync: sendMessage } = useCreateMessage({});
-  const [messages, setMessages] = useState<Message[]>([]);
+  const { mutateAsync: sendMessage, isPending: pendingMessage } =
+    useCreateMessage({});
   const { data: fetchedMessages } = useMessages({ sessionId });
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const pendingMessage = false;
+  useEffect(() => {
+    if (fetchedMessages?.data?.length) {
+      setMessages(fetchedMessages.data.sort());
+    }
+  }, [fetchedMessages?.data]);
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    }
+  }, [messages]);
 
   const addMessage = (content: string, role: MessageRole) => {
     const randomId = `${Math.floor(Math.random() * (10000 - 1 + 1)) + 1}`;
@@ -32,16 +43,16 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') handleSendMessage();
+    if (e.key === 'Enter') handleSendMessage(input);
   };
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = async (message: string) => {
     try {
       setInput('');
-      addMessage(input, MessageRole.User);
-      const response = await sendMessage({ prompt: input, sessionId });
+      addMessage(message, MessageRole.User);
+      const response = await sendMessage({ prompt: message, sessionId });
       if (!currentSessionId) {
-        setSessionId(response.chatSession._id);
+        setSessionId(response.chatSessionId);
       }
       addMessage(response.message, MessageRole.Assistant);
     } catch (err) {
@@ -50,37 +61,41 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     }
   };
 
-  useEffect(() => {
-    console.log('fetchedMessages?.data', fetchedMessages);
-    if (fetchedMessages?.data?.length) {
-      setMessages(fetchedMessages.data.sort());
-    }
-  }, [fetchedMessages?.data]);
-
   return (
     <div className='flex flex-col h-[calc(100vh-300px)] overflow-y-scroll'>
       <div className='lg:col-span-2'>
         <Card className='h-full flex flex-col'>
-          <CardHeader className='pb-3'>
-            <CardTitle className='text-lg'>
-              Conversa com o assistente virtual
-            </CardTitle>
-          </CardHeader>
           <CardContent className='flex-1 flex flex-col'>
             <ScrollArea className='flex-1 pr-4' ref={scrollAreaRef}>
               <div className='space-y-4'>
-                <Message
-                  message={{
-                    role: MessageRole.Assistant,
-                    content: `Olá, sou um assitente virtual`,
-                    timestamp: new Date(),
-                  }}
-                  showCommitDialog={() => null}
-                />
-                {messages.map((message) => (
-                  <Message key={message._id} message={message} />
-                ))}
+                {messages.length > 0 ? (
+                  messages.map((message) => (
+                    <Message key={message._id} {...message} />
+                  ))
+                ) : (
+                  <ShowOnboardingOptions
+                    handleSendMessage={handleSendMessage}
+                  />
+                )}
               </div>
+              {pendingMessage && (
+                <div className='flex gap-3 justify-start mt-4'>
+                  <div className='flex gap-3 max-w-[80%]'>
+                    <div
+                      className={
+                        'w-8 h-8 rounded-full flex items-center justify-center bg-muted'
+                      }
+                    >
+                      <Bot className='h-4 w-4' />
+                    </div>
+                    <div className='rounded-lg p-3 bg-muted text-muted-foreground'>
+                      <p className='text-sm whitespace-pre-wrap'>
+                        Pensando...{' '}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </ScrollArea>
 
             <div className='flex gap-2 mt-4'>
@@ -93,7 +108,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
                 className='flex-1'
               />
               <Button
-                onClick={handleSendMessage}
+                onClick={() => handleSendMessage(input)}
                 disabled={pendingMessage || !input.trim()}
               >
                 <Send className='h-4 w-4' />
@@ -106,27 +121,27 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   );
 };
 
-const Message = ({ message }: any) => {
+const Message = ({ content, role, _id }: Message) => {
   return (
     <div
-      key={message.id}
+      key={_id}
       className={`flex gap-3 ${
-        message.role === MessageRole.User ? 'justify-end' : 'justify-start'
+        role === MessageRole.User ? 'justify-end' : 'justify-start'
       }`}
     >
       <div
         className={`flex gap-3 max-w-[80%] ${
-          message.role === MessageRole.User ? 'flex-row-reverse' : ''
+          role === MessageRole.User ? 'flex-row-reverse' : ''
         }`}
       >
         <div
           className={`w-8 h-8 rounded-full flex items-center justify-center ${
-            message.role === MessageRole.User
+            role === MessageRole.User
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted'
           }`}
         >
-          {message.role === MessageRole.User ? (
+          {role === MessageRole.User ? (
             <User className='h-4 w-4' />
           ) : (
             <Bot className='h-4 w-4' />
@@ -134,18 +149,69 @@ const Message = ({ message }: any) => {
         </div>
         <div
           className={`rounded-lg p-3 ${
-            message.role === MessageRole.User
+            role === MessageRole.User
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground'
           }`}
         >
-          <p className='text-sm whitespace-pre-wrap'>{message.content}</p>
-
-          {/* <div className='flex items-center justify-between mt-1'>
-            <p className='text-xs opacity-60'>{message.timestamp.toString()}</p>
-          </div> */}
+          <p className='text-sm whitespace-pre-wrap'>{content}</p>
         </div>
       </div>
+    </div>
+  );
+};
+const ShowOnboardingOptions = ({
+  handleSendMessage,
+}: {
+  handleSendMessage: (message: string) => void;
+}) => {
+  return (
+    <div className='flex flex-col gap-4'>
+      <h1 className='font-semibold'>Seja bem vindo</h1>
+      <h4 className='font-semibold'>
+        Selecione uma opcao ou envie uma mensagem
+      </h4>
+      <div className='w-xl self-center gap-y-4'>
+        <ChatOptions
+          title='Começar Onboarding'
+          subTitle='Nos passe informacoes iniciais para que possamos ajustar seu perfil de estudo'
+          onClick={() => {
+            handleSendMessage('Começar Onboarding');
+          }}
+        />
+        <ChatOptions
+          title='Adicionar documentos'
+          subTitle='Adicionar documentos para melhorar conhecimento do chat'
+          onClick={() => {
+            handleSendMessage('Adicionar documentos');
+          }}
+        />
+        <ChatOptions
+          title='Ajuda para revisão'
+          subTitle='Pedir ajuda na revisão de alguma prova'
+          onClick={() => {
+            handleSendMessage('Ajuda para revisão');
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+type ChatOptionsType = {
+  title: string;
+  subTitle: string;
+  onClick: () => void;
+};
+
+const ChatOptions = ({ title, subTitle, onClick }: ChatOptionsType) => {
+  return (
+    <div
+      onClick={onClick}
+      className='rounded-2xl bg-zinc-900 p-3 shadow-sm w-full mb-5'
+    >
+      <h2 className='text-lg font-semibold text-zinc-300 mb-2'>{title}</h2>
+      <p className='text-sm text-zinc-400 mb-1'>{subTitle}</p>
     </div>
   );
 };

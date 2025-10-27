@@ -30,7 +30,7 @@ export const UserActions = ({ user }: UserActionsProps) => {
       <PopoverContent className='w-48 p-1' align='end'>
         <ActionItem>
           <Link
-            to={paths.app.user.getHref(user.id.toString())}
+            to={paths.app.user.getHref(user._id)}
             className='flex flex-row items-center justify-start gap-2 w-full'
           >
             <Eye className='h-4 w-4' />
@@ -38,8 +38,8 @@ export const UserActions = ({ user }: UserActionsProps) => {
           </Link>
         </ActionItem>
 
-        <UpdateUser userId={user.id} user={user} />
-        <DeleteUser id={user.id} />
+        <UpdateUser userId={user._id} user={user} />
+        <DeleteUser id={user._id} />
       </PopoverContent>
     </Popover>
   );

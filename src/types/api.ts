@@ -1,5 +1,4 @@
 export type BaseEntity = {
-  id: number;
   _id: string;
   createdAt: string;
 };
@@ -44,6 +43,7 @@ export type Data = {
 export enum Role {
   ADMINISTRATOR = 'ADMINISTRATOR',
   USER = 'USER',
+  STUDENT = 'STUDENT',
 }
 
 export type User = Entity<{
