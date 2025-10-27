@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Form, Input, ImageInput } from '@/components/ui/form';
 
-import { useUser, useUpdateAuthenticatedUser } from '@/lib/auth';
-import { getInitials } from '@/lib/utils';
+import { useUser } from '@/lib/auth';
+import { getInitials, getFirstAndLastWord } from '@/lib/utils';
 
 import {
-  useUpdateUser,
-  updateUserInputSchema,
-} from '@/features/users/api/update-user';
+  useUpdateProfile,
+  updateProfileInputSchema,
+} from '@/features/auth/api/update-profile';
 
 interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
@@ -20,13 +20,10 @@ interface ProfileEditProps {
 
 export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { data: user } = useUser();
-  const updateAuthenticatedUser = useUpdateAuthenticatedUser();
 
-  const updateUserMutation = useUpdateUser({
+  const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
-      onSuccess: (updatedUser) => {
-        updateAuthenticatedUser(updatedUser);
-
+      onSuccess: () => {
         toast.success('Sucesso!', {
           description: 'Perfil atualizado com sucesso',
         });
@@ -46,13 +43,15 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             </AvatarFallback>
           </Avatar>
           <div className='flex flex-row flex-1 justify-between items-center'>
-            <span className='text-xl font-bold'>{user?.fullName ?? ''}</span>
+            <span className='text-xl font-bold'>
+              {getFirstAndLastWord(user?.fullName ?? '')}
+            </span>
             <span className='text-xs text-muted-foreground'>
               <Button
                 variant='ghost'
                 size='icon'
                 type='button'
-                isLoading={updateUserMutation.isPending}
+                isLoading={updateProfileMutation.isPending}
                 title='Cancelar Edição'
                 onClick={() => setIsEditing(false)}
                 className='w-fit'
@@ -65,15 +64,15 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               <Button
                 variant='ghost'
                 size='icon'
-                form='update-user'
+                form='update-profile'
                 type='submit'
-                isLoading={updateUserMutation.isPending}
+                isLoading={updateProfileMutation.isPending}
                 title='Salvar Perfil'
                 className='w-fit'
               >
                 <div className='flex items-center gap-1'>
-                  <span className='text-primary'>Salvar</span>
-                  <IconCheck className='size-4 text-primary' />
+                  <span>Salvar</span>
+                  <IconCheck className='size-4' />
                 </div>
               </Button>
             </span>
@@ -83,22 +82,19 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
       <hr />
       <CardContent className='pt-6 pb-6'>
         <Form
-          id='update-user'
+          id='update-profile'
           onSubmit={(data) => {
-            updateUserMutation.mutate({
+            updateProfileMutation.mutate({
               data,
-              userId: user!.id,
             });
           }}
           options={{
             defaultValues: {
               fullName: user!.fullName,
-              email: user!.email,
-              role: user!.role,
               avatarUrl: user?.avatarUrl,
             },
           }}
-          schema={updateUserInputSchema}
+          schema={updateProfileInputSchema}
         >
           {({ register, formState, watch, setValue }) => {
             const avatarUrl = watch('avatarUrl');
@@ -115,12 +111,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                   label='Nome completo'
                   error={formState.errors['fullName']}
                   registration={register('fullName')}
-                />
-                <Input
-                  label='Email'
-                  error={formState.errors['email']}
-                  registration={register('email')}
-                  disabled
                 />
                 {/* <Select
                   label='Cargo'

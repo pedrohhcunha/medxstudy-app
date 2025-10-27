@@ -16,6 +16,7 @@ import { getRoleLabel } from '@/lib/utils';
 import { createUserInputSchema, useCreateUser } from '../api/create-user';
 
 export const CreateUser = () => {
+  const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
   const createUserMutation = useCreateUser({
     mutationConfig: {
       onSuccess: () => {
@@ -87,7 +88,7 @@ export const CreateUser = () => {
                     label='Cargo *'
                     error={formState.errors['role']}
                     registration={register('role')}
-                    options={Object.values(Role).map((role) => ({
+                    options={nonStudentRoles.map((role) => ({
                       label: getRoleLabel(role),
                       value: role,
                     }))}

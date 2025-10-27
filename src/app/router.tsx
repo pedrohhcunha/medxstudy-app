@@ -4,7 +4,12 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { paths } from '@/config/paths';
-import { ProtectedRoute } from '@/lib/auth';
+import { ProtectedRoute, StudentProtectedRoute } from '@/lib/auth';
+
+import {
+  default as StudentRoot,
+  ErrorBoundary as StudentRootErrorBoundary,
+} from './routes/student/root';
 
 import {
   default as AppRoot,
@@ -40,6 +45,10 @@ export const createAppRouter = (queryClient: QueryClient) =>
       path: paths.auth.resetPassword.path,
       lazy: () =>
         import('./routes/auth/reset-password').then(convert(queryClient)),
+    },
+    {
+      path: paths.auth.register.path,
+      lazy: () => import('./routes/auth/register').then(convert(queryClient)),
     },
     {
       path: paths.app.root.path,
@@ -85,8 +94,39 @@ export const createAppRouter = (queryClient: QueryClient) =>
           path: paths.app.profile.path,
           lazy: () => import('./routes/app/profile').then(convert(queryClient)),
         },
+        {
+          path: paths.app.students.path,
+          lazy: () =>
+            import('./routes/app/students').then(convert(queryClient)),
+        },
       ],
     },
+    {
+      path: paths.student.root.path,
+      element: (
+        <StudentProtectedRoute>
+          <StudentRoot />
+        </StudentProtectedRoute>
+      ),
+      ErrorBoundary: StudentRootErrorBoundary,
+      children: [
+        {
+          path: paths.student.dashboard.path,
+          lazy: () =>
+            import('./routes/student/dashboard').then(convert(queryClient)),
+        },
+        {
+          path: paths.student.profile.path,
+          lazy: () =>
+            import('./routes/student/profile').then(convert(queryClient)),
+        },
+      ],
+    },
+
+    // {
+    //   path: paths.student.profile.path,
+    //   lazy: () => import('./routes/student/').then(convert(queryClient)),
+    // },
     {
       path: '*',
       lazy: () => import('./routes/not-found').then(convert(queryClient)),

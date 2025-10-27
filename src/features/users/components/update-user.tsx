@@ -22,6 +22,7 @@ type UpdateUserProps = {
 };
 
 export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
+  const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
   const updateUserMutation = useUpdateUser({
     mutationConfig: {
       onSuccess: () => {
@@ -90,7 +91,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
                     label='Cargo'
                     error={formState.errors['role']}
                     registration={register('role')}
-                    options={Object.values(Role).map((role) => ({
+                    options={nonStudentRoles.map((role) => ({
                       label: getRoleLabel(role),
                       value: role,
                     }))}

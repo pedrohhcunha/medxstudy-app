@@ -57,18 +57,21 @@ export const ProfileChangePassword = () => {
                   label='Senha atual'
                   error={formState.errors['currentPassword']}
                   registration={register('currentPassword')}
+                  placeholder='********'
                 />
                 <Input
                   type='password'
                   label='Nova senha'
                   error={formState.errors['newPassword']}
                   registration={register('newPassword')}
+                  placeholder='********'
                 />
                 <Input
                   type='password'
                   label='Confirmar nova senha'
                   error={formState.errors['confirmNewPassword']}
                   registration={register('confirmNewPassword')}
+                  placeholder='********'
                 />
                 <Button type='submit' isLoading={changePassword.isPending}>
                   Alterar senha

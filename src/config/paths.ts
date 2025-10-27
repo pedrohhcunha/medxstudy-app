@@ -5,6 +5,10 @@ export const paths = {
   },
 
   auth: {
+    register: {
+      path: '/auth/register',
+      getHref: () => '/auth/register',
+    },
     login: {
       path: '/auth/login',
       getHref: (redirectTo?: string | null | undefined) =>
@@ -62,6 +66,25 @@ export const paths = {
     profile: {
       path: 'profile',
       getHref: () => '/app/profile',
+    },
+    students: {
+      path: 'students',
+      getHref: () => '/app/students',
+    },
+  },
+
+  student: {
+    root: {
+      path: '/student/:studentId',
+      getHref: (studentId: string) => `/student/${studentId}`,
+    },
+    dashboard: {
+      path: '',
+      getHref: (studentId: string) => `/student/${studentId}`,
+    },
+    profile: {
+      path: 'profile',
+      getHref: (studentId: string) => `/student/${studentId}/profile`,
     },
   },
 } as const;

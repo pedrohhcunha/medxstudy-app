@@ -1,0 +1,129 @@
+import { toast } from '@/components/ui/sonner';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Form, Input, Select } from '@/components/ui/form';
+import { IconCheck } from '@tabler/icons-react';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { useQueryClient } from '@tanstack/react-query';
+
+import { useUser } from '@/lib/auth';
+import {
+  useUpdateStudent,
+  updateStudentInputSchema,
+} from '@/features/student/api/update-student';
+
+type StudentProfileEditProps = {
+  setIsEditing: (value: boolean) => void;
+};
+
+export const StudentProfileEdit = ({
+  setIsEditing,
+}: StudentProfileEditProps) => {
+  const { data: user } = useUser();
+  const student = user?.studentId;
+  const queryClient = useQueryClient();
+
+  const updateStudentMutation = useUpdateStudent({
+    mutationConfig: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['authenticated-user'],
+        });
+        toast.success('Sucesso!', {
+          description: 'Dados do estudante atualizados com sucesso',
+        });
+        setIsEditing(false);
+      },
+    },
+  });
+
+  return (
+    <Card className='w-full p-4'>
+      <CardHeader className='pt-2'>
+        <div className='flex items-center gap-4'>
+          <div className='flex flex-row flex-1 justify-between items-center'>
+            <span className='text-xl font-bold'>Editar dados do Estudante</span>
+            <span className='text-xs text-muted-foreground'>
+              <Button
+                variant='ghost'
+                size='icon'
+                type='button'
+                title='Cancelar Edição'
+                onClick={() => setIsEditing(false)}
+                className='w-fit'
+              >
+                <div className='flex items-center gap-1 text-muted-foreground hover:text-destructive'>
+                  <span>Cancelar</span>
+                </div>
+              </Button>
+              <Button
+                variant='ghost'
+                size='icon'
+                form='update-student'
+                type='submit'
+                isLoading={updateStudentMutation.isPending}
+                title='Salvar dados do estudante'
+                className='w-fit'
+              >
+                <div className='flex items-center gap-1'>
+                  <span className='text-primary'>Salvar</span>
+                  <IconCheck className='size-4 text-primary' />
+                </div>
+              </Button>
+            </span>
+          </div>
+        </div>
+      </CardHeader>
+      <hr />
+      <CardContent className='pt-6 pb-6'>
+        <Form
+          id='update-student'
+          onSubmit={(data) => {
+            if (!student) return;
+            updateStudentMutation.mutate({ data });
+          }}
+          options={{
+            defaultValues: {
+              fullName: user?.fullName ?? '',
+              course: student?.course ?? '',
+              semester: student?.semester ?? '',
+              state: student?.state as BrazilianStateCode | undefined,
+            },
+          }}
+          schema={updateStudentInputSchema}
+        >
+          {({ register, formState }) => (
+            <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
+              <Input
+                label='Nome completo'
+                error={formState.errors['fullName']}
+                registration={register('fullName')}
+                className='sm:col-span-2 lg:col-span-1'
+              />
+              <Input
+                label='Curso'
+                error={formState.errors['course']}
+                registration={register('course')}
+              />
+              <Input
+                label='Semestre'
+                error={formState.errors['semester']}
+                registration={register('semester')}
+              />
+              <Select
+                label='Estado'
+                error={formState.errors['state']}
+                registration={register('state')}
+                options={
+                  BRAZILIAN_STATES as Array<{ label: string; value: string }>
+                }
+                placeholder='Selecione o estado'
+                className='sm:col-span-2 lg:col-span-1'
+              />
+            </div>
+          )}
+        </Form>
+      </CardContent>
+    </Card>
+  );
+};
