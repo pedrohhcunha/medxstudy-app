@@ -4,8 +4,6 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 import { type MutationConfig } from '@/lib/react-query';
 import { getChatSessionsQueryOptions } from './get-chat-sessions';
-import type { ChatSession } from '@/types/api';
-
 
 export const createMessageInputSchema = z.object({
   prompt: z

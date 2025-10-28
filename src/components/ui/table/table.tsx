@@ -144,7 +144,7 @@ export const Table = <Entry extends BaseEntity>({
   columns,
   pagination,
   className,
-  onClick = (input: Entry) => {}, 
+  onClick = () => {}, 
   }: TableProps<Entry>) => {
   const breakpoints = useBreakpoints();
 

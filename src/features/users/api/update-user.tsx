@@ -67,7 +67,7 @@ export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
       queryClient.invalidateQueries({
         queryKey: getUserQueryOptions(data._id).queryKey,
       });
-      if (user?.id === data.id) {
+      if (user?._id === data._id) {
         queryClient.setQueryData(['authenticated-user'], {
           ...user,
           ...data,

@@ -18,10 +18,14 @@ export const getChatSessions = ({
   sessionId?: string;
 }): Promise<PaginationResponse> => {
   if (!sessionId) {
-    return {
+    return Promise.resolve({
       data: [],
-      metadata: {}
-    }
+      metadata: {
+        page: '1',
+        total: 0,
+        limit: '100',
+      }
+    });
   }
   const response = api.get<any, PaginationResponse>(`/messages`, {
     params: {
