@@ -7,13 +7,13 @@ import { type User } from '@/types/api';
 export const getUser = async ({
   userId,
 }: {
-  userId: number;
+  userId: string;
 }): Promise<User> => {
   const response = await api.get(`/users/${userId}`);
   return response.data;
 };
 
-export const getUserQueryOptions = (userId: number) => {
+export const getUserQueryOptions = (userId: string) => {
   return queryOptions({
     queryKey: ['user', userId],
     queryFn: () => getUser({ userId }),
@@ -21,7 +21,7 @@ export const getUserQueryOptions = (userId: number) => {
 };
 
 type UseGetUserOptions = {
-  userId: number;
+  userId: string;
   queryConfig?: QueryConfig<typeof getUserQueryOptions>;
 };
 

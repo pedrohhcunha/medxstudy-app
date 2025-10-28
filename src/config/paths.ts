@@ -12,8 +12,7 @@ export const paths = {
     login: {
       path: '/auth/login',
       getHref: (redirectTo?: string | null | undefined) =>
-        `/auth/login${
-          redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
+        `/auth/login${redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
         }`,
     },
     forgotPassword: {
@@ -73,6 +72,18 @@ export const paths = {
     profile: {
       path: 'profile',
       getHref: (studentId: string) => `/student/${studentId}/profile`,
+    },
+    chats: {
+      path: 'chat-sessions',
+      getHref: (studentId: string) => `/student/${studentId}/chat-sessions`,
+    },
+    chat: {
+      path: 'chat',
+      getHref: (studentId: string) => `/student/${studentId}/chat`,
+    },
+    chatSession: {
+      path: 'chat/:chatSession',
+      getHref: (studentId: string, chatSession: string) => `/student/${studentId}/chat/${chatSession}`,
     },
   },
 } as const;

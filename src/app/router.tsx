@@ -75,10 +75,6 @@ export const createAppRouter = (queryClient: QueryClient) =>
             import('./routes/app/users/user').then(convert(queryClient)),
         },
         {
-          path: paths.app.movies.path,
-          lazy: () => import('./routes/app/movies').then(convert(queryClient)),
-        },
-        {
           path: paths.app.profile.path,
           lazy: () => import('./routes/app/profile').then(convert(queryClient)),
         },
@@ -102,6 +98,21 @@ export const createAppRouter = (queryClient: QueryClient) =>
           path: paths.student.dashboard.path,
           lazy: () =>
             import('./routes/student/dashboard').then(convert(queryClient)),
+        },
+        {
+          path: paths.student.chats.path,
+          lazy: () =>
+            import('./routes/app/chat/sessions').then(convert(queryClient)),
+        },
+        {
+          path: paths.student.chat.path,
+          lazy: () =>
+            import('./routes/app/chat/chat').then(convert(queryClient)),
+        },
+        {
+          path: paths.student.chatSession.path,
+          lazy: () =>
+            import('./routes/app/chat/chat-session').then(convert(queryClient)),
         },
         {
           path: paths.student.profile.path,

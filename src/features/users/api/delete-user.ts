@@ -6,7 +6,7 @@ import { type MutationConfig } from '@/lib/react-query';
 import { getUsersQueryOptions } from './get-users';
 
 export type DeleteUserDTO = {
-  userId: number;
+  userId: string;
 };
 
 export const deleteUser = async ({ userId }: DeleteUserDTO) => {

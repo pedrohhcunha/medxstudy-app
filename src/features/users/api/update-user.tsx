@@ -32,7 +32,7 @@ export const updateUser = async ({
   userId,
 }: {
   data: UpdateUserInput;
-  userId: number;
+  userId: string;
 }): Promise<User> => {
   const { avatarFile, avatarUrl, ...userData } = data;
   let newAvatarUrl = avatarUrl;
@@ -65,9 +65,9 @@ export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
         queryKey: getUsersQueryOptions().queryKey,
       });
       queryClient.invalidateQueries({
-        queryKey: getUserQueryOptions(data.id).queryKey,
+        queryKey: getUserQueryOptions(data._id).queryKey,
       });
-      if (user?.id === data.id) {
+      if (user?._id === data._id) {
         queryClient.setQueryData(['authenticated-user'], {
           ...user,
           ...data,

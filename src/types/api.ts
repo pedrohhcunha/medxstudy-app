@@ -1,5 +1,4 @@
 export type BaseEntity = {
-  id: number;
   _id: string;
   createdAt: string;
 };
@@ -75,6 +74,24 @@ export type Movie = Entity<{
   director: User;
 }>;
 
+export type ChatSession = Entity<{
+  title: string;
+}>;
+
+
+export enum MessageRole {
+  User = "user",
+  Assistant = "assistant",
+  System = "system",
+  Tool = "tool",
+}
+
+export type Message = {
+  _id: string;
+  content: string;
+  role: MessageRole;
+  createdAt: string;
+}
 export type StudentPreferences = {
   emailNotifications: boolean;
   timezone?: string;
@@ -88,4 +105,9 @@ export type Student = Entity<{
   state: string;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
+  study: {
+    difficulties: string;
+    objective?: string;
+    routine?: string;
+  }
 }>;

@@ -106,7 +106,7 @@ export const StudentsList = () => {
 
           {
             title: '',
-            field: 'id',
+            field: '_id',
             Cell: ({ entry: student }) => {
               return (
                 <div className='flex gap-0 justify-end items-center'>

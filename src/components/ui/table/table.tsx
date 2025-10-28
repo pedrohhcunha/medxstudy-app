@@ -136,6 +136,7 @@ export type TableProps<Entry> = {
   columns: TableColumn<Entry>[];
   pagination?: TablePaginationProps;
   className?: string;
+  onClick?: (input: Entry) => void;
 };
 
 export const Table = <Entry extends BaseEntity>({
@@ -143,7 +144,8 @@ export const Table = <Entry extends BaseEntity>({
   columns,
   pagination,
   className,
-}: TableProps<Entry>) => {
+  onClick = () => {}, 
+  }: TableProps<Entry>) => {
   const breakpoints = useBreakpoints();
 
   const visibleColumns = React.useMemo(() => {
@@ -174,7 +176,7 @@ export const Table = <Entry extends BaseEntity>({
         </TableHeader>
         <TableBody>
           {data.map((entry, entryIndex) => (
-            <TableRow key={entry?.id || entryIndex}>
+            <TableRow onClick={() => onClick(entry)} key={entry?._id || entryIndex}>
               {visibleColumns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>
                   {Cell ? <Cell entry={entry} /> : `${entry[field]}`}

@@ -9,7 +9,7 @@ import { useUser } from '@/lib/auth';
 import { useDeleteUser } from '../api/delete-user';
 
 type DeleteUserProps = {
-  id: number;
+  id: string;
 };
 
 export const DeleteUser = ({ id }: DeleteUserProps) => {
@@ -25,7 +25,7 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
     },
   });
 
-  if (user?.id === id || !user) return null;
+  if (user?._id === id || !user) return null;
 
   return (
     <ConfirmationDialog
