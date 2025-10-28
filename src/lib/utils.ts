@@ -34,7 +34,7 @@ export function getRoleLabel(role: Role) {
     case Role.ADMINISTRATOR:
       return 'Administrador';
     case Role.USER:
-      return 'Aluno';
+      return 'Usuário';
     case Role.STUDENT:
       return 'Estudante';
     default:
