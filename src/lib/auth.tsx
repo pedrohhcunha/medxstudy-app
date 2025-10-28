@@ -125,8 +125,6 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const user = useUser();
   const location = useLocation();
 
-  console.log(user.data);
-
   if (!user.data) {
     return (
       <Navigate to={paths.auth.login.getHref(location.pathname)} replace />
@@ -137,7 +135,7 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return (
       <Navigate
         to={paths.student.root.getHref(
-          user.data.studentId?.id.toString() ?? ''
+          user.data.studentId?.toString() ?? ''
         )}
         replace
       />

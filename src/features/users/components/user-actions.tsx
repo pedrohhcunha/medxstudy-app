@@ -41,7 +41,7 @@ export const UserActions = ({ user }: UserActionsProps) => {
 
         <UpdateUser userId={user._id} user={user} />
         <DeleteUser id={user._id} />
-        <ResendPassword id={user._id} />
+        <ResendPassword userId={user._id} />
       </PopoverContent>
     </Popover>
   );

@@ -1,13 +1,14 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent  } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
-import { Bot, Send, User } from 'lucide-react';
+import { Bot, Send, User as UserIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useCreateMessage } from '../api/use-create-message';
 import { toast } from '@/components/ui/sonner';
 import { useMessages } from '../api/get-messages';
-import { MessageRole, type Message } from '@/types/api';
+import { MessageRole, type Message, type User } from '@/types/api';
+import { useUser } from '@/lib/auth';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -21,6 +22,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { data: user } = useUser();
 
   useEffect(() => {
     if (fetchedMessages?.data?.length) {
@@ -60,6 +62,40 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
       toast.error('Erro ao processar sua mensagem');
     }
   };
+
+  const showOnboarding = checkOnboardProgress(user);
+
+  if (showOnboarding && !messages.length) {
+    return (
+      <div className='flex flex-col h-[calc(100vh-300px)] overflow-y-scroll'>
+        <div className='lg:col-span-2'>
+          <Card className='h-full flex flex-col'>
+            <CardContent className='flex-1 flex flex-col'>
+              <div className='flex flex-col items-center justify-center h-full'>
+                <Bot className='w-12 h-12 text-primary mb-4' />
+                <h2 className='text-2xl font-bold mb-2 text-center'>
+                  Bem-vindo ao MedXCHat!
+                </h2>
+                <p className='mb-6 text-muted-foreground text-center'>
+                  Vamos configurar sua experiência personalizada. Clique para
+                  começar o onboarding.
+                </p>
+                <Button
+                  className='mt-2'
+                  onClick={() => handleSendMessage('Começar Onboarding')}
+                >
+                  <span className='flex items-center gap-2'>
+                    <Bot className='h-5 w-5' />
+                    Começar Onboarding
+                  </span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className='flex flex-col h-[calc(100vh-300px)] overflow-y-scroll'>
@@ -142,7 +178,7 @@ const Message = ({ content, role, _id }: Message) => {
           }`}
         >
           {role === MessageRole.User ? (
-            <User className='h-4 w-4' />
+            <UserIcon className='h-4 w-4' />
           ) : (
             <Bot className='h-4 w-4' />
           )}
@@ -169,14 +205,14 @@ const ShowOnboardingOptions = ({
     <div className='flex flex-col gap-4'>
       <h1 className='font-semibold'>Seja bem vindo</h1>
       <h4 className='font-semibold'>
-        Selecione uma opcao ou envie uma mensagem
+        Selecione uma opcao ou envie uma mensagem para começar
       </h4>
       <div className='w-xl self-center gap-y-4'>
         <ChatOptions
-          title='Começar Onboarding'
-          subTitle='Nos passe informacoes iniciais para que possamos ajustar seu perfil de estudo'
+          title='Atualizar informações do onboarding'
+          subTitle='Atualizar informações iniciais do seu perfil de estudo'
           onClick={() => {
-            handleSendMessage('Começar Onboarding');
+            handleSendMessage('Atualizar informações do onboarding');
           }}
         />
         <ChatOptions
@@ -214,4 +250,17 @@ const ChatOptions = ({ title, subTitle, onClick }: ChatOptionsType) => {
       <p className='text-sm text-zinc-400 mb-1'>{subTitle}</p>
     </div>
   );
+};
+
+const checkOnboardProgress = (user?: User | null) => {
+  if (!user) return false;
+  const { course, semester, study } = user.studentId!
+
+  console.log(user)
+
+  console.log("onboard",
+    !course || !semester || !study.difficulties || !study.objective || !study.routine
+  )
+
+  return !course || !semester || !study.difficulties || !study.objective || !study.routine;
 };

@@ -4,11 +4,11 @@ import { toast } from '@/components/ui/sonner';
 import { ActionItem } from '@/components/ui/table/action-item';
 
 interface ResendPasswordProps {
-  userId: number;
+  userId: string;
 }
 
 export const ResendPassword = ({ userId }: ResendPasswordProps) => {
-  const resendPasswordMutation = useResendPassword({
+  const { mutate, isPending, isSuccess } = useResendPassword({
     mutationConfig: {
       onSuccess: () => {
         toast.success('Sucesso!', {
@@ -20,17 +20,12 @@ export const ResendPassword = ({ userId }: ResendPasswordProps) => {
 
   return (
     <ActionItem
-      onClick={() => resendPasswordMutation.mutate({ userId })}
-      disabled={
-        resendPasswordMutation.isPending || resendPasswordMutation.isSuccess
-      }
+      onClick={() => mutate({ userId })}
+      disabled={isPending || isSuccess}
     >
-      {resendPasswordMutation.isSuccess && <IconCheck className='size-4' />}
-      {resendPasswordMutation.isPending && (
-        <IconLoader className='size-4 animate-spin' />
-      )}
-      {!resendPasswordMutation.isSuccess &&
-        !resendPasswordMutation.isPending && <IconMail className='size-4' />}
+      {isSuccess && <IconCheck className='size-4' />}
+      {isPending && <IconLoader className='size-4 animate-spin' />}
+      {!isSuccess && !isPending && <IconMail className='size-4' />}
       Reenviar convite
     </ActionItem>
   );

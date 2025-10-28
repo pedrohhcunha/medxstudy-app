@@ -6,9 +6,11 @@ import { formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useChatSessions } from '../api/get-chat-sessions';
-
+import { paths } from '@/config/paths';
+import { useUser } from '@/lib/auth';
 
 export const ChatSessionsList = () => {
+  const { data: user } = useUser();
   const [searchParams] = useSearchParams();
   const { currentFilters } = useFilterParams();
   const navigate = useNavigate();
@@ -41,9 +43,11 @@ export const ChatSessionsList = () => {
   return (
     <>
       <Table
-      onClick={(entry) => {
-        navigate(`/app/chat/${entry._id}`)
-      }}
+        onClick={(entry) => {
+          navigate(
+            paths.student.chatSession.getHref(user!.studentId!._id, entry._id),
+          );
+        }}
         data={users || []}
         columns={[
           {

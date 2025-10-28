@@ -6,7 +6,7 @@ import { type MutationConfig } from '@/lib/react-query';
 export const resendPassword = async ({
   userId,
 }: {
-  userId: number;
+  userId: string;
 }): Promise<void> => {
   await api.post(`/users/${userId}/resend-password`);
 };

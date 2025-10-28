@@ -105,4 +105,9 @@ export type Student = Entity<{
   state: string;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
+  study: {
+    difficulties: string;
+    objective?: string;
+    routine?: string;
+  }
 }>;
