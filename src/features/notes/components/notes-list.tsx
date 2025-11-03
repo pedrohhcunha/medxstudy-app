@@ -2,12 +2,13 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
-import { formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useGetStudentNotes } from '../api/use-get-student-notes';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
+import { NoteActions } from './user-actions';
+import type { Note } from '@/types/api';
 
 export const NoteList = () => {
   const { data: user } = useUser();
@@ -15,12 +16,12 @@ export const NoteList = () => {
   const { currentFilters } = useFilterParams();
   const navigate = useNavigate();
 
-  const noteSessionsQuery = useGetStudentNotes({
+  const { data, isError, isLoading } = useGetStudentNotes({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
   });
 
-  if (noteSessionsQuery.isLoading) {
+  if (isLoading) {
     return (
       <>
         <Spinner />
@@ -28,25 +29,22 @@ export const NoteList = () => {
     );
   }
 
-  if (noteSessionsQuery.isError) {
-    console.error(noteSessionsQuery.error);
+  if (isError || !data) {
     return (
       <>
-        <div>Houve um erro ao carregar os usuários.</div>
+        <div>Houve um erro ao carregar as anotações</div>
       </>
     );
   }
 
-  const notes = noteSessionsQuery.data?.data;
-  const meta = noteSessionsQuery?.data?.metadata;
+  const notes = data.data;
+  const meta = data.metadata;
 
   return (
     <>
       <Table
-        onClick={(entry) => {
-          navigate(
-            paths.student.note.getHref(user!.studentId!._id, entry._id),
-          );
+        onClick={(entry: Note) => {
+          navigate(paths.student.note.getHref(user!.studentId!._id, entry._id));
         }}
         data={notes || []}
         columns={[
@@ -55,11 +53,14 @@ export const NoteList = () => {
             field: 'title',
           },
           {
-            title: 'Criado em',
-            field: 'createdAt',
-            breakpoint: 'lg',
-            Cell: ({ entry: { createdAt } }) => {
-              return <span>{formatDate(createdAt)}</span>;
+            title: '',
+            field: '_id',
+            Cell: ({ entry }: { entry: Note }) => {
+              return (
+                <div className='flex gap-0 justify-end items-center'>
+                  <NoteActions noteId={entry._id} />
+                </div>
+              );
             },
           },
         ]}

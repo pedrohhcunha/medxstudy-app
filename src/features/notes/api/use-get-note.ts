@@ -1,17 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api-client";
-import type { DefaultApiResponse, Note } from "@/types/api";
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api-client';
+import type { DefaultApiResponse, Note } from '@/types/api';
 
 export const useGetNote = (noteId: string) =>
   useQuery({
-    queryKey: ["student-notes", noteId],
+    queryKey: ['student-notes', noteId],
     queryFn: async () => {
-      const response = await api.get<any, DefaultApiResponse<Note>>(`/notes/${noteId}`);
+      const response = await api.get<any, DefaultApiResponse<Note>>(
+        `/notes/${noteId}`,
+      );
 
       if (!response.data) {
-        throw Error("Não foi possivel buscar a anotacao")
+        throw Error('Não foi possivel buscar a anotação');
       }
 
       return response.data;
-    }
+    },
   });
