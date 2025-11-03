@@ -13,7 +13,7 @@ import {
 
 type ContentLayoutProps = {
   children: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
   hideTitle?: boolean;
   rightContent?: React.ReactNode;
   headerTitle?: string;

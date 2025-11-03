@@ -85,5 +85,13 @@ export const paths = {
       path: 'chat/:chatSession',
       getHref: (studentId: string, chatSession: string) => `/student/${studentId}/chat/${chatSession}`,
     },
+    notes: {
+      path: 'notes',
+      getHref: (studentId: string) => `/student/${studentId}/notes`,
+    },
+    note: {
+      path: 'notes/:noteId',
+      getHref: (studentId: string, noteId: string) => `/student/${studentId}/notes/${noteId}`,
+    }
   },
 } as const;

@@ -13,6 +13,17 @@ export type Meta = {
   limit: string;
 };
 
+export type DefaultApiResponse<T> ={
+  message: string;
+  data: T
+}
+
+export type PaginatedApiResponse<T> ={
+  message: string;
+  data: T
+  metadata: Meta
+}
+
 export type FilterOperators<T> = {
   eq?: T;
   ne?: T;
@@ -78,6 +89,15 @@ export type ChatSession = Entity<{
   title: string;
 }>;
 
+export type Note = Entity<{
+  title: string;
+  content: string;
+  createdBy: string;
+
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string;
+}>;
 
 export enum MessageRole {
   User = "user",

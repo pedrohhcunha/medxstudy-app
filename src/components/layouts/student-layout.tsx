@@ -30,7 +30,7 @@ import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
 
 import { Link } from '../ui/link';
 
-import { UserGroupIcon, Logout01Icon, LayoutGridIcon, ChatBotIcon } from 'hugeicons-react';
+import { UserGroupIcon, Logout01Icon, LayoutGridIcon, ChatBotIcon, Notebook01Icon } from 'hugeicons-react';
 import type { Role } from '@/types/api';
 import { useParams } from 'react-router';
 
@@ -124,6 +124,11 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Perfil',
       to: paths.student.profile.getHref(studentId as string),
       icon: UserGroupIcon,
+    },
+    {
+      name: 'Notas',
+      to: paths.student.notes.getHref(studentId as string),
+      icon: Notebook01Icon,
     },
     {
       name: 'Chats',
