@@ -4,9 +4,9 @@ import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
 import { paths } from '@/config/paths';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { tokenStorage } from '@/lib/token';
 import { Role, type AuthResponse, type User } from '@/types/api';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 
 import { api } from './api-client';
 
@@ -134,9 +134,7 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (user.data.role === Role.STUDENT) {
     return (
       <Navigate
-        to={paths.student.root.getHref(
-          user.data.studentId?.toString() ?? ''
-        )}
+        to={paths.student.root.getHref(user.data.studentId?.toString() ?? '')}
         replace
       />
     );
@@ -181,6 +179,32 @@ export const studentSignUpSchema = z.object({
     .min(3, 'Nome deve ter pelo menos 3 caracteres')
     .max(100, 'Nome deve ter no máximo 100 caracteres'),
   email: z.string().min(1, 'Obrigatório').email('Email inválido'),
+  phone: z
+    .string()
+    .optional()
+    .refine(
+      (value) => {
+        if (!value || value.trim() === '') {
+          return true;
+        }
+        return /^\d+$/.test(value);
+      },
+      {
+        message:
+          'Telefone deve conter apenas números (sem parênteses ou hífen)',
+      }
+    )
+    .refine(
+      (value) => {
+        if (!value || value.trim() === '') {
+          return true;
+        }
+        return value.length >= 10 && value.length <= 11;
+      },
+      {
+        message: 'Telefone deve ter entre 10 e 11 dígitos',
+      }
+    ),
   password: z
     .string()
     .min(8, 'Senha deve ter no mínimo 8 caracteres')
@@ -189,14 +213,14 @@ export const studentSignUpSchema = z.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
       'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
     ),
-  course: z
+  confirmPassword: z
     .string()
-    .min(3, 'Curso deve ter no mínimo 3 caracteres')
-    .max(100, 'Curso deve ter no máximo 100 caracteres'),
-  semester: z
+    .min(8, 'Senha deve ter no mínimo 8 caracteres')
+    .max(50, 'Senha deve ter no máximo 50 caracteres'),
+  university: z
     .string()
-    .min(2, 'Semestre deve ter no mínimo 2 caracteres')
-    .max(50, 'Semestre deve ter no máximo 50 caracteres'),
+    .min(3, 'Faculdade/universidade deve ter no mínimo 3 caracteres')
+    .max(150, 'Faculdade/universidade deve ter no máximo 150 caracteres'),
   state: z.enum(
     BRAZILIAN_STATES.map((state) => state.value) as [
       BrazilianStateCode,
@@ -219,9 +243,9 @@ export const useStudentSignUp = ({
       return api.post('/students/register', {
         fullName: data.fullName,
         email: data.email,
+        phone: data.phone && data.phone.trim() !== '' ? data.phone : undefined,
         password: data.password,
-        course: data.course,
-        semester: data.semester,
+        university: data.university,
         state: data.state,
       });
     },
