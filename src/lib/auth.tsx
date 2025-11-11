@@ -3,10 +3,15 @@ import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
+import { Spinner } from '@/components/ui/spinner';
 import { paths } from '@/config/paths';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import {
+  needsSubscriptionRedirect,
+  useSubscriptionStatus,
+} from '@/lib/subscription';
 import { tokenStorage } from '@/lib/token';
 import { Role, type AuthResponse, type User } from '@/types/api';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 
 import { api } from './api-client';
 
@@ -55,6 +60,32 @@ export const useUpdateAuthenticatedUser = () => {
   return (updatedUser: User) => {
     queryClient.setQueryData(['authenticated-user'], updatedUser);
   };
+};
+
+const getStudentIdFromUser = (user?: User | null): string | undefined => {
+  if (!user) return undefined;
+
+  const studentField = user.studentId as unknown;
+
+  if (!studentField) {
+    return undefined;
+  }
+
+  if (typeof studentField === 'string') {
+    return studentField;
+  }
+
+  if (
+    typeof studentField === 'object' &&
+    '_id' in (studentField as Record<string, unknown>)
+  ) {
+    const value = (studentField as Record<string, unknown>)._id;
+    if (typeof value === 'string') {
+      return value;
+    }
+  }
+
+  return undefined;
 };
 
 export const forgotPasswordInputSchema = z.object({
@@ -132,14 +163,12 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (user.data.role === Role.STUDENT) {
-    return (
-      <Navigate
-        to={paths.student.root.getHref(
-          user.data.studentId?.toString() ?? ''
-        )}
-        replace
-      />
-    );
+    const studentId = getStudentIdFromUser(user.data);
+    const target = studentId
+      ? paths.student.root.getHref(studentId)
+      : paths.auth.login.getHref(location.pathname);
+
+    return <Navigate to={target} replace />;
   }
 
   return children;
@@ -152,9 +181,14 @@ export const StudentProtectedRoute = ({
 }) => {
   const { data: user, isLoading } = useUser();
   const location = useLocation();
+  const subscription = useSubscriptionStatus(user ?? undefined);
 
   if (isLoading) {
-    return <div>Carregando...</div>;
+    return (
+      <div className='flex min-h-[300px] items-center justify-center'>
+        <Spinner size='lg' />
+      </div>
+    );
   }
 
   if (!user) {
@@ -167,7 +201,32 @@ export const StudentProtectedRoute = ({
     return <Navigate to={paths.app.root.getHref()} replace />;
   }
 
-  if (user.role === Role.STUDENT && user.studentId) {
+  const studentId = getStudentIdFromUser(user);
+  if (!studentId) {
+    return (
+      <Navigate to={paths.auth.login.getHref(location.pathname)} replace />
+    );
+  }
+
+  const settingsPath = paths.student.settings.getHref(studentId);
+  const isOnSettingsRoute = location.pathname === settingsPath;
+
+  if (subscription.isLoading) {
+    return (
+      <div className='flex min-h-[300px] items-center justify-center'>
+        <Spinner size='lg' />
+      </div>
+    );
+  }
+
+  if (!needsSubscriptionRedirect(subscription) && isOnSettingsRoute) {
+    const state = (location.state as { redirectTo?: string } | null) ?? null;
+    if (state?.redirectTo) {
+      return <Navigate to={state.redirectTo} replace />;
+    }
+  }
+
+  if (user.role === Role.STUDENT && studentId) {
     return children;
   }
 
@@ -211,9 +270,10 @@ export const useStudentSignUp = ({
   onSuccess,
   onError,
 }: {
-  onSuccess: () => void;
+  onSuccess: (user: User | null | undefined) => void;
   onError?: (error: Error) => void;
 }) => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: StudentSignUpInput): Promise<AuthResponse> => {
       return api.post('/students/register', {
@@ -226,11 +286,9 @@ export const useStudentSignUp = ({
       });
     },
     onSuccess: async (response) => {
-      const token = response.data?.accessToken;
-      if (token) {
-        tokenStorage.setToken(token);
-      }
-      onSuccess();
+      tokenStorage.removeToken();
+      await queryClient.invalidateQueries({ queryKey: ['authenticated-user'] });
+      onSuccess(response.data?.user);
     },
     onError,
   });
