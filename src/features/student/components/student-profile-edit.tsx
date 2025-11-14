@@ -1,16 +1,16 @@
-import { toast } from '@/components/ui/sonner';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Form, Input, Select } from '@/components/ui/form';
-import { IconCheck } from '@tabler/icons-react';
+import { toast } from '@/components/ui/sonner';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { IconCheck } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUser } from '@/lib/auth';
 import {
-  useUpdateStudent,
   updateStudentInputSchema,
+  useUpdateStudent,
 } from '@/features/student/api/update-student';
+import { useUser } from '@/lib/auth';
 
 type StudentProfileEditProps = {
   setIsEditing: (value: boolean) => void;
@@ -42,7 +42,7 @@ export const StudentProfileEdit = ({
       <CardHeader className='pt-2'>
         <div className='flex items-center gap-4'>
           <div className='flex flex-row flex-1 justify-between items-center'>
-            <span className='text-xl font-bold'>Editar dados do Estudante</span>
+            <span className='text-xl font-bold'>Editar dados do estudante</span>
             <span className='text-xs text-muted-foreground'>
               <Button
                 variant='ghost'

@@ -134,8 +134,8 @@ export const SubscriptionManagement = ({
     if (trialing) {
       return {
         icon: StarIcon,
-        iconColor: 'text-blue-500',
-        bgColor: 'bg-blue-50 dark:bg-blue-900/30',
+        iconColor: 'text-blue-600 dark:text-blue-300',
+        bgColor: 'bg-blue-50 dark:bg-blue-900/40',
         title:
           trialDaysRemaining > 0
             ? `Teste gratuito - ${trialDaysRemaining} ${
@@ -175,8 +175,8 @@ export const SubscriptionManagement = ({
 
       return {
         icon: CancelCircleIcon,
-        iconColor: 'text-red-500',
-        bgColor: 'bg-red-50 dark:bg-red-900/30',
+        iconColor: 'text-red-600 dark:text-red-300',
+        bgColor: 'bg-red-50 dark:bg-red-900/40',
         title: 'Assinatura cancelada',
         description: stillValid
           ? 'Você cancelou a assinatura, mas ainda poderá usar a plataforma até o fim do ciclo atual.'
@@ -186,8 +186,8 @@ export const SubscriptionManagement = ({
 
     return {
       icon: Alert02Icon,
-      iconColor: 'text-primary',
-      bgColor: 'bg-primary/10 dark:bg-primary/20',
+      iconColor: 'text-blue-600 dark:text-blue-300',
+      bgColor: 'bg-blue-50 dark:bg-blue-900/40',
       title: 'Ative sua assinatura',
       description:
         'Informe um cartão válido para iniciar o teste gratuito de 7 dias. A cobrança só acontece após esse período se você mantiver a assinatura.',
@@ -200,13 +200,15 @@ export const SubscriptionManagement = ({
         <CardHeader className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
           <div className='flex items-start gap-4'>
             <div
-              className={`flex size-14 items-center justify-center rounded-full ${statusCard.bgColor}`}
+              className={`flex w-12 h-12 items-center justify-center rounded-full shrink-0 ${statusCard.bgColor}`}
             >
-              <statusCard.icon className={`size-7 ${statusCard.iconColor}`} />
+              <statusCard.icon className={`w-6 h-6 ${statusCard.iconColor}`} />
             </div>
             <div>
-              <CardTitle className='text-2xl'>{statusCard.title}</CardTitle>
-              <CardDescription className='mt-2 text-base text-muted-foreground'>
+              <CardTitle className='text-xl font-bold'>
+                {statusCard.title}
+              </CardTitle>
+              <CardDescription>
                 {status?.message ?? statusCard.description}
               </CardDescription>
             </div>
