@@ -45,7 +45,6 @@ import {
   LayoutGridIcon,
   Logout01Icon,
   Settings02Icon,
-  UserGroupIcon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 
@@ -157,11 +156,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Dashboard',
       to: paths.student.root.getHref(studentIdParam as string),
       icon: LayoutGridIcon,
-    },
-    {
-      name: 'Perfil',
-      to: paths.student.profile.getHref(studentIdParam as string),
-      icon: UserGroupIcon,
     },
     {
       name: 'Chats',

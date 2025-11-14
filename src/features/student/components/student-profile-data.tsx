@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useUser } from '@/lib/auth';
 import { IconEdit } from '@tabler/icons-react';
 
@@ -29,8 +29,8 @@ export const StudentProfileData = ({
                 className='w-fit'
               >
                 <div className='flex items-center gap-1'>
-                  <span className='text-primary'>Editar</span>
-                  <IconEdit className='size-4 text-primary' />
+                  <span>Editar</span>
+                  <IconEdit className='size-4' />
                 </div>
               </Button>
             </span>

@@ -1,15 +1,14 @@
-import * as React from 'react';
 import { IconDotsVertical } from '@tabler/icons-react';
+import * as React from 'react';
 
 import { Head } from '../seo';
-import { ThemeModeToggle } from '../theme/theme-mode-toggle';
-import { SidebarTrigger } from '../ui/sidebar';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import { SidebarTrigger } from '../ui/sidebar';
 
 type ContentLayoutProps = {
   children: React.ReactNode;
@@ -45,7 +44,6 @@ export const ContentLayout = ({
                 className='items-center justify-center flex sm:hidden px-2'
                 size='sm'
               />
-              <ThemeModeToggle />
 
               <div className='hidden sm:flex gap-2 items-center flex-wrap'>
                 {rightContent}

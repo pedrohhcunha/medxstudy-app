@@ -243,18 +243,7 @@ export const studentSignUpSchema = z.object({
   phone: z
     .string()
     .optional()
-    .refine(
-      (value) => {
-        if (!value || value.trim() === '') {
-          return true;
-        }
-        return /^\d+$/.test(value);
-      },
-      {
-        message:
-          'Telefone deve conter apenas números (sem parênteses ou hífen)',
-      }
-    )
+    .transform((phone) => phone?.replace(/\D/g, '') || undefined)
     .refine(
       (value) => {
         if (!value || value.trim() === '') {
