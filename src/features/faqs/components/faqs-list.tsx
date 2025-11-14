@@ -5,7 +5,7 @@ import { Table } from '@/components/ui/table';
 import { formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
-import { useFaqs, type Faq } from '../api/get-faqs';
+import { useFaqs } from '../api/get-faqs';
 
 import { FaqActions } from './faq-actions';
 
