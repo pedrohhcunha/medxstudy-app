@@ -1,16 +1,16 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Form, Input, Select } from '@/components/ui/form';
-import { Checkbox } from '@/components/ui/checkbox';
-import { StepIndicator } from '@/components/ui/stepper';
-import { paths } from '@/config/paths';
-import { useStudentSignUp, studentSignUpSchema } from '@/lib/auth';
-import { z } from 'zod';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
-import { Link } from 'react-router';
-import { toast } from '@/components/ui/sonner';
 import { PrivacyPolicyDialog } from '@/components/legal/privacy-policy-dialog';
 import { TermsOfServiceDialog } from '@/components/legal/terms-of-service-dialog';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Form, Input, Select } from '@/components/ui/form';
+import { toast } from '@/components/ui/sonner';
+import { StepIndicator } from '@/components/ui/stepper';
+import { paths } from '@/config/paths';
+import { studentSignUpSchema, useStudentSignUp } from '@/lib/auth';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { z } from 'zod';
 
 type RegisterFormProps = {
   onSuccess: () => void;
@@ -47,10 +47,13 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
     },
   });
 
-  const handleNextStep = async (trigger?: any) => {
+  const handleNextStep = async (
+    trigger?: any,
+    validateCurrentStep?: () => boolean
+  ) => {
     const fieldsByStep: Record<number, string[]> = {
-      1: ['fullName', 'email', 'password'],
-      2: ['course', 'semester', 'state', 'acceptTerms'],
+      1: ['fullName', 'email', 'phone', 'password', 'confirmPassword'],
+      2: ['university', 'state', 'acceptTerms'],
     };
 
     if (trigger) {
@@ -58,6 +61,10 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
         shouldFocus: true,
       });
       if (!isValid) return;
+    }
+
+    if (validateCurrentStep && !validateCurrentStep()) {
+      return;
     }
 
     if (currentStep < STEPS.length) {
@@ -91,16 +98,45 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
           defaultValues: {
             fullName: '',
             email: '',
+            phone: '',
             password: '',
-            course: '',
-            semester: '',
+            confirmPassword: '',
+            university: '',
             state: '' as BrazilianStateCode,
             acceptTerms: false,
           },
         }}
       >
         {(form) => {
-          const { register, formState, trigger, setValue, watch } = form;
+          const {
+            register,
+            formState,
+            trigger,
+            setValue,
+            watch,
+            setError,
+            clearErrors,
+            getValues,
+          } = form;
+          useEffect(() => {
+            register('acceptTerms');
+          }, [register]);
+
+          const validateCurrentStep = () => {
+            if (currentStep === 1) {
+              const password = getValues('password');
+              const confirmPassword = getValues('confirmPassword');
+              if (password !== confirmPassword) {
+                setError('confirmPassword', {
+                  type: 'manual',
+                  message: 'As senhas devem corresponder',
+                });
+                return false;
+              }
+              clearErrors('confirmPassword');
+            }
+            return true;
+          };
 
           return (
             <>
@@ -118,6 +154,19 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                       }
                       registration={{
                         ...register('fullName'),
+                      }}
+                    />
+                    <Input
+                      label='Telefone'
+                      type='tel'
+                      placeholder='Digite seu telefone'
+                      error={
+                        formState.touchedFields.phone
+                          ? formState.errors['phone']
+                          : undefined
+                      }
+                      registration={{
+                        ...register('phone'),
                       }}
                     />
                     <Input
@@ -146,35 +195,35 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                         ...register('password'),
                       }}
                     />
+                    <Input
+                      label='Confirmação de Senha'
+                      type='password'
+                      placeholder='Confirme sua senha'
+                      error={
+                        formState.touchedFields.confirmPassword
+                          ? formState.errors['confirmPassword']
+                          : undefined
+                      }
+                      registration={{
+                        ...register('confirmPassword'),
+                      }}
+                    />
                   </div>
                 )}
 
                 {currentStep === 2 && (
                   <div className='space-y-4 animate-in fade-in duration-300'>
                     <Input
-                      label='Curso'
+                      label='Faculdade/Universidade'
                       type='text'
-                      placeholder='Digite seu curso'
+                      placeholder='Digite o nome da faculdade ou universidade'
                       error={
-                        formState.touchedFields.course
-                          ? formState.errors['course']
+                        formState.touchedFields.university
+                          ? formState.errors['university']
                           : undefined
                       }
                       registration={{
-                        ...register('course'),
-                      }}
-                    />
-                    <Input
-                      label='Semestre'
-                      type='text'
-                      placeholder='Digite seu semestre (ex: 1º Semestre)'
-                      error={
-                        formState.touchedFields.semester
-                          ? formState.errors['semester']
-                          : undefined
-                      }
-                      registration={{
-                        ...register('semester'),
+                        ...register('university'),
                       }}
                     />
                     <Select
@@ -201,9 +250,16 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                           id='acceptTerms'
                           checked={watch('acceptTerms') || false}
                           onCheckedChange={(checked) => {
-                            setValue('acceptTerms', checked as boolean);
+                            setValue('acceptTerms', checked === true, {
+                              shouldDirty: true,
+                              shouldTouch: true,
+                              shouldValidate: true,
+                            });
                           }}
                           className='mt-0.5'
+                          aria-invalid={
+                            formState.errors['acceptTerms'] ? 'true' : 'false'
+                          }
                         />
                         <div className='space-y-1'>
                           <label
@@ -259,7 +315,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                 {currentStep < STEPS.length ? (
                   <Button
                     type='button'
-                    onClick={() => handleNextStep(trigger)}
+                    onClick={() => handleNextStep(trigger, validateCurrentStep)}
                     className='min-w-24 bg-primary hover:bg-primary/90'
                   >
                     Próximo
