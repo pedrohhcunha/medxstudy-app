@@ -7,31 +7,41 @@ import logo from '@/assets/images/medx-vertical.png';
 import icon from '@/assets/images/medx.png';
 import { Button } from '@/components/ui/button';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarProvider,
-  SidebarFooter,
-  SidebarInset,
-} from '@/components/ui/sidebar';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
 import { useLogout, useUser } from '@/lib/auth';
-import { cn, getInitials } from '@/lib/utils';
-import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
+import {
+  cn,
+  getFirstAndLastWord,
+  getInitials,
+  getRoleLabel,
+} from '@/lib/utils';
 
 import { Link } from '../ui/link';
 
-import { UserGroupIcon, Logout01Icon, LayoutGridIcon, StudentIcon } from 'hugeicons-react';
 import type { Role } from '@/types/api';
+import {
+  LayoutGridIcon,
+  Logout01Icon,
+  QuestionIcon,
+  StudentIcon,
+  UserGroupIcon,
+} from 'hugeicons-react';
 
 type SideNavigationSubItem = {
   name: string;
@@ -127,6 +137,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Estudantes',
       to: paths.app.students.getHref(),
       icon: StudentIcon,
+    },
+    {
+      name: 'FAQ',
+      to: paths.app.faqs.getHref(),
+      icon: QuestionIcon,
     },
     {
       name: 'Perfil',
