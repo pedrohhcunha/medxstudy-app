@@ -1,5 +1,6 @@
 import { ContentLayout } from '@/components/layouts';
 import { ThemeSelect } from '@/components/theme/theme-select';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -37,6 +38,7 @@ import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  Alert02Icon,
   CreditCardIcon,
   Delete02Icon,
   DocumentValidationIcon,
@@ -304,14 +306,18 @@ const StudentSettingsRoute = () => {
               </CardHeader>
 
               <CardContent>
-                <div className='rounded-lg bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 p-4'>
-                  <p className='text-sm'>
+                <Alert className='border-red-200 dark:border-red-900/30 bg-red-50/50 dark:bg-red-900/5'>
+                  <Alert02Icon className='size-5 text-red-600 dark:text-red-400' />
+                  <AlertTitle className='text-red-600 dark:text-red-400'>
+                    Atenção
+                  </AlertTitle>
+                  <AlertDescription className='text-muted-foreground'>
                     Todos os seus dados serão permanentemente removidos de
                     nossos servidores e não poderão ser recuperados. Isso inclui
                     seu perfil, histórico de atividades, conversas e todas as
                     informações associadas à sua conta.
-                  </p>
-                </div>
+                  </AlertDescription>
+                </Alert>
               </CardContent>
 
               <CardFooter className='justify-end pt-2'>
@@ -324,30 +330,20 @@ const StudentSettingsRoute = () => {
                       Excluir conta permanentemente
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className='sm:max-w-md'>
-                    <DialogHeader className='space-y-3'>
-                      <div className='w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto'>
-                        <Delete02Icon className='w-6 h-6 text-red-600 dark:text-red-400' />
-                      </div>
-                      <DialogTitle className='text-center text-xl'>
-                        Confirmar exclusão da conta
-                      </DialogTitle>
-                      <DialogDescription className='text-center leading-relaxed'>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Confirmar exclusão da conta</DialogTitle>
+                      <DialogDescription>
                         Tem certeza de que deseja excluir sua conta? Esta ação
                         não pode ser desfeita e todos os seus dados serão
-                        perdidos{' '}
-                        <strong className='text-foreground'>
-                          permanentemente
-                        </strong>
-                        .
+                        perdidos permanentemente.
                       </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className='flex-col sm:flex-row gap-2 sm:gap-2 mt-4'>
+                    <DialogFooter>
                       <Button
                         variant='outline'
                         onClick={() => setIsDeleteDialogOpen(false)}
                         disabled={deleteUserMutation.isPending}
-                        className='w-full sm:w-auto order-2 sm:order-1'
                       >
                         Cancelar
                       </Button>
@@ -355,11 +351,10 @@ const StudentSettingsRoute = () => {
                         variant='destructive'
                         onClick={handleDeleteUser}
                         disabled={deleteUserMutation.isPending}
-                        className='w-full sm:w-auto order-1 sm:order-2 font-medium'
                       >
                         {deleteUserMutation.isPending
                           ? 'Excluindo...'
-                          : 'Sim, excluir minha conta'}
+                          : 'Excluir conta'}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
