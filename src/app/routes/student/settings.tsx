@@ -44,4 +44,3 @@ const StudentSettingsRoute = () => {
 };
 
 export default StudentSettingsRoute;
-

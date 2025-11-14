@@ -2,11 +2,12 @@ import { PrivacyPolicyDialog } from '@/components/legal/privacy-policy-dialog';
 import { TermsOfServiceDialog } from '@/components/legal/terms-of-service-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Form, Input, Select } from '@/components/ui/form';
+import { Form, Input, MaskedInput, Select } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
 import { StepIndicator } from '@/components/ui/stepper';
 import { paths } from '@/config/paths';
 import { studentSignUpSchema, useStudentSignUp } from '@/lib/auth';
+import { phoneMask } from '@/lib/masks';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -117,6 +118,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
             setError,
             clearErrors,
             getValues,
+            control,
           } = form;
           useEffect(() => {
             register('acceptTerms');
@@ -156,18 +158,13 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                         ...register('fullName'),
                       }}
                     />
-                    <Input
+                    <MaskedInput
                       label='Telefone'
-                      type='tel'
+                      name='phone'
+                      control={control}
+                      mask={phoneMask}
+                      error={formState.errors['phone']}
                       placeholder='Digite seu telefone'
-                      error={
-                        formState.touchedFields.phone
-                          ? formState.errors['phone']
-                          : undefined
-                      }
-                      registration={{
-                        ...register('phone'),
-                      }}
                     />
                     <Input
                       label='Email'
