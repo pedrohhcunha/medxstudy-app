@@ -1,10 +1,10 @@
-import { AuthLayout } from '@/components/layouts/auth-layout';
-import { RegisterForm } from '@/features/auth/components/register-form';
 import logo from '@/assets/images/medx-vertical.png';
-import { paths } from '@/config/paths';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { toast } from '@/components/ui/sonner';
 import { MarketingArea } from '@/components/layouts';
+import { AuthLayout } from '@/components/layouts/auth-layout';
+import { toast } from '@/components/ui/sonner';
+import { paths } from '@/config/paths';
+import { RegisterForm } from '@/features/auth/components/register-form';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -30,7 +30,8 @@ export default function RegisterPage() {
               <RegisterForm
                 onSuccess={() => {
                   toast.success('Sucesso!', {
-                    description: 'Conta de estudante criada com sucesso',
+                    description:
+                      'Conta de estudante criada com sucesso. Faça login para iniciar seu teste gratuito.',
                   });
                   navigate(
                     `${

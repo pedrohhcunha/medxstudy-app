@@ -60,6 +60,16 @@ export const paths = {
     },
   },
 
+  subscription: {
+    success: {
+      path: '/subscription/success',
+      getHref: (sessionId?: string) =>
+        `/subscription/success${
+          sessionId ? `?session_id=${sessionId}` : ''
+        }`,
+    },
+  },
+
   student: {
     root: {
       path: '/student/:studentId',
@@ -83,7 +93,12 @@ export const paths = {
     },
     chatSession: {
       path: 'chat/:chatSession',
-      getHref: (studentId: string, chatSession: string) => `/student/${studentId}/chat/${chatSession}`,
+      getHref: (studentId: string, chatSession: string) =>
+        `/student/${studentId}/chat/${chatSession}`,
+    },
+    settings: {
+      path: 'settings',
+      getHref: (studentId: string) => `/student/${studentId}/settings`,
     },
   },
 } as const;
