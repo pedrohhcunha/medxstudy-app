@@ -39,6 +39,7 @@ import {
 
 import { Link } from '../ui/link';
 
+import { MotivationalQuoteCard } from '@/features/motivational-quote';
 import { Role } from '@/types/api';
 import {
   ChatBotIcon,
@@ -326,6 +327,9 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
             <SidebarFooter className='border-t border-sidebar-border py-4 px-2 space-y-4'>
+              <div>
+                <MotivationalQuoteCard />
+              </div>
               <SidebarMenu className='gap-2'>
                 {bottomNavigation.map((item) => (
                   <SidebarMenuItem key={item.name}>
