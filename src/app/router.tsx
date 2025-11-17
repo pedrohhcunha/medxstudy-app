@@ -134,6 +134,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () =>
             import('./routes/student/settings').then(convert(queryClient)),
         },
+        {
+          path: paths.student.support.path,
+          lazy: () =>
+            import('./routes/student/support').then(convert(queryClient)),
+        },
       ],
     },
 

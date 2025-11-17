@@ -43,6 +43,7 @@ import { MotivationalQuoteCard } from '@/features/motivational-quote';
 import { Role } from '@/types/api';
 import {
   ChatBotIcon,
+  HelpCircleIcon,
   LayoutGridIcon,
   Logout01Icon,
   Settings02Icon,
@@ -162,6 +163,11 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Chats',
       to: paths.student.chats.getHref(studentIdParam as string),
       icon: ChatBotIcon,
+    },
+    {
+      name: 'Suporte',
+      to: paths.student.support.getHref(studentIdParam as string),
+      icon: HelpCircleIcon,
     },
   ].filter(Boolean) as SideNavigationItem[];
 
