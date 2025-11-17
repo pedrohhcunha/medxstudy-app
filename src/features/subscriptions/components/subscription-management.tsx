@@ -195,151 +195,146 @@ export const SubscriptionManagement = ({
   })();
 
   return (
-    <div className='mx-auto flex w-full max-w-4xl flex-col gap-6'>
-      <Card className='shadow-lg'>
-        <CardHeader className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
-          <div className='flex items-start gap-4'>
-            <div
-              className={`flex w-12 h-12 items-center justify-center rounded-full shrink-0 ${statusCard.bgColor}`}
-            >
-              <statusCard.icon className={`w-6 h-6 ${statusCard.iconColor}`} />
-            </div>
-            <div>
-              <CardTitle className='text-xl font-bold'>
-                {statusCard.title}
-              </CardTitle>
-              <CardDescription>
-                {status?.message ?? statusCard.description}
-              </CardDescription>
-            </div>
+    <Card className='shadow-lg'>
+      <CardHeader className='flex flex-col gap-4 md:flex-row md:items-start md:justify-between'>
+        <div className='flex items-start gap-4'>
+          <div
+            className={`flex w-12 h-12 items-center justify-center rounded-full shrink-0 ${statusCard.bgColor}`}
+          >
+            <statusCard.icon className={`w-6 h-6 ${statusCard.iconColor}`} />
           </div>
-        </CardHeader>
-        <CardContent className='space-y-6'>
-          {shouldDisplayCurrentPeriod && (
-            <div className='flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/60 p-4 md:flex-row md:items-center md:justify-between'>
-              <div className='flex items-center gap-3'>
-                <Calendar03Icon className='size-5 text-muted-foreground' />
-                <div>
-                  <p className='text-sm font-medium text-muted-foreground'>
-                    Período atual
-                  </p>
-                  <p className='text-xs text-muted-foreground/80'>
-                    {currentPeriodStart ?? '--'} até {currentPeriodEnd ?? '--'}
-                  </p>
-                </div>
+          <div>
+            <CardTitle className='text-xl font-bold'>
+              {statusCard.title}
+            </CardTitle>
+            <CardDescription>
+              {status?.message ?? statusCard.description}
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className='space-y-6'>
+        {shouldDisplayCurrentPeriod && (
+          <div className='flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/60 p-4 md:flex-row md:items-center md:justify-between'>
+            <div className='flex items-center gap-3'>
+              <Calendar03Icon className='size-5 text-muted-foreground' />
+              <div>
+                <p className='text-sm font-medium text-muted-foreground'>
+                  Período atual
+                </p>
+                <p className='text-xs text-muted-foreground/80'>
+                  {currentPeriodStart ?? '--'} até {currentPeriodEnd ?? '--'}
+                </p>
               </div>
-              {trialing && trialDaysRemaining > 0 && (
-                <div className='rounded-full bg-blue-100 px-4 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-200'>
-                  {trialDaysRemaining}{' '}
-                  {trialDaysRemaining === 1
-                    ? 'dia de teste restante'
-                    : 'dias de teste restantes'}
-                </div>
-              )}
             </div>
-          )}
-
-          {isInactive && (
-            <Alert className='border-primary/30 bg-primary/5 text-primary'>
-              <InfoIcon className='size-5' />
-              <AlertTitle>Teste gratuito com cartão</AlertTitle>
-              <AlertDescription>
-                Para liberar o teste gratuito de 7 dias é necessário informar um
-                cartão válido. A primeira cobrança só acontece após esse
-                período.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {(isPastDue || isUnpaid) && (
-            <Alert variant='destructive'>
-              <DollarCircleIcon className='size-5' />
-              <AlertTitle>Pagamento não confirmado</AlertTitle>
-              <AlertDescription>
-                Caso o pagamento não seja regularizado, seu acesso será
-                bloqueado ao fim do ciclo atual.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start'>
-            {canStartCheckout && (
-              <Button
-                onClick={() => createCheckout()}
-                disabled={isCreatingCheckout}
-                className='w-full'
-                size='lg'
-              >
-                <span className='flex items-center justify-center gap-2'>
-                  <CreditCardIcon className='w-4 h-4' />
-                  {isCreatingCheckout
-                    ? 'Redirecionando...'
-                    : 'Ativar assinatura'}
-                </span>
-              </Button>
-            )}
-
-            {status?.renewalUrl && !canStartCheckout && (
-              <Button
-                variant='outline'
-                size='lg'
-                className='w-full'
-                onClick={() => {
-                  window.location.href = status.renewalUrl!;
-                }}
-              >
-                <span className='flex items-center justify-center gap-2'>
-                  <Settings02Icon className='size-4' />
-                  Gerenciar cobranças
-                </span>
-              </Button>
-            )}
-
-            {!canStartCheckout && (trialing || isActive) && (
-              <ConfirmationDialog
-                icon='danger'
-                title={
-                  trialing ? 'Cancelar teste gratuito' : 'Cancelar assinatura'
-                }
-                body={
-                  trialing
-                    ? 'Ao cancelar o teste gratuito você terá acesso apenas até o fim dos 7 dias.'
-                    : 'Ao cancelar agora, o acesso permanece disponível apenas até o fim do ciclo já pago.'
-                }
-                confirmButton={
-                  <Button
-                    variant='destructive'
-                    size='default'
-                    className='w-full gap-2 sm:w-auto flex items-center justify-center'
-                    disabled={isCanceling}
-                    onClick={() => cancelSubscription()}
-                  >
-                    {isCanceling ? 'Cancelando...' : 'Confirmar cancelamento'}
-                  </Button>
-                }
-                triggerButton={
-                  <Button
-                    variant='outline'
-                    size='lg'
-                    className='w-full'
-                    disabled={isCanceling}
-                  >
-                    <span className='flex items-center justify-center gap-2'>
-                      <CancelCircleIcon className='w-4 h-4' />
-                      {isCanceling
-                        ? 'Cancelando...'
-                        : trialing
-                        ? 'Cancelar teste'
-                        : 'Cancelar assinatura'}
-                    </span>
-                  </Button>
-                }
-                isDone={false}
-              />
+            {trialing && trialDaysRemaining > 0 && (
+              <div className='rounded-full bg-blue-100 px-4 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-200'>
+                {trialDaysRemaining}{' '}
+                {trialDaysRemaining === 1
+                  ? 'dia de teste restante'
+                  : 'dias de teste restantes'}
+              </div>
             )}
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+
+        {isInactive && (
+          <Alert className='border-primary/30 bg-primary/5 text-primary'>
+            <InfoIcon className='size-5' />
+            <AlertTitle>Teste gratuito com cartão</AlertTitle>
+            <AlertDescription>
+              Para liberar o teste gratuito de 7 dias é necessário informar um
+              cartão válido. A primeira cobrança só acontece após esse período.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {(isPastDue || isUnpaid) && (
+          <Alert variant='destructive'>
+            <DollarCircleIcon className='size-5' />
+            <AlertTitle>Pagamento não confirmado</AlertTitle>
+            <AlertDescription>
+              Caso o pagamento não seja regularizado, seu acesso será bloqueado
+              ao fim do ciclo atual.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start'>
+          {canStartCheckout && (
+            <Button
+              onClick={() => createCheckout()}
+              disabled={isCreatingCheckout}
+              className='w-full'
+              size='lg'
+            >
+              <span className='flex items-center justify-center gap-2'>
+                <CreditCardIcon className='w-4 h-4' />
+                {isCreatingCheckout ? 'Redirecionando...' : 'Ativar assinatura'}
+              </span>
+            </Button>
+          )}
+
+          {status?.renewalUrl && !canStartCheckout && (
+            <Button
+              variant='outline'
+              size='lg'
+              className='w-full'
+              onClick={() => {
+                window.location.href = status.renewalUrl!;
+              }}
+            >
+              <span className='flex items-center justify-center gap-2'>
+                <Settings02Icon className='size-4' />
+                Gerenciar cobranças
+              </span>
+            </Button>
+          )}
+
+          {!canStartCheckout && (trialing || isActive) && (
+            <ConfirmationDialog
+              icon='danger'
+              title={
+                trialing ? 'Cancelar teste gratuito' : 'Cancelar assinatura'
+              }
+              body={
+                trialing
+                  ? 'Ao cancelar o teste gratuito você terá acesso apenas até o fim dos 7 dias.'
+                  : 'Ao cancelar agora, o acesso permanece disponível apenas até o fim do ciclo já pago.'
+              }
+              confirmButton={
+                <Button
+                  variant='destructive'
+                  size='default'
+                  className='w-full gap-2 sm:w-auto flex items-center justify-center'
+                  disabled={isCanceling}
+                  onClick={() => cancelSubscription()}
+                >
+                  {isCanceling ? 'Cancelando...' : 'Confirmar cancelamento'}
+                </Button>
+              }
+              triggerButton={
+                <Button
+                  variant='outline'
+                  size='lg'
+                  className='w-full'
+                  disabled={isCanceling}
+                >
+                  <span className='flex items-center justify-center gap-2'>
+                    <CancelCircleIcon className='w-4 h-4' />
+                    {isCanceling
+                      ? 'Cancelando...'
+                      : trialing
+                      ? 'Cancelar teste'
+                      : 'Cancelar assinatura'}
+                  </span>
+                </Button>
+              }
+              isDone={false}
+            />
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 };

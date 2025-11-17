@@ -38,6 +38,7 @@ import {
 } from '@/lib/utils';
 
 import { Link } from '../ui/link';
+import { SidebarAutoExpander } from './sidebar-auto-expander';
 
 import { MotivationalQuoteCard } from '@/features/motivational-quote';
 import { Role } from '@/types/api';
@@ -188,6 +189,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
+    // Atualiza os menus abertos
     navigation.forEach((item) => {
       if (item.subItems && isSubItemActive(item.subItems)) {
         setOpenMenus((prev) => ({ ...prev, [item.name]: true }));
@@ -197,7 +199,11 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className='flex min-h-screen w-full'>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
+        <SidebarAutoExpander
+          navigation={navigation}
+          location={routerLocation}
+        />
         <Sidebar
           collapsible='icon'
           variant='inset'
@@ -207,9 +213,9 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
             <Logo />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
-            <SidebarGroup>
+            <SidebarGroup className='group-data-[collapsible=icon]:px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-2'>
+                <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-3'>
                   {navigation.map((item) => (
                     <SidebarMenuItem key={item.name} hidden={item.hidden}>
                       {item.subItems ? (
@@ -268,7 +274,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                             <PopoverTrigger asChild>
                               <div
                                 className={cn(
-                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none',
+                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center w-full h-10 rounded-md transition-colors duration-75 cursor-pointer select-none',
                                   isSubItemActive(item.subItems)
                                     ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                     : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -308,7 +314,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                           end
                           className={({ isActive }) =>
                             cn(
-                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75',
+                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
                               isActive
                                 ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                 : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -326,11 +332,11 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 space-y-4'>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 space-y-2 group-data-[collapsible=icon]:px-2'>
               <div>
                 <MotivationalQuoteCard />
               </div>
-              <SidebarMenu className='gap-2'>
+              <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-1'>
                 {bottomNavigation.map((item) => (
                   <SidebarMenuItem key={item.name}>
                     <NavLink
@@ -338,7 +344,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                       end
                       className={({ isActive }) =>
                         cn(
-                          'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75',
+                          'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
                           isActive
                             ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                             : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -354,8 +360,8 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                 ))}
               </SidebarMenu>
 
-              <SidebarMenu>
-                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center'>
+              <SidebarMenu className='group-data-[collapsible=icon]:gap-1'>
+                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-end'>
                   <Button
                     onClick={() =>
                       navigate(
@@ -388,6 +394,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
+                    className='group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>
