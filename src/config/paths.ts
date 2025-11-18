@@ -111,5 +111,13 @@ export const paths = {
       path: 'support',
       getHref: (studentId: string) => `/student/${studentId}/support`,
     },
+    notes: {
+      path: 'notes',
+      getHref: (studentId: string) => `/student/${studentId}/notes`,
+    },
+    note: {
+      path: 'notes/:noteId',
+      getHref: (studentId: string, noteId: string) => `/student/${studentId}/notes/${noteId}`,
+    }
   },
 } as const;

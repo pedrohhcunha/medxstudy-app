@@ -1,0 +1,10 @@
+pre-commit:
+  commands:
+    prettier:
+      glob: "*.{ts,tsx,js,jsx,json}"
+      run: npx prettier --write {staged_files} && git add {staged_files}
+
+pre-push:
+  commands:
+    build:
+      run: npm run build

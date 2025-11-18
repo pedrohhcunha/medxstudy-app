@@ -47,6 +47,7 @@ import {
   HelpCircleIcon,
   LayoutGridIcon,
   Logout01Icon,
+  Notebook01Icon,
   Settings02Icon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
@@ -159,6 +160,16 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Dashboard',
       to: paths.student.root.getHref(studentIdParam as string),
       icon: LayoutGridIcon,
+    },
+    {
+      name: 'Chats',
+      to: paths.student.chats.getHref(studentIdParam as string),
+      icon: ChatBotIcon,
+    },
+    {
+      name: 'Notas',
+      to: paths.student.notes.getHref(studentIdParam as string),
+      icon: Notebook01Icon,
     },
     {
       name: 'Chats',

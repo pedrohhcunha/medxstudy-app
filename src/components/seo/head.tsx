@@ -1,7 +1,7 @@
 import { Helmet, HelmetData } from 'react-helmet-async';
 
 type HeadProps = {
-  title?: string;
+  title?: React.ReactNode;
   description?: string;
 };
 
