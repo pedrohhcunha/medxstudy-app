@@ -172,11 +172,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       icon: Notebook01Icon,
     },
     {
-      name: 'Chats',
-      to: paths.student.chats.getHref(studentIdParam as string),
-      icon: ChatBotIcon,
-    },
-    {
       name: 'Suporte',
       to: paths.student.support.getHref(studentIdParam as string),
       icon: HelpCircleIcon,
