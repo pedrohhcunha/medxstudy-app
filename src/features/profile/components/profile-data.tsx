@@ -1,11 +1,11 @@
 import { IconEdit } from '@tabler/icons-react';
 
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import { useUser } from '@/lib/auth';
-import { getInitials, getFirstAndLastWord, getRoleLabel } from '@/lib/utils';
+import { getFirstAndLastWord, getInitials, getRoleLabel } from '@/lib/utils';
 import { Role } from '@/types/api';
 
 interface ProfileDataProps {
@@ -19,7 +19,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
     <Card className='w-full p-4'>
       <CardHeader className='pt-2'>
         <div className='flex items-center gap-4'>
-          <Avatar>
+          <Avatar className='w-12 h-12'>
             <AvatarImage src={user?.avatarUrl} />
             <AvatarFallback className='border border-border'>
               {user?.fullName ? getInitials(user.fullName) : ''}

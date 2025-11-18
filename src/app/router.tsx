@@ -83,6 +83,16 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () =>
             import('./routes/app/students').then(convert(queryClient)),
         },
+        {
+          path: paths.app.faqs.path,
+          lazy: () =>
+            import('./routes/app/faqs/faqs').then(convert(queryClient)),
+        },
+        {
+          path: paths.app.faq.path,
+          lazy: () =>
+            import('./routes/app/faqs/faq').then(convert(queryClient)),
+        },
       ],
     },
     {
@@ -129,7 +139,23 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () =>
             import('./routes/student/profile').then(convert(queryClient)),
         },
+        {
+          path: paths.student.settings.path,
+          lazy: () =>
+            import('./routes/student/settings').then(convert(queryClient)),
+        },
+        {
+          path: paths.student.support.path,
+          lazy: () =>
+            import('./routes/student/support').then(convert(queryClient)),
+        },
       ],
+    },
+
+    {
+      path: paths.subscription.success.path,
+      lazy: () =>
+        import('./routes/subscription/success').then(convert(queryClient)),
     },
 
     // {

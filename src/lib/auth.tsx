@@ -3,10 +3,15 @@ import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
+import { Spinner } from '@/components/ui/spinner';
 import { paths } from '@/config/paths';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import {
+  needsSubscriptionRedirect,
+  useSubscriptionStatus,
+} from '@/lib/subscription';
 import { tokenStorage } from '@/lib/token';
 import { Role, type AuthResponse, type User } from '@/types/api';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 
 import { api } from './api-client';
 
@@ -55,6 +60,32 @@ export const useUpdateAuthenticatedUser = () => {
   return (updatedUser: User) => {
     queryClient.setQueryData(['authenticated-user'], updatedUser);
   };
+};
+
+const getStudentIdFromUser = (user?: User | null): string | undefined => {
+  if (!user) return undefined;
+
+  const studentField = user.studentId as unknown;
+
+  if (!studentField) {
+    return undefined;
+  }
+
+  if (typeof studentField === 'string') {
+    return studentField;
+  }
+
+  if (
+    typeof studentField === 'object' &&
+    '_id' in (studentField as Record<string, unknown>)
+  ) {
+    const value = (studentField as Record<string, unknown>)._id;
+    if (typeof value === 'string') {
+      return value;
+    }
+  }
+
+  return undefined;
 };
 
 export const forgotPasswordInputSchema = z.object({
@@ -132,14 +163,12 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   }
 
   if (user.data.role === Role.STUDENT) {
-    return (
-      <Navigate
-        to={paths.student.root.getHref(
-          user.data.studentId?.toString() ?? ''
-        )}
-        replace
-      />
-    );
+    const studentId = getStudentIdFromUser(user.data);
+    const target = studentId
+      ? paths.student.root.getHref(studentId)
+      : paths.auth.login.getHref(location.pathname);
+
+    return <Navigate to={target} replace />;
   }
 
   return children;
@@ -152,9 +181,14 @@ export const StudentProtectedRoute = ({
 }) => {
   const { data: user, isLoading } = useUser();
   const location = useLocation();
+  const subscription = useSubscriptionStatus(user ?? undefined);
 
   if (isLoading) {
-    return <div>Carregando...</div>;
+    return (
+      <div className='flex min-h-[300px] items-center justify-center'>
+        <Spinner size='lg' />
+      </div>
+    );
   }
 
   if (!user) {
@@ -167,7 +201,32 @@ export const StudentProtectedRoute = ({
     return <Navigate to={paths.app.root.getHref()} replace />;
   }
 
-  if (user.role === Role.STUDENT && user.studentId) {
+  const studentId = getStudentIdFromUser(user);
+  if (!studentId) {
+    return (
+      <Navigate to={paths.auth.login.getHref(location.pathname)} replace />
+    );
+  }
+
+  const settingsPath = paths.student.settings.getHref(studentId);
+  const isOnSettingsRoute = location.pathname === settingsPath;
+
+  if (subscription.isLoading) {
+    return (
+      <div className='flex min-h-[300px] items-center justify-center'>
+        <Spinner size='lg' />
+      </div>
+    );
+  }
+
+  if (!needsSubscriptionRedirect(subscription) && isOnSettingsRoute) {
+    const state = (location.state as { redirectTo?: string } | null) ?? null;
+    if (state?.redirectTo) {
+      return <Navigate to={state.redirectTo} replace />;
+    }
+  }
+
+  if (user.role === Role.STUDENT && studentId) {
     return children;
   }
 
@@ -181,6 +240,21 @@ export const studentSignUpSchema = z.object({
     .min(3, 'Nome deve ter pelo menos 3 caracteres')
     .max(100, 'Nome deve ter no máximo 100 caracteres'),
   email: z.string().min(1, 'Obrigatório').email('Email inválido'),
+  phone: z
+    .string()
+    .optional()
+    .transform((phone) => phone?.replace(/\D/g, '') || undefined)
+    .refine(
+      (value) => {
+        if (!value || value.trim() === '') {
+          return true;
+        }
+        return value.length >= 10 && value.length <= 11;
+      },
+      {
+        message: 'Telefone deve ter entre 10 e 11 dígitos',
+      }
+    ),
   password: z
     .string()
     .min(8, 'Senha deve ter no mínimo 8 caracteres')
@@ -189,14 +263,14 @@ export const studentSignUpSchema = z.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
       'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
     ),
-  course: z
+  confirmPassword: z
     .string()
-    .min(3, 'Curso deve ter no mínimo 3 caracteres')
-    .max(100, 'Curso deve ter no máximo 100 caracteres'),
-  semester: z
+    .min(8, 'Senha deve ter no mínimo 8 caracteres')
+    .max(50, 'Senha deve ter no máximo 50 caracteres'),
+  university: z
     .string()
-    .min(2, 'Semestre deve ter no mínimo 2 caracteres')
-    .max(50, 'Semestre deve ter no máximo 50 caracteres'),
+    .min(3, 'Faculdade/universidade deve ter no mínimo 3 caracteres')
+    .max(150, 'Faculdade/universidade deve ter no máximo 150 caracteres'),
   state: z.enum(
     BRAZILIAN_STATES.map((state) => state.value) as [
       BrazilianStateCode,
@@ -211,26 +285,25 @@ export const useStudentSignUp = ({
   onSuccess,
   onError,
 }: {
-  onSuccess: () => void;
+  onSuccess: (user: User | null | undefined) => void;
   onError?: (error: Error) => void;
 }) => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: StudentSignUpInput): Promise<AuthResponse> => {
       return api.post('/students/register', {
         fullName: data.fullName,
         email: data.email,
+        phone: data.phone && data.phone.trim() !== '' ? data.phone : undefined,
         password: data.password,
-        course: data.course,
-        semester: data.semester,
+        university: data.university,
         state: data.state,
       });
     },
     onSuccess: async (response) => {
-      const token = response.data?.accessToken;
-      if (token) {
-        tokenStorage.setToken(token);
-      }
-      onSuccess();
+      tokenStorage.removeToken();
+      await queryClient.invalidateQueries({ queryKey: ['authenticated-user'] });
+      onSuccess(response.data?.user);
     },
     onError,
   });

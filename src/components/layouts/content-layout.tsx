@@ -1,15 +1,15 @@
-import * as React from 'react';
 import { IconDotsVertical } from '@tabler/icons-react';
+import * as React from 'react';
 
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Head } from '../seo';
-import { ThemeModeToggle } from '../theme/theme-mode-toggle';
-import { SidebarTrigger } from '../ui/sidebar';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import { SidebarTrigger } from '../ui/sidebar';
 
 type ContentLayoutProps = {
   children: React.ReactNode;
@@ -23,58 +23,42 @@ export const ContentLayout = ({
   children,
   title,
   rightContent,
-  headerTitle,
 }: ContentLayoutProps) => {
+  const isMobile = useIsMobile();
+
   return (
     <>
       <Head title={title} />
-      <div className='py-6'>
-        <div className='mx-auto max-w-7xl p-4 sm:px-6 md:px-8'>
-          <div className='flex justify-between items-center p-4 bg-muted rounded-lg border border-border mb-6'>
-            <section className='flex items-center gap-0'>
-              <SidebarTrigger
-                variant='ghost'
-                className='items-center justify-center hidden sm:flex'
-              />
-              <h1 className='text-lg font-light'>{headerTitle ?? title}</h1>
-            </section>
-            <div></div>
-            <div className='flex gap-2 items-center justify-end flex-wrap'>
-              <SidebarTrigger
-                variant='outline'
-                className='items-center justify-center flex sm:hidden px-2'
-                size='sm'
-              />
-              <ThemeModeToggle />
-
-              <div className='hidden sm:flex gap-2 items-center flex-wrap'>
-                {rightContent}
-              </div>
-
-              {rightContent && (
-                <div className='flex sm:hidden'>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant='outline' size='sm' className='px-2'>
-                        <IconDotsVertical className='size-4' />
-                        <span className='sr-only'>Abrir menu de ações</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align='end'
-                      className='w-auto min-w-[200px]'
-                    >
-                      <div className='flex flex-col gap-1 p-1'>
-                        {rightContent}
-                      </div>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              )}
-            </div>
-          </div>
-          {children}
+      {/* Botão de toggle do sidebar - apenas mobile */}
+      {isMobile && (
+        <div className='fixed top-4 left-4 z-50 md:hidden'>
+          <SidebarTrigger />
         </div>
+      )}
+      {/* Botões no canto superior direito */}
+      {rightContent && (
+        <div className='fixed top-3 right-3 z-50 flex gap-2 items-center flex-wrap md:top-4 md:right-4'>
+          <div className='hidden sm:flex gap-2 items-center flex-wrap'>
+            {rightContent}
+          </div>
+
+          <div className='flex sm:hidden'>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant='outline' size='sm' className='px-2'>
+                  <IconDotsVertical className='size-4' />
+                  <span className='sr-only'>Abrir menu de ações</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align='end' className='w-auto min-w-[200px]'>
+                <div className='flex flex-col gap-1 p-1'>{rightContent}</div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      )}
+      <div className={`py-6 ${isMobile ? 'pt-20' : ''}`}>
+        <div className='mx-auto max-w-7xl p-4 sm:px-6 md:px-8'>{children}</div>
       </div>
     </>
   );

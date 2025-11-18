@@ -1,15 +1,15 @@
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Form, Input } from '@/components/ui/form';
+import { toast } from '@/components/ui/sonner';
+import { AxiosError } from 'axios';
+import { useRef } from 'react';
+import { type UseFormReturn } from 'react-hook-form';
+import { z } from 'zod';
 import {
   changePasswordInputSchema,
   useChangePassword,
 } from '../api/change-password';
-import { toast } from '@/components/ui/sonner';
-import { Form, Input } from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
-import { useRef } from 'react';
-import { type UseFormReturn } from 'react-hook-form';
-import { z } from 'zod';
-import { AxiosError } from 'axios';
 
 type ChangePasswordFormData = z.infer<typeof changePasswordInputSchema>;
 
@@ -37,7 +37,7 @@ export const ProfileChangePassword = () => {
   return (
     <Card className='w-full p-4 py-8'>
       <CardHeader>
-        <CardTitle>Alterar senha</CardTitle>
+        <CardTitle className='text-xl font-bold'>Alterar senha</CardTitle>
       </CardHeader>
       <CardContent>
         <Form

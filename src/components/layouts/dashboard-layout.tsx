@@ -1,37 +1,48 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate, useNavigation } from 'react-router';
+import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/medx-vertical.png';
 import icon from '@/assets/images/medx.png';
 import { Button } from '@/components/ui/button';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarProvider,
-  SidebarFooter,
-  SidebarInset,
-} from '@/components/ui/sidebar';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
 import { useLogout, useUser } from '@/lib/auth';
-import { cn, getInitials } from '@/lib/utils';
-import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
+import {
+  cn,
+  getFirstAndLastWord,
+  getInitials,
+  getRoleLabel,
+} from '@/lib/utils';
 
 import { Link } from '../ui/link';
+import { SidebarAutoExpander } from './sidebar-auto-expander';
 
-import { UserGroupIcon, Logout01Icon, LayoutGridIcon, StudentIcon } from 'hugeicons-react';
 import type { Role } from '@/types/api';
+import {
+  LayoutGridIcon,
+  Logout01Icon,
+  QuestionIcon,
+  StudentIcon,
+  UserGroupIcon,
+} from 'hugeicons-react';
 
 type SideNavigationSubItem = {
   name: string;
@@ -108,6 +119,7 @@ const Progress = () => {
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data: user } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
   const logout = useLogout({
     onSuccess: () => navigate(paths.auth.login.getHref(location.pathname)),
   });
@@ -127,6 +139,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Estudantes',
       to: paths.app.students.getHref(),
       icon: StudentIcon,
+    },
+    {
+      name: 'FAQ',
+      to: paths.app.faqs.getHref(),
+      icon: QuestionIcon,
     },
     {
       name: 'Perfil',
@@ -151,6 +168,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
+    // Atualiza os menus abertos
     navigation.forEach((item) => {
       if (item.subItems && isSubItemActive(item.subItems)) {
         setOpenMenus((prev) => ({ ...prev, [item.name]: true }));
@@ -160,7 +178,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className='flex min-h-screen w-full'>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
+        <SidebarAutoExpander navigation={navigation} location={location} />
         <Sidebar
           collapsible='icon'
           variant='inset'
@@ -170,9 +189,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <Logo />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
-            <SidebarGroup>
+            <SidebarGroup className='group-data-[collapsible=icon]:px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-2'>
+                <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-3'>
                   {navigation.map((item) => (
                     <SidebarMenuItem key={item.name} hidden={item.hidden}>
                       {item.subItems ? (
@@ -231,7 +250,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                             <PopoverTrigger asChild>
                               <div
                                 className={cn(
-                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none',
+                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center w-full h-10 rounded-md transition-colors duration-75 cursor-pointer select-none',
                                   isSubItemActive(item.subItems)
                                     ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                     : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -271,7 +290,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                           end
                           className={({ isActive }) =>
                             cn(
-                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75',
+                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
                               isActive
                                 ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                 : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -289,9 +308,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2'>
-              <SidebarMenu>
-                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center'>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 group-data-[collapsible=icon]:px-2'>
+              <SidebarMenu className='group-data-[collapsible=icon]:gap-1'>
+                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-end'>
                   <Button
                     onClick={() => navigate(paths.app.profile.getHref())}
                     variant='ghost'
@@ -320,6 +339,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
+                    className='group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>

@@ -1,37 +1,55 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate, useNavigation } from 'react-router';
+import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
 import logo from '@/assets/images/medx-vertical.png';
 import icon from '@/assets/images/medx.png';
 import { Button } from '@/components/ui/button';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarProvider,
-  SidebarFooter,
-  SidebarInset,
-} from '@/components/ui/sidebar';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
+import { SubscriptionActivationReminder } from '@/features/subscriptions/components';
 import { useLogout, useUser } from '@/lib/auth';
-import { cn, getInitials } from '@/lib/utils';
-import { getRoleLabel, getFirstAndLastWord } from '@/lib/utils';
+import {
+  needsSubscriptionRedirect,
+  useSubscriptionStatus,
+} from '@/lib/subscription';
+import {
+  cn,
+  getFirstAndLastWord,
+  getInitials,
+  getRoleLabel,
+} from '@/lib/utils';
 
 import { Link } from '../ui/link';
+import { SidebarAutoExpander } from './sidebar-auto-expander';
 
-import { UserGroupIcon, Logout01Icon, LayoutGridIcon, ChatBotIcon, Notebook01Icon } from 'hugeicons-react';
-import type { Role } from '@/types/api';
+import { MotivationalQuoteCard } from '@/features/motivational-quote';
+import { Role } from '@/types/api';
+import {
+  ChatBotIcon,
+  HelpCircleIcon,
+  LayoutGridIcon,
+  Logout01Icon,
+  Notebook01Icon,
+  Settings02Icon,
+} from 'hugeicons-react';
 import { useParams } from 'react-router';
 
 type SideNavigationSubItem = {
@@ -68,12 +86,12 @@ const Logo = () => {
 };
 
 const Progress = () => {
-  const { state, location } = useNavigation();
+  const { state, location: navigationLocation } = useNavigation();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     setProgress(0);
-  }, [location?.pathname]);
+  }, [navigationLocation?.pathname]);
 
   useEffect(() => {
     if (state === 'loading') {
@@ -107,38 +125,74 @@ const Progress = () => {
 };
 
 export function StudentLayout({ children }: { children: React.ReactNode }) {
+  const routerLocation = useLocation();
   const { data: user } = useUser();
+  const subscription = useSubscriptionStatus(user ?? undefined);
   const navigate = useNavigate();
-  const { studentId } = useParams();
+  const { studentId: studentIdParam } = useParams();
   const logout = useLogout({
-    onSuccess: () => navigate(paths.auth.login.getHref(location.pathname)),
+    onSuccess: () =>
+      navigate(paths.auth.login.getHref(routerLocation.pathname)),
   });
+  const settingsPath = studentIdParam
+    ? paths.student.settings.getHref(studentIdParam)
+    : undefined;
+  const shouldShowActivationReminder =
+    user?.role === Role.STUDENT &&
+    settingsPath !== undefined &&
+    !subscription.isLoading &&
+    needsSubscriptionRedirect(subscription) &&
+    routerLocation.pathname !== settingsPath;
+  const handleGoToSubscription = () => {
+    if (!settingsPath) {
+      return;
+    }
+
+    navigate(settingsPath, {
+      state: {
+        redirectTo: `${routerLocation.pathname}${routerLocation.search}`,
+      },
+    });
+  };
 
   const navigation = [
     {
       name: 'Dashboard',
-      to: paths.student.root.getHref(studentId as string),
+      to: paths.student.root.getHref(studentIdParam as string),
       icon: LayoutGridIcon,
     },
     {
-      name: 'Perfil',
-      to: paths.student.profile.getHref(studentId as string),
-      icon: UserGroupIcon,
+      name: 'Chats',
+      to: paths.student.chats.getHref(studentIdParam as string),
+      icon: ChatBotIcon,
     },
     {
       name: 'Notas',
-      to: paths.student.notes.getHref(studentId as string),
+      to: paths.student.notes.getHref(studentIdParam as string),
       icon: Notebook01Icon,
     },
     {
       name: 'Chats',
-      to: paths.student.chats.getHref(studentId as string),
+      to: paths.student.chats.getHref(studentIdParam as string),
       icon: ChatBotIcon,
+    },
+    {
+      name: 'Suporte',
+      to: paths.student.support.getHref(studentIdParam as string),
+      icon: HelpCircleIcon,
     },
   ].filter(Boolean) as SideNavigationItem[];
 
+  const bottomNavigation = [
+    {
+      name: 'Configurações',
+      to: paths.student.settings.getHref(studentIdParam as string),
+      icon: Settings02Icon,
+    },
+  ];
+
   const isSubItemActive = (subItems: SideNavigationSubItem[]) => {
-    return subItems.some((sub) => location.pathname === sub.to);
+    return subItems.some((sub) => routerLocation.pathname === sub.to);
   };
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
@@ -152,16 +206,21 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
+    // Atualiza os menus abertos
     navigation.forEach((item) => {
       if (item.subItems && isSubItemActive(item.subItems)) {
         setOpenMenus((prev) => ({ ...prev, [item.name]: true }));
       }
     });
-  }, [location.pathname]);
+  }, [routerLocation.pathname]);
 
   return (
     <div className='flex min-h-screen w-full'>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
+        <SidebarAutoExpander
+          navigation={navigation}
+          location={routerLocation}
+        />
         <Sidebar
           collapsible='icon'
           variant='inset'
@@ -171,9 +230,9 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
             <Logo />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
-            <SidebarGroup>
+            <SidebarGroup className='group-data-[collapsible=icon]:px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-2'>
+                <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-3'>
                   {navigation.map((item) => (
                     <SidebarMenuItem key={item.name} hidden={item.hidden}>
                       {item.subItems ? (
@@ -232,7 +291,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                             <PopoverTrigger asChild>
                               <div
                                 className={cn(
-                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none',
+                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center w-full h-10 rounded-md transition-colors duration-75 cursor-pointer select-none',
                                   isSubItemActive(item.subItems)
                                     ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                     : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -272,7 +331,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                           end
                           className={({ isActive }) =>
                             cn(
-                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75',
+                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
                               isActive
                                 ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
                                 : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
@@ -290,13 +349,40 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2'>
-              <SidebarMenu>
-                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center'>
+            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 space-y-2 group-data-[collapsible=icon]:px-2'>
+              <div>
+                <MotivationalQuoteCard />
+              </div>
+              <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-1'>
+                {bottomNavigation.map((item) => (
+                  <SidebarMenuItem key={item.name}>
+                    <NavLink
+                      to={item.to}
+                      end
+                      className={({ isActive }) =>
+                        cn(
+                          'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
+                          isActive
+                            ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                            : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                        )
+                      }
+                    >
+                      <item.icon className='size-5' />
+                      <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                        {item.name}
+                      </span>
+                    </NavLink>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+
+              <SidebarMenu className='group-data-[collapsible=icon]:gap-1'>
+                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-end'>
                   <Button
                     onClick={() =>
                       navigate(
-                        paths.student.profile.getHref(studentId as string)
+                        paths.student.profile.getHref(studentIdParam as string)
                       )
                     }
                     variant='ghost'
@@ -325,6 +411,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
+                    className='group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>
@@ -336,7 +423,18 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
         <SidebarInset>
           <Progress />
-          <main className='flex-1'>{children}</main>
+          <main className='flex-1'>
+            {shouldShowActivationReminder ? (
+              <div className='flex h-full min-h-[420px] items-center justify-center bg-background p-4'>
+                <SubscriptionActivationReminder
+                  className='w-full max-w-lg'
+                  onActivate={handleGoToSubscription}
+                />
+              </div>
+            ) : (
+              children
+            )}
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </div>

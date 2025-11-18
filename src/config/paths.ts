@@ -12,7 +12,8 @@ export const paths = {
     login: {
       path: '/auth/login',
       getHref: (redirectTo?: string | null | undefined) =>
-        `/auth/login${redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
+        `/auth/login${
+          redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
         }`,
     },
     forgotPassword: {
@@ -58,6 +59,22 @@ export const paths = {
       path: 'students',
       getHref: () => '/app/students',
     },
+    faqs: {
+      path: 'faqs',
+      getHref: () => '/app/faqs',
+    },
+    faq: {
+      path: 'faqs/:faqId',
+      getHref: (faqId: string) => `/app/faqs/${faqId}`,
+    },
+  },
+
+  subscription: {
+    success: {
+      path: '/subscription/success',
+      getHref: (sessionId?: string) =>
+        `/subscription/success${sessionId ? `?session_id=${sessionId}` : ''}`,
+    },
   },
 
   student: {
@@ -83,7 +100,16 @@ export const paths = {
     },
     chatSession: {
       path: 'chat/:chatSession',
-      getHref: (studentId: string, chatSession: string) => `/student/${studentId}/chat/${chatSession}`,
+      getHref: (studentId: string, chatSession: string) =>
+        `/student/${studentId}/chat/${chatSession}`,
+    },
+    settings: {
+      path: 'settings',
+      getHref: (studentId: string) => `/student/${studentId}/settings`,
+    },
+    support: {
+      path: 'support',
+      getHref: (studentId: string) => `/student/${studentId}/support`,
     },
     notes: {
       path: 'notes',
