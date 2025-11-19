@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent  } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
 import { Bot, Send, User as UserIcon } from 'lucide-react';
@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/sonner';
 import { useMessages } from '../api/get-messages';
 import { MessageRole, type Message, type User } from '@/types/api';
 import { useUser } from '@/lib/auth';
+import { AudioRecorder } from './audio-recorder';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -143,7 +144,9 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
                 disabled={pendingMessage}
                 className='flex-1'
               />
+              <AudioRecorder setInput={setInput} />
               <Button
+                className='rounded-full'
                 onClick={() => handleSendMessage(input)}
                 disabled={pendingMessage || !input.trim()}
               >
@@ -254,13 +257,13 @@ const ChatOptions = ({ title, subTitle, onClick }: ChatOptionsType) => {
 
 const checkOnboardProgress = (user?: User | null) => {
   if (!user) return false;
-  const { course, semester, study } = user.studentId!
+  const { course, semester, study } = user.studentId!;
 
-  console.log(user)
-
-  console.log("onboard",
-    !course || !semester || !study.difficulties || !study.objective || !study.routine
-  )
-
-  return !course || !semester || !study.difficulties || !study.objective || !study.routine;
+  return (
+    !course ||
+    !semester ||
+    !study.difficulties ||
+    !study.objective ||
+    !study.routine
+  );
 };
