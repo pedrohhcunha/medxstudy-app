@@ -11,7 +11,7 @@ export function useTranscribeAudio() {
         'audio.mp3'
       );
 
-      const response = await api.post('/messages/transcribe', form, {
+      const response = await api.post<any, any>('/messages/transcribe', form, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
