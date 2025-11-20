@@ -51,17 +51,17 @@ export const StudentsList = () => {
               <div className='flex items-center space-x-3'>
                 <Avatar className='h-8 w-8'>
                   <AvatarImage
-                    src={entry.userId.avatarUrl}
-                    alt={entry.userId.fullName}
+                    src={entry.userId?.avatarUrl}
+                    alt={entry.userId?.fullName}
                   />
                   <AvatarFallback>
-                    {getInitials(entry.userId.fullName)}
+                    {getInitials(entry.userId?.fullName || '')}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <div className='font-medium'>{entry.userId.fullName}</div>
+                  <div className='font-medium'>{entry.userId?.fullName}</div>
                   <div className='text-sm text-gray-500'>
-                    {entry.userId.email}
+                    {entry.userId?.email}
                   </div>
                 </div>
               </div>
@@ -72,14 +72,14 @@ export const StudentsList = () => {
             field: 'userId',
             Cell: ({ entry }) => {
               let color = 'text-yellow-600';
-              if (entry.userId.status === UserStatus.ACTIVE) {
+              if (entry.userId?.status === UserStatus.ACTIVE) {
                 color = 'text-green-600';
-              } else if (entry.userId.status === UserStatus.INACTIVE) {
+              } else if (entry.userId?.status === UserStatus.INACTIVE) {
                 color = 'text-red-600';
               }
               return (
                 <span className={color}>
-                  {getStatusLabel(entry.userId.status)}
+                  {getStatusLabel(entry.userId?.status)}
                 </span>
               );
             },

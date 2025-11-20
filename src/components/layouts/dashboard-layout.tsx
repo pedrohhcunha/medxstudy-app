@@ -1,16 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
-import logo from '@/assets/images/medx-vertical.png';
 import icon from '@/assets/images/medx.png';
 import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import {
   Sidebar,
   SidebarContent,
@@ -24,36 +16,23 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
-import { useLogout, useUser } from '@/lib/auth';
-import {
-  cn,
-  getFirstAndLastWord,
-  getInitials,
-  getRoleLabel,
-} from '@/lib/utils';
+import { useLogout } from '@/lib/auth';
+import { cn } from '@/lib/utils';
 
 import { Link } from '../ui/link';
-import { SidebarAutoExpander } from './sidebar-auto-expander';
-
-import type { Role } from '@/types/api';
 import {
   LayoutGridIcon,
   Logout01Icon,
   QuestionIcon,
   StudentIcon,
   UserGroupIcon,
+  Settings02Icon,
 } from 'hugeicons-react';
-
-type SideNavigationSubItem = {
-  name: string;
-  to: string;
-};
 
 type SideNavigationItem = {
   name: string;
-  to?: string;
+  to: string;
   icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
-  subItems?: SideNavigationSubItem[];
   hidden?: boolean;
 };
 
@@ -63,16 +42,7 @@ const Logo = () => {
       className='flex items-center justify-center w-full'
       to={paths.home.getHref()}
     >
-      <img
-        className='h-8 w-auto object-contain hidden group-data-[collapsible=icon]:block'
-        src={icon}
-        alt='Epicora'
-      />
-      <img
-        className='h-8 w-auto object-contain group-data-[collapsible=icon]:hidden'
-        src={logo}
-        alt='Epicora'
-      />
+      <img className='h-8 w-auto object-contain ' src={icon} alt='Epicora' />
     </Link>
   );
 };
@@ -117,7 +87,6 @@ const Progress = () => {
 };
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { data: user } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useLogout({
@@ -153,193 +122,68 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     },
   ].filter(Boolean) as SideNavigationItem[];
 
-  const isSubItemActive = (subItems: SideNavigationSubItem[]) => {
-    return subItems.some((sub) => location.pathname === sub.to);
-  };
-
-  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    navigation.forEach((item) => {
-      if (item.subItems) {
-        initial[item.name] = isSubItemActive(item.subItems);
-      }
-    });
-    return initial;
-  });
-
-  useEffect(() => {
-    // Atualiza os menus abertos
-    navigation.forEach((item) => {
-      if (item.subItems && isSubItemActive(item.subItems)) {
-        setOpenMenus((prev) => ({ ...prev, [item.name]: true }));
-      }
-    });
-  }, [location.pathname]);
-
   return (
     <div className='flex min-h-screen w-full'>
       <SidebarProvider defaultOpen={false}>
-        <SidebarAutoExpander navigation={navigation} location={location} />
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='p-4 bg-sidebar group-data-[collapsible=icon]:p-0 h-screen'
+          className='p-4 bg-sidebar p-0 h-screen'
         >
-          <SidebarHeader className='group-data-[collapsible=icon]:px-2 pb-8 pt-2 group-data-[collapsible=icon]:py-4 flex justify-center items-start'>
+          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start'>
             <Logo />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
-            <SidebarGroup className='group-data-[collapsible=icon]:px-2'>
+            <SidebarGroup className='px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-2 group-data-[collapsible=icon]:gap-3'>
+                <SidebarMenu className='gap-2 gap-3'>
                   {navigation.map((item) => (
                     <SidebarMenuItem key={item.name} hidden={item.hidden}>
-                      {item.subItems ? (
-                        <>
-                          <div
-                            className={cn(
-                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:p-1 rounded-md transition-colors duration-75 cursor-pointer select-none group-data-[collapsible=icon]:hidden',
-                              !openMenus[item.name] &&
-                                isSubItemActive(item.subItems)
-                                ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
-                            )}
-                            onClick={() =>
-                              setOpenMenus((prev) => ({
-                                ...prev,
-                                [item.name]: !prev[item.name],
-                              }))
-                            }
-                          >
-                            <item.icon className='size-5' />
-                            <span className='group-data-[collapsible=icon]:hidden text-sm'>
-                              {item.name}
-                            </span>
-                            <ChevronDownIcon
-                              className={cn(
-                                'size-4 ml-auto transition-transform duration-200 group-data-[collapsible=icon]:hidden',
-                                openMenus[item.name] ? 'rotate-180' : 'rotate-0'
-                              )}
-                            />
-                          </div>
-
-                          {openMenus[item.name] && (
-                            <ul className='border-l-2 border-sidebar-border ml-4 mt-1 flex flex-col gap-1 group-data-[collapsible=icon]:hidden'>
-                              {item.subItems.map((sub) => (
-                                <li key={sub.name}>
-                                  <NavLink
-                                    to={sub.to}
-                                    end
-                                    className={({ isActive }) =>
-                                      cn(
-                                        'relative flex items-center gap-2 w-full p-2 px-4 rounded-md transition-colors duration-75',
-                                        isActive
-                                          ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
-                                      )
-                                    }
-                                  >
-                                    {sub.name}
-                                  </NavLink>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <div
-                                className={cn(
-                                  'hidden group-data-[collapsible=icon]:flex items-center justify-center w-full h-10 rounded-md transition-colors duration-75 cursor-pointer select-none',
-                                  isSubItemActive(item.subItems)
-                                    ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                    : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
-                                )}
-                              >
-                                <item.icon className='size-5' />
-                              </div>
-                            </PopoverTrigger>
-                            <PopoverContent side='right' className='w-auto p-2'>
-                              <div className='flex flex-col gap-1'>
-                                <p className='font-medium text-sm mb-1'>
-                                  {item.name}
-                                </p>
-                                {item.subItems.map((sub) => (
-                                  <NavLink
-                                    key={sub.name}
-                                    to={sub.to}
-                                    end
-                                    className={({ isActive }) =>
-                                      cn(
-                                        'text-xs px-2 py-1 rounded hover:bg-accent transition-colors whitespace-nowrap',
-                                        isActive &&
-                                          'bg-primary text-primary-foreground'
-                                      )
-                                    }
-                                  >
-                                    {sub.name}
-                                  </NavLink>
-                                ))}
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                        </>
-                      ) : (
-                        <NavLink
-                          to={item.to!}
-                          end
-                          className={({ isActive }) =>
-                            cn(
-                              'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-2 px-4 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:p-0 rounded-md transition-colors duration-75',
-                              isActive
-                                ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
-                            )
-                          }
-                        >
-                          <item.icon className='size-5' />
-                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
-                            {item.name}
-                          </span>
-                        </NavLink>
-                      )}
+                      <NavLink
+                        to={item.to}
+                        end
+                        className={({ isActive }) =>
+                          cn(
+                            'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                            isActive
+                              ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                          )
+                        }
+                      >
+                        <item.icon className='size-5' />
+                      </NavLink>
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <SidebarFooter className='border-t border-sidebar-border py-4 px-2 group-data-[collapsible=icon]:px-2'>
-              <SidebarMenu className='group-data-[collapsible=icon]:gap-1'>
-                <SidebarMenuItem className='flex flex-row items-center justify-between gap-2 group-data-[collapsible=icon]:justify-end'>
-                  <Button
-                    onClick={() => navigate(paths.app.profile.getHref())}
-                    variant='ghost'
-                    className='w-full justify-between text-left px-0 group-data-[collapsible=icon]:hidden'
-                  >
-                    <div className='flex flex-row justify-start gap-2 w-full'>
-                      <Avatar>
-                        <AvatarImage src={user?.avatarUrl} />
-                        <AvatarFallback>
-                          {user?.fullName ? getInitials(user.fullName) : ''}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className='flex flex-col'>
-                        <span className='text-xs font-bold'>
-                          {getFirstAndLastWord(user?.fullName ?? '')}
-                        </span>
-                        <span className='text-xs text-muted-foreground'>
-                          {getRoleLabel(user?.role as Role)}
-                        </span>
-                      </div>
-                    </div>
-                  </Button>
 
+            <SidebarFooter className='py-4 px-2 space-y-2 px-2'>
+              <SidebarMenu className='gap-2 gap-1'>
+                <SidebarMenuItem key={'settings'}>
+                  <NavLink
+                    to={paths.app.profile.getHref()}
+                    end
+                    className={({ isActive }) =>
+                      cn(
+                        'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                        isActive
+                          ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                      )
+                    }
+                  >
+                    <Settings02Icon className='size-5' />
+                  </NavLink>
+                </SidebarMenuItem>
+                <SidebarMenuItem className='self-center'>
                   <Button
                     variant='ghost'
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
-                    className='group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10'
+                    className='transition-colors duration-75'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>
