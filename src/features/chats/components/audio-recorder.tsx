@@ -37,7 +37,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
       const buffer = await blob.arrayBuffer();
      const response = await mutateAsync(buffer);
 
-     setInput(response.message);
+     setInput(response?.message || "");
     };
 
     mediaRecorderRef.current.stop();

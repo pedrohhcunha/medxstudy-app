@@ -30,11 +30,9 @@ export const ContentLayout = ({
     <>
       <Head title={title} />
       {/* Botão de toggle do sidebar - apenas mobile */}
-      {isMobile && (
-        <div className='fixed top-4 left-4 z-50 md:hidden'>
-          <SidebarTrigger />
-        </div>
-      )}
+      <div className='p-2'>
+        <SidebarTrigger />
+      </div>
       {/* Botões no canto superior direito */}
       {rightContent && (
         <div className='fixed top-3 right-3 z-50 flex gap-2 items-center flex-wrap md:top-4 md:right-4'>

@@ -120,8 +120,8 @@ export type StudentPreferences = {
 
 export type Student = Entity<{
   userId: User;
-  course: string;
-  semester: string;
+  university: string;
+  phone: string;
   state: string;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
