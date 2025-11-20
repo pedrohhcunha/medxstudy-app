@@ -29,16 +29,13 @@ import {
 } from '@/features/profile';
 import { StudentProfileData } from '@/features/student/components/student-profile-data';
 import { StudentProfileEdit } from '@/features/student/components/student-profile-edit';
-import {
-  PrivacyPolicyTab,
-  SubscriptionManagement,
-  TermsOfUseTab,
-} from '@/features/subscriptions/components';
+import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  ArrowRight01Icon,
   CreditCardIcon,
   Delete02Icon,
   DocumentValidationIcon,
@@ -49,7 +46,7 @@ import {
   ViewIcon,
 } from 'hugeicons-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 const StudentSettingsRoute = () => {
@@ -153,27 +150,27 @@ const StudentSettingsRoute = () => {
                 </span>
               </TabsTrigger>
 
-              <TabsTrigger
-                variant='sidebar'
-                value='terms'
-                className='cursor-pointer'
+              <Link
+                to={paths.documents.termsOfUse.getHref()}
+                className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
               >
                 <span className='flex items-center gap-2'>
                   <DocumentValidationIcon className='size-4' />
                   Termos de uso
                 </span>
-              </TabsTrigger>
+                <ArrowRight01Icon className='size-4' />
+              </Link>
 
-              <TabsTrigger
-                variant='sidebar'
-                value='privacy'
-                className='cursor-pointer'
+              <Link
+                to={paths.documents.privacyPolicy.getHref()}
+                className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
               >
                 <span className='flex items-center gap-2'>
                   <SquareLock02Icon className='size-4' />
                   Políticas de Privacidade
                 </span>
-              </TabsTrigger>
+                <ArrowRight01Icon className='size-4' />
+              </Link>
 
               <TabsTrigger
                 variant='sidebar'
@@ -277,14 +274,6 @@ const StudentSettingsRoute = () => {
 
           <TabsContent value='plan' className='mt-0'>
             <SubscriptionManagement user={user} />
-          </TabsContent>
-
-          <TabsContent value='terms' className='mt-0'>
-            <TermsOfUseTab />
-          </TabsContent>
-
-          <TabsContent value='privacy' className='mt-0'>
-            <PrivacyPolicyTab />
           </TabsContent>
 
           <TabsContent value='delete-account' className='mt-0'>

@@ -114,12 +114,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       to: paths.app.faqs.getHref(),
       icon: QuestionIcon,
     },
-    {
-      name: 'Perfil',
-      to: paths.app.profile.getHref(),
-      icon: UserGroupIcon,
-      hidden: true,
-    },
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
