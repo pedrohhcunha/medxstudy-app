@@ -7,8 +7,6 @@ import { getInitials, formatDate, getStatusLabel } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useStudents } from '../api/get-students';
-// import { StudentActions } from './student-actions';
-// import { Badge } from '@/components/ui/badge';
 import { UserStatus } from '@/types/api';
 import { StudentActions } from './student-actions';
 
@@ -87,12 +85,12 @@ export const StudentsList = () => {
             },
           },
           {
-            title: 'Curso',
-            field: 'course',
+            title: 'Telefone',
+            field: 'phone',
           },
           {
-            title: 'Semestre',
-            field: 'semester',
+            title: 'Universidade',
+            field: 'university',
           },
           {
             title: 'Estado',

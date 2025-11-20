@@ -41,12 +41,12 @@ export const StudentProfileData = ({
       <CardContent className='pt-6 pb-6'>
         <div className='grid grid-cols-1 md:grid-cols-3 gap-4 text-sm'>
           <div>
-            <div className='text-muted-foreground'>Curso</div>
-            <div className='font-medium'>{student?.course || '-'}</div>
+            <div className='text-muted-foreground'>Telefone</div>
+            <div className='font-medium'>{student?.phone || '-'}</div>
           </div>
           <div>
-            <div className='text-muted-foreground'>Semestre</div>
-            <div className='font-medium'>{student?.semester || '-'}</div>
+            <div className='text-muted-foreground'>Universidade</div>
+            <div className='font-medium'>{student?.university || '-'}</div>
           </div>
           <div>
             <div className='text-muted-foreground'>Estado</div>

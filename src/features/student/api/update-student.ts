@@ -14,15 +14,15 @@ export const updateStudentInputSchema = z.object({
     .min(3, { message: 'Nome completo deve ter no mínimo 3 caracteres' })
     .max(100, { message: 'Nome completo deve ter no máximo 100 caracteres' })
     .optional(),
-  course: z
+  university: z
     .string()
-    .min(2, { message: 'Curso deve ter no mínimo 2 caracteres' })
-    .max(100, { message: 'Curso deve ter no máximo 100 caracteres' })
+    .min(2, { message: 'Universidade deve ter no mínimo 2 caracteres' })
+    .max(100, { message: 'Universidade deve ter no máximo 100 caracteres' })
     .optional(),
-  semester: z
+  phone: z
     .string()
-    .min(1, { message: 'Semestre deve ter no mínimo 1 caractere' })
-    .max(20, { message: 'Semestre deve ter no máximo 20 caracteres' })
+    .min(1, { message: 'Telefone deve ter no mínimo 1 caractere' })
+    .max(20, { message: 'Telefone deve ter no máximo 20 caracteres' })
     .optional(),
   state: z
     .enum([

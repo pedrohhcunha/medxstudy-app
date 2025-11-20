@@ -4,7 +4,7 @@ import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { Form, FormDialog, Input, Select } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
-import { BRAZILIAN_STATES } from '@/lib/states';
+import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { type Student } from '@/types/api';
 
 import {
@@ -58,9 +58,9 @@ export const UpdateStudent = ({ student }: UpdateStudentProps) => {
           options={{
             defaultValues: {
               fullName: student.userId.fullName,
-              course: student.course,
-              semester: student.semester,
-              state: student.state as any,
+              state: student.state as BrazilianStateCode,
+              phone: student.phone,
+              university: student.university,
             },
           }}
           schema={updateStudentInputSchema}
@@ -80,14 +80,14 @@ export const UpdateStudent = ({ student }: UpdateStudentProps) => {
                     registration={register('fullName')}
                   />
                   <Input
-                    label='Curso'
-                    error={formState.errors['course']}
-                    registration={register('course')}
+                    label='Telefone'
+                    error={formState.errors['phone']}
+                    registration={register('phone')}
                   />
                   <Input
-                    label='Semestre'
-                    error={formState.errors['semester']}
-                    registration={register('semester')}
+                    label='Universidade'
+                    error={formState.errors['university']}
+                    registration={register('university')}
                   />
                   <Select
                     label='Estado'

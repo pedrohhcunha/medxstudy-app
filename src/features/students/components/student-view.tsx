@@ -39,17 +39,17 @@ export const StudentView = ({ student }: StudentViewProps) => {
             </div>
             <div>
               <label className='text-sm font-medium text-muted-foreground'>
-                Curso
+                Universidade
               </label>
-              <p className='text-sm font-medium'>{student.course}</p>
+              <p className='text-sm font-medium'>{student.university}</p>
             </div>
           </div>
           <div className='space-y-4'>
             <div>
               <label className='text-sm font-medium text-muted-foreground'>
-                Semestre
+                Telefone
               </label>
-              <p className='text-sm font-medium'>{student.semester}</p>
+              <p className='text-sm font-medium'>{student.phone}</p>
             </div>
             <div>
               <label className='text-sm font-medium text-muted-foreground'>

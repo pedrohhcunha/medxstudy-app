@@ -27,13 +27,13 @@ const studentFilterConfigs: FilterConfig<Student>[] = [
     type: 'text',
   },
   {
-    field: 'course',
-    label: 'Curso',
+    field: 'university',
+    label: 'Universidade',
     type: 'text',
   },
   {
-    field: 'semester',
-    label: 'Semestre',
+    field: 'phone',
+    label: 'Telefone',
     type: 'text',
   },
   {

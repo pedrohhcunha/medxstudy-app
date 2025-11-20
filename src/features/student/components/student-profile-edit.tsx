@@ -85,8 +85,8 @@ export const StudentProfileEdit = ({
           options={{
             defaultValues: {
               fullName: user?.fullName ?? '',
-              course: student?.course ?? '',
-              semester: student?.semester ?? '',
+              phone: student?.phone ?? '',
+              university: student?.university ?? '',
               state: student?.state as BrazilianStateCode | undefined,
             },
           }}
@@ -101,14 +101,14 @@ export const StudentProfileEdit = ({
                 className='sm:col-span-2 lg:col-span-1'
               />
               <Input
-                label='Curso'
-                error={formState.errors['course']}
-                registration={register('course')}
+                label='Telefone'
+                error={formState.errors['phone']}
+                registration={register('phone')}
               />
               <Input
-                label='Semestre'
-                error={formState.errors['semester']}
-                registration={register('semester')}
+                label='Universidade'
+                error={formState.errors['university']}
+                registration={register('university')}
               />
               <Select
                 label='Estado'

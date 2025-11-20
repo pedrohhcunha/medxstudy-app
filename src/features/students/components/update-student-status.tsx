@@ -83,8 +83,8 @@ export const UpdateStudentStatus = ({
                       {student.userId.email})
                     </p>
                     <p className='text-sm text-gray-600'>
-                      <strong>Curso:</strong> {student.course} -{' '}
-                      {student.semester}
+                      <strong>Universidade:</strong> {student.university} -{' '}
+                      {student.state}
                     </p>
                   </div>
                   <Select
