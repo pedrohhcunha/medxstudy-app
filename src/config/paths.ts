@@ -55,6 +55,10 @@ export const paths = {
       path: 'profile',
       getHref: () => '/app/profile',
     },
+    settings: {
+      path: 'settings',
+      getHref: () => '/app/settings',
+    },
     students: {
       path: 'students',
       getHref: () => '/app/students',

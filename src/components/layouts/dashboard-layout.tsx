@@ -19,15 +19,15 @@ import { paths } from '@/config/paths';
 import { useLogout } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-import { Link } from '../ui/link';
 import {
   LayoutGridIcon,
   Logout01Icon,
   QuestionIcon,
+  Settings02Icon,
   StudentIcon,
   UserGroupIcon,
-  Settings02Icon,
 } from 'hugeicons-react';
+import { Link } from '../ui/link';
 
 type SideNavigationItem = {
   name: string;
@@ -147,7 +147,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                             'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
                             isActive
                               ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                           )
                         }
                       >
@@ -163,14 +163,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenu className='gap-2 gap-1'>
                 <SidebarMenuItem key={'settings'}>
                   <NavLink
-                    to={paths.app.profile.getHref()}
+                    to={paths.app.settings.getHref()}
                     end
                     className={({ isActive }) =>
                       cn(
                         'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
                         isActive
                           ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                       )
                     }
                   >
