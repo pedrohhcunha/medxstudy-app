@@ -23,17 +23,17 @@ export const NoteList = () => {
 
   if (isLoading) {
     return (
-      <>
+      <div className='flex justify-center items-center h-32'>
         <Spinner />
-      </>
+      </div>
     );
   }
 
   if (isError || !data) {
     return (
-      <>
+      <div className='flex justify-center items-center h-32'>
         <div>Houve um erro ao carregar as anotações</div>
-      </>
+      </div>
     );
   }
 

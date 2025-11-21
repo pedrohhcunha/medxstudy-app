@@ -35,6 +35,7 @@ import {
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
+import { MotivationalQuoteCard } from '@/features/motivational-quote';
 
 type SideNavigationItem = {
   name: string;
@@ -104,15 +105,20 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     onSuccess: () =>
       navigate(paths.auth.login.getHref(routerLocation.pathname)),
   });
+
   const settingsPath = studentIdParam
     ? paths.student.settings.getHref(studentIdParam)
     : undefined;
+
+  const needRedirect = needsSubscriptionRedirect(subscription);
+
   const shouldShowActivationReminder =
     user?.role === Role.STUDENT &&
     settingsPath !== undefined &&
     !subscription.isLoading &&
-    needsSubscriptionRedirect(subscription) &&
+    needRedirect &&
     routerLocation.pathname !== settingsPath;
+
   const handleGoToSubscription = () => {
     if (!settingsPath) {
       return;
@@ -130,22 +136,26 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Dashboard',
       to: paths.student.root.getHref(studentIdParam as string),
       icon: LayoutGridIcon,
+      hidden: needRedirect,
     },
     {
       name: 'Chats',
       to: paths.student.chat.getHref(studentIdParam as string),
       icon: ChatBotIcon,
       aditionalConponent: <ChatSessionsPanel />,
+      hidden: needRedirect,
     },
     {
       name: 'Notas',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: Notebook01Icon,
+      hidden: needRedirect,
     },
     {
       name: 'Suporte',
       to: paths.student.support.getHref(studentIdParam as string),
       icon: HelpCircleIcon,
+      hidden: needRedirect,
     },
   ].filter(Boolean) as SideNavigationItem[];
 
@@ -161,36 +171,41 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     (item) =>
       (routerLocation.pathname.startsWith(item.to + '/') ||
         routerLocation.pathname === item.to) &&
-      item.aditionalConponent
+      item.aditionalConponent,
   )?.aditionalConponent;
 
   return (
     <div className='flex min-h-screen w-full'>
-      <SidebarProvider defaultOpen={false}>
+      <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
         <Sidebar
           collapsible='icon'
           variant='inset'
           className='p-4 bg-sidebar p-0 h-screen'
           aditionalComponent={aditionalComponent}
         >
-          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start'>
+          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
             <Logo />
           </SidebarHeader>
-          <SidebarContent className='flex flex-col justify-between'>
+          <SidebarContent className='flex flex-col justify-between max-w-[60px]'>
             <SidebarGroup className='px-2'>
               <SidebarGroupContent>
                 <SidebarMenu className='gap-2 gap-3'>
                   {navigation.map((item) => (
-                    <SidebarMenuItem key={item.name} hidden={item.hidden}>
+                    <SidebarMenuItem
+                      className='max-w-[60px]'
+                      description={item.name}
+                      key={item.name}
+                      hidden={item.hidden}
+                    >
                       <NavLink
                         to={item.to}
                         end
                         className={({ isActive }) =>
                           cn(
-                            'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                            'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                             isActive
                               ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
                           )
                         }
                       >
@@ -203,17 +218,22 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
             </SidebarGroup>
             <SidebarFooter className='py-4 px-2 space-y-2 px-2'>
               <SidebarMenu className='gap-2 gap-1'>
+                <MotivationalQuoteCard />
                 {bottomNavigation.map((item) => (
-                  <SidebarMenuItem key={item.name}>
+                  <SidebarMenuItem
+                    description={item.name}
+                    className='max-w-[60px]'
+                    key={item.name}
+                  >
                     <NavLink
                       to={item.to}
                       end
                       className={({ isActive }) =>
                         cn(
-                          'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                          'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                           isActive
                             ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                            : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                            : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
                         )
                       }
                     >
@@ -221,13 +241,13 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                     </NavLink>
                   </SidebarMenuItem>
                 ))}
-                <SidebarMenuItem className='self-center'>
+                <SidebarMenuItem description='Logout' className='self-center'>
                   <Button
                     variant='ghost'
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
-                    className='transition-colors duration-75'
+                    className='flex items-center justify-center w-full h-10 p-0 rounded-md'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>
