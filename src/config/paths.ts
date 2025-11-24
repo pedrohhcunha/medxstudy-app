@@ -51,9 +51,9 @@ export const paths = {
       path: 'users/:userId',
       getHref: (userId: string) => `/app/users/${userId}`,
     },
-    profile: {
-      path: 'profile',
-      getHref: () => '/app/profile',
+    settings: {
+      path: 'settings',
+      getHref: () => '/app/settings',
     },
     students: {
       path: 'students',
@@ -77,6 +77,17 @@ export const paths = {
     },
   },
 
+  documents: {
+    termsOfUse: {
+      path: '/terms-of-use',
+      getHref: () => '/terms-of-use',
+    },
+    privacyPolicy: {
+      path: '/privacy-policy',
+      getHref: () => '/privacy-policy',
+    },
+  },
+
   student: {
     root: {
       path: '/student/:studentId',
@@ -85,10 +96,6 @@ export const paths = {
     dashboard: {
       path: '',
       getHref: (studentId: string) => `/student/${studentId}`,
-    },
-    profile: {
-      path: 'profile',
-      getHref: (studentId: string) => `/student/${studentId}/profile`,
     },
     chats: {
       path: 'chat-sessions',

@@ -19,15 +19,15 @@ import { paths } from '@/config/paths';
 import { useLogout } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-import { Link } from '../ui/link';
 import {
   LayoutGridIcon,
   Logout01Icon,
   QuestionIcon,
+  Settings02Icon,
   StudentIcon,
   UserGroupIcon,
-  Settings02Icon,
 } from 'hugeicons-react';
+import { Link } from '../ui/link';
 
 type SideNavigationItem = {
   name: string;
@@ -114,12 +114,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       to: paths.app.faqs.getHref(),
       icon: QuestionIcon,
     },
-    {
-      name: 'Perfil',
-      to: paths.app.profile.getHref(),
-      icon: UserGroupIcon,
-      hidden: true,
-    },
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
@@ -152,7 +146,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                             'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                             isActive
                               ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                           )
                         }
                       >
@@ -171,14 +165,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   className='max-w-[60px]'
                 >
                   <NavLink
-                    to={paths.app.profile.getHref()}
+                    to={paths.app.settings.getHref()}
                     end
                     className={({ isActive }) =>
                       cn(
                         'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                         isActive
                           ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                       )
                     }
                   >
