@@ -131,3 +131,18 @@ export type Student = Entity<{
     routine?: string;
   }
 }>;
+
+export type ScheduleEvent = Entity<{
+  id: number;
+  title: string;
+  description?: string;
+  startTime: string;
+  endTime: string;
+  googleEventId?: string;
+  studentId: string;
+  attendees?: string[];
+  location?: string;
+  createdAt: string;
+  updatedAt?: string;
+  deletedAt?: string;
+}>;

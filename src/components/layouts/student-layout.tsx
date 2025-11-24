@@ -16,6 +16,7 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
+import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
 import { SubscriptionActivationReminder } from '@/features/subscriptions/components';
 import { useLogout, useUser } from '@/lib/auth';
 import {
@@ -23,9 +24,9 @@ import {
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
-import { Link } from '../ui/link';
 import { Role } from '@/types/api';
 import {
+  Calendar03Icon,
   ChatBotIcon,
   HelpCircleIcon,
   LayoutGridIcon,
@@ -34,7 +35,7 @@ import {
   Settings02Icon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
-import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
+import { Link } from '../ui/link';
 
 type SideNavigationItem = {
   name: string;
@@ -141,6 +142,11 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Notas',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: Notebook01Icon,
+    },
+    {
+      name: 'Agenda',
+      to: paths.student.schedule.getHref(studentIdParam as string),
+      icon: Calendar03Icon,
     },
     {
       name: 'Suporte',
