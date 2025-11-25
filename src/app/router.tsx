@@ -51,6 +51,16 @@ export const createAppRouter = (queryClient: QueryClient) =>
       lazy: () => import('./routes/auth/register').then(convert(queryClient)),
     },
     {
+      path: paths.documents.termsOfUse.path,
+      lazy: () =>
+        import('./routes/documents/terms-of-use').then(convert(queryClient)),
+    },
+    {
+      path: paths.documents.privacyPolicy.path,
+      lazy: () =>
+        import('./routes/documents/privacy-policy').then(convert(queryClient)),
+    },
+    {
       path: paths.app.root.path,
       element: (
         <ProtectedRoute>
@@ -75,8 +85,9 @@ export const createAppRouter = (queryClient: QueryClient) =>
             import('./routes/app/users/user').then(convert(queryClient)),
         },
         {
-          path: paths.app.profile.path,
-          lazy: () => import('./routes/app/profile').then(convert(queryClient)),
+          path: paths.app.settings.path,
+          lazy: () =>
+            import('./routes/app/settings').then(convert(queryClient)),
         },
         {
           path: paths.app.students.path,
@@ -122,7 +133,9 @@ export const createAppRouter = (queryClient: QueryClient) =>
         {
           path: paths.student.notes.path,
           lazy: () =>
-            import('./routes/student/notes/notes-page').then(convert(queryClient)),
+            import('./routes/student/notes/notes-page').then(
+              convert(queryClient)
+            ),
         },
         {
           path: paths.student.note.path,
@@ -157,11 +170,6 @@ export const createAppRouter = (queryClient: QueryClient) =>
       lazy: () =>
         import('./routes/subscription/success').then(convert(queryClient)),
     },
-
-    // {
-    //   path: paths.student.profile.path,
-    //   lazy: () => import('./routes/student/').then(convert(queryClient)),
-    // },
     {
       path: '*',
       lazy: () => import('./routes/not-found').then(convert(queryClient)),

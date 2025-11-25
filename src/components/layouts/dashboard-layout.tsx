@@ -19,15 +19,15 @@ import { paths } from '@/config/paths';
 import { useLogout } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-import { Link } from '../ui/link';
 import {
   LayoutGridIcon,
   Logout01Icon,
   QuestionIcon,
+  Settings02Icon,
   StudentIcon,
   UserGroupIcon,
-  Settings02Icon,
 } from 'hugeicons-react';
+import { Link } from '../ui/link';
 
 type SideNavigationItem = {
   name: string;
@@ -114,12 +114,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       to: paths.app.faqs.getHref(),
       icon: QuestionIcon,
     },
-    {
-      name: 'Perfil',
-      to: paths.app.profile.getHref(),
-      icon: UserGroupIcon,
-      hidden: true,
-    },
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
@@ -130,24 +124,29 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           variant='inset'
           className='p-4 bg-sidebar p-0 h-screen'
         >
-          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start'>
+          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
             <Logo />
           </SidebarHeader>
-          <SidebarContent className='flex flex-col justify-between'>
+          <SidebarContent className='flex flex-col justify-between max-w-[60px]'>
             <SidebarGroup className='px-2'>
               <SidebarGroupContent>
                 <SidebarMenu className='gap-2 gap-3'>
                   {navigation.map((item) => (
-                    <SidebarMenuItem key={item.name} hidden={item.hidden}>
+                    <SidebarMenuItem
+                      description={item.name}
+                      key={item.name}
+                      className='max-w-[60px]'
+                      hidden={item.hidden}
+                    >
                       <NavLink
                         to={item.to}
                         end
                         className={({ isActive }) =>
                           cn(
-                            'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                            'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                             isActive
                               ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                           )
                         }
                       >
@@ -161,23 +160,26 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
             <SidebarFooter className='py-4 px-2 space-y-2 px-2'>
               <SidebarMenu className='gap-2 gap-1'>
-                <SidebarMenuItem key={'settings'}>
+                <SidebarMenuItem
+                  description='Configurações'
+                  className='max-w-[60px]'
+                >
                   <NavLink
-                    to={paths.app.profile.getHref()}
+                    to={paths.app.settings.getHref()}
                     end
                     className={({ isActive }) =>
                       cn(
-                        'relative flex items-center justify-center gap-2 w-full p-2 px-4 h-10 p-0 rounded-md transition-colors duration-75',
+                        'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                         isActive
                           ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
                       )
                     }
                   >
                     <Settings02Icon className='size-5' />
                   </NavLink>
                 </SidebarMenuItem>
-                <SidebarMenuItem className='self-center'>
+                <SidebarMenuItem description='Logout' className='self-center'>
                   <Button
                     variant='ghost'
                     size='icon'

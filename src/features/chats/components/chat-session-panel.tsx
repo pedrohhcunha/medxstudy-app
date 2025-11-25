@@ -11,7 +11,7 @@ export default function ChatSessionsPanel() {
   const navigate = useNavigate();
 
   return (
-    <div className='flex flex-col h-full w-74 border-r p-4 gap-4'>
+    <div className='flex flex-col h-full border-r p-4 gap-4 w-[1000px]'>
       <h3>Chats</h3>
       <input
         value={search}
@@ -33,8 +33,8 @@ export default function ChatSessionsPanel() {
                 navigate(
                   paths.student.chatSession.getHref(
                     user!.studentId!._id,
-                    session._id
-                  )
+                    session._id,
+                  ),
                 );
               }}
               className='border rounded p-2 text-sm'
