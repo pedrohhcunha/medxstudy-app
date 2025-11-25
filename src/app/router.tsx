@@ -148,11 +148,6 @@ export const createAppRouter = (queryClient: QueryClient) =>
             import('./routes/student/schedule/schedule-page').then(convert(queryClient)),
         },
         {
-          path: paths.student.profile.path,
-          lazy: () =>
-            import('./routes/student/profile').then(convert(queryClient)),
-        },
-        {
           path: paths.student.settings.path,
           lazy: () =>
             import('./routes/student/settings').then(convert(queryClient)),
