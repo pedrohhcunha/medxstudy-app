@@ -11,7 +11,7 @@ type UpdateEventData = {
   createMeetLink?: boolean;
 };
 
-export const useUpdateEvent = (eventId: number) => {
+export const useUpdateEvent = (eventId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({

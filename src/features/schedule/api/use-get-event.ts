@@ -2,7 +2,7 @@ import { api } from '@/lib/api-client';
 import type { DefaultApiResponse, ScheduleEvent } from '@/types/api';
 import { useQuery } from '@tanstack/react-query';
 
-export const useGetEvent = (eventId: number) =>
+export const useGetEvent = (eventId: string) =>
   useQuery({
     queryKey: ['event', eventId],
     queryFn: async () => {

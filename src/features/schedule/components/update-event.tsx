@@ -40,7 +40,7 @@ const updateEventSchema = z
   );
 
 type UpdateEventProps = {
-  eventId: number;
+  eventId: string;
   event: ScheduleEvent;
 };
 

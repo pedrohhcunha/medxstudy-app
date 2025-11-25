@@ -7,7 +7,7 @@ import { ActionItem } from '@/components/ui/table/action-item';
 import { useDeleteEvent } from '../api/use-delete-event';
 
 type DeleteEventProps = {
-  id: number;
+  id: string;
 };
 
 export const DeleteEvent = ({ id }: DeleteEventProps) => {

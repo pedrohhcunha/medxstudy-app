@@ -133,7 +133,6 @@ export type Student = Entity<{
 }>;
 
 export type ScheduleEvent = Entity<{
-  id: number;
   title: string;
   description?: string;
   startTime: string;

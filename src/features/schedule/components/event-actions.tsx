@@ -31,8 +31,8 @@ export const EventActions = ({ event }: EventActionsProps) => {
       >
         <div className='flex flex-col'>
           <ViewEvent event={event} />
-          <UpdateEvent eventId={event.id} event={event} />
-          <DeleteEvent id={event.id} />
+          <UpdateEvent eventId={event._id} event={event} />
+          <DeleteEvent id={event._id} />
         </div>
       </PopoverContent>
     </Popover>

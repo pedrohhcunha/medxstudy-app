@@ -1,7 +1,7 @@
 import { api } from '@/lib/api-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-export const useDeleteEvent = (eventId: number) => {
+export const useDeleteEvent = (eventId: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
