@@ -1,7 +1,7 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-import { formatInTimeZone } from 'date-fns-tz';
 import { Role, UserStatus } from '@/types/api';
+import { clsx, type ClassValue } from 'clsx';
+import { formatInTimeZone } from 'date-fns-tz';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -21,6 +21,15 @@ export function formatDate(
 ) {
   return formatInTimeZone(new Date(date), timeZone, format);
 }
+
+//Formata uma data/hora para exibir apenas o horário (HH:mm)
+export const formatTime = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
 
 // function to get only the first and last word of a string
 export function getFirstAndLastWord(name: string) {
