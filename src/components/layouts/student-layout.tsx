@@ -36,7 +36,6 @@ import {
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
-import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
 import { MotivationalQuoteCard } from '@/features/motivational-quote';
 
 type SideNavigationItem = {
