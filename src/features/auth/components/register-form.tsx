@@ -88,7 +88,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
       <StepIndicator steps={STEPS} activeStep={currentStep - 1} />
 
       <Form
-        onSubmit={(values) => {
+        onSubmit={async (values) => {
           if (currentStep === STEPS.length) {
             signup.mutate(values);
           }
@@ -138,6 +138,21 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
               clearErrors('confirmPassword');
             }
             return true;
+          };
+
+          const handleCreateAccount = async () => {
+            // Validar todos os campos do step 2
+            const isValid = await trigger(
+              ['university', 'state', 'acceptTerms'],
+              {
+                shouldFocus: true,
+              }
+            );
+
+            if (isValid) {
+              const values = getValues();
+              signup.mutate(values);
+            }
           };
 
           return (
@@ -286,12 +301,11 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                               </button>
                             </PrivacyPolicyDialog>
                           </label>
-                          {formState.touchedFields.acceptTerms &&
-                            formState.errors['acceptTerms'] && (
-                              <p className='text-sm text-destructive'>
-                                {formState.errors['acceptTerms'].message}
-                              </p>
-                            )}
+                          {formState.errors['acceptTerms'] && (
+                            <p className='text-sm text-destructive'>
+                              {formState.errors['acceptTerms'].message}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -319,7 +333,8 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                   </Button>
                 ) : (
                   <Button
-                    type='submit'
+                    type='button'
+                    onClick={handleCreateAccount}
                     isLoading={signup.isPending}
                     className='min-w-24 bg-primary hover:bg-primary/90'
                   >
