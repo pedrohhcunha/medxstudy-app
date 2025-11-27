@@ -13,7 +13,7 @@ export const ScheduleView = () => {
   return (
     <div className='space-y-4'>
       {/* Toggle de visualização */}
-      <div className='flex justify-end'>
+      <div className='flex justify-start'>
         <div className='inline-flex rounded-lg border p-1 bg-muted'>
           <Button
             variant={viewMode === 'list' ? 'default' : 'ghost'}
