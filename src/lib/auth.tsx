@@ -237,9 +237,10 @@ export const StudentProtectedRoute = ({
 export const studentSignUpSchema = z.object({
   fullName: z
     .string()
+    .min(1, 'Campo obrigatório')
     .min(3, 'Nome deve ter pelo menos 3 caracteres')
     .max(100, 'Nome deve ter no máximo 100 caracteres'),
-  email: z.string().min(1, 'Obrigatório').email('Email inválido'),
+  email: z.string().min(1, 'Campo obrigatório').email('Email inválido'),
   phone: z
     .string()
     .optional()
@@ -257,18 +258,17 @@ export const studentSignUpSchema = z.object({
     ),
   password: z
     .string()
+    .min(1, 'Campo obrigatório')
     .min(8, 'Senha deve ter no mínimo 8 caracteres')
     .max(50, 'Senha deve ter no máximo 50 caracteres')
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
       'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
     ),
-  confirmPassword: z
-    .string()
-    .min(8, 'Senha deve ter no mínimo 8 caracteres')
-    .max(50, 'Senha deve ter no máximo 50 caracteres'),
+  confirmPassword: z.string().min(1, 'Campo obrigatório'),
   university: z
     .string()
+    .min(1, 'Campo obrigatório')
     .min(3, 'Faculdade/universidade deve ter no mínimo 3 caracteres')
     .max(150, 'Faculdade/universidade deve ter no máximo 150 caracteres'),
   state: z.enum(

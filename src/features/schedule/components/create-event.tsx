@@ -1,9 +1,26 @@
 import { IconPlus } from '@tabler/icons-react';
+import {
+  addDays,
+  addMonths,
+  addWeeks,
+  addYears,
+  format,
+  parseISO,
+} from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useEffect, useMemo } from 'react';
+import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Form, FormDialog, Input, Textarea } from '@/components/ui/form';
+import {
+  Form,
+  FormDialog,
+  Input,
+  Select,
+  Textarea,
+} from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 
 import { useCreateEvent } from '../api/use-create-event';
@@ -19,6 +36,9 @@ const createEventSchema = z
     location: z.string().optional(),
     attendees: z.string().optional(),
     createMeetLink: z.boolean().optional(),
+    repeat: z.boolean().default(false),
+    repeatFrequency: z.enum(['day', 'week', 'month', 'year']).optional(),
+    repeatCount: z.coerce.number().min(1).optional(),
   })
   .refine(
     (data) => {
@@ -34,36 +54,96 @@ const createEventSchema = z
         'Data e hora de término devem ser posteriores à data e hora de início',
       path: ['endTime'],
     }
+  )
+  .refine(
+    (data) => {
+      if (data.repeat) {
+        return !!data.repeatFrequency && !!data.repeatCount;
+      }
+      return true;
+    },
+    {
+      message:
+        'Frequência e quantidade são obrigatórias quando repetir está ativado',
+      path: ['repeatFrequency'],
+    }
   );
 
 export const CreateEvent = () => {
   const createEventMutation = useCreateEvent();
 
   const handleSubmit = (values: z.infer<typeof createEventSchema>) => {
-    const attendees = values.attendees
-      ? values.attendees
+    const {
+      repeat,
+      repeatFrequency,
+      repeatCount,
+      startDate,
+      startTime: startTimeStr,
+      endDate,
+      endTime: endTimeStr,
+      ...baseValues
+    } = values;
+
+    const attendees = baseValues.attendees
+      ? baseValues.attendees
           .split(',')
           .map((email) => email.trim())
           .filter(Boolean)
       : undefined;
 
     // Combinar data e hora em formato ISO 8601
-    const startTime = new Date(
-      `${values.startDate}T${values.startTime}`
+    const originalStartTime = new Date(
+      `${startDate}T${startTimeStr}`
     ).toISOString();
-    const endTime = new Date(
-      `${values.endDate}T${values.endTime}`
-    ).toISOString();
+    const originalEndTime = new Date(`${endDate}T${endTimeStr}`).toISOString();
 
-    createEventMutation.mutate({
-      title: values.title,
-      description: values.description,
-      startTime,
-      endTime,
-      location: values.location,
-      attendees,
-      createMeetLink: values.createMeetLink,
-    });
+    if (repeat && repeatFrequency && repeatCount) {
+      const eventsToCreate = [];
+      const startDateObj = parseISO(originalStartTime);
+      const endDateObj = parseISO(originalEndTime);
+      const timeDifference = endDateObj.getTime() - startDateObj.getTime();
+      const count = Number(repeatCount);
+
+      for (let i = 0; i < count; i++) {
+        let newStartDate = startDateObj;
+
+        if (repeatFrequency === 'day') {
+          newStartDate = addDays(startDateObj, i);
+        } else if (repeatFrequency === 'week') {
+          newStartDate = addWeeks(startDateObj, i);
+        } else if (repeatFrequency === 'month') {
+          newStartDate = addMonths(startDateObj, i);
+        } else if (repeatFrequency === 'year') {
+          newStartDate = addYears(startDateObj, i);
+        }
+
+        const newEndDate = new Date(newStartDate.getTime() + timeDifference);
+
+        eventsToCreate.push({
+          title: baseValues.title,
+          description: baseValues.description,
+          startTime: newStartDate.toISOString(),
+          endTime: newEndDate.toISOString(),
+          location: baseValues.location,
+          attendees,
+          createMeetLink: baseValues.createMeetLink,
+        });
+      }
+
+      eventsToCreate.forEach((event) => {
+        createEventMutation.mutate(event);
+      });
+    } else {
+      createEventMutation.mutate({
+        title: baseValues.title,
+        description: baseValues.description,
+        startTime: originalStartTime,
+        endTime: originalEndTime,
+        location: baseValues.location,
+        attendees,
+        createMeetLink: baseValues.createMeetLink,
+      });
+    }
   };
 
   return (
@@ -100,11 +180,99 @@ export const CreateEvent = () => {
               location: '',
               attendees: '',
               createMeetLink: false,
+              repeat: false,
+              repeatFrequency: undefined,
+              repeatCount: undefined,
             },
           }}
           schema={createEventSchema}
         >
-          {({ register, formState, watch, setValue }) => {
+          {({ register, formState, watch, setValue, control }) => {
+            const startDate = watch('startDate');
+            const endDate = watch('endDate');
+            const repeatEnabled = watch('repeat');
+            const repeatFrequency = watch('repeatFrequency');
+            const repeatCount = watch('repeatCount');
+            const startTime = watch('startTime');
+            const endTime = watch('endTime');
+
+            useEffect(() => {
+              if (startDate) {
+                setValue('endDate', startDate, {
+                  shouldDirty: true,
+                  shouldTouch: true,
+                  shouldValidate: true,
+                });
+              }
+            }, [startDate, setValue]);
+
+            const recurrenceDates = useMemo(() => {
+              if (
+                !repeatEnabled ||
+                !repeatFrequency ||
+                !repeatCount ||
+                !startDate ||
+                !startTime ||
+                !endDate ||
+                !endTime
+              ) {
+                return [];
+              }
+
+              const dates = [];
+              const startDateObj = parseISO(
+                new Date(`${startDate}T${startTime}`).toISOString()
+              );
+              const endDateObj = parseISO(
+                new Date(`${endDate}T${endTime}`).toISOString()
+              );
+              const timeDifference =
+                endDateObj.getTime() - startDateObj.getTime();
+              const count =
+                typeof repeatCount === 'number'
+                  ? repeatCount
+                  : parseInt(String(repeatCount || '1'));
+
+              for (let i = 0; i < count; i++) {
+                let date = startDateObj;
+
+                if (repeatFrequency === 'day') {
+                  date = addDays(startDateObj, i);
+                } else if (repeatFrequency === 'week') {
+                  date = addWeeks(startDateObj, i);
+                } else if (repeatFrequency === 'month') {
+                  date = addMonths(startDateObj, i);
+                } else if (repeatFrequency === 'year') {
+                  date = addYears(startDateObj, i);
+                }
+
+                const occurrenceEndDate = new Date(
+                  date.getTime() + timeDifference
+                );
+                const formattedDate = format(
+                  date,
+                  "dd 'de' MMMM 'de' yyyy 'às' HH:mm",
+                  { locale: ptBR }
+                );
+
+                dates.push({
+                  formatted: formattedDate,
+                  startDate: date,
+                  endDate: occurrenceEndDate,
+                });
+              }
+
+              return dates;
+            }, [
+              repeatEnabled,
+              repeatFrequency,
+              repeatCount,
+              startDate,
+              startTime,
+              endDate,
+              endTime,
+            ]);
+
             return (
               <>
                 <div className='space-y-4'>
@@ -148,6 +316,104 @@ export const CreateEvent = () => {
                       error={formState.errors['endTime']}
                       registration={register('endTime')}
                     />
+                  </div>
+                  <div className='space-y-4'>
+                    <div className='flex items-center gap-3'>
+                      <Controller
+                        name='repeat'
+                        control={control}
+                        render={({ field }) => (
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            id='repeat'
+                          />
+                        )}
+                      />
+                      <label
+                        htmlFor='repeat'
+                        className='text-sm font-medium cursor-pointer'
+                      >
+                        Repetir evento
+                      </label>
+                    </div>
+
+                    {repeatEnabled && (
+                      <div className='space-y-4 p-4 bg-muted/30 rounded-lg border border-border/50'>
+                        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                          <Select
+                            label='Repetir todo/a *'
+                            registration={register('repeatFrequency')}
+                            options={[
+                              { label: 'Dia', value: 'day' },
+                              { label: 'Semana', value: 'week' },
+                              { label: 'Mês', value: 'month' },
+                              { label: 'Ano', value: 'year' },
+                            ]}
+                            placeholder='Selecione a frequência'
+                            error={formState.errors['repeatFrequency']}
+                          />
+
+                          <Controller
+                            name='repeatCount'
+                            control={control}
+                            render={({ field }) => {
+                              const frequencyLabels: Record<string, string> = {
+                                day: 'dias',
+                                week: 'semanas',
+                                month: 'meses',
+                                year: 'anos',
+                              };
+
+                              const isFeminine = repeatFrequency === 'week';
+                              const quantifier = isFeminine
+                                ? 'quantas'
+                                : 'quantos';
+
+                              const label =
+                                repeatFrequency &&
+                                frequencyLabels[repeatFrequency as string]
+                                  ? `Por ${quantifier} ${
+                                      frequencyLabels[repeatFrequency as string]
+                                    }? *`
+                                  : 'Por quantos períodos? *';
+
+                              return (
+                                <Input
+                                  type='number'
+                                  label={label}
+                                  placeholder='Ex: 3'
+                                  min='1'
+                                  {...field}
+                                  registration={register('repeatCount', {
+                                    valueAsNumber: true,
+                                  })}
+                                  error={formState.errors['repeatCount']}
+                                />
+                              );
+                            }}
+                          />
+                        </div>
+
+                        {recurrenceDates.length > 0 && (
+                          <div className='space-y-3 pt-4 border-t border-border max-h-48 overflow-y-auto'>
+                            <p className='text-sm font-medium'>
+                              Datas que serão agendadas:
+                            </p>
+                            <ul className='space-y-2'>
+                              {recurrenceDates.map((dateObj, index) => (
+                                <li
+                                  key={index}
+                                  className='text-sm p-2 bg-background rounded-md border border-border/50'
+                                >
+                                  {index + 1}. {dateObj.formatted}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <Input
                     label='Local'

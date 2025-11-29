@@ -1,6 +1,6 @@
+import { CalendarIcon, ClockIcon, Eye, EyeOff } from 'lucide-react';
 import * as React from 'react';
 import { type UseFormRegisterReturn } from 'react-hook-form';
-import { Eye, EyeOff } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -19,10 +19,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, label, error, registration, ...props }, ref) => {
     const [showPassword, setShowPassword] = React.useState(false);
     const isPassword = type === 'password';
+    const isDate = type === 'date';
+    const isTime = type === 'time';
     const inputType = isPassword && showPassword ? 'text' : type;
 
     const togglePasswordVisibility = (
-      e: React.MouseEvent<HTMLButtonElement>,
+      e: React.MouseEvent<HTMLButtonElement>
     ) => {
       e.stopPropagation();
       setShowPassword(!showPassword);
@@ -38,7 +40,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
               'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
               isPassword && 'pr-10',
-              className,
+              isDate &&
+                '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-2 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
+              isTime &&
+                '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-2 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
+              className
             )}
             ref={ref}
             {...registration}
@@ -59,10 +65,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               )}
             </button>
           )}
+          {isDate && (
+            <CalendarIcon className='absolute right-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none' />
+          )}
+          {isTime && (
+            <ClockIcon className='absolute right-2 top-1/2 -translate-y-1/2 h-4 h-4 w-4 text-muted-foreground pointer-events-none' />
+          )}
         </div>
       </FieldWrapper>
     );
-  },
+  }
 );
 Input.displayName = 'Input';
 
