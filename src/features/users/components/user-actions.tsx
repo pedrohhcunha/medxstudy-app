@@ -1,5 +1,5 @@
+import { Eye, MoreHorizontal } from 'lucide-react';
 import { Link } from 'react-router';
-import { MoreHorizontal, Eye } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -7,13 +7,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { paths } from '@/config/paths';
 import { ActionItem } from '@/components/ui/table/action-item';
-import { type User } from '@/types/api';
+import { paths } from '@/config/paths';
+import { UserStatus, type User } from '@/types/api';
 
 import { DeleteUser } from './delete-user';
-import { UpdateUser } from './update-user';
 import { ResendPassword } from './resend-password';
+import { UpdateUser } from './update-user';
 
 interface UserActionsProps {
   user: User;
@@ -41,7 +41,9 @@ export const UserActions = ({ user }: UserActionsProps) => {
 
         <UpdateUser userId={user._id} user={user} />
         <DeleteUser id={user._id} />
-        <ResendPassword userId={user._id} />
+        {user.status !== UserStatus.ACTIVE && (
+          <ResendPassword userId={user._id} />
+        )}
       </PopoverContent>
     </Popover>
   );
