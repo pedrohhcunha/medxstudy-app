@@ -13,6 +13,7 @@ export const useGetStudentEvents = ({ page = 1, filters = '' }) =>
         params: {
           page,
           limit: 10,
+          ...(filters && { filters }),
         },
       });
 

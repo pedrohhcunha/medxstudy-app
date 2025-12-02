@@ -2,13 +2,12 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { ContentLayout } from '@/components/layouts';
 import {
-  getUsersQueryOptions,
   CreateUser,
-  UsersList,
   ExportUsers,
+  getUsersQueryOptions,
   UserFilters,
+  UsersList,
 } from '@/features/users';
-import { useFilterParams } from '@/hooks/use-filter-params';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -35,17 +34,12 @@ export const clientLoader =
   };
 
 const UsersRoute = () => {
-  const { handleFiltersChange, initialFilters } = useFilterParams();
-
   return (
     <ContentLayout
       title='Usuários'
       rightContent={
         <>
-          <UserFilters
-            onFiltersChange={handleFiltersChange}
-            initialFilters={initialFilters}
-          />
+          <UserFilters />
           <ExportUsers />
           <CreateUser />
         </>

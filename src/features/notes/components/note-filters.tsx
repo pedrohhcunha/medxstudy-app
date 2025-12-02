@@ -1,66 +1,174 @@
-import React from 'react';
-import { FilterContainer } from '@/components/ui/filters/filter-container';
-import type { FilterConfig, Filter } from '@/types/filters';
-
-import { type Note } from '@/types/api';
+import { DefaultFormField } from '@/components/inputs/default-form-field';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { IconAdjustments } from '@tabler/icons-react';
-import { useState } from 'react';
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
+import { FormProvider } from '@/components/ui/form';
+import { useDrawerDirection } from '@/hooks/use-drawer-direction';
+import { transformToFilters } from '@/lib/utils/filters';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { IconAdjustments, IconTrash } from '@tabler/icons-react';
+import { useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router';
+import {
+  noteFiltersFormSchema,
+  type NoteFiltersFormValues,
+} from '../form/note-filters.schema';
 
-const noteFilterConfigs: FilterConfig<Note>[] = [
-  {
-    field: 'title',
-    label: 'Título',
-    type: 'text',
-  },
-];
+const filterConfig = {
+  title: { type: 'text', operator: '$regex', options: 'i' },
+} as const;
 
-interface NoteFiltersProps {
-  onFiltersChange: (filters: string) => void;
-  initialFilters?: Filter;
-}
+const defaultFilters: NoteFiltersFormValues = {
+  title: '',
+};
 
-export const NoteFilters: React.FC<NoteFiltersProps> = ({
-  onFiltersChange,
-  initialFilters,
-}) => {
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+export function NoteFilters() {
+  const drawerSide = useDrawerDirection() === 'right' ? 'right' : 'bottom';
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const handleFiltersChange = (newFilters: string) => {
-    onFiltersChange(newFilters);
-    setIsFiltersOpen(false);
+  const currentFilters = useMemo<NoteFiltersFormValues>(() => {
+    const params = Object.fromEntries(searchParams.entries());
+    try {
+      const filters = JSON.parse(params.filters || '{}');
+      return {
+        title: filters.title?.$regex || '',
+      };
+    } catch {
+      return defaultFilters;
+    }
+  }, [searchParams]);
+
+  const form = useForm<NoteFiltersFormValues>({
+    resolver: zodResolver(noteFiltersFormSchema),
+    defaultValues: currentFilters,
+  });
+
+  const activeFiltersCount = useMemo(() => {
+    const params = Object.fromEntries(searchParams.entries());
+    try {
+      const filters = JSON.parse(params.filters || '{}');
+      return Object.keys(filters).length;
+    } catch {
+      return 0;
+    }
+  }, [searchParams]);
+
+  const onSubmit = (data: NoteFiltersFormValues) => {
+    const filters = transformToFilters(data, filterConfig);
+
+    setSearchParams(
+      (prev) => {
+        if (Object.keys(filters).length === 0) {
+          prev.delete('filters');
+          prev.delete('page');
+        } else {
+          prev.set('filters', JSON.stringify(filters));
+          prev.set('page', '1');
+        }
+        return prev;
+      },
+      {
+        replace: true,
+      }
+    );
+
+    setIsOpen(false);
   };
 
+  const onClear = () => {
+    form.reset(defaultFilters);
+    setSearchParams((prev) => {
+      prev.delete('filters');
+      prev.delete('page');
+      return prev;
+    });
+    setIsOpen(false);
+  };
+
+  const isDirty = useMemo(() => {
+    return form.formState.isDirty;
+  }, [form.formState.isDirty]);
+
   return (
-    <Dialog open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant='outline'
-          size='sm'
-          icon={<IconAdjustments className='size-4' />}
-        >
-          Filtros
-        </Button>
-      </DialogTrigger>
-      <DialogContent className='sm:max-w-[800px]'>
-        <DialogHeader>
-          <DialogTitle>Filtros</DialogTitle>
-        </DialogHeader>
-        <div className='py-4'>
-          <FilterContainer<Note>
-            configs={noteFilterConfigs}
-            onFiltersChange={handleFiltersChange}
-            defaultFilters={initialFilters}
-          />
+    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+      <DrawerDescription className='sr-only'>
+        Filtros de notas
+      </DrawerDescription>
+      <DrawerTrigger asChild>
+        <div className='relative'>
+          <Button
+            variant='outline'
+            size='sm'
+            icon={<IconAdjustments className='size-4' />}
+          >
+            <span className='ml-1'>Filtrar</span>
+          </Button>
+          {activeFiltersCount > 0 && (
+            <Badge
+              variant='secondary'
+              className='absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center'
+            >
+              {activeFiltersCount}
+            </Badge>
+          )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </DrawerTrigger>
+      <DrawerContent side={drawerSide} className='h-full flex flex-col'>
+        <DrawerHeader className='border-b border-border flex flex-row items-center gap-2'>
+          <span className='flex items-center gap-2'>
+            <IconAdjustments className='size-5' />
+            <DrawerTitle className='text-gray-2'>Filtrar</DrawerTitle>
+          </span>
+        </DrawerHeader>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className='flex flex-col h-full'
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+              }
+            }}
+          >
+            <div className='flex-1 overflow-y-auto p-4 pb-20'>
+              <div className='flex flex-col gap-4 max-w-full overflow-hidden'>
+                <DefaultFormField
+                  form={form}
+                  name='title'
+                  label='Título'
+                  placeholder='Buscar por título'
+                />
+              </div>
+            </div>
+            <DrawerFooter className='flex flex-row gap-2 justify-end sticky bottom-0 z-10'>
+              <Button
+                variant='outline'
+                onClick={onClear}
+                icon={<IconTrash className='size-4' />}
+              >
+                Limpar
+              </Button>
+              <Button
+                type='submit'
+                disabled={!isDirty}
+                icon={<IconAdjustments className='size-4' />}
+              >
+                Filtrar
+              </Button>
+            </DrawerFooter>
+          </form>
+        </FormProvider>
+      </DrawerContent>
+    </Drawer>
   );
-};
+}

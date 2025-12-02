@@ -3,11 +3,16 @@ import { useSearchParams } from 'react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
-import { getInitials, formatDate, getStatusLabel } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
+import {
+  formatDate,
+  formatPhone,
+  getInitials,
+  getStatusLabel,
+} from '@/lib/utils';
 
-import { useStudents } from '../api/get-students';
 import { UserStatus } from '@/types/api';
+import { useStudents } from '../api/get-students';
 import { StudentActions } from './student-actions';
 
 export const StudentsList = () => {
@@ -87,6 +92,7 @@ export const StudentsList = () => {
           {
             title: 'Telefone',
             field: 'phone',
+            Cell: ({ entry }) => <span>{formatPhone(entry.phone)}</span>,
           },
           {
             title: 'Universidade',

@@ -2,10 +2,9 @@ import { QueryClient } from '@tanstack/react-query';
 
 import { ContentLayout } from '@/components/layouts';
 import { getStudentsQueryOptions } from '@/features/students/api/get-students';
-import { StudentsList } from '@/features/students/components/students-list';
 import { ExportStudents } from '@/features/students/components/export-students';
 import { StudentFilters } from '@/features/students/components/student-filters';
-import { useFilterParams } from '@/hooks/use-filter-params';
+import { StudentsList } from '@/features/students/components/students-list';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -32,17 +31,12 @@ export const clientLoader =
   };
 
 const StudentsRoute = () => {
-  const { handleFiltersChange, initialFilters } = useFilterParams();
-
   return (
     <ContentLayout
       title='Estudantes'
       rightContent={
         <>
-          <StudentFilters
-            onFiltersChange={handleFiltersChange}
-            initialFilters={initialFilters}
-          />
+          <StudentFilters />
           <ExportStudents />
         </>
       }
