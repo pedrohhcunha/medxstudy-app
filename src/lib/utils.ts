@@ -31,6 +31,23 @@ export const formatTime = (dateString: string): string => {
   });
 };
 
+export function formatPhone(str: string | undefined | null) {
+  if (!str) return 'Não informado';
+  return str
+    .replace(/\D/g, '')
+    .replace(
+      /(?:(^\+\d{2})?)(?:([1-9]{2})|([0-9]{3})?)(\d{4,5})(\d{4})/,
+      (_, country, ddd, dddWithZero, prefixTel, suffixTel) => {
+        if (country)
+          return `${country} (${ddd || dddWithZero}) ${prefixTel}-${suffixTel}`;
+        if (ddd || dddWithZero)
+          return `(${ddd || dddWithZero}) ${prefixTel}-${suffixTel}`;
+        if (prefixTel && suffixTel) return `${prefixTel}-${suffixTel}`;
+        return str;
+      }
+    );
+}
+
 // function to get only the first and last word of a string
 export function getFirstAndLastWord(name: string) {
   const words = name.split(' ');
@@ -60,4 +77,26 @@ export function getStatusLabel(status: UserStatus) {
     case UserStatus.INACTIVE:
       return 'Inativo';
   }
+}
+
+// Convert dd/MM/yyyy to yyyy-MM-dd
+export function convertDateToISO(dateString: string): string {
+  if (!dateString || dateString.length !== 10) return dateString;
+  const parts = dateString.split('/');
+  if (parts.length === 3) {
+    const [day, month, year] = parts;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  }
+  return dateString;
+}
+
+// Convert yyyy-MM-dd to dd/MM/yyyy
+export function convertDateFromISO(dateString: string): string {
+  if (!dateString || dateString.length !== 10) return dateString;
+  const parts = dateString.split('-');
+  if (parts.length === 3) {
+    const [year, month, day] = parts;
+    return `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`;
+  }
+  return dateString;
 }

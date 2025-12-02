@@ -1,81 +1,240 @@
-import React from 'react';
-import { FilterContainer } from '@/components/ui/filters/filter-container';
-import type { FilterConfig, Filter } from '@/types/filters';
-
-import { type User, Role } from '@/types/api';
+import { DefaultFormField } from '@/components/inputs/default-form-field';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { IconAdjustments } from '@tabler/icons-react';
-import { useState } from 'react';
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormProvider,
+} from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useDrawerDirection } from '@/hooks/use-drawer-direction';
 import { getRoleLabel } from '@/lib/utils';
+import { transformToFilters } from '@/lib/utils/filters';
+import { Role } from '@/types/api';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { IconAdjustments, IconTrash } from '@tabler/icons-react';
+import { useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router';
+import {
+  userFiltersFormSchema,
+  type UserFiltersFormValues,
+} from '../form/user-filters.schema';
+
+const filterConfig = {
+  fullName: { type: 'text', operator: '$regex', options: 'i' },
+  email: { type: 'text', operator: '$regex', options: 'i' },
+  role: { type: 'text', operator: 'eq' },
+} as const;
+
+const defaultFilters: UserFiltersFormValues = {
+  fullName: '',
+  email: '',
+  role: '',
+};
+
 const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
-const userFilterConfigs: FilterConfig<User>[] = [
-  {
-    field: 'fullName',
-    label: 'Nome',
-    type: 'text',
-  },
-  {
-    field: 'email',
-    label: 'Email',
-    type: 'text',
-  },
-  {
-    field: 'role',
-    label: 'Cargo',
-    type: 'select',
-    options: nonStudentRoles.map((role) => ({
-      label: getRoleLabel(role),
-      value: role,
-    })),
-  },
-];
 
-interface UserFiltersProps {
-  onFiltersChange: (filters: string) => void;
-  initialFilters?: Filter;
-}
+export function UserFilters() {
+  const drawerSide = useDrawerDirection() === 'right' ? 'right' : 'bottom';
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-export const UserFilters: React.FC<UserFiltersProps> = ({
-  onFiltersChange,
-  initialFilters,
-}) => {
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const currentFilters = useMemo<UserFiltersFormValues>(() => {
+    const params = Object.fromEntries(searchParams.entries());
+    try {
+      const filters = JSON.parse(params.filters || '{}');
+      return {
+        fullName: filters.fullName?.$regex || '',
+        email: filters.email?.$regex || '',
+        role: filters.role?.eq || '',
+      };
+    } catch {
+      return defaultFilters;
+    }
+  }, [searchParams]);
 
-  const handleFiltersChange = (newFilters: string) => {
-    onFiltersChange(newFilters);
-    setIsFiltersOpen(false);
+  const form = useForm<UserFiltersFormValues>({
+    resolver: zodResolver(userFiltersFormSchema),
+    defaultValues: currentFilters,
+  });
+
+  const activeFiltersCount = useMemo(() => {
+    const params = Object.fromEntries(searchParams.entries());
+    try {
+      const filters = JSON.parse(params.filters || '{}');
+      return Object.keys(filters).length;
+    } catch {
+      return 0;
+    }
+  }, [searchParams]);
+
+  const onSubmit = (data: UserFiltersFormValues) => {
+    const filters = transformToFilters(data, filterConfig);
+
+    setSearchParams(
+      (prev) => {
+        if (Object.keys(filters).length === 0) {
+          prev.delete('filters');
+          prev.delete('page');
+        } else {
+          prev.set('filters', JSON.stringify(filters));
+          prev.set('page', '1');
+        }
+        return prev;
+      },
+      {
+        replace: true,
+      }
+    );
+
+    setIsOpen(false);
   };
 
+  const onClear = () => {
+    form.reset(defaultFilters);
+    setSearchParams((prev) => {
+      prev.delete('filters');
+      prev.delete('page');
+      return prev;
+    });
+    setIsOpen(false);
+  };
+
+  const isDirty = useMemo(() => {
+    return form.formState.isDirty;
+  }, [form.formState.isDirty]);
+
   return (
-    <Dialog open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant='outline'
-          size='sm'
-          icon={<IconAdjustments className='size-4' />}
-        >
-          Filtros
-        </Button>
-      </DialogTrigger>
-      <DialogContent className='sm:max-w-[800px]'>
-        <DialogHeader>
-          <DialogTitle>Filtros</DialogTitle>
-        </DialogHeader>
-        <div className='py-4'>
-          <FilterContainer<User>
-            configs={userFilterConfigs}
-            onFiltersChange={handleFiltersChange}
-            defaultFilters={initialFilters}
-          />
+    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+      <DrawerDescription className='sr-only'>
+        Filtros de usuários
+      </DrawerDescription>
+      <DrawerTrigger asChild>
+        <div className='relative'>
+          <Button
+            variant='outline'
+            size='sm'
+            icon={<IconAdjustments className='size-4' />}
+          >
+            <span className='ml-1'>Filtrar</span>
+          </Button>
+          {activeFiltersCount > 0 && (
+            <Badge
+              variant='secondary'
+              className='absolute -top-2 -right-2 h-5 w-5 rounded-full p-0 flex items-center justify-center'
+            >
+              {activeFiltersCount}
+            </Badge>
+          )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </DrawerTrigger>
+      <DrawerContent side={drawerSide} className='h-full flex flex-col'>
+        <DrawerHeader className='border-b border-border flex flex-row items-center gap-2'>
+          <span className='flex items-center gap-2'>
+            <IconAdjustments className='size-5' />
+            <DrawerTitle className='text-gray-2'>Filtrar</DrawerTitle>
+          </span>
+        </DrawerHeader>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className='flex flex-col h-full'
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+              }
+            }}
+          >
+            <div className='flex-1 overflow-y-auto p-4 pb-20'>
+              <div className='flex flex-col gap-4 max-w-full overflow-hidden'>
+                <DefaultFormField
+                  form={form}
+                  name='fullName'
+                  label='Nome'
+                  placeholder='Buscar por nome'
+                />
+
+                <DefaultFormField
+                  form={form}
+                  name='email'
+                  label='E-mail'
+                  placeholder='Buscar por e-mail'
+                />
+
+                <FormField
+                  control={form.control}
+                  name='role'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Cargo</FormLabel>
+                      <Select
+                        onValueChange={(value) => {
+                          const newValue = value === 'all' ? '' : value;
+                          form.setValue('role', newValue, {
+                            shouldDirty: true,
+                            shouldTouch: true,
+                          });
+                        }}
+                        value={field.value || 'all'}
+                      >
+                        <FormControl>
+                          <SelectTrigger className='w-full !h-12'>
+                            <SelectValue placeholder='Selecione o cargo' />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value='all'>Todos os cargos</SelectItem>
+                          {nonStudentRoles.map((role) => (
+                            <SelectItem key={role} value={role}>
+                              {getRoleLabel(role)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+            <DrawerFooter className='flex flex-row gap-2 justify-end sticky bottom-0 z-10'>
+              <Button
+                variant='outline'
+                onClick={onClear}
+                icon={<IconTrash className='size-4' />}
+              >
+                Limpar
+              </Button>
+              <Button
+                type='submit'
+                disabled={!isDirty}
+                icon={<IconAdjustments className='size-4' />}
+              >
+                Filtrar
+              </Button>
+            </DrawerFooter>
+          </form>
+        </FormProvider>
+      </DrawerContent>
+    </Drawer>
   );
-};
+}
