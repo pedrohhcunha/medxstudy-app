@@ -1,8 +1,8 @@
 import Axios, { type InternalAxiosRequestConfig } from 'axios';
 
+import { toast } from '@/components/ui/sonner';
 import { env } from '@/config/env';
 import { tokenStorage } from './token';
-import { toast } from '@/components/ui/sonner';
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {
   if (config.headers) {
@@ -28,14 +28,24 @@ api.interceptors.response.use(
   },
   (error) => {
     const message = error.response?.data?.message || error.message;
-    toast.error('Erro!', {
-      description: message,
-    });
 
-    if (error.response?.status === 401) {
+    // Não mostrar toast para erros de autenticação do Google Calendar
+    const isGoogleCalendarAuthError =
+      error.response?.status === 401 &&
+      (message?.includes('Google Calendar') ||
+        message?.includes('não conectou') ||
+        message?.includes('não conectado'));
+
+    if (!isGoogleCalendarAuthError) {
+      toast.error('Erro!', {
+        description: message,
+      });
+    }
+
+    if (error.response?.status === 401 && !isGoogleCalendarAuthError) {
       tokenStorage.removeToken();
     }
 
     return Promise.reject(error);
-  },
+  }
 );

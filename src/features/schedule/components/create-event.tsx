@@ -1,4 +1,6 @@
-import { IconPlus } from '@tabler/icons-react';
+import { IconBrandGoogle, IconPlus } from '@tabler/icons-react';
+import { useQuery } from '@tanstack/react-query';
+import Axios from 'axios';
 import {
   addDays,
   addMonths,
@@ -8,7 +10,7 @@ import {
   parseISO,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -23,7 +25,9 @@ import {
 } from '@/components/ui/form';
 import { Authorization, ROLES } from '@/lib/authorization';
 
+import { getConnectionStatus } from '../api/get-connection-status';
 import { useCreateEvent } from '../api/use-create-event';
+import { GoogleCalendarAuthDialog } from './google-calendar-auth-dialog';
 
 const createEventSchema = z
   .object({
@@ -70,7 +74,39 @@ const createEventSchema = z
   );
 
 export const CreateEvent = () => {
-  const createEventMutation = useCreateEvent();
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
+
+  const { data: connectionStatus } = useQuery({
+    queryKey: ['schedule', 'connection-status'],
+    queryFn: () => getConnectionStatus(),
+  });
+
+  const createEventMutation = useCreateEvent({
+    mutationConfig: {
+      onError: (error: unknown) => {
+        // Verificar se o erro é relacionado à autenticação do Google Calendar
+        if (Axios.isAxiosError(error)) {
+          const errorMessage =
+            error.response?.data?.message ||
+            (error.response?.data as any)?.message ||
+            error.message ||
+            '';
+          const status = error.response?.status;
+
+          if (
+            status === 401 &&
+            (errorMessage.includes('Google Calendar') ||
+              errorMessage.includes('não conectou') ||
+              errorMessage.includes('não conectado'))
+          ) {
+            setShowAuthDialog(true);
+            return;
+          }
+        }
+        // Outros erros serão tratados pelo hook useCreateEvent
+      },
+    },
+  });
 
   const handleSubmit = (values: z.infer<typeof createEventSchema>) => {
     const {
@@ -146,8 +182,21 @@ export const CreateEvent = () => {
     }
   };
 
+  const isConnected = connectionStatus?.connected ?? false;
+
   return (
     <Authorization allowedRoles={[ROLES.STUDENT]}>
+      {!isConnected && (
+        <Button
+          size='sm'
+          icon={<IconBrandGoogle className='size-4' />}
+          variant='outline'
+          onClick={() => setShowAuthDialog(true)}
+          className='mr-2'
+        >
+          Conectar Google Calendar
+        </Button>
+      )}
       <FormDialog
         isDone={createEventMutation.isSuccess}
         triggerButton={
@@ -462,6 +511,10 @@ export const CreateEvent = () => {
           }}
         </Form>
       </FormDialog>
+      <GoogleCalendarAuthDialog
+        open={showAuthDialog}
+        onOpenChange={setShowAuthDialog}
+      />
     </Authorization>
   );
 };
