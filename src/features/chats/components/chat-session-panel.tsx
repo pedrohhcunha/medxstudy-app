@@ -24,6 +24,9 @@ export default function ChatSessionsPanel() {
         <hr className='mb-2' />
         {isLoading && <span>Carregando...</span>}
         {isError && <span>Erro ao carregar</span>}
+        {!sessions?.data.length && !isLoading && (
+          <span>Nenhum registro de chat</span>
+        )}
 
         <ul className='flex flex-col gap-2'>
           {sessions?.data?.map((session) => (

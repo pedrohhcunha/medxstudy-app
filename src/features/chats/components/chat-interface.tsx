@@ -253,8 +253,8 @@ const checkOnboardProgress = (student?: User['studentId'] | null) => {
     !university ||
     !state ||
     !phone ||
-    !study.difficulties ||
-    !study.objective ||
-    !study.routine
+    !study?.difficulties ||
+    !study?.objective ||
+    !study?.routine
   );
 };
