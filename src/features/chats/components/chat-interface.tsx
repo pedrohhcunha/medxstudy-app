@@ -96,7 +96,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   return (
     <div className='flex flex-col flex-1 relative'>
       <ScrollArea className='flex-1 pr-4 overflow-y-auto'>
-        <div ref={scrollAreaRef} className='space-y-4 pb-32 max-w-7xl mx-auto'>
+        <div ref={scrollAreaRef} className='space-y-4 pb-32'>
           {messages.length > 0 ? (
             messages.map((message) => (
               <Message key={message._id} {...message} />
