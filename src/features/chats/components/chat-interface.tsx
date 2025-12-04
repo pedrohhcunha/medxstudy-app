@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/sonner';
+import { useUser } from '@/lib/auth';
+import { MessageRole, type Message, type User } from '@/types/api';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
 import { Bot, Send, User as UserIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useCreateMessage } from '../api/use-create-message';
-import { toast } from '@/components/ui/sonner';
 import { useMessages } from '../api/get-messages';
-import { MessageRole, type Message, type User } from '@/types/api';
-import { useUser } from '@/lib/auth';
+import { useCreateMessage } from '../api/use-create-message';
 import { AudioRecorder } from './audio-recorder';
 
 type ChatInterfaceProps = {
@@ -96,7 +96,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   return (
     <div className='flex flex-col flex-1 relative'>
       <ScrollArea className='flex-1 pr-4 overflow-y-auto'>
-        <div ref={scrollAreaRef} className='space-y-4 pb-32'>
+        <div ref={scrollAreaRef} className='space-y-4 pb-32 max-w-7xl mx-auto'>
           {messages.length > 0 ? (
             messages.map((message) => (
               <Message key={message._id} {...message} />
