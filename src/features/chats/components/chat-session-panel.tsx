@@ -4,6 +4,16 @@ import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import type { ChatSession } from '@/types/api';
+import {
+  compareDesc,
+  format,
+  isToday,
+  isYesterday,
+  parse,
+  parseISO,
+  startOfDay,
+} from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useChatSessions } from '../api/get-chat-sessions';
@@ -13,34 +23,25 @@ type GroupedChats = {
 };
 
 const formatDayLabel = (date: Date): string => {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const dateToCheck = startOfDay(date);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const dateToCheck = new Date(date);
-  dateToCheck.setHours(0, 0, 0, 0);
-
-  if (dateToCheck.getTime() === today.getTime()) {
+  if (isToday(dateToCheck)) {
     return 'Hoje';
   }
 
-  if (dateToCheck.getTime() === yesterday.getTime()) {
+  if (isYesterday(dateToCheck)) {
     return 'Ontem';
   }
 
-  const day = date.getDate();
-  const month = date.toLocaleDateString('pt-BR', { month: 'long' });
-  return `${day} de ${month.charAt(0).toUpperCase() + month.slice(1)}`;
+  return format(dateToCheck, "d 'de' MMMM", { locale: ptBR });
 };
 
 const groupChatsByDay = (chats: ChatSession[]): GroupedChats => {
   const grouped: GroupedChats = {};
 
   chats.forEach((chat) => {
-    const date = new Date(chat.createdAt);
-    const dayKey = date.toDateString();
+    const date = parseISO(chat.createdAt);
+    const dayKey = format(startOfDay(date), 'yyyy-MM-dd');
 
     if (!grouped[dayKey]) {
       grouped[dayKey] = [];
@@ -52,7 +53,7 @@ const groupChatsByDay = (chats: ChatSession[]): GroupedChats => {
   // Sort chats within each day by creation date (newest first)
   Object.keys(grouped).forEach((key) => {
     grouped[key].sort((a, b) => {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return compareDesc(parseISO(a.createdAt), parseISO(b.createdAt));
     });
   });
 
@@ -61,9 +62,10 @@ const groupChatsByDay = (chats: ChatSession[]): GroupedChats => {
 
 const sortGroupKeys = (keys: string[]): string[] => {
   return keys.sort((a, b) => {
-    const dateA = new Date(a);
-    const dateB = new Date(b);
-    return dateB.getTime() - dateA.getTime();
+    return compareDesc(
+      parse(a, 'yyyy-MM-dd', new Date()),
+      parse(b, 'yyyy-MM-dd', new Date())
+    );
   });
 };
 
@@ -81,22 +83,10 @@ export default function ChatSessionsPanel() {
   });
   const navigate = useNavigate();
 
-  const filteredSessions = useMemo(() => {
-    if (!sessions?.data) return [];
-
-    if (!search.trim()) {
-      return sessions.data;
-    }
-
-    const searchLower = search.toLowerCase();
-    return sessions.data.filter((session) =>
-      session.title.toLowerCase().includes(searchLower)
-    );
-  }, [sessions?.data, search]);
-
   const groupedChats = useMemo(() => {
-    return groupChatsByDay(filteredSessions);
-  }, [filteredSessions]);
+    if (!sessions?.data) return {};
+    return groupChatsByDay(sessions.data);
+  }, [sessions?.data]);
 
   const sortedGroupKeys = useMemo(() => {
     return sortGroupKeys(Object.keys(groupedChats));
@@ -127,7 +117,7 @@ export default function ChatSessionsPanel() {
           </div>
         )}
 
-        {!filteredSessions.length && !isLoading && (
+        {!sessions?.data?.length && !isLoading && (
           <div className='p-4 text-sm text-muted-foreground text-center'>
             Nenhum registro de chat
           </div>
@@ -135,7 +125,7 @@ export default function ChatSessionsPanel() {
 
         {sortedGroupKeys.map((dayKey) => {
           const chats = groupedChats[dayKey];
-          const date = new Date(dayKey);
+          const date = parseISO(dayKey);
           const dayLabel = formatDayLabel(date);
 
           return (
