@@ -227,4 +227,12 @@
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
   }
+
+  .chat-logo-filter {
+    filter: brightness(0.3) saturate(0.2);
+  }
+
+  .dark .chat-logo-filter {
+    filter: brightness(20) saturate(0.2);
+  }
 }

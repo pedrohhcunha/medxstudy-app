@@ -320,13 +320,17 @@ const ChatOptions = ({ title, subTitle, onClick }: ChatOptionsType) => {
   return (
     <div
       onClick={onClick}
-      className='rounded-2xl px-3 py-2 shadow-sm w-full cursor-pointer hover:bg-zinc-800 transition-colors flex items-center justify-between'
+      className='rounded-2xl px-3 py-2 w-full cursor-pointer hover:bg-muted-foreground/10 dark:hover:bg-zinc-800 transition-colors flex items-center justify-between'
     >
       <div className='flex-1'>
-        <h2 className='text-md font-medium text-zinc-300 mb-1'>{title}</h2>
-        <p className='text-sm text-zinc-400 mb-1'>{subTitle}</p>
+        <h2 className='text-md font-medium text-foreground dark:text-zinc-300 mb-1'>
+          {title}
+        </h2>
+        <p className='text-sm text-muted-foreground dark:text-zinc-400 mb-1'>
+          {subTitle}
+        </p>
       </div>
-      <ChevronRight className='h-5 w-5 text-zinc-400 flex-shrink-0 ml-4' />
+      <ChevronRight className='h-5 w-5 text-muted-foreground dark:text-zinc-400 flex-shrink-0 ml-4' />
     </div>
   );
 };
