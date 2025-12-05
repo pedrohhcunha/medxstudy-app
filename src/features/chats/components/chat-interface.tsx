@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { MessageRole, type Message, type User } from '@/types/api';
-import { ScrollArea } from '@radix-ui/react-scroll-area';
 import { Bot, Check, Copy, Send, User as UserIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMessages } from '../api/get-messages';
@@ -22,7 +22,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const { data: fetchedMessages } = useMessages({ sessionId });
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
   const { data: user } = useUser();
   const showOnboarding = checkOnboardProgress(user?.studentId);
 
@@ -42,9 +42,12 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   }, [fetchedMessages?.data, sessionId]);
 
   useEffect(() => {
-    scrollAreaRef.current?.scrollTo({
-      top: scrollAreaRef.current.scrollHeight,
-    });
+    if (scrollViewportRef.current) {
+      scrollViewportRef.current.scrollTo({
+        top: scrollViewportRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
   }, [messages.length, pendingMessage]);
 
   const addMessage = (content: string, role: MessageRole) => {
@@ -104,8 +107,11 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
 
   return (
     <div className='flex flex-col flex-1 relative'>
-      <ScrollArea className='flex-1 pr-4 overflow-y-auto'>
-        <div ref={scrollAreaRef} className='space-y-4 pb-32'>
+      <ScrollArea
+        ref={scrollViewportRef}
+        className='flex-1 pr-4 scrollbar-minimal'
+      >
+        <div className='space-y-4 pb-32'>
           {messages.length > 0 ? (
             messages.map((message) => (
               <Message key={message._id} {...message} />
