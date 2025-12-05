@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/sonner';
+import { useUser } from '@/lib/auth';
+import { MessageRole, type Message, type User } from '@/types/api';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
 import { Bot, Send, User as UserIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useCreateMessage } from '../api/use-create-message';
-import { toast } from '@/components/ui/sonner';
 import { useMessages } from '../api/get-messages';
-import { MessageRole, type Message, type User } from '@/types/api';
-import { useUser } from '@/lib/auth';
+import { useCreateMessage } from '../api/use-create-message';
 import { AudioRecorder } from './audio-recorder';
 
 type ChatInterfaceProps = {
@@ -27,10 +27,19 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const showOnboarding = checkOnboardProgress(user?.studentId);
 
   useEffect(() => {
+    if (currentSessionId) {
+      setSessionId(currentSessionId);
+      setMessages([]);
+    }
+  }, [currentSessionId]);
+
+  useEffect(() => {
     if (fetchedMessages?.data?.length) {
       setMessages(fetchedMessages.data.sort());
+    } else if (sessionId && !fetchedMessages?.data?.length) {
+      setMessages([]);
     }
-  }, [fetchedMessages?.data]);
+  }, [fetchedMessages?.data, sessionId]);
 
   useEffect(() => {
     scrollAreaRef.current?.scrollTo({
