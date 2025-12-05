@@ -27,10 +27,19 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const showOnboarding = checkOnboardProgress(user?.studentId);
 
   useEffect(() => {
+    if (currentSessionId) {
+      setSessionId(currentSessionId);
+      setMessages([]);
+    }
+  }, [currentSessionId]);
+
+  useEffect(() => {
     if (fetchedMessages?.data?.length) {
       setMessages(fetchedMessages.data.sort());
+    } else if (sessionId && !fetchedMessages?.data?.length) {
+      setMessages([]);
     }
-  }, [fetchedMessages?.data]);
+  }, [fetchedMessages?.data, sessionId]);
 
   useEffect(() => {
     scrollAreaRef.current?.scrollTo({
