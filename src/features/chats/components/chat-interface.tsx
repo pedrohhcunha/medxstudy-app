@@ -120,17 +120,23 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
             className='pl-9 pr-10 h-15  rounded-full shadow-md'
           />
 
-          <div className='absolute right-20 top-1/2 -translate-y-1/2'>
+          <div
+            className={`absolute top-1/2 -translate-y-1/2 ${
+              input.trim() ? 'right-20' : 'right-2'
+            }`}
+          >
             <AudioRecorder setInput={setInput} />
           </div>
 
-          <Button
-            className='rounded-full absolute right-2 top-1/2 -translate-y-1/2'
-            onClick={() => handleSendMessage(input)}
-            disabled={pendingMessage || !input.trim()}
-          >
-            <Send className='h-4 w-4' />
-          </Button>
+          {input.trim() && (
+            <Button
+              className='rounded-full absolute right-2 top-1/2 -translate-y-1/2'
+              onClick={() => handleSendMessage(input)}
+              disabled={pendingMessage || !input.trim()}
+            >
+              <Send className='h-4 w-4' />
+            </Button>
+          )}
         </div>
       </div>
     </div>
