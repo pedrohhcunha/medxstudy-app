@@ -5,7 +5,7 @@ import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { MessageRole, type Message, type User } from '@/types/api';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
-import { Bot, Send, User as UserIcon } from 'lucide-react';
+import { Bot, Check, Copy, Send, User as UserIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMessages } from '../api/get-messages';
 import { useCreateMessage } from '../api/use-create-message';
@@ -129,17 +129,23 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
             className='pl-9 pr-10 h-15  rounded-full shadow-md'
           />
 
-          <div className='absolute right-20 top-1/2 -translate-y-1/2'>
+          <div
+            className={`absolute top-1/2 -translate-y-1/2 ${
+              input.trim() ? 'right-22' : 'right-5'
+            }`}
+          >
             <AudioRecorder setInput={setInput} />
           </div>
 
-          <Button
-            className='rounded-full absolute right-2 top-1/2 -translate-y-1/2'
-            onClick={() => handleSendMessage(input)}
-            disabled={pendingMessage || !input.trim()}
-          >
-            <Send className='h-4 w-4' />
-          </Button>
+          {input.trim() && (
+            <Button
+              className='rounded-full absolute right-3 top-1/2 -translate-y-1/2'
+              onClick={() => handleSendMessage(input)}
+              disabled={pendingMessage || !input.trim()}
+            >
+              <Send className='h-4 w-4' />
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -147,6 +153,21 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
 };
 
 const Message = ({ content, role, _id }: Message) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Erro ao copiar mensagem:', err);
+      toast.error('Erro ao copiar mensagem');
+    }
+  };
+
+  const isAssistant = role === MessageRole.Assistant;
+
   return (
     <div
       key={_id}
@@ -173,13 +194,29 @@ const Message = ({ content, role, _id }: Message) => {
           )}
         </div>
         <div
-          className={`rounded-lg p-3 ${
+          className={`rounded-lg p-3 relative group ${
             role === MessageRole.User
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground'
           }`}
         >
-          <p className='text-sm whitespace-pre-wrap'>{content}</p>
+          <p className='text-sm whitespace-pre-wrap pr-8'>{content}</p>
+          {isAssistant && (
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={handleCopy}
+              className='absolute top-2 right-2 h-7 w-7 p-0 opacity-60 hover:opacity-100 transition-opacity'
+              aria-label={copied ? 'Copiado!' : 'Copiar mensagem'}
+              title={copied ? 'Copiado!' : 'Copiar mensagem'}
+            >
+              {copied ? (
+                <Check className='h-4 w-4 text-green-500' />
+              ) : (
+                <Copy className='h-4 w-4' />
+              )}
+            </Button>
+          )}
         </div>
       </div>
     </div>

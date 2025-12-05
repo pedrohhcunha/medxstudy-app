@@ -29,7 +29,7 @@ export const ContentLayout = ({
   return (
     <>
       <Head title={title} />
-      {/* Botão de toggle do sidebar - apenas mobile */}
+      {/* Botão de toggle do sidebar*/}
       <div className='p-2'>
         <SidebarTrigger />
       </div>
@@ -56,7 +56,7 @@ export const ContentLayout = ({
         </div>
       )}
       <div className={`py-6 ${isMobile ? 'pt-20' : ''}`}>
-        <div className='mx-auto max-w-7xl p-4 sm:px-6 md:px-8'>{children}</div>
+        <div className='mx-auto max-w-full p-4 pr-1 pl-5'>{children}</div>
       </div>
     </>
   );
