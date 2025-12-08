@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMessages } from '../api/get-messages';
 import { useCreateMessage } from '../api/use-create-message';
 import { AudioRecorder } from './audio-recorder';
+import { MarkdownRenderer } from './markdown-renderer';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -259,7 +260,13 @@ const Message = ({ content, role, _id }: Message) => {
               : 'bg-muted text-muted-foreground'
           }`}
         >
-          <p className='text-sm whitespace-pre-wrap pr-8'>{content}</p>
+          {isAssistant ? (
+            <div className='pr-8'>
+              <MarkdownRenderer content={content} />
+            </div>
+          ) : (
+            <p className='text-sm whitespace-pre-wrap pr-8'>{content}</p>
+          )}
           {isAssistant && (
             <Button
               variant='ghost'
