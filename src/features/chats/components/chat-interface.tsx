@@ -5,11 +5,19 @@ import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { MessageRole, type Message, type User } from '@/types/api';
 import { ScrollArea } from '@radix-ui/react-scroll-area';
-import { Bot, Check, Copy, Send, User as UserIcon } from 'lucide-react';
+import {
+  Bot,
+  Check,
+  ChevronRight,
+  Copy,
+  Send,
+  User as UserIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useMessages } from '../api/get-messages';
 import { useCreateMessage } from '../api/use-create-message';
 import { AudioRecorder } from './audio-recorder';
+import { MarkdownRenderer } from './markdown-renderer';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -102,55 +110,107 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     );
   }
 
+  if (messages.length === 0) {
+    return (
+      <div className='flex flex-col flex-1 items-center justify-center px-4'>
+        <div className='flex flex-col items-center w-full max-w-2xl gap-2'>
+          <h1 className='text-3xl font-bold text-center'>Olá!</h1>
+          <p className='text-md text-muted-foreground text-center'>
+            Selecione uma opção ou envie uma mensagem para começar.
+          </p>
+
+          <div className='w-full mt-8'>
+            <InputBar
+              input={input}
+              setInput={setInput}
+              handleKeyPress={handleKeyPress}
+              handleSendMessage={handleSendMessage}
+              pendingMessage={pendingMessage}
+            />
+          </div>
+
+          <div className='w-full mt-8'>
+            <h2 className='text-lg font-semibold mb-4 text-left'>Sugestões:</h2>
+            <div className='flex flex-col gap-3'>
+              <ShowOnboardingOptions handleSendMessage={handleSendMessage} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className='flex flex-col flex-1 relative'>
       <ScrollArea className='flex-1 pr-4 overflow-y-auto'>
         <div ref={scrollAreaRef} className='space-y-4 pb-32'>
-          {messages.length > 0 ? (
-            messages.map((message) => (
-              <Message key={message._id} {...message} />
-            ))
-          ) : (
-            <ShowOnboardingOptions handleSendMessage={handleSendMessage} />
-          )}
+          {messages.map((message) => (
+            <Message key={message._id} {...message} />
+          ))}
           {pendingMessage && <PendingMessage />}
         </div>
       </ScrollArea>
 
-      <div className='flex gap-2 p-3 fixed w-full md:w-[80%] lg:w-[60%] left-1/2 -translate-x-1/2 bottom-0'>
-        <div className='relative w-full flex-1  bg-background rounded-full shadow-md'>
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyPress}
-            type='text'
-            placeholder='Pergunte alguma coisa'
-            disabled={pendingMessage}
-            className='pl-9 pr-10 h-15  rounded-full shadow-md'
-          />
-
-          <div
-            className={`absolute top-1/2 -translate-y-1/2 ${
-              input.trim() ? 'right-22' : 'right-5'
-            }`}
-          >
-            <AudioRecorder setInput={setInput} />
-          </div>
-
-          {input.trim() && (
-            <Button
-              className='rounded-full absolute right-3 top-1/2 -translate-y-1/2'
-              onClick={() => handleSendMessage(input)}
-              disabled={pendingMessage || !input.trim()}
-            >
-              <Send className='h-4 w-4' />
-            </Button>
-          )}
-        </div>
+      <div className='p-3 fixed w-full md:w-[80%] lg:w-[60%] left-1/2 -translate-x-1/2 bottom-0'>
+        <InputBar
+          input={input}
+          setInput={setInput}
+          handleKeyPress={handleKeyPress}
+          handleSendMessage={handleSendMessage}
+          pendingMessage={pendingMessage}
+        />
       </div>
     </div>
   );
 };
+
+type InputBarProps = {
+  input: string;
+  setInput: (value: string) => void;
+  handleKeyPress: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  handleSendMessage: (message: string) => void;
+  pendingMessage: boolean;
+  className?: string;
+};
+
+const InputBar = ({
+  input,
+  setInput,
+  handleKeyPress,
+  handleSendMessage,
+  pendingMessage,
+  className = '',
+}: InputBarProps) => (
+  <div className={`relative w-full ${className}`}>
+    <Input
+      value={input}
+      onChange={(e) => setInput(e.target.value)}
+      onKeyDown={handleKeyPress}
+      type='text'
+      placeholder='O que posso fazer por você?'
+      disabled={pendingMessage}
+      className='pl-9 h-15 rounded-full shadow-md border border-border pr-30'
+    />
+
+    <div
+      className={`absolute top-1/2 -translate-y-1/2 ${
+        input.trim() ? 'right-22' : 'right-5'
+      }`}
+    >
+      <AudioRecorder setInput={setInput} />
+    </div>
+
+    {input.trim() && (
+      <Button
+        className='rounded-full absolute right-3 top-1/2 -translate-y-1/2'
+        onClick={() => handleSendMessage(input)}
+        disabled={pendingMessage || !input.trim()}
+      >
+        <Send className='h-4 w-4' />
+      </Button>
+    )}
+  </div>
+);
 
 const Message = ({ content, role, _id }: Message) => {
   const [copied, setCopied] = useState(false);
@@ -200,7 +260,13 @@ const Message = ({ content, role, _id }: Message) => {
               : 'bg-muted text-muted-foreground'
           }`}
         >
-          <p className='text-sm whitespace-pre-wrap pr-8'>{content}</p>
+          {isAssistant ? (
+            <div className='pr-8'>
+              <MarkdownRenderer content={content} />
+            </div>
+          ) : (
+            <p className='text-sm whitespace-pre-wrap pr-8'>{content}</p>
+          )}
           {isAssistant && (
             <Button
               variant='ghost'
@@ -229,34 +295,25 @@ const ShowOnboardingOptions = ({
   handleSendMessage: (message: string) => void;
 }) => {
   return (
-    <div className='flex flex-col items-center justify-center h-full w-full gap-6 text-center'>
-      <h1 className='text-3xl font-semibold'>Seja bem vindo</h1>
-      <h4 className='text-lg font-medium'>
-        Selecione uma opção ou envie uma mensagem para começar
-      </h4>
+    <>
+      <ChatOptions
+        title='Atualizar informações do onboarding'
+        subTitle='Atualizar informações iniciais do seu perfil de estudo'
+        onClick={() => handleSendMessage('Atualizar informações do onboarding')}
+      />
 
-      <div className='flex flex-col w-full max-w-md gap-4 mt-4'>
-        <ChatOptions
-          title='Atualizar informações do onboarding'
-          subTitle='Atualizar informações iniciais do seu perfil de estudo'
-          onClick={() =>
-            handleSendMessage('Atualizar informações do onboarding')
-          }
-        />
+      <ChatOptions
+        title='Adicionar documentos'
+        subTitle='Adicionar documentos para melhorar conhecimento do chat'
+        onClick={() => handleSendMessage('Adicionar documentos')}
+      />
 
-        <ChatOptions
-          title='Adicionar documentos'
-          subTitle='Adicionar documentos para melhorar conhecimento do chat'
-          onClick={() => handleSendMessage('Adicionar documentos')}
-        />
-
-        <ChatOptions
-          title='Ajuda para revisão'
-          subTitle='Pedir ajuda na revisão de alguma prova'
-          onClick={() => handleSendMessage('Ajuda para revisão')}
-        />
-      </div>
-    </div>
+      <ChatOptions
+        title='Ajuda para revisão'
+        subTitle='Pedir ajuda na revisão de alguma prova'
+        onClick={() => handleSendMessage('Ajuda para revisão')}
+      />
+    </>
   );
 };
 
@@ -270,10 +327,17 @@ const ChatOptions = ({ title, subTitle, onClick }: ChatOptionsType) => {
   return (
     <div
       onClick={onClick}
-      className='rounded-2xl bg-zinc-900 p-3 shadow-sm w-full mb-5'
+      className='rounded-2xl px-3 py-2 w-full cursor-pointer hover:bg-muted-foreground/10 dark:hover:bg-zinc-800 transition-colors flex items-center justify-between'
     >
-      <h2 className='text-lg font-semibold text-zinc-300 mb-2'>{title}</h2>
-      <p className='text-sm text-zinc-400 mb-1'>{subTitle}</p>
+      <div className='flex-1'>
+        <h2 className='text-md font-medium text-foreground dark:text-zinc-300 mb-1'>
+          {title}
+        </h2>
+        <p className='text-sm text-muted-foreground dark:text-zinc-400 mb-1'>
+          {subTitle}
+        </p>
+      </div>
+      <ChevronRight className='h-5 w-5 text-muted-foreground dark:text-zinc-400 flex-shrink-0 ml-4' />
     </div>
   );
 };
