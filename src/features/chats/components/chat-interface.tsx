@@ -5,7 +5,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { MessageRole, type Message, type User } from '@/types/api';
-import { ScrollArea } from '@radix-ui/react-scroll-area';
 import {
   Bot,
   Check,
@@ -151,13 +150,9 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
         className='flex-1 pr-4 scrollbar-minimal'
       >
         <div className='space-y-4 pb-32'>
-          {messages.length > 0 ? (
-            messages.map((message) => (
-              <Message key={message._id} {...message} />
-            ))
-          ) : (
-            <ShowOnboardingOptions handleSendMessage={handleSendMessage} />
-          )}
+          {messages.map((message) => (
+            <Message key={message._id} {...message} />
+          ))}
           {pendingMessage && <PendingMessage />}
         </div>
       </ScrollArea>
