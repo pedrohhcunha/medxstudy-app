@@ -22,6 +22,7 @@ type ContentLayoutProps = {
 export const ContentLayout = ({
   children,
   title,
+  hideTitle,
   rightContent,
 }: ContentLayoutProps) => {
   const isMobile = useIsMobile();
@@ -29,9 +30,11 @@ export const ContentLayout = ({
   return (
     <>
       <Head title={title} />
-      {/* Botão de toggle do sidebar*/}
-      <div className='p-2'>
+      <div className='flex items-center gap-2 p-2'>
         <SidebarTrigger />
+        {!hideTitle && (
+          <h1 className='text-xl font-semibold truncate'>{title}</h1>
+        )}
       </div>
       {/* Botões no canto superior direito */}
       {rightContent && (
