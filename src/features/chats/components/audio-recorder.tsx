@@ -130,7 +130,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
             variant='ghost'
             className={cn(
               'rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 relative z-10',
-              'transition-all duration-300 ease-in-out shadow-sm'
+              'transition-all duration-300 ease-in-out shadow-sm',
             )}
             onClick={stopRecording}
             aria-label='Parar gravação'
@@ -160,8 +160,8 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
       variant='ghost'
       className={cn(
         'rounded-full transition-all duration-300 ease-in-out',
-        'hover:bg-primary/10 hover:text-primary',
-        'focus-visible:ring-2 focus-visible:ring-primary/20'
+        'hover:bg-primary/10 text-white/60 hover:text-primary',
+        'focus-visible:ring-2 focus-visible:ring-primary/20',
       )}
       onClick={startRecording}
       aria-label='Iniciar gravação de áudio'

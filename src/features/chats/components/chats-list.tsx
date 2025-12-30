@@ -44,9 +44,7 @@ export const ChatSessionsList = () => {
     <>
       <Table
         onClick={(entry) => {
-          navigate(
-            paths.student.chatSession.getHref(user!.studentId!._id, entry._id),
-          );
+          navigate(paths.student.chat.getHref(user!.studentId!._id, entry._id));
         }}
         data={users || []}
         columns={[

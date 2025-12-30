@@ -13,16 +13,16 @@ export type Meta = {
   limit: string;
 };
 
-export type DefaultApiResponse<T> ={
+export type DefaultApiResponse<T> = {
   message: string;
-  data: T
-}
+  data: T;
+};
 
-export type PaginatedApiResponse<T> ={
+export type PaginatedApiResponse<T> = {
   message: string;
-  data: T
-  metadata: Meta
-}
+  data: T;
+  metadata: Meta;
+};
 
 export type FilterOperators<T> = {
   eq?: T;
@@ -100,10 +100,10 @@ export type Note = Entity<{
 }>;
 
 export enum MessageRole {
-  User = "user",
-  Assistant = "assistant",
-  System = "system",
-  Tool = "tool",
+  User = 'user',
+  Assistant = 'assistant',
+  System = 'system',
+  Tool = 'tool',
 }
 
 export type Message = {
@@ -111,7 +111,7 @@ export type Message = {
   content: string;
   role: MessageRole;
   createdAt: string;
-}
+};
 export type StudentPreferences = {
   emailNotifications: boolean;
   timezone?: string;
@@ -123,13 +123,14 @@ export type Student = Entity<{
   university: string;
   phone: string;
   state: string;
+  fullName: string;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
   study: {
     difficulties: string;
     objective?: string;
     routine?: string;
-  }
+  };
 }>;
 
 export type ScheduleEvent = Entity<{

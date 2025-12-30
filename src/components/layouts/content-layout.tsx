@@ -1,7 +1,6 @@
 import { IconDotsVertical } from '@tabler/icons-react';
 import * as React from 'react';
 
-import { useIsMobile } from '@/hooks/use-mobile';
 import { Head } from '../seo';
 import { Button } from '../ui/button';
 import {
@@ -25,8 +24,6 @@ export const ContentLayout = ({
   hideTitle,
   rightContent,
 }: ContentLayoutProps) => {
-  const isMobile = useIsMobile();
-
   return (
     <>
       <Head title={title} />
@@ -58,9 +55,7 @@ export const ContentLayout = ({
           </div>
         </div>
       )}
-      <div className={`${isMobile ? 'pt-20' : ''}`}>
-        <div className='mx-auto max-w-full p-4 pr-1 pl-5'>{children}</div>
-      </div>
+      <div className='mx-auto max-w-full h-full'>{children}</div>
     </>
   );
 };

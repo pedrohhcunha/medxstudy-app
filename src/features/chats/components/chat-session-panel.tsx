@@ -43,9 +43,7 @@ export default function ChatSessionsPanel() {
 
   const handleSessionClick = (sessionId: string) => {
     if (user?.studentId?._id) {
-      navigate(
-        paths.student.chatSession.getHref(user.studentId._id, sessionId),
-      );
+      navigate(paths.student.chat.getHref(user.studentId._id, sessionId));
     }
   };
 

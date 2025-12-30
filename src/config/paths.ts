@@ -102,13 +102,11 @@ export const paths = {
       getHref: (studentId: string) => `/student/${studentId}/chat-sessions`,
     },
     chat: {
-      path: 'chat',
-      getHref: (studentId: string) => `/student/${studentId}/chat`,
-    },
-    chatSession: {
-      path: 'chat/:chatSession',
-      getHref: (studentId: string, chatSession: string) =>
-        `/student/${studentId}/chat/${chatSession}`,
+      path: 'chat/:sessionId?',
+      getHref: (studentId: string, sessionId?: string) =>
+        sessionId
+          ? `/student/${studentId}/chat/${sessionId}`
+          : `/student/${studentId}/chat`,
     },
     settings: {
       path: 'settings',
@@ -124,7 +122,8 @@ export const paths = {
     },
     note: {
       path: 'notes/:noteId',
-      getHref: (studentId: string, noteId: string) => `/student/${studentId}/notes/${noteId}`,
+      getHref: (studentId: string, noteId: string) =>
+        `/student/${studentId}/notes/${noteId}`,
     },
     schedule: {
       path: 'schedule',
