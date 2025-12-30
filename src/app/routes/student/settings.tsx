@@ -21,15 +21,12 @@ import {
   ProfileData,
   ProfileEdit,
 } from '@/features/profile';
-import { StudentProfileData } from '@/features/student/components/student-profile-data';
-import { StudentProfileEdit } from '@/features/student/components/student-profile-edit';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
-  ArrowRight01Icon,
   CreditCardIcon,
   Delete02Icon,
   DocumentValidationIcon,

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/form';
 
 import { useUser } from '@/lib/auth';
-import { getInitials, getFirstAndLastWord } from '@/lib/utils';
+import { getInitials } from '@/lib/utils';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { phoneMask } from '@/lib/masks';
 import { useQueryClient } from '@tanstack/react-query';
