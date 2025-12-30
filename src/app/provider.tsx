@@ -18,7 +18,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     () =>
       new QueryClient({
         defaultOptions: queryConfig,
-      })
+      }),
   );
 
   return (
@@ -32,7 +32,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
       <ErrorBoundary FallbackComponent={MainErrorFallback}>
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
-            <Toaster position='top-center' />
+            <Toaster position='top-right' />
             <AuthLoader
               renderLoading={() => (
                 <div className='flex h-screen w-screen items-center justify-center'>

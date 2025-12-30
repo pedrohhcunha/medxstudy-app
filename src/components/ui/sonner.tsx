@@ -29,10 +29,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         style: {
           border: 'none',
-          borderRadius: '0.75rem',
+          borderRadius: '1rem',
           padding: '0',
           background: 'transparent',
-          width: '320px',
+          width: '380px',
+          boxShadow: 'none',
         },
         className: 'toast',
         descriptionClassName: 'toast-description',
@@ -102,44 +103,75 @@ const BannerToast = ({
   const { gradient } = getVariantStyles(variant);
   const icon = banner?.icon || getDefaultIcon(variant);
 
+  const getVariantColors = (
+    variant: 'info' | 'warning' | 'error' | 'success' | 'default',
+  ) => {
+    const colors = {
+      info: {
+        text: 'text-primary',
+        gradient: 'from-primary/10 via-primary/5 to-transparent',
+        glow: 'shadow-[0_8px_32px_rgba(27,100,211,0.15)]',
+      },
+      success: {
+        text: 'text-success',
+        gradient: 'from-success/10 via-success/5 to-transparent',
+        glow: 'shadow-[0_8px_32px_rgba(34,197,94,0.15)]',
+      },
+      warning: {
+        text: 'text-alert',
+        gradient: 'from-alert/10 via-alert/5 to-transparent',
+        glow: 'shadow-[0_8px_32px_rgba(251,191,36,0.15)]',
+      },
+      error: {
+        text: 'text-error',
+        gradient: 'from-error/10 via-error/5 to-transparent',
+        glow: 'shadow-[0_8px_32px_rgba(239,68,68,0.15)]',
+      },
+      default: {
+        text: 'text-muted-foreground',
+        gradient: 'from-muted/10 via-muted/5 to-transparent',
+        glow: 'shadow-[0_8px_32px_rgba(0,0,0,0.12)]',
+      },
+    };
+    return colors[variant];
+  };
+
+  const variantColors = getVariantColors(variant);
+
   return (
-    <div className='w-full bg-popover rounded-xl border border-border overflow-hidden'>
+    <div
+      className={`w-full bg-card/90 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden ${variantColors.glow} transition-all duration-300 relative`}
+    >
+      {/* Gradiente de fundo suave */}
       <div
-        className={`relative bg-gradient-to-r ${gradient} px-4 py-6 rounded-t-xl overflow-hidden`}
-      >
-        <div className='absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-background/20 to-transparent z-10' />
+        className={`absolute inset-0 bg-gradient-to-br ${variantColors.gradient}`}
+      />
 
-        <div className='absolute left-4 -bottom-8 z-0'>
-          <div className='relative'>
-            <div className='absolute inset-0 overflow-hidden opacity-30'>
-              {React.cloneElement(icon as React.ReactElement<any>, {
-                className: 'size-24 animate-fade-in text-toast-icon',
-              })}
-            </div>
-            <div className='opacity-0'>
-              {React.cloneElement(icon as React.ReactElement<any>, {
-                className: 'size-24',
-              })}
-            </div>
-          </div>
+      <div className='p-4 flex items-start gap-3 relative z-10'>
+        <div className={`${variantColors.text} shrink-0 mt-0.5`}>
+          {React.cloneElement(icon as React.ReactElement<any>, {
+            className: 'size-5',
+          })}
         </div>
-      </div>
 
-      <div className='p-4 bg-popover rounded-b-xl'>
-        <div className='font-medium text-popover-foreground'>{title}</div>
-        {description && (
-          <div className='text-sm text-muted-foreground mt-1'>
-            {description}
+        <div className='flex-1 min-w-0'>
+          <div className='font-semibold text-foreground text-sm leading-tight'>
+            {title}
           </div>
-        )}
-        {action && (
-          <button
-            onClick={action.onClick}
-            className='text-sm font-medium text-primary hover:underline mt-2 block w-fit cursor-pointer'
-          >
-            {action.label}
-          </button>
-        )}
+          {description && (
+            <div className='text-sm text-muted-foreground mt-1 leading-snug'>
+              {description}
+            </div>
+          )}
+          {action && (
+            <button
+              onClick={action.onClick}
+              className={`text-sm font-medium ${variantColors.text} hover:opacity-80 transition-opacity mt-2 block w-fit cursor-pointer`}
+            >
+              {action.label}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

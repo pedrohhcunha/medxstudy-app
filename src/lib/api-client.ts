@@ -36,7 +36,14 @@ api.interceptors.response.use(
         message?.includes('não conectou') ||
         message?.includes('não conectado'));
 
-    if (!isGoogleCalendarAuthError) {
+    // Não mostrar toast automático para endpoints de registro/login que têm tratamento manual
+    const hasManualErrorHandling =
+      error.config?.url?.includes('/register') ||
+      error.config?.url?.includes('/login') ||
+      error.config?.url?.includes('/forgot-password') ||
+      error.config?.url?.includes('/reset-password');
+
+    if (!isGoogleCalendarAuthError && !hasManualErrorHandling) {
       toast.error('Erro!', {
         description: message,
       });
@@ -47,5 +54,5 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );

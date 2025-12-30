@@ -72,7 +72,7 @@ export const AuthLayout = ({
         `}</style>
 
         <div className='flex-1 flex items-center justify-center p-6 md:p-10 relative z-10'>
-          <div className='w-full max-w-md'>
+          <div className='w-full max-w-2xl'>
             <Link to={paths.home.path} className='flex justify-center mb-8'>
               <img
                 src={medxLogo}
@@ -81,7 +81,7 @@ export const AuthLayout = ({
               />
             </Link>
 
-            <div className='bg-card/50 backdrop-blur-xl border border-secondary/30 rounded-2xl p-8 shadow-[0_0_50px_rgba(27,100,211,0.2)]'>
+            <div className='bg-card/50 backdrop-blur-xl border border-secondary/30 rounded-2xl p-8 md:p-10 shadow-[0_0_50px_rgba(27,100,211,0.2)]'>
               <div className='mb-8 text-center'>
                 <h1 className='text-3xl font-bold mb-2 bg-linear-to-r from-white to-white/80 bg-clip-text text-transparent'>
                   {pageTitle}
