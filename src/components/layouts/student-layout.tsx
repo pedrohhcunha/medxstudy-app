@@ -36,7 +36,6 @@ import {
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
-import { MotivationalQuoteCard } from '@/features/motivational-quote';
 import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
 
 type SideNavigationItem = {
@@ -226,7 +225,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
             </SidebarGroup>
             <SidebarFooter className='py-4 px-2 space-y-2 px-2'>
               <SidebarMenu className='gap-2 gap-1'>
-                <MotivationalQuoteCard />
                 {bottomNavigation.map((item) => (
                   <SidebarMenuItem
                     description={item.name}

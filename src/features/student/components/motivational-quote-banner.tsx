@@ -1,9 +1,12 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { QuotesIcon } from 'hugeicons-react';
 import { useUser } from '@/lib/auth';
+import { useDailyMotivationalQuote } from '@/features/motivational-quote/hooks/use-daily-motivational-quote';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function MotivationalQuoteBanner() {
   const { data: user } = useUser();
+  const { quote, isLoading } = useDailyMotivationalQuote();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -14,14 +17,8 @@ export function MotivationalQuoteBanner() {
 
   const firstName = user?.fullName?.split(' ')[0] || 'Estudante';
 
-  // Este componente será alimentado por dados dinâmicos do backend no futuro
-  const quote = {
-    text: 'Você está no caminho certo! Continue focado e seus objetivos estarão cada vez mais próximos.',
-    author: 'Sistema MedX',
-  };
-
   return (
-    <Card className='bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20'>
+    <Card className='bg-linear-to-r from-primary/10 via-primary/5 to-transparent border-primary/20'>
       <CardContent className='p-6'>
         <div className='flex items-start gap-4'>
           <div className='p-3 rounded-full bg-primary/10'>
@@ -31,10 +28,23 @@ export function MotivationalQuoteBanner() {
             <h2 className='text-2xl font-bold mb-3'>
               {getGreeting()}, {firstName}!
             </h2>
-            <p className='text-lg font-medium leading-relaxed'>{quote.text}</p>
-            <p className='text-sm text-muted-foreground mt-2'>
-              — {quote.author}
-            </p>
+            {isLoading ? (
+              <div className='space-y-2'>
+                <Skeleton className='h-5 w-full' />
+                <Skeleton className='h-5 w-3/4' />
+              </div>
+            ) : (
+              <>
+                <p className='text-lg font-medium leading-relaxed'>
+                  {quote ||
+                    'Você está no caminho certo! Continue focado e seus objetivos estarão cada vez mais próximos.'}
+                </p>
+
+                <p className='text-sm text-muted-foreground mt-2'>
+                  — Sua equipe MedX
+                </p>
+              </>
+            )}
           </div>
         </div>
       </CardContent>
