@@ -49,8 +49,6 @@ export default function ChatSessionsPanel() {
 
   return (
     <div className='flex flex-col h-full border-r border-border/40 p-4 gap-4 w-67.5 shrink-0'>
-      <h3 className='text-base font-semibold'>Chats</h3>
-
       <div className='flex gap-2'>
         <SearchInput value={search} onChange={setSearch} />
         <NewChatButton onClick={handleNewChat} />

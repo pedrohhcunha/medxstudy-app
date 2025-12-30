@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useUpdateNote } from '../api/use-update-note';
-import { Editor } from './editor';
+import { NotionEditor } from './notion-editor';
 import { useDebounce } from '@/hooks/use-debounce';
 
 type NoteInferfaceProps = {
@@ -28,5 +28,5 @@ export const NoteInferface = ({
     setContent(text);
   };
 
-  return <Editor value={Content} onChange={handleChange} />;
+  return <NotionEditor value={Content} onChange={handleChange} />;
 };

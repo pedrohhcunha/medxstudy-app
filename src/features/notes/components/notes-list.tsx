@@ -44,7 +44,9 @@ export const NoteList = () => {
     <>
       <Table
         onClick={(entry: Note) => {
-          navigate(paths.student.note.getHref(user!.studentId!._id, entry._id));
+          navigate(
+            paths.student.notes.getHref(user!.studentId!._id, entry._id),
+          );
         }}
         data={notes || []}
         columns={[

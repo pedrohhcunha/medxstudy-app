@@ -37,6 +37,7 @@ import {
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
 import { MotivationalQuoteCard } from '@/features/motivational-quote';
+import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
 
 type SideNavigationItem = {
   name: string;
@@ -150,6 +151,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Notas',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: Notebook01Icon,
+      aditionalConponent: <NoteSessionsPanel />,
       hidden: needRedirect,
     },
     {

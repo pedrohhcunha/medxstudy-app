@@ -16,7 +16,12 @@ import { toast } from '@/components/ui/sonner';
 import { useNavigate } from 'react-router';
 import { paths } from '@/config/paths';
 
-export const CreateNote = () => {
+type CreateNoteProps = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
   const { data: user } = useUser();
   const { mutateAsync: createNote } = useCreateNote();
   const [title, setTitle] = useState('');
@@ -30,7 +35,8 @@ export const CreateNote = () => {
 
       toast.success('Anotação criada');
 
-      navigate(paths.student.note.getHref(user!.studentId!._id, note._id));
+      navigate(paths.student.notes.getHref(user!.studentId!._id, note._id));
+      onOpenChange?.(false);
     } catch (err: any) {
       console.error('Falha ao criar anotação', err?.message);
     }
@@ -39,7 +45,7 @@ export const CreateNote = () => {
 
   return (
     <Authorization allowedRoles={[ROLES.STUDENT]}>
-      <Popover>
+      <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <Button size='sm' icon={<IconPlus className='size-4' />}>
             Iniciar nova anotação

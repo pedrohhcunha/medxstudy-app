@@ -117,13 +117,11 @@ export const paths = {
       getHref: (studentId: string) => `/student/${studentId}/support`,
     },
     notes: {
-      path: 'notes',
-      getHref: (studentId: string) => `/student/${studentId}/notes`,
-    },
-    note: {
-      path: 'notes/:noteId',
-      getHref: (studentId: string, noteId: string) =>
-        `/student/${studentId}/notes/${noteId}`,
+      path: 'notes/:noteId?',
+      getHref: (studentId: string, noteId?: string) =>
+        noteId
+          ? `/student/${studentId}/notes/${noteId}`
+          : `/student/${studentId}/notes`,
     },
     schedule: {
       path: 'schedule',
