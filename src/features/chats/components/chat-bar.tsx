@@ -28,7 +28,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
 
   return (
     <Form
-      onSubmit={(values) => {
+      onSubmit={async (values) => {
         handleSendMessage(values);
         return Promise.resolve();
       }}
@@ -43,8 +43,8 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
         const messageValue = watch('message');
 
         const onSubmit = async (values: ChatMessageInput) => {
+          reset(); // Limpa imediatamente
           await handleSendMessage(values);
-          reset();
         };
 
         const handleKeyPress = (
