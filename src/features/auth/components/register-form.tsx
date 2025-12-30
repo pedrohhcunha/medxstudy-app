@@ -1,5 +1,3 @@
-import { PrivacyPolicyDialog } from '@/components/legal/privacy-policy-dialog';
-import { TermsOfServiceDialog } from '@/components/legal/terms-of-service-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, Input, MaskedInput, Select } from '@/components/ui/form';
@@ -139,30 +137,26 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
               <div className='space-y-1'>
                 <label
                   htmlFor='acceptTerms'
-                  className='text-xs text-muted-foreground cursor-pointer'
+                  className='text-xs text-muted-foreground cursor-pointer leading-relaxed'
                 >
                   Aceito os{' '}
-                  <TermsOfServiceDialog>
-                    <button
-                      type='button'
-                      className='inline m-0 p-0 bg-transparent font-normal text-primary underline-offset-4 hover:underline cursor-pointer align-baseline'
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Termos de Uso
-                    </button>
-                  </TermsOfServiceDialog>{' '}
+                  <Link
+                    to={paths.documents.termsOfUse.getHref()}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary underline-offset-4 hover:underline'
+                  >
+                    Termos de Uso
+                  </Link>{' '}
                   e a{' '}
-                  <PrivacyPolicyDialog>
-                    <button
-                      type='button'
-                      className='inline m-0 p-0 bg-transparent font-normal text-primary underline-offset-4 hover:underline cursor-pointer align-baseline'
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      Política de Privacidade
-                    </button>
-                  </PrivacyPolicyDialog>
+                  <Link
+                    to={paths.documents.privacyPolicy.getHref()}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary underline-offset-4 hover:underline'
+                  >
+                    Política de Privacidade
+                  </Link>
                 </label>
                 {formState.errors['acceptTerms'] && (
                   <p className='text-xs text-destructive'>

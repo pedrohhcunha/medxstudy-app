@@ -20,7 +20,14 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <FieldWrapper label={label} error={error}>
         <textarea
           className={cn(
-            'flex min-h-15 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+            'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex min-h-[120px] w-full min-w-0 rounded-xl border px-4 py-3 text-base outline-none resize-y disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+            'bg-white/5 backdrop-blur-[20px]',
+            'border-white/10',
+            'shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
+            'transition-all duration-200',
+            'hover:border-white/20 hover:bg-white/10',
+            'focus:border-primary/50 focus:bg-white/10 focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
+            'aria-invalid:border-destructive/50 aria-invalid:bg-destructive/5',
             className,
           )}
           ref={ref}

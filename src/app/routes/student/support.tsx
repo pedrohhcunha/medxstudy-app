@@ -25,7 +25,7 @@ const StudentSupportRoute = () => {
 
   return (
     <ContentLayout title='Suporte'>
-      <div className='space-y-6'>
+      <div className='space-y-6 p-4'>
         {/* Banner de Boas-vindas */}
         <Card className='bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20'>
           <CardContent className='p-6'>

@@ -72,14 +72,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
               registration={register('message')}
               placeholder='Pergunte alguma coisa ou envie uma mensagem...'
               disabled={recording || transcribing}
-              className='w-full min-h-24 max-h-48 px-4 py-3 placeholder:text-white/60 text-white disabled:opacity-50 disabled:cursor-not-allowed'
-              style={{
-                border: 'none',
-                background: 'transparent',
-                resize: 'none',
-                boxShadow: 'none',
-                outline: 'none',
-              }}
+              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-24 max-h-48 placeholder:text-white/60 text-white hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 

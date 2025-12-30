@@ -8,16 +8,19 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function getInitials(name: string) {
-  return name
+  const words = name
+    .trim()
     .split(' ')
-    .map((n) => n[0])
-    .join('');
+    .filter((w) => w.length > 0);
+  if (words.length === 0) return '';
+  if (words.length === 1) return words[0][0].toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
 }
 
 export function formatDate(
   date: string,
   format: string = 'dd/MM/yyyy',
-  timeZone: string = 'UTC'
+  timeZone: string = 'UTC',
 ) {
   return formatInTimeZone(new Date(date), timeZone, format);
 }
@@ -44,7 +47,7 @@ export function formatPhone(str: string | undefined | null) {
           return `(${ddd || dddWithZero}) ${prefixTel}-${suffixTel}`;
         if (prefixTel && suffixTel) return `${prefixTel}-${suffixTel}`;
         return str;
-      }
+      },
     );
 }
 

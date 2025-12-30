@@ -38,6 +38,7 @@ import {
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
+  LinkSquare02Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -45,8 +46,7 @@ import { toast } from 'sonner';
 
 const StudentSettingsRoute = () => {
   const { data: user, isLoading } = useUser();
-  const [isEditingUser, setIsEditingUser] = useState<boolean>(false);
-  const [isEditingStudent, setIsEditingStudent] = useState<boolean>(false);
+  const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState<boolean>(false);
   const [deleteEmailInput, setDeleteEmailInput] = useState<string>('');
@@ -100,7 +100,7 @@ const StudentSettingsRoute = () => {
     <ContentLayout title='Configurações'>
       <div className='p-4'>
         <Tabs defaultValue='edit-user' className='w-full'>
-          <div className='grid gap-6 md:grid-cols-[240px_1fr]'>
+          <div className='grid gap-6 md:grid-cols-[280px_1fr]'>
             <div className='space-y-2'>
               <TabsList variant='sidebar'>
                 <TabsTrigger
@@ -149,24 +149,28 @@ const StudentSettingsRoute = () => {
 
                 <Link
                   to={paths.documents.termsOfUse.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
                   className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
                 >
                   <span className='flex items-center gap-2'>
                     <DocumentValidationIcon className='size-4' />
                     Termos de uso
                   </span>
-                  <ArrowRight01Icon className='size-4' />
+                  <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>
 
                 <Link
                   to={paths.documents.privacyPolicy.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
                   className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
                 >
                   <span className='flex items-center gap-2'>
                     <SquareLock02Icon className='size-4' />
                     Políticas de Privacidade
                   </span>
-                  <ArrowRight01Icon className='size-4' />
+                  <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>
 
                 <button
@@ -187,7 +191,7 @@ const StudentSettingsRoute = () => {
                   <DialogTrigger asChild>
                     <button
                       type='button'
-                      className='text-foreground/80 hover:bg-muted data-[state=active]:bg-primary data-[state=active]:text-primary-foreground inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
+                      className='text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
                     >
                       <span className='flex items-center gap-2'>
                         <Logout01Icon className='size-4' />
@@ -233,20 +237,12 @@ const StudentSettingsRoute = () => {
 
             <div>
               <TabsContent value='edit-user' className='mt-0'>
-                <div className='w-full flex flex-col gap-6'>
-                  {!isEditingUser && (
-                    <ProfileData setIsEditing={setIsEditingUser} />
-                  )}
-                  {isEditingUser && (
-                    <ProfileEdit setIsEditing={setIsEditingUser} />
-                  )}
-                  {!isEditingStudent && (
-                    <StudentProfileData setIsEditing={setIsEditingStudent} />
-                  )}
-                  {isEditingStudent && (
-                    <StudentProfileEdit setIsEditing={setIsEditingStudent} />
-                  )}
-                </div>
+                {!isEditingProfile && (
+                  <ProfileData setIsEditing={setIsEditingProfile} />
+                )}
+                {isEditingProfile && (
+                  <ProfileEdit setIsEditing={setIsEditingProfile} />
+                )}
               </TabsContent>
 
               <TabsContent value='password' className='mt-0'>

@@ -14,6 +14,7 @@ interface ProfileDataProps {
 
 export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
   const { data: user } = useUser();
+  const student = user?.studentId;
 
   return (
     <Card className='w-full border shadow-sm'>
@@ -41,38 +42,75 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
             onClick={() => setIsEditing(true)}
             title='Editar Perfil'
             className='h-9'
+            icon={<PencilEdit01Icon className='size-4' />}
           >
-            <PencilEdit01Icon className='size-4 mr-1.5' />
             Editar
           </Button>
         </div>
       </CardHeader>
       <CardContent className='pb-6'>
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-          <div className='space-y-1.5'>
-            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-              Email
-            </span>
-            <p className='text-sm font-medium break-all'>{user?.email}</p>
+        <div className='space-y-6'>
+          <div>
+            <h4 className='text-sm font-semibold mb-3 text-foreground/80'>
+              Informações Pessoais
+            </h4>
+            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+              <div className='space-y-1.5'>
+                <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                  Email
+                </span>
+                <p className='text-sm font-medium break-all'>{user?.email}</p>
+              </div>
+              <div className='space-y-1.5'>
+                <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                  Tipo
+                </span>
+                <p className='text-sm font-medium'>
+                  {getRoleLabel(user?.role ?? Role.USER)}
+                </p>
+              </div>
+              <div className='space-y-1.5'>
+                <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                  Criado em
+                </span>
+                <p className='text-sm font-medium'>
+                  {user?.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString('pt-BR')
+                    : ''}
+                </p>
+              </div>
+            </div>
           </div>
-          <div className='space-y-1.5'>
-            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-              Tipo
-            </span>
-            <p className='text-sm font-medium'>
-              {getRoleLabel(user?.role ?? Role.USER)}
-            </p>
-          </div>
-          <div className='space-y-1.5'>
-            <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-              Criado em
-            </span>
-            <p className='text-sm font-medium'>
-              {user?.createdAt
-                ? new Date(user.createdAt).toLocaleDateString('pt-BR')
-                : ''}
-            </p>
-          </div>
+
+          {student && (
+            <div>
+              <h4 className='text-sm font-semibold mb-3 text-foreground/80'>
+                Informações Acadêmicas
+              </h4>
+              <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+                <div className='space-y-1.5'>
+                  <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                    Telefone
+                  </span>
+                  <p className='text-sm font-medium'>{student?.phone || '-'}</p>
+                </div>
+                <div className='space-y-1.5'>
+                  <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                    Universidade
+                  </span>
+                  <p className='text-sm font-medium'>
+                    {student?.university || '-'}
+                  </p>
+                </div>
+                <div className='space-y-1.5'>
+                  <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                    Estado
+                  </span>
+                  <p className='text-sm font-medium'>{student?.state || '-'}</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

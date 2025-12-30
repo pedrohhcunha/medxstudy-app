@@ -8,12 +8,13 @@ import {
 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
-import { FieldError, type FieldErrorProps } from '@/components/ui/form';
+import {
+  FieldWrapper,
+  type FieldWrapperPassThroughProps,
+} from '@/components/ui/form';
 import { uploadApi } from '@/lib/upload';
 
-interface ImageInputProps {
-  label?: string;
-  error?: FieldErrorProps;
+interface ImageInputProps extends FieldWrapperPassThroughProps {
   value?: string;
   onChange?: (url: string | null) => void;
   onBlur?: () => void;
@@ -98,76 +99,97 @@ export const ImageInput = ({
   };
 
   return (
-    <div className={cn('space-y-2', className)}>
-      {label && (
-        <label className='text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'>
-          {label}
-        </label>
-      )}
+    <FieldWrapper label={label} error={error}>
       <div
         {...getRootProps()}
         className={cn(
-          'relative flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-700/30 dark:hover:bg-gray-700/40',
-          isDragActive && 'border-primary bg-primary/5',
-          error && 'border-destructive',
+          'relative flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border p-6 text-center transition-all duration-200',
+          'bg-white/5 backdrop-blur-[20px]',
+          'border-white/10',
+          'shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
+          'hover:border-white/20 hover:bg-white/10',
+          'focus-within:border-primary/50 focus-within:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
+          isDragActive && 'border-primary/50 bg-primary/5',
+          error && 'border-destructive/50 bg-destructive/5',
           (disabled || isUploading) && 'cursor-not-allowed opacity-60',
+          className,
         )}
       >
         <input {...getInputProps({ onBlur })} />
 
         {value ? (
-          <div className='relative'>
-            <img
-              src={value}
-              alt='Preview'
-              className='h-32 w-32 rounded-full object-cover'
-            />
+          <div className='relative group'>
+            <div className='relative overflow-hidden rounded-full ring-2 ring-primary/10'>
+              <img
+                src={value}
+                alt='Preview'
+                className='h-32 w-32 object-cover'
+              />
+              <div className='absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center'>
+                <span className='text-white text-xs font-medium'>
+                  Alterar foto
+                </span>
+              </div>
+            </div>
             {!disabled && !isUploading && (
               <button
                 type='button'
                 onClick={clearImage}
-                className='absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-white hover:bg-destructive/90'
+                className='absolute -right-2 -top-2 rounded-full bg-destructive p-1.5 text-white hover:bg-destructive/90 shadow-lg transition-all hover:scale-110'
+                title='Remover imagem'
               >
                 <Cancel01Icon className='size-4' />
               </button>
             )}
           </div>
         ) : (
-          <div className='space-y-2'>
-            <div className='flex flex-col items-center gap-2'>
+          <div className='space-y-3'>
+            <div className='flex flex-col items-center gap-3'>
               {isUploading ? (
                 <>
-                  <Loading03Icon className='size-8 animate-spin text-primary' />
-                  <p className='text-sm text-gray-500'>
-                    Enviando... {uploadProgress}%
-                  </p>
+                  <div className='w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center'>
+                    <Loading03Icon className='size-6 animate-spin text-primary' />
+                  </div>
+                  <div className='space-y-1'>
+                    <p className='text-sm font-medium text-foreground'>
+                      Enviando imagem...
+                    </p>
+                    <p className='text-xs text-muted-foreground'>
+                      {uploadProgress}%
+                    </p>
+                  </div>
                 </>
               ) : isDragActive ? (
                 <>
-                  <Upload02Icon className='size-8 text-gray-500' />
-                  <p className='text-sm text-gray-500'>
-                    Arraste e solte a imagem aqui
+                  <div className='w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center'>
+                    <Upload02Icon className='size-6 text-primary' />
+                  </div>
+                  <p className='text-sm font-medium text-foreground'>
+                    Solte a imagem aqui
                   </p>
                 </>
               ) : (
                 <>
-                  <Image02Icon className='size-8 text-gray-500' />
-                  <div className='text-sm text-gray-500'>
-                    <span className='font-semibold text-primary'>
-                      Clique para fazer upload
-                    </span>{' '}
-                    ou arraste e solte
+                  <div className='w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center'>
+                    <Image02Icon className='size-6 text-primary' />
                   </div>
-                  <p className='text-xs text-gray-500'>
-                    PNG, JPG, JPEG ou GIF (máx. {maxFiles})
-                  </p>
+                  <div className='space-y-1'>
+                    <div className='text-sm text-muted-foreground'>
+                      <span className='font-semibold text-primary'>
+                        Clique para fazer upload
+                      </span>{' '}
+                      ou arraste e solte
+                    </div>
+                    <p className='text-xs text-muted-foreground'>
+                      PNG, JPG, JPEG ou GIF (máx. 5MB)
+                    </p>
+                  </div>
                 </>
               )}
             </div>
           </div>
         )}
       </div>
-      {error?.message && <FieldError message={error.message} />}
-    </div>
+    </FieldWrapper>
   );
 };
