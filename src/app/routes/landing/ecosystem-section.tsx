@@ -1,0 +1,549 @@
+import {
+  Brain,
+  Layers,
+  Activity,
+  CalendarClock,
+  CheckCircle2,
+  ArrowRight,
+} from 'lucide-react';
+
+export const EcosystemSection = () => {
+  return (
+    <section id='ecosystem' className='py-32 px-6 relative overflow-hidden'>
+      {/* Background decoration */}
+      <div className='absolute top-0 left-0 w-full h-full bg-linear-to-b from-background via-transparent to-background pointer-events-none' />
+
+      <div className='max-w-7xl mx-auto relative z-10'>
+        <div className='text-center mb-20'>
+          <div className='inline-block px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-bold mb-6'>
+            ARQUITETURA DE APRENDIZADO
+          </div>
+          <h3 className='text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight'>
+            Não somos um cursinho.
+            <br />
+            <span className='text-transparent bg-clip-text bg-linear-to-r from-primary to-primary-lighter'>
+              Somos um organismo vivo.
+            </span>
+          </h3>
+          <p className='text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed'>
+            5 módulos integrados que trabalham juntos para transformar a forma
+            como você estuda e domina a medicina.
+          </p>
+        </div>
+
+        {/* Ecosystem Visual Overview */}
+        <div className='mb-24'>
+          <div className='bg-linear-to-br from-card/80 to-secondary/5 backdrop-blur-sm border border-secondary/30 rounded-3xl p-8 md:p-12 shadow-xl shadow-primary/5'>
+            <div className='grid md:grid-cols-5 gap-6 mb-8'>
+              <div className='text-center'>
+                <div className='w-20 h-20 rounded-2xl bg-linear-to-br from-emerald-600 to-teal-600 flex items-center justify-center mx-auto mb-3'>
+                  <Layers className='w-10 h-10 text-white' />
+                </div>
+                <h4 className='font-bold text-white mb-1'>NOTES</h4>
+                <p className='text-xs text-muted-foreground'>Organização</p>
+              </div>
+              <div className='text-center'>
+                <div className='w-20 h-20 rounded-2xl bg-linear-to-br from-blue-600 to-indigo-600 flex items-center justify-center mx-auto mb-3'>
+                  <Brain className='w-10 h-10 text-white' />
+                </div>
+                <h4 className='font-bold text-white mb-1'>THINK</h4>
+                <p className='text-xs text-muted-foreground'>Raciocínio</p>
+              </div>
+              <div className='text-center'>
+                <div className='w-20 h-20 rounded-2xl bg-linear-to-br from-orange-500 to-red-500 flex items-center justify-center mx-auto mb-3'>
+                  <CheckCircle2 className='w-10 h-10 text-white' />
+                </div>
+                <h4 className='font-bold text-white mb-1'>TEST</h4>
+                <p className='text-xs text-muted-foreground'>Validação</p>
+              </div>
+              <div className='text-center'>
+                <div className='w-20 h-20 rounded-2xl bg-linear-to-br from-pink-600 to-purple-600 flex items-center justify-center mx-auto mb-3'>
+                  <Activity className='w-10 h-10 text-white' />
+                </div>
+                <h4 className='font-bold text-white mb-1'>SIM</h4>
+                <p className='text-xs text-muted-foreground'>Simulação</p>
+              </div>
+              <div className='text-center'>
+                <div className='w-20 h-20 rounded-2xl bg-linear-to-br from-primary to-primary-lighter flex items-center justify-center mx-auto mb-3'>
+                  <CalendarClock className='w-10 h-10 text-white' />
+                </div>
+                <h4 className='font-bold text-white mb-1'>FLOW</h4>
+                <p className='text-xs text-muted-foreground'>Adaptativo</p>
+              </div>
+            </div>
+            <div className='h-1 bg-linear-to-r from-emerald-600 via-blue-600 via-orange-500 via-pink-600 to-primary rounded-full' />
+          </div>
+        </div>
+
+        {/* Modules Details */}
+        <div className='space-y-20'>
+          {/* Module 1: NOTES */}
+          <div className='grid lg:grid-cols-2 gap-12 items-center'>
+            <div className='space-y-6'>
+              <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-emerald-600 to-teal-600 text-white text-sm font-bold'>
+                <Layers className='w-4 h-4' />
+                Módulo NOTES
+              </div>
+              <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
+                Transforme o caos em memória.
+              </h3>
+              <p className='text-lg text-muted-foreground leading-relaxed'>
+                O fim do resumo passivo. O sistema ajuda a cristalizar o
+                conhecimento. Seu input bagunçado vira um output estruturado
+                automaticamente.
+              </p>
+              <p className='text-muted-foreground'>
+                Pronto para revisão ativa e flashcards integrados.
+              </p>
+              <ul className='space-y-3'>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Editor Markdown avançado
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Estruturação automática por IA
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Flashcards gerados automaticamente
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div className='bg-linear-to-br from-emerald-600/10 to-teal-600/10 backdrop-blur-sm border border-emerald-500/20 rounded-3xl p-8 relative overflow-hidden hover:border-emerald-500/40 transition-all duration-300 hover:scale-105 group'>
+              <div className='absolute inset-0 bg-linear-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
+              <div className='relative space-y-6'>
+                <div className='flex items-center justify-center'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-emerald-500/30 blur-xl rounded-full group-hover:blur-2xl transition-all' />
+                    <Layers className='relative w-20 h-20 text-emerald-500 group-hover:scale-110 transition-transform duration-300' />
+                  </div>
+                </div>
+
+                <div className='space-y-3'>
+                  <div className='flex items-center gap-3 bg-background/50 rounded-xl p-3 border border-emerald-500/10'>
+                    <div className='w-2 h-2 rounded-full bg-emerald-500 animate-pulse' />
+                    <span className='text-xs font-semibold text-emerald-400'>
+                      Editor Markdown
+                    </span>
+                  </div>
+                  <div className='flex items-center gap-3 bg-background/50 rounded-xl p-3 border border-emerald-500/10'>
+                    <div
+                      className='w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+                      style={{ animationDelay: '0.2s' }}
+                    />
+                    <span className='text-xs font-semibold text-emerald-400'>
+                      IA Structure
+                    </span>
+                  </div>
+                  <div className='flex items-center gap-3 bg-background/50 rounded-xl p-3 border border-emerald-500/10'>
+                    <div
+                      className='w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+                      style={{ animationDelay: '0.4s' }}
+                    />
+                    <span className='text-xs font-semibold text-emerald-400'>
+                      Flashcards Auto
+                    </span>
+                  </div>
+                </div>
+
+                <div className='pt-4 border-t border-emerald-500/20'>
+                  <div className='text-center'>
+                    <div className='text-2xl font-bold text-emerald-400 mb-1'>
+                      100%
+                    </div>
+                    <div className='text-xs text-muted-foreground'>
+                      Organização
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 2: THINK */}
+          <div className='grid lg:grid-cols-2 gap-12 items-center'>
+            <div className='bg-linear-to-br from-blue-600/10 to-indigo-600/10 backdrop-blur-sm border border-blue-500/20 rounded-3xl p-8 relative overflow-hidden order-2 lg:order-1 hover:border-blue-500/40 transition-all duration-300 hover:scale-105 group'>
+              <div className='absolute inset-0 bg-linear-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
+              <div className='relative space-y-6'>
+                <div className='flex items-center justify-center'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-blue-500/30 blur-xl rounded-full group-hover:blur-2xl transition-all' />
+                    <Brain className='relative w-20 h-20 text-blue-500 group-hover:scale-110 transition-transform duration-300' />
+                  </div>
+                </div>
+
+                <div className='space-y-3'>
+                  <div className='flex items-center gap-2 bg-background/50 rounded-lg p-2 border border-blue-500/10'>
+                    <div className='w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0'>
+                      <span className='text-xs font-bold text-blue-400'>1</span>
+                    </div>
+                    <span className='text-xs text-blue-300'>Causa</span>
+                  </div>
+                  <div className='flex items-center justify-center'>
+                    <ArrowRight className='w-4 h-4 text-blue-500/50' />
+                  </div>
+                  <div className='flex items-center gap-2 bg-background/50 rounded-lg p-2 border border-blue-500/10'>
+                    <div className='w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0'>
+                      <span className='text-xs font-bold text-blue-400'>2</span>
+                    </div>
+                    <span className='text-xs text-blue-300'>Mecanismo</span>
+                  </div>
+                  <div className='flex items-center justify-center'>
+                    <ArrowRight className='w-4 h-4 text-blue-500/50' />
+                  </div>
+                  <div className='flex items-center gap-2 bg-background/50 rounded-lg p-2 border border-blue-500/10'>
+                    <div className='w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0'>
+                      <span className='text-xs font-bold text-blue-400'>3</span>
+                    </div>
+                    <span className='text-xs text-blue-300'>Sintoma</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className='space-y-6 order-1 lg:order-2'>
+              <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold'>
+                <Brain className='w-4 h-4' />
+                Módulo THINK
+              </div>
+              <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
+                Ensina a pensar, não decorar.
+              </h3>
+              <p className='text-lg text-muted-foreground leading-relaxed'>
+                O THINK não te dá respostas prontas. É uma conversa guiada por
+                IA que força você a construir a lógica:{' '}
+                <strong className='text-white'>
+                  Causa → Mecanismo → Sintoma
+                </strong>
+                .
+              </p>
+              <p className='text-muted-foreground'>
+                Saia do "Li, então sei" para o "Sei explicar o porquê".
+              </p>
+              <ul className='space-y-3'>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-blue-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Construção de raciocínio causal
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-blue-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Conversas guiadas por IA
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-blue-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Zero decoreba, 100% compreensão
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Module 3: TEST */}
+          <div className='grid lg:grid-cols-2 gap-12 items-center'>
+            <div className='space-y-6'>
+              <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-orange-500 to-red-500 text-white text-sm font-bold'>
+                <CheckCircle2 className='w-4 h-4' />
+                Módulo TEST
+              </div>
+              <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
+                Pare de mentir para si mesmo.
+              </h3>
+              <p className='text-lg text-muted-foreground leading-relaxed'>
+                O TEST não serve para dar nota, serve para{' '}
+                <strong className='text-white'>auditar sua segurança</strong>.
+                Você indica se acertou "com certeza" ou "no chute".
+              </p>
+              <p className='text-muted-foreground'>
+                O sistema ignora a sorte e mede sua competência real.
+              </p>
+              <ul className='space-y-3'>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Auditoria de confiança
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Detecção inteligente de "chute"
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Mapeamento preciso de lacunas
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div className='bg-linear-to-br from-orange-500/10 to-red-500/10 backdrop-blur-sm border border-orange-500/20 rounded-3xl p-8 relative overflow-hidden hover:border-orange-500/40 transition-all duration-300 hover:scale-105 group'>
+              <div className='absolute inset-0 bg-linear-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
+              <div className='relative space-y-6'>
+                <div className='flex items-center justify-center'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-orange-500/30 blur-xl rounded-full group-hover:blur-2xl transition-all' />
+                    <CheckCircle2 className='relative w-20 h-20 text-orange-500 group-hover:scale-110 transition-transform duration-300' />
+                  </div>
+                </div>
+
+                <div className='space-y-3'>
+                  <div className='bg-background/50 rounded-xl p-3 border border-orange-500/10'>
+                    <div className='flex items-center justify-between mb-2'>
+                      <span className='text-xs font-semibold text-orange-400'>
+                        Certeza
+                      </span>
+                      <span className='text-xs text-green-400 font-bold'>
+                        85%
+                      </span>
+                    </div>
+                    <div className='h-2 bg-background rounded-full overflow-hidden'>
+                      <div
+                        className='h-full bg-linear-to-r from-green-500 to-green-400 rounded-full'
+                        style={{ width: '85%' }}
+                      />
+                    </div>
+                  </div>
+                  <div className='bg-background/50 rounded-xl p-3 border border-orange-500/10'>
+                    <div className='flex items-center justify-between mb-2'>
+                      <span className='text-xs font-semibold text-orange-400'>
+                        Chute
+                      </span>
+                      <span className='text-xs text-red-400 font-bold'>
+                        15%
+                      </span>
+                    </div>
+                    <div className='h-2 bg-background rounded-full overflow-hidden'>
+                      <div
+                        className='h-full bg-linear-to-r from-red-500 to-red-400 rounded-full'
+                        style={{ width: '15%' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className='pt-4 border-t border-orange-500/20'>
+                  <div className='text-center'>
+                    <div className='text-2xl font-bold text-orange-400 mb-1'>
+                      Real
+                    </div>
+                    <div className='text-xs text-muted-foreground'>
+                      Competência
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Module 4: SIM */}
+          <div className='grid lg:grid-cols-2 gap-12 items-center'>
+            <div className='bg-linear-to-br from-pink-600/10 to-purple-600/10 backdrop-blur-sm border border-pink-500/20 rounded-3xl p-8 relative overflow-hidden order-2 lg:order-1 hover:border-pink-500/40 transition-all duration-300 hover:scale-105 group'>
+              <div className='absolute inset-0 bg-linear-to-br from-pink-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
+              <div className='relative space-y-6'>
+                <div className='flex items-center justify-center'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-pink-500/30 blur-xl rounded-full group-hover:blur-2xl transition-all' />
+                    <Activity className='relative w-20 h-20 text-pink-500 group-hover:scale-110 transition-transform duration-300' />
+                  </div>
+                </div>
+
+                <div className='space-y-3'>
+                  <div className='bg-background/50 rounded-xl p-3 border border-pink-500/10 border-l-4 border-l-pink-500'>
+                    <div className='flex items-center gap-2'>
+                      <div className='w-2 h-2 rounded-full bg-pink-500' />
+                      <span className='text-xs font-semibold text-pink-300'>
+                        Caso Clínico
+                      </span>
+                    </div>
+                  </div>
+                  <div className='bg-background/50 rounded-xl p-3 border border-pink-500/10 border-l-4 border-l-purple-500'>
+                    <div className='flex items-center gap-2'>
+                      <div className='w-2 h-2 rounded-full bg-purple-500' />
+                      <span className='text-xs font-semibold text-purple-300'>
+                        Raciocínio
+                      </span>
+                    </div>
+                  </div>
+                  <div className='bg-background/50 rounded-xl p-3 border border-pink-500/10 border-l-4 border-l-pink-600'>
+                    <div className='flex items-center gap-2'>
+                      <div className='w-2 h-2 rounded-full bg-pink-600' />
+                      <span className='text-xs font-semibold text-pink-400'>
+                        Conduta
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='pt-4 border-t border-pink-500/20'>
+                  <div className='flex items-center justify-center gap-1'>
+                    {[1, 2, 3, 4, 5].map((level) => (
+                      <div
+                        key={level}
+                        className={`w-2 h-6 rounded-full ${level <= 3 ? 'bg-pink-500' : 'bg-pink-500/20'}`}
+                      />
+                    ))}
+                  </div>
+                  <div className='text-xs text-center text-muted-foreground mt-2'>
+                    Nível Adaptativo
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className='space-y-6 order-1 lg:order-2'>
+              <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-pink-600 to-purple-600 text-white text-sm font-bold'>
+                <Activity className='w-4 h-4' />
+                Módulo SIM
+              </div>
+              <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
+                O paciente não leu o livro.
+              </h3>
+              <p className='text-lg text-muted-foreground leading-relaxed'>
+                Saber a doença é fácil. Entender o doente é difícil. Treine com
+                simulações clínicas adaptativas que evoluem do básico ao
+                prático.
+              </p>
+              <p className='text-muted-foreground'>
+                Do mecanismo à tomada de decisão real.
+              </p>
+              <ul className='space-y-3'>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
+                  <span className='text-foreground'>Casos clínicos reais</span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Níveis de dificuldade adaptativos
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Feedback detalhado de conduta
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Module 5: FLOW */}
+          <div className='grid lg:grid-cols-2 gap-12 items-center'>
+            <div className='space-y-6'>
+              <div className='inline-flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-primary to-primary-lighter text-white text-sm font-bold'>
+                <CalendarClock className='w-4 h-4' />
+                Módulo FLOW
+              </div>
+              <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
+                Seu estudo se adapta à sua vida.
+              </h3>
+              <p className='text-lg text-muted-foreground leading-relaxed'>
+                O FLOW é o cérebro que conecta todos os módulos. Ele entende sua
+                rotina, seu cansaço, seus plantões, e{' '}
+                <strong className='text-white'>
+                  reorganiza seu plano em tempo real
+                </strong>
+                .
+              </p>
+              <p className='text-muted-foreground'>
+                Chega de culpa por não seguir cronogramas rígidos. O sistema se
+                ajusta a você, não o contrário.
+              </p>
+              <ul className='space-y-3'>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
+                  <span className='text-foreground'>
+                    Agenda inteligente e flexível
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
+                  <span className='text-foreground'>
+                    Ajuste automático de carga
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
+                  <span className='text-foreground'>Prevenção de burnout</span>
+                </li>
+              </ul>
+            </div>
+            <div className='bg-linear-to-br from-primary/10 to-primary-lighter/10 backdrop-blur-sm border border-primary/20 rounded-3xl p-8 relative overflow-hidden hover:border-primary/40 transition-all duration-300 hover:scale-105 group'>
+              <div className='absolute inset-0 bg-linear-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
+              <div className='relative space-y-6'>
+                <div className='flex items-center justify-center'>
+                  <div className='relative'>
+                    <div className='absolute inset-0 bg-primary/30 blur-xl rounded-full group-hover:blur-2xl transition-all' />
+                    <CalendarClock className='relative w-20 h-20 text-primary group-hover:scale-110 transition-transform duration-300' />
+                  </div>
+                </div>
+
+                <div className='space-y-2'>
+                  <div className='bg-background/50 rounded-lg p-2.5 border border-primary/10'>
+                    <div className='flex items-center gap-2 mb-1'>
+                      <div className='w-1 h-8 bg-primary rounded-full' />
+                      <div className='flex-1'>
+                        <div className='text-xs font-semibold text-primary'>
+                          09:00 - 11:00
+                        </div>
+                        <div className='text-[10px] text-muted-foreground'>
+                          Cardiologia • NOTES
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className='bg-background/50 rounded-lg p-2.5 border border-primary/10'>
+                    <div className='flex items-center gap-2 mb-1'>
+                      <div className='w-1 h-8 bg-primary/60 rounded-full' />
+                      <div className='flex-1'>
+                        <div className='text-xs font-semibold text-primary/80'>
+                          14:00 - 15:30
+                        </div>
+                        <div className='text-[10px] text-muted-foreground'>
+                          Questões • TEST
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className='bg-background/50 rounded-lg p-2.5 border border-primary/10'>
+                    <div className='flex items-center gap-2 mb-1'>
+                      <div className='w-1 h-8 bg-primary/40 rounded-full' />
+                      <div className='flex-1'>
+                        <div className='text-xs font-semibold text-primary/60'>
+                          19:00 - 20:00
+                        </div>
+                        <div className='text-[10px] text-muted-foreground'>
+                          Revisão • THINK
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='pt-4 border-t border-primary/20'>
+                  <div className='flex items-center justify-center gap-2'>
+                    <div className='w-2 h-2 rounded-full bg-green-500 animate-pulse' />
+                    <span className='text-xs text-muted-foreground'>
+                      Adaptando...
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

@@ -1,0 +1,176 @@
+import { Mail, Phone, MapPin, Instagram, Linkedin } from 'lucide-react';
+import medxLogo from '@/assets/images/medx-vertical-branca.png';
+
+interface FooterProps {
+  handleScroll: (id: string) => void;
+}
+
+export const Footer = ({ handleScroll }: FooterProps) => {
+  return (
+    <footer className='bg-card border-t border-secondary/30 pt-20 pb-8 px-6'>
+      <div className='max-w-7xl mx-auto'>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16'>
+          <div className='space-y-4'>
+            <div
+              className='flex items-center cursor-pointer'
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <img
+                src={medxLogo}
+                alt='MedX Study Logo'
+                className='h-6 w-auto'
+              />
+            </div>
+            <p className='text-sm text-muted-foreground leading-relaxed'>
+              O primeiro Ecossistema Cognitivo para estudantes de medicina.
+              Study Different. Think Smart. Care Better.
+            </p>
+            <div className='flex gap-3 pt-2'>
+              <a
+                href='https://instagram.com/medxstudy'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
+              >
+                <Instagram className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
+              </a>
+              <a
+                href='https://linkedin.com/company/medxstudy'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
+              >
+                <Linkedin className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h4 className='font-bold text-white mb-4'>Navegação</h4>
+            <ul className='space-y-3'>
+              <li>
+                <button
+                  onClick={() => handleScroll('problems')}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  O Problema
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleScroll('ecosystem')}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  O Ecossistema
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleScroll('genome')}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Genome AI
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleScroll('waitlist')}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Lista de Espera
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className='font-bold text-white mb-4'>Legal</h4>
+            <ul className='space-y-3'>
+              <li>
+                <a
+                  href='#'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Sobre Nós
+                </a>
+              </li>
+              <li>
+                <a
+                  href='#'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Manifesto
+                </a>
+              </li>
+              <li>
+                <a
+                  href='#'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Termos de Uso
+                </a>
+              </li>
+              <li>
+                <a
+                  href='#'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Política de Privacidade
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className='font-bold text-white mb-4'>Contato</h4>
+            <ul className='space-y-3'>
+              <li className='flex items-start gap-2'>
+                <MapPin className='w-4 h-4 text-primary mt-0.5 shrink-0' />
+                <span className='text-sm text-muted-foreground leading-relaxed'>
+                  Rua dos Estudantes, 123
+                  <br />
+                  São Paulo - SP, 01234-567
+                </span>
+              </li>
+              <li className='flex items-center gap-2'>
+                <Mail className='w-4 h-4 text-primary shrink-0' />
+                <a
+                  href='mailto:contato@medxstudy.com'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  contato@medxstudy.com
+                </a>
+              </li>
+              <li className='flex items-center gap-2'>
+                <Phone className='w-4 h-4 text-primary shrink-0' />
+                <a
+                  href='tel:+5511999999999'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  +55 (11) 99999-9999
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className='pt-8 border-t border-secondary/30'>
+          <div className='flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground'>
+            <div>© 2025 MedXStudy. Todos os direitos reservados.</div>
+            <div className='flex items-center gap-2'>
+              Desenvolvido por{' '}
+              <a
+                href='https://epicora.com.br'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='font-semibold text-primary hover:text-primary/80 transition'
+              >
+                Epicora
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
