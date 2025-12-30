@@ -58,7 +58,7 @@ export const ContentLayout = ({
           </div>
         </div>
       )}
-      <div className={`py-6 ${isMobile ? 'pt-20' : ''}`}>
+      <div className={`${isMobile ? 'pt-20' : ''}`}>
         <div className='mx-auto max-w-full p-4 pr-1 pl-5'>{children}</div>
       </div>
     </>
