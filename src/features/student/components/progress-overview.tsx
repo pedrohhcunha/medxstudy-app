@@ -1,31 +1,36 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { TrendingUp, Clock, BookOpen, MessageSquare } from 'lucide-react';
+import {
+  ArrowUpRight01Icon as TrendingUp01Icon,
+  Clock01Icon,
+  BookOpen02Icon,
+  Message01Icon,
+} from 'hugeicons-react';
 
 export function ProgressOverview() {
   const stats = [
     {
       label: 'Chats Iniciados',
       value: '142',
-      icon: MessageSquare,
+      icon: Message01Icon,
       color: 'text-primary',
     },
     {
       label: 'Notas Criadas',
       value: '87',
-      icon: BookOpen,
+      icon: BookOpen02Icon,
       color: 'text-success',
     },
     {
       label: 'Horas de Estudo',
       value: '234h',
-      icon: Clock,
+      icon: Clock01Icon,
       color: 'text-alert',
     },
     {
       label: 'Progresso Geral',
       value: '68%',
-      icon: TrendingUp,
+      icon: TrendingUp01Icon,
       color: 'text-primary',
     },
   ];

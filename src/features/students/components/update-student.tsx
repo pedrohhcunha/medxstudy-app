@@ -1,4 +1,4 @@
-import { Edit } from 'lucide-react';
+import { PencilEdit01 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,11 @@ export const UpdateStudent = ({ student }: UpdateStudentProps) => {
       <FormDialog
         isDone={updateStudentMutation.isSuccess}
         triggerButton={
-          <Button variant='ghost' size='sm' icon={<Edit className='h-4 w-4' />}>
+          <Button
+            variant='ghost'
+            size='sm'
+            icon={<PencilEdit01 className='h-4 w-4' />}
+          >
             Editar
           </Button>
         }

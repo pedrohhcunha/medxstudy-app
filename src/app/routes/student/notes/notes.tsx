@@ -5,7 +5,7 @@ import { NoteInferface } from '@/features/notes/components/note-interface';
 import { Editable } from '@/features/notes/components/editable';
 import { useUpdateNote } from '@/features/notes/api/use-update-note';
 import { Spinner } from '@/components/ui/spinner';
-import { FileText } from 'lucide-react';
+import { File02Icon } from 'hugeicons-react';
 
 const NotesRoute = () => {
   const { noteId } = useParams<{ noteId?: string }>();
@@ -15,7 +15,7 @@ const NotesRoute = () => {
     return (
       <ContentLayout title='Anotações'>
         <div className='flex flex-col items-center justify-center h-full p-8'>
-          <FileText className='w-16 h-16 text-muted-foreground mb-4' />
+          <File02Icon className='w-16 h-16 text-muted-foreground mb-4' />
           <h2 className='text-2xl font-semibold mb-2'>
             Selecione uma anotação
           </h2>

@@ -1,7 +1,13 @@
 'use client';
 
-import { TrendingUp } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis } from 'recharts';
+import { AnalyticsUpIcon } from 'hugeicons-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  XAxis,
+} from 'recharts';
 
 import {
   Card,
@@ -69,7 +75,7 @@ export function SmallChartTwo() {
       </CardContent>
       <CardFooter className='flex-col items-start gap-2 text-sm hidden sm:flex'>
         <div className='flex gap-2 font-medium leading-none'>
-          Aumento de 5.2% no mês atual <TrendingUp className='h-4 w-4' />
+          Aumento de 5.2% no mês atual <AnalyticsUpIcon className='h-4 w-4' />
         </div>
         <div className='leading-none text-muted-foreground'>
           Mostrando total de visitantes nos últimos meses

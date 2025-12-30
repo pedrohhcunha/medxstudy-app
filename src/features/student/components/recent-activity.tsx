@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Activity, MessageSquare, FileText } from 'lucide-react';
+import { Message01Icon, File02Icon, Activity01Icon } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
 
 type ActivityItem = {
@@ -41,7 +41,7 @@ export function RecentActivity() {
     <Card>
       <CardHeader>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-          <Activity className='h-5 w-5' />
+          <Activity01Icon className='h-5 w-5' />
           Atividade Recente
         </CardTitle>
       </CardHeader>
@@ -61,9 +61,9 @@ export function RecentActivity() {
                 )}
               >
                 {activity.type === 'chat' ? (
-                  <MessageSquare className='h-4 w-4' />
+                  <Message01Icon className='h-4 w-4' />
                 ) : (
-                  <FileText className='h-4 w-4' />
+                  <File02Icon className='h-4 w-4' />
                 )}
               </div>
               <div className='flex-1 min-w-0'>

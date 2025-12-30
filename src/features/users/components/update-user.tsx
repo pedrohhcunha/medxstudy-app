@@ -1,4 +1,4 @@
-import { Edit } from 'lucide-react';
+import { PencilEdit01 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
         isDone={updateUserMutation.isSuccess}
         triggerButton={
           <ActionItem>
-            <Edit className='h-4 w-4' />
+            <PencilEdit01 className='h-4 w-4' />
             Editar
           </ActionItem>
         }

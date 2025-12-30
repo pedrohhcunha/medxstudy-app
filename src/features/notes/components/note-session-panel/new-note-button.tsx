@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { PlusSignIcon } from 'hugeicons-react';
 import { Button } from '@/components/ui/button';
 
 type NewNoteButtonProps = {
@@ -8,7 +8,7 @@ type NewNoteButtonProps = {
 export function NewNoteButton({ onClick }: NewNoteButtonProps) {
   return (
     <Button size='icon' className='shrink-0' onClick={onClick}>
-      <Plus className='w-4 h-4' />
+      <PlusSignIcon className='w-4 h-4' />
     </Button>
   );
 }

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { PlusSignIcon } from 'hugeicons-react';
 
 type NewChatButtonProps = {
   onClick: () => void;
@@ -8,7 +8,7 @@ type NewChatButtonProps = {
 export function NewChatButton({ onClick }: NewChatButtonProps) {
   return (
     <Button size='icon' onClick={onClick} title='Novo chat'>
-      <Plus className='h-4 w-4' />
+      <PlusSignIcon className='h-4 w-4' />
     </Button>
   );
 }

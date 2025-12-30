@@ -29,7 +29,6 @@ import {
   StarIcon,
   Time02Icon,
 } from 'hugeicons-react';
-import { InfoIcon } from 'lucide-react';
 
 type SubscriptionManagementProps = {
   user: User | null | undefined;
@@ -240,7 +239,7 @@ export const SubscriptionManagement = ({
 
         {isInactive && (
           <Alert className='border-primary/30 bg-primary/5 text-primary'>
-            <InfoIcon className='size-5' />
+            <Alert02Icon className='size-5' />
             <AlertTitle>Teste gratuito com cartão</AlertTitle>
             <AlertDescription>
               Para liberar o teste gratuito de 7 dias é necessário informar um
@@ -325,8 +324,8 @@ export const SubscriptionManagement = ({
                     {isCanceling
                       ? 'Cancelando...'
                       : trialing
-                      ? 'Cancelar teste'
-                      : 'Cancelar assinatura'}
+                        ? 'Cancelar teste'
+                        : 'Cancelar assinatura'}
                   </span>
                 </Button>
               }

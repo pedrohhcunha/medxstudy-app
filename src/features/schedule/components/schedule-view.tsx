@@ -1,4 +1,4 @@
-import { Calendar as CalendarIcon, LayoutList } from 'lucide-react';
+import { Calendar03, ListSetting } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,7 @@ export const ScheduleView = () => {
             className='h-7 px-2'
           >
             <span className='flex items-center gap-1.5'>
-              <LayoutList className='h-3.5 w-3.5' />
+              <ListSetting className='h-3.5 w-3.5' />
               <span className='text-xs'>Lista</span>
             </span>
           </Button>
@@ -33,7 +33,7 @@ export const ScheduleView = () => {
             className='h-7 px-2'
           >
             <span className='flex items-center gap-1.5'>
-              <CalendarIcon className='h-3.5 w-3.5' />
+              <Calendar03 className='h-3.5 w-3.5' />
               <span className='text-xs'>Calendário</span>
             </span>
           </Button>

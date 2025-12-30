@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lightbulb, Sparkles } from 'lucide-react';
+import { Idea01Icon, Lamp01Icon, SparklesIcon } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
 
 type InsightType = 'suggestion' | 'achievement' | 'reminder';
@@ -43,11 +43,11 @@ export function InsightsAndSuggestions() {
   const getInsightIcon = (type: InsightType) => {
     switch (type) {
       case 'suggestion':
-        return <Lightbulb className='h-5 w-5 text-primary' />;
+        return <Idea01Icon className='h-5 w-5 text-primary' />;
       case 'achievement':
-        return <Sparkles className='h-5 w-5 text-success' />;
+        return <SparklesIcon className='h-5 w-5 text-success' />;
       case 'reminder':
-        return <Lightbulb className='h-5 w-5 text-alert' />;
+        return <Idea01Icon className='h-5 w-5 text-alert' />;
     }
   };
 
@@ -55,7 +55,7 @@ export function InsightsAndSuggestions() {
     <Card>
       <CardHeader>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-          <Lightbulb className='h-5 w-5' />
+          <Lamp01Icon className='h-5 w-5' />
           Insights e Sugestões
         </CardTitle>
       </CardHeader>

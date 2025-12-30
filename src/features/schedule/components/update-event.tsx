@@ -1,4 +1,4 @@
-import { Edit } from 'lucide-react';
+import { PencilEdit01 } from 'hugeicons-react';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ const updateEventSchema = z
       message:
         'Data e hora de término devem ser posteriores à data e hora de início',
       path: ['endTime'],
-    }
+    },
   );
 
 type UpdateEventProps = {
@@ -72,10 +72,10 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
 
     // Combinar data e hora em formato ISO 8601
     const startTime = new Date(
-      `${values.startDate}T${values.startTime}`
+      `${values.startDate}T${values.startTime}`,
     ).toISOString();
     const endTime = new Date(
-      `${values.endDate}T${values.endTime}`
+      `${values.endDate}T${values.endTime}`,
     ).toISOString();
 
     updateEventMutation.mutate(
@@ -98,7 +98,7 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
               err?.message || 'Ocorreu um erro ao tentar atualizar o evento.',
           });
         },
-      }
+      },
     );
   };
 
@@ -108,7 +108,7 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
         isDone={updateEventMutation.isSuccess}
         triggerButton={
           <ActionItem>
-            <Edit className='h-4 w-4' />
+            <PencilEdit01 className='h-4 w-4' />
             Editar
           </ActionItem>
         }

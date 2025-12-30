@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Delete02 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,7 @@ export const DeleteFaq = ({ id }: DeleteFaqProps) => {
       body='Tem certeza que deseja remover esta FAQ? Esta ação não pode ser desfeita.'
       triggerButton={
         <ActionItem>
-          <Trash2 className='h-4 w-4' />
+          <Delete02 className='h-4 w-4' />
           Remover
         </ActionItem>
       }
@@ -46,4 +46,3 @@ export const DeleteFaq = ({ id }: DeleteFaqProps) => {
     />
   );
 };
-

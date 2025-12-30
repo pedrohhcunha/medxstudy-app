@@ -1,5 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Quote } from 'lucide-react';
+import { QuotesIcon } from 'hugeicons-react';
 import { useUser } from '@/lib/auth';
 
 export function MotivationalQuoteBanner() {
@@ -25,7 +25,7 @@ export function MotivationalQuoteBanner() {
       <CardContent className='p-6'>
         <div className='flex items-start gap-4'>
           <div className='p-3 rounded-full bg-primary/10'>
-            <Quote className='h-6 w-6 text-primary' />
+            <QuotesIcon className='h-6 w-6 text-primary' />
           </div>
           <div className='flex-1'>
             <h2 className='text-2xl font-bold mb-3'>

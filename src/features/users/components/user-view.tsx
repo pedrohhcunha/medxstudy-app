@@ -6,16 +6,16 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatDate, getRoleLabel } from '@/lib/utils';
 import { useGetUser } from '../api/get-user';
 import {
-  User,
-  Mail,
-  Shield,
-  Calendar,
+  User as UserIcon,
+  Mail01 as Mail,
+  ShieldKeyhole,
+  Calendar03 as Calendar,
   AlertTriangle,
-  CheckCircle,
-  XCircle,
-  Clock,
+  CheckmarkCircle02 as CheckCircle,
+  CancelCircle as XCircle,
+  Clock01 as Clock,
   Lock,
-} from 'lucide-react';
+} from 'hugeicons-react';
 
 export function UserView({ userId }: { userId: string }) {
   const userQuery = useGetUser({ userId });

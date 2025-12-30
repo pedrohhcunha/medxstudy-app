@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { FaqsSection, SupportForm } from '@/features/support';
 import { useUser } from '@/lib/auth';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle } from 'hugeicons-react';
 
 const StudentSupportRoute = () => {
   const { isLoading } = useUser();

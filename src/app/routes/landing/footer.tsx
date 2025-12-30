@@ -1,4 +1,10 @@
-import { Mail, Phone, MapPin, Instagram, Linkedin } from 'lucide-react';
+import {
+  Mail01Icon as Mail,
+  CallIcon as Phone,
+  Location01Icon as MapPin,
+  InstagramIcon,
+  Linkedin01Icon,
+} from 'hugeicons-react';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface FooterProps {
@@ -32,7 +38,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
                 rel='noopener noreferrer'
                 className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
               >
-                <Instagram className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
+                <InstagramIcon className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
               </a>
               <a
                 href='https://linkedin.com/company/medxstudy'
@@ -40,7 +46,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
                 rel='noopener noreferrer'
                 className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
               >
-                <Linkedin className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
+                <Linkedin01Icon className='w-5 h-5 text-muted-foreground group-hover:text-white transition-colors' />
               </a>
             </div>
           </div>

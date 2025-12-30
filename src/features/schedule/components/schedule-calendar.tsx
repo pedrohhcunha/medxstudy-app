@@ -8,7 +8,7 @@ import {
   subMonths,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft01, ArrowRight01 } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -72,7 +72,7 @@ const getEventStatus = (event: ScheduleEvent) => {
 export const ScheduleCalendar = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedEvent, setSelectedEvent] = useState<ScheduleEvent | null>(
-    null
+    null,
   );
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchParams] = useSearchParams();
@@ -150,7 +150,7 @@ export const ScheduleCalendar = () => {
     const date = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
-      day
+      day,
     );
     days.push(date);
   }
@@ -168,7 +168,7 @@ export const ScheduleCalendar = () => {
             onClick={goToPreviousMonth}
             className='h-9 w-9'
           >
-            <ChevronLeft className='h-4 w-4' />
+            <ArrowLeft01 className='h-4 w-4' />
           </Button>
 
           <h2 className='text-lg font-semibold capitalize min-w-[180px] text-center'>
@@ -181,7 +181,7 @@ export const ScheduleCalendar = () => {
             onClick={goToNextMonth}
             className='h-9 w-9'
           >
-            <ChevronRight className='h-4 w-4' />
+            <ArrowRight01 className='h-4 w-4' />
           </Button>
         </div>
       </div>
@@ -223,7 +223,7 @@ export const ScheduleCalendar = () => {
                 className={cn(
                   'min-h-[130px] p-2 transition-colors relative group hover:bg-accent/5',
                   !isCurrentMonth && 'bg-muted/10 text-muted-foreground',
-                  isToday && 'bg-primary/5'
+                  isToday && 'bg-primary/5',
                 )}
               >
                 {/* Número do dia */}
@@ -232,7 +232,7 @@ export const ScheduleCalendar = () => {
                     className={cn(
                       'flex items-center justify-center w-7 h-7 text-sm font-medium rounded-full transition-colors',
                       isToday && 'bg-primary text-primary-foreground',
-                      !isToday && !isCurrentMonth && 'text-muted-foreground/60'
+                      !isToday && !isCurrentMonth && 'text-muted-foreground/60',
                     )}
                   >
                     {day.getDate()}
@@ -261,14 +261,14 @@ export const ScheduleCalendar = () => {
                           'text-xs px-2 py-1.5 rounded-md cursor-pointer transition-all border-l-2',
                           'hover:shadow-sm hover:scale-[1.02]',
                           status.bgClass,
-                          event.deletedAt && 'opacity-60'
+                          event.deletedAt && 'opacity-60',
                         )}
                       >
                         <div className='flex flex-col gap-0.5'>
                           <span
                             className={cn(
                               'font-semibold text-[10px]',
-                              status.textClass
+                              status.textClass,
                             )}
                           >
                             {formatTime(event.startTime)}

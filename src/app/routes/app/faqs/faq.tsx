@@ -5,7 +5,7 @@ import { ContentLayout } from '@/components/layouts';
 import { FaqView } from '@/features/faqs/components/faq-view';
 import { getFaqQueryOptions } from '@/features/faqs/api/get-faq';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft01 as ChevronLeft } from 'hugeicons-react';
 import { paths } from '@/config/paths';
 
 export const clientLoader =
@@ -13,7 +13,7 @@ export const clientLoader =
   async ({ params }: LoaderFunctionArgs) => {
     const faqId = params.faqId;
 
-    const faqQuery = getFaqQueryOptions(faqId || "");
+    const faqQuery = getFaqQueryOptions(faqId || '');
 
     const promises = [
       queryClient.getQueryData(faqQuery.queryKey) ??
@@ -29,7 +29,7 @@ export const clientLoader =
 
 const FaqRoute = () => {
   const params = useParams();
-  const faqId = params.faqId || "";
+  const faqId = params.faqId || '';
 
   return (
     <>
@@ -50,4 +50,3 @@ const FaqRoute = () => {
 };
 
 export default FaqRoute;
-

@@ -1,4 +1,9 @@
-import { Brain, Layers, CheckCircle2, ArrowRight } from 'lucide-react';
+import {
+  ArtificialIntelligence01Icon as Brain,
+  Layers01Icon as Layers,
+  TickDouble01Icon as CheckCircle2,
+  ArrowRight01Icon as ArrowRight,
+} from 'hugeicons-react';
 
 interface HeroSectionProps {
   handleScroll: (id: string) => void;

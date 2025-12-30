@@ -1,12 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart3, MessageSquare, FileText } from 'lucide-react';
+import {
+  ArrowHorizontalIcon,
+  Message01Icon,
+  File02Icon,
+} from 'hugeicons-react';
 
 export function CombinedStatistics() {
   return (
     <Card>
       <CardHeader>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-          <BarChart3 className='h-5 w-5' />
+          <ArrowHorizontalIcon className='h-5 w-5' />
           Estatísticas
         </CardTitle>
       </CardHeader>
@@ -14,7 +18,7 @@ export function CombinedStatistics() {
         <div className='grid grid-cols-2 gap-6'>
           <div className='flex items-center gap-4'>
             <div className='p-4 rounded-xl bg-primary/10'>
-              <MessageSquare className='h-8 w-8 text-primary' />
+              <Message01Icon className='h-8 w-8 text-primary' />
             </div>
             <div className='flex-1'>
               <p className='text-sm text-muted-foreground'>Total de Chats</p>
@@ -26,7 +30,7 @@ export function CombinedStatistics() {
           </div>
           <div className='flex items-center gap-4'>
             <div className='p-4 rounded-xl bg-success/10'>
-              <FileText className='h-8 w-8 text-success' />
+              <File02Icon className='h-8 w-8 text-success' />
             </div>
             <div className='flex-1'>
               <p className='text-sm text-muted-foreground'>Notas Criadas</p>

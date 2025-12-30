@@ -25,19 +25,19 @@ import { CodeNode, CodeHighlightNode } from '@lexical/code';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
 import { $setBlocksType } from '@lexical/selection';
 import { TOGGLE_LINK_COMMAND } from '@lexical/link';
-import {
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Link as LinkIcon,
-  Heading1,
-  Heading2,
-  Heading3,
-  Type,
-} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import {
+  Heading01Icon,
+  Heading02Icon,
+  Heading03Icon,
+  Link01Icon,
+  TextBoldIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+  TextUnderlineIcon,
+  TypeCursorIcon,
+} from 'hugeicons-react';
 
 type NotionEditorProps = {
   value?: string;
@@ -93,7 +93,7 @@ function Toolbar() {
 
   return (
     <div className='flex items-center gap-1 border-b border-border/50 px-4 py-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'>
-      {formatButton(Heading1, 'Título grande (H1)', () =>
+      {formatButton(Heading01Icon, 'Título grande (H1)', () =>
         editor.update(() => {
           const selection = $getSelection();
           if ($isRangeSelection(selection)) {
@@ -101,7 +101,7 @@ function Toolbar() {
           }
         }),
       )}
-      {formatButton(Heading2, 'Título médio (H2)', () =>
+      {formatButton(Heading02Icon, 'Título médio (H2)', () =>
         editor.update(() => {
           const selection = $getSelection();
           if ($isRangeSelection(selection)) {
@@ -109,7 +109,7 @@ function Toolbar() {
           }
         }),
       )}
-      {formatButton(Heading3, 'Título pequeno (H3)', () =>
+      {formatButton(Heading03Icon, 'Título pequeno (H3)', () =>
         editor.update(() => {
           const selection = $getSelection();
           if ($isRangeSelection(selection)) {
@@ -117,7 +117,7 @@ function Toolbar() {
           }
         }),
       )}
-      {formatButton(Type, 'Texto normal', () =>
+      {formatButton(TypeCursorIcon, 'Texto normal', () =>
         editor.update(() => {
           const selection = $getSelection();
           if ($isRangeSelection(selection)) {
@@ -128,7 +128,7 @@ function Toolbar() {
 
       <Separator orientation='vertical' className='mx-2 h-6' />
 
-      {formatButton(Bold, 'Negrito', () =>
+      {formatButton(TextBoldIcon, 'Negrito', () =>
         editor.update(() => {
           const selection = $getSelection();
           if (!$isRangeSelection(selection)) return;
@@ -137,7 +137,7 @@ function Toolbar() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
         }),
       )}
-      {formatButton(Italic, 'Itálico', () =>
+      {formatButton(TextItalicIcon, 'Itálico', () =>
         editor.update(() => {
           const selection = $getSelection();
           if (!$isRangeSelection(selection)) return;
@@ -146,7 +146,7 @@ function Toolbar() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic');
         }),
       )}
-      {formatButton(Underline, 'Sublinhado', () =>
+      {formatButton(TextUnderlineIcon, 'Sublinhado', () =>
         editor.update(() => {
           const selection = $getSelection();
           if (!$isRangeSelection(selection)) return;
@@ -155,7 +155,7 @@ function Toolbar() {
           editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline');
         }),
       )}
-      {formatButton(Strikethrough, 'Tachado', () =>
+      {formatButton(TextStrikethroughIcon, 'Tachado', () =>
         editor.update(() => {
           const selection = $getSelection();
           if (!$isRangeSelection(selection)) return;
@@ -167,7 +167,7 @@ function Toolbar() {
 
       <Separator orientation='vertical' className='mx-2 h-6' />
 
-      {formatButton(LinkIcon, 'Inserir link', () => {
+      {formatButton(Link01Icon, 'Inserir link', () => {
         const url = window.prompt('URL do link (ex.: https://exemplo.com)');
         if (!url) return;
         const withProtocol = /^https?:\/\//i.test(url) ? url : `https://${url}`;

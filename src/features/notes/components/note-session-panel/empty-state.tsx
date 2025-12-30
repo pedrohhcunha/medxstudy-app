@@ -1,4 +1,4 @@
-import { AlertCircle, FileText } from 'lucide-react';
+import { Alert01Icon, File02Icon } from 'hugeicons-react';
 
 type EmptyStateProps = {
   message: string;
@@ -6,7 +6,7 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ message, variant = 'default' }: EmptyStateProps) {
-  const Icon = variant === 'error' ? AlertCircle : FileText;
+  const Icon = variant === 'error' ? Alert01Icon : File02Icon;
 
   return (
     <div className='flex flex-col items-center justify-center py-8 px-4 text-center'>

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Mic, X } from 'lucide-react';
+import { Mic01Icon, Cancel01Icon } from 'hugeicons-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranscribeAudio } from '../api/use-transcribe-audio';
 
@@ -113,7 +113,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
       <div className='flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-sm animate-pulse'>
         <div className='relative flex items-center justify-center'>
           <div className='absolute inset-0 rounded-full bg-primary/20 animate-ping' />
-          <Mic className='h-4 w-4 relative z-10' />
+          <Mic01Icon className='h-4 w-4 relative z-10' />
         </div>
         <span className='text-xs font-medium'>Transcrevendo...</span>
       </div>
@@ -135,7 +135,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
             onClick={stopRecording}
             aria-label='Parar gravação'
           >
-            <Mic className='h-4 w-4' />
+            <Mic01Icon className='h-4 w-4' />
           </Button>
         </div>
         <span className='text-xs font-medium text-destructive min-w-[2.5rem] tabular-nums'>
@@ -148,7 +148,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
           onClick={cancelRecording}
           aria-label='Cancelar gravação'
         >
-          <X className='h-3 w-3' />
+          <Cancel01Icon className='h-3 w-3' />
         </Button>
       </div>
     );
@@ -166,7 +166,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
       onClick={startRecording}
       aria-label='Iniciar gravação de áudio'
     >
-      <Mic className='h-4 w-4' />
+      <Mic01Icon className='h-4 w-4' />
     </Button>
   );
 }

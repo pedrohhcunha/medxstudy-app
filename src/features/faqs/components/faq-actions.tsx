@@ -1,4 +1,4 @@
-import { MoreHorizontal, Eye } from 'lucide-react';
+import { MoreHorizontal, View } from 'hugeicons-react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ export const FaqActions = ({ faq }: FaqActionsProps) => {
             to={paths.app.faq.getHref(faq._id)}
             className='flex flex-row items-center justify-start gap-2 w-full'
           >
-            <Eye className='h-4 w-4' />
+            <View className='h-4 w-4' />
             Visualizar
           </Link>
         </ActionItem>
@@ -44,4 +44,3 @@ export const FaqActions = ({ faq }: FaqActionsProps) => {
     </Popover>
   );
 };
-

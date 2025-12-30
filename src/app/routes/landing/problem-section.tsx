@@ -1,4 +1,9 @@
-import { Brain, Layers, Activity, CalendarClock } from 'lucide-react';
+import {
+  ArtificialIntelligence01Icon as Brain,
+  Layers01Icon as Layers,
+  Activity01Icon as Activity,
+  Calendar03Icon as CalendarClock,
+} from 'hugeicons-react';
 
 interface ProblemCardProps {
   icon: React.ReactNode;

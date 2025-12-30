@@ -1,11 +1,11 @@
 import {
-  Brain,
-  Layers,
-  Activity,
-  CalendarClock,
-  CheckCircle2,
-  ArrowRight,
-} from 'lucide-react';
+  ArtificialIntelligence01Icon as Brain,
+  Layers01Icon as Layers,
+  Activity01Icon as Activity,
+  Calendar03Icon as CalendarClock,
+  TickDouble01Icon as CheckCircle2,
+  ArrowRight01Icon as ArrowRight,
+} from 'hugeicons-react';
 
 export const EcosystemSection = () => {
   return (

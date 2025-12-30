@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react';
+import { View } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { ActionItem } from '@/components/ui/table/action-item';
@@ -15,7 +15,7 @@ export const ViewEvent = ({ event }: ViewEventProps) => {
   return (
     <>
       <ActionItem onClick={() => setIsOpen(true)}>
-        <Eye className='h-4 w-4' />
+        <View className='h-4 w-4' />
         Visualizar
       </ActionItem>
       <EventViewDialog event={event} open={isOpen} onOpenChange={setIsOpen} />

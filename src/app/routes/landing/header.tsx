@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { Menu01Icon as Menu, Cancel01Icon as X } from 'hugeicons-react';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface HeaderProps {

@@ -1,4 +1,10 @@
-import { Dna, Brain, Activity, Zap, Sparkles } from 'lucide-react';
+import {
+  Dna01Icon as Dna,
+  ArtificialIntelligence01Icon as Brain,
+  Activity01Icon as Activity,
+  FlashIcon as Zap,
+  SparklesIcon as Sparkles,
+} from 'hugeicons-react';
 
 export const GenomeSection = () => {
   return (

@@ -5,7 +5,11 @@ import { Head } from '@/components/seo';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
-import { Brain, Sparkles, GraduationCap } from 'lucide-react';
+import {
+  ArtificialIntelligence01Icon as Brain,
+  SparklesIcon as Sparkles,
+  SchoolIcon as GraduationCap,
+} from 'hugeicons-react';
 
 type LayoutProps = {
   children: React.ReactNode;

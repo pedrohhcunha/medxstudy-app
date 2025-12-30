@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Search01Icon } from 'hugeicons-react';
 import { Input } from '@/components/ui/input';
 
 type SearchInputProps = {
@@ -9,7 +9,7 @@ type SearchInputProps = {
 export function SearchInput({ value, onChange }: SearchInputProps) {
   return (
     <div className='relative flex-1'>
-      <Search className='absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground' />
+      <Search01Icon className='absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground' />
       <Input
         placeholder='Buscar notas...'
         value={value}

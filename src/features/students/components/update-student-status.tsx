@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Settings01 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,7 @@ export const UpdateStudentStatus = ({
         isDone={updateStudentStatusMutation.isSuccess}
         triggerButton={
           <ActionItem>
-            <Settings className='h-4 w-4' />
+            <Settings01 className='h-4 w-4' />
             Alterar status
           </ActionItem>
         }

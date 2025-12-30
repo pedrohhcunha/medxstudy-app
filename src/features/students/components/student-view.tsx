@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react';
+import { View } from 'hugeicons-react';
 
 import { GradientDialog } from '@/components/ui/dialog/gradient-dialog';
 import { ActionItem } from '@/components/ui/table/action-item';
@@ -16,7 +16,7 @@ export const StudentView = ({ student }: StudentViewProps) => {
       trigger={
         <ActionItem>
           <div className='flex flex-row items-center justify-start gap-2 w-full'>
-            <Eye className='h-4 w-4' />
+            <View className='h-4 w-4' />
             Visualizar
           </div>
         </ActionItem>

@@ -1,13 +1,8 @@
-import { Edit } from 'lucide-react';
+import { PencilEdit01 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormDialog,
-  Input,
-  Textarea,
-} from '@/components/ui/form';
+import { Form, FormDialog, Input, Textarea } from '@/components/ui/form';
 import { ActionItem } from '@/components/ui/table/action-item';
 import type { Faq } from '../api/get-faqs';
 
@@ -34,7 +29,7 @@ export const UpdateFaq = ({ faqId, faq }: UpdateFaqProps) => {
       isDone={updateFaqMutation.isSuccess}
       triggerButton={
         <ActionItem>
-          <Edit className='h-4 w-4' />
+          <PencilEdit01 className='h-4 w-4' />
           Editar
         </ActionItem>
       }
@@ -85,4 +80,3 @@ export const UpdateFaq = ({ faqId, faq }: UpdateFaqProps) => {
     </FormDialog>
   );
 };
-

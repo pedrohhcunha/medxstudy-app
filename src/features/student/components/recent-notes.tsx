@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText } from 'lucide-react';
+import { File02Icon } from 'hugeicons-react';
 
 type Note = {
   title: string;
@@ -35,7 +35,7 @@ export function RecentNotes() {
     <Card>
       <CardHeader>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-          <FileText className='h-5 w-5' />
+          <File02Icon className='h-5 w-5' />
           Últimas Notas
         </CardTitle>
       </CardHeader>
@@ -47,7 +47,7 @@ export function RecentNotes() {
               className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
             >
               <div className='p-2 rounded-md bg-success/10 text-success'>
-                <FileText className='h-4 w-4' />
+                <File02Icon className='h-4 w-4' />
               </div>
               <div className='flex-1 min-w-0'>
                 <p className='text-sm font-medium truncate'>{note.title}</p>

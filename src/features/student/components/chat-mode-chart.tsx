@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Brain } from 'lucide-react';
 import { Label, Pie, PieChart } from 'recharts';
 import {
   type ChartConfig,
@@ -7,6 +6,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+import { BrainIcon } from 'hugeicons-react';
 
 const chartConfig = {
   usage: {
@@ -40,7 +40,7 @@ export function ChatModeChart() {
     <Card>
       <CardHeader>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-          <Brain className='h-5 w-5' />
+          <BrainIcon className='h-5 w-5' />
           Modos de Chat
         </CardTitle>
       </CardHeader>

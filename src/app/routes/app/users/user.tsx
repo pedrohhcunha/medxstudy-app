@@ -5,7 +5,7 @@ import { ContentLayout } from '@/components/layouts';
 import { UserView } from '@/features/users/components/user-view';
 import { getUserQueryOptions } from '@/features/users/api/get-user';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft } from 'lucide-react';
+import { ArrowLeft01Icon as ChevronLeft } from 'hugeicons-react';
 import { paths } from '@/config/paths';
 
 export const clientLoader =
@@ -13,7 +13,7 @@ export const clientLoader =
   async ({ params }: LoaderFunctionArgs) => {
     const userId = params.userId;
 
-    const userQuery = getUserQueryOptions(userId || "");
+    const userQuery = getUserQueryOptions(userId || '');
 
     const promises = [
       queryClient.getQueryData(userQuery.queryKey) ??
@@ -29,7 +29,7 @@ export const clientLoader =
 
 const UserRoute = () => {
   const params = useParams();
-  const userId = params.userId || "";
+  const userId = params.userId || '';
 
   return (
     <>

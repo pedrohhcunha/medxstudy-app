@@ -1,4 +1,9 @@
-import { CalendarIcon, ClockIcon, Eye, EyeOff } from 'lucide-react';
+import {
+  Calendar03Icon as CalendarIcon,
+  Clock01Icon as ClockIcon,
+  ViewIcon as Eye,
+  ViewOffIcon as EyeOff,
+} from 'hugeicons-react';
 import * as React from 'react';
 import { type UseFormRegisterReturn } from 'react-hook-form';
 

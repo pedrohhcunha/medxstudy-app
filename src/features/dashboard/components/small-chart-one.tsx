@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-// import { TrendingUp } from "lucide-react"
 import { Label, Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import {
@@ -62,7 +61,9 @@ export function SmallChartOne() {
     <Card className='flex flex-col w-full h-[320px]'>
       <CardHeader className='items-center pb-0'>
         <CardTitle className='text-sm'>Gráfico 1</CardTitle>
-        <CardDescription className='text-xs'>Janeiro - Maio 2025</CardDescription>
+        <CardDescription className='text-xs'>
+          Janeiro - Maio 2025
+        </CardDescription>
       </CardHeader>
 
       <CardContent className='flex-1 pb-0'>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, Copy } from 'lucide-react';
+import { Tick02Icon, Copy01Icon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
 import { MarkdownRenderer } from './markdown-renderer';
@@ -90,9 +90,9 @@ const MessageActions = ({ copied, onCopy }: MessageActionsProps) => {
         title={copied ? 'Copiado!' : 'Copiar mensagem'}
       >
         {copied ? (
-          <Check className='h-3.5 w-3.5 text-green-500' />
+          <Tick02Icon className='h-3.5 w-3.5 text-green-500' />
         ) : (
-          <Copy className='h-3.5 w-3.5' />
+          <Copy01Icon className='h-3.5 w-3.5' />
         )}
       </Button>
     </div>

@@ -1,7 +1,5 @@
 'use client';
 
-// import * as React from 'react';
-// import { TrendingUp } from 'lucide-react';
 import { Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import {
@@ -76,29 +74,29 @@ export function SmallChartThree() {
       <CardContent className='flex-1 pb-0'>
         <ChartContainer config={chartConfig} className='h-full w-full'>
           <ResponsiveContainer width='100%' height='100%'>
-          <PieChart>
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  labelKey='visitors'
-                  nameKey='month'
-                  indicator='line'
-                  labelFormatter={(_, payload) => {
-                    return chartConfig[
-                      payload?.[0].dataKey as keyof typeof chartConfig
-                    ].label;
-                  }}
-                />
-              }
-            />
-            <Pie data={desktopData} dataKey='desktop' outerRadius={60} />
-            <Pie
-              data={mobileData}
-              dataKey='mobile'
-              innerRadius={70}
-              outerRadius={90}
-            />
-          </PieChart>
+            <PieChart>
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    labelKey='visitors'
+                    nameKey='month'
+                    indicator='line'
+                    labelFormatter={(_, payload) => {
+                      return chartConfig[
+                        payload?.[0].dataKey as keyof typeof chartConfig
+                      ].label;
+                    }}
+                  />
+                }
+              />
+              <Pie data={desktopData} dataKey='desktop' outerRadius={60} />
+              <Pie
+                data={mobileData}
+                dataKey='mobile'
+                innerRadius={70}
+                outerRadius={90}
+              />
+            </PieChart>
           </ResponsiveContainer>
         </ChartContainer>
       </CardContent>

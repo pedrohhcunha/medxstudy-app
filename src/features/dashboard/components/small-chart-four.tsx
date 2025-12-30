@@ -1,6 +1,5 @@
 'use client';
 
-// import { TrendingUp } from "lucide-react"
 import {
   PolarAngleAxis,
   PolarGrid,
@@ -25,7 +24,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import { TrendingUp } from 'lucide-react';
+import { AnalyticsUpIcon } from 'hugeicons-react';
 const chartData = [
   { month: 'January', desktop: 186 },
   { month: 'February', desktop: 285 },
@@ -70,9 +69,9 @@ export function SmallChartFour() {
           </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 font-medium leading-none">
-          Aumento de 5.2% no mês atual <TrendingUp className="h-4 w-4" />
+      <CardFooter className='flex-col gap-2 text-sm'>
+        <div className='flex items-center gap-2 font-medium leading-none'>
+          Aumento de 5.2% no mês atual <AnalyticsUpIcon className='h-4 w-4' />
         </div>
       </CardFooter>
     </Card>

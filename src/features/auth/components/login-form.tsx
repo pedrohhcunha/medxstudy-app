@@ -3,7 +3,6 @@ import { Form, Input } from '@/components/ui/form';
 import { paths } from '@/config/paths';
 import { useLogin, loginInputSchema } from '@/lib/auth';
 import { Link } from 'react-router';
-import { ArrowRight } from 'lucide-react';
 
 type LoginFormProps = {
   onSuccess: () => void;

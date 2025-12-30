@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Form, Textarea } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
-import { Send } from 'lucide-react';
+import { Sent } from 'hugeicons-react';
 import { useRef } from 'react';
 import {
   createSupportMessageInputSchema,
@@ -60,7 +60,7 @@ export const SupportForm = () => {
               type='submit'
               isLoading={createSupportMessageMutation.isPending}
               className='w-full sm:w-auto'
-              icon={<Send className='size-4' />}
+              icon={<Sent className='size-4' />}
             >
               Enviar Mensagem
             </Button>

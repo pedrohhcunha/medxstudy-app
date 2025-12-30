@@ -1,7 +1,10 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { IconCheck } from '@tabler/icons-react';
 import React, { useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import {
+  ArrowDown01Icon as ChevronDown,
+  Cancel01Icon as X,
+} from 'hugeicons-react';
 import {
   type ControllerRenderProps,
   type FieldValues,

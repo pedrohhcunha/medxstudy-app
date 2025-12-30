@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TrendingUp } from 'lucide-react';
+import { AnalyticsUpIcon } from 'hugeicons-react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   type ChartConfig,
@@ -52,7 +52,7 @@ export function UsageTimeChart() {
       <CardHeader>
         <div className='flex items-center justify-between'>
           <CardTitle className='text-lg font-semibold flex items-center gap-2'>
-            <TrendingUp className='h-5 w-5' />
+            <AnalyticsUpIcon className='h-5 w-5' />
             Tempo de Uso da Plataforma
           </CardTitle>
           <div className='flex gap-4 text-sm'>

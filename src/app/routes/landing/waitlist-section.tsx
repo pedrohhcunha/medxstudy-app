@@ -1,4 +1,9 @@
-import { ArrowRight, Shield, Lock, Mail } from 'lucide-react';
+import {
+  ArrowRight01Icon as ArrowRight,
+  SecurityCheckIcon as Shield,
+  LockPasswordIcon as Lock,
+  Mail01Icon as Mail,
+} from 'hugeicons-react';
 
 export const WaitlistSection = () => {
   return (

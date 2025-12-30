@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from 'hugeicons-react';
 
 import { Button } from '@/components/ui/button';
 import {
