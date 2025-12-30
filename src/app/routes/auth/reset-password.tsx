@@ -1,38 +1,26 @@
-import { AuthLayout, MarketingArea } from '@/components/layouts';
-import { paths } from '@/config/paths';
-import { Link, useParams } from 'react-router';
-import logo from '@/assets/images/medx-vertical.png';
+import { AuthLayout } from '@/components/layouts';
+import { useParams } from 'react-router';
 import { ResetPasswordForm } from '@/features/auth/components/reset-password-form';
 
 export default function ResetPasswordPage() {
   const { token } = useParams();
 
   return (
-    <AuthLayout title='Redefinir senha'>
-      <div className='grid min-h-svh lg:grid-cols-2'>
-        <div className='flex flex-col gap-4 p-6 md:p-10'>
-          <div className='flex justify-center gap-2 md:justify-start'>
-            <Link
-              to={paths.home.path}
-              className='flex items-center gap-2 font-medium'
-            >
-              <div>
-                <img src={logo} alt='Logo' className='h-6 w-auto' />
-              </div>
-            </Link>
-          </div>
-          <div className='flex flex-1 items-center justify-center'>
-            <div className='w-full max-w-xs'>
-              {token ? (
-                <ResetPasswordForm token={token} />
-              ) : (
-                <div>Token não encontrado</div>
-              )}
-            </div>
-          </div>
+    <AuthLayout
+      title='Redefinir senha'
+      pageTitle='Nova senha'
+      pageSubtitle='Digite sua nova senha para acessar sua conta'
+    >
+      {token ? (
+        <ResetPasswordForm token={token} />
+      ) : (
+        <div className='text-center text-destructive'>
+          <p className='font-semibold mb-2'>Token não encontrado</p>
+          <p className='text-sm text-muted-foreground'>
+            O link de recuperação é inválido ou expirou
+          </p>
         </div>
-        <MarketingArea />
-      </div>
+      )}
     </AuthLayout>
   );
 }
