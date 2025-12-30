@@ -14,43 +14,49 @@ export const StudentProfileData = ({
   const student = user?.studentId;
 
   return (
-    <Card className='w-full p-4'>
-      <CardHeader className='pt-2'>
-        <div className='flex items-center gap-4'>
-          <div className='flex flex-row flex-1 justify-between items-center'>
-            <span className='text-xl font-bold'>Dados do Estudante</span>
-            <span className='text-xs text-muted-foreground'>
-              <Button
-                variant='ghost'
-                size='icon'
-                type='button'
-                title='Editar dados do estudante'
-                onClick={() => setIsEditing(true)}
-                className='w-fit'
-              >
-                <div className='flex items-center gap-1'>
-                  <span>Editar</span>
-                  <PencilEdit01Icon className='size-4' />
-                </div>
-              </Button>
-            </span>
+    <Card className='w-full border shadow-sm'>
+      <CardHeader className='pb-6'>
+        <div className='flex items-center justify-between'>
+          <div>
+            <h3 className='text-lg font-semibold'>Dados do Estudante</h3>
+            <p className='text-xs text-muted-foreground mt-0.5'>
+              Informações acadêmicas
+            </p>
           </div>
+          <Button
+            variant='ghost'
+            size='sm'
+            type='button'
+            title='Editar dados do estudante'
+            onClick={() => setIsEditing(true)}
+            className='h-9'
+          >
+            <PencilEdit01Icon className='size-4 mr-1.5' />
+            Editar
+          </Button>
         </div>
       </CardHeader>
-      <hr />
-      <CardContent className='pt-6 pb-6'>
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-4 text-sm'>
-          <div>
-            <div className='text-muted-foreground'>Telefone</div>
-            <div className='font-medium'>{student?.phone || '-'}</div>
+      <CardContent className='pb-6'>
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+          <div className='space-y-1.5'>
+            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+              Telefone
+            </div>
+            <div className='text-sm font-medium'>{student?.phone || '-'}</div>
           </div>
-          <div>
-            <div className='text-muted-foreground'>Universidade</div>
-            <div className='font-medium'>{student?.university || '-'}</div>
+          <div className='space-y-1.5'>
+            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+              Universidade
+            </div>
+            <div className='text-sm font-medium'>
+              {student?.university || '-'}
+            </div>
           </div>
-          <div>
-            <div className='text-muted-foreground'>Estado</div>
-            <div className='font-medium'>{student?.state || '-'}</div>
+          <div className='space-y-1.5'>
+            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+              Estado
+            </div>
+            <div className='text-sm font-medium'>{student?.state || '-'}</div>
           </div>
         </div>
       </CardContent>

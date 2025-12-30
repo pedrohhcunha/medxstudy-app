@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, Input } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
 import { AxiosError } from 'axios';
+import { LockKeyIcon } from 'hugeicons-react';
 import { useRef } from 'react';
 import { type UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
@@ -35,11 +36,23 @@ export const ProfileChangePassword = () => {
   });
 
   return (
-    <Card className='w-full p-4 py-8'>
-      <CardHeader>
-        <CardTitle className='text-xl font-bold'>Alterar senha</CardTitle>
+    <Card className='w-full border shadow-sm'>
+      <CardHeader className='pb-6'>
+        <div className='flex items-center gap-3'>
+          <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
+            <LockKeyIcon className='w-5 h-5 text-primary' />
+          </div>
+          <div>
+            <CardTitle className='text-lg font-semibold'>
+              Alterar senha
+            </CardTitle>
+            <p className='text-sm text-muted-foreground mt-0.5'>
+              Mantenha sua conta segura
+            </p>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className='pb-6'>
         <Form
           onSubmit={(values) => {
             changePassword.mutate({ data: values });
@@ -73,7 +86,11 @@ export const ProfileChangePassword = () => {
                   registration={register('confirmNewPassword')}
                   placeholder='********'
                 />
-                <Button type='submit' isLoading={changePassword.isPending}>
+                <Button
+                  type='submit'
+                  isLoading={changePassword.isPending}
+                  className='w-full mt-2'
+                >
                   Alterar senha
                 </Button>
               </>
