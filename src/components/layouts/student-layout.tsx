@@ -186,7 +186,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='p-4 bg-sidebar p-0 h-screen'
+          className='p-4 bg-sidebar p-0 h-screen border-r border-border/40'
           aditionalComponent={aditionalComponent}
         >
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>

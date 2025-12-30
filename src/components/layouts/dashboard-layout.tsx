@@ -122,7 +122,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='p-4 bg-sidebar p-0 h-screen'
+          className='p-4 bg-sidebar p-0 h-screen border-r border-border/40'
         >
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
             <Logo />
@@ -146,7 +146,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                             'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                             isActive
                               ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
                           )
                         }
                       >
@@ -172,7 +172,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                         'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
                         isActive
                           ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground'
+                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
                       )
                     }
                   >

@@ -30,7 +30,7 @@ export const ContentLayout = ({
   return (
     <>
       <Head title={title} />
-      <div className='flex items-center gap-2 p-2'>
+      <div className='flex items-center gap-2 p-2 border-b border-border/40'>
         <SidebarTrigger />
         {!hideTitle && (
           <h1 className='text-xl font-semibold truncate'>{title}</h1>
