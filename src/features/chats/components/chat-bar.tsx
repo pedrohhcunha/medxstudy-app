@@ -39,7 +39,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
         },
       }}
     >
-      {({ register, formState, watch, setValue, handleSubmit, reset }) => {
+      {({ register, watch, setValue, handleSubmit, reset }) => {
         const messageValue = watch('message');
 
         const onSubmit = async (values: ChatMessageInput) => {
