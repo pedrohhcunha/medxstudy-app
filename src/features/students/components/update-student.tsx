@@ -1,4 +1,4 @@
-import { PencilEdit01 } from 'hugeicons-react';
+import { PencilEdit01Icon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ export const UpdateStudent = ({ student }: UpdateStudentProps) => {
           <Button
             variant='ghost'
             size='sm'
-            icon={<PencilEdit01 className='h-4 w-4' />}
+            icon={<PencilEdit01Icon className='h-4 w-4' />}
           >
             Editar
           </Button>

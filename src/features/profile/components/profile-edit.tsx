@@ -1,4 +1,4 @@
-import { IconCheck } from '@tabler/icons-react';
+import { Tick02Icon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -72,7 +72,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               >
                 <div className='flex items-center gap-1'>
                   <span>Salvar</span>
-                  <IconCheck className='size-4' />
+                  <Tick02Icon className='size-4' />
                 </div>
               </Button>
             </span>

@@ -1,4 +1,4 @@
-import { IconX } from '@tabler/icons-react';
+import { Cancel01Icon } from 'hugeicons-react';
 import * as React from 'react';
 
 import { useDisclosure } from '@/hooks/use-disclosure';
@@ -69,7 +69,7 @@ export const FormDialog = ({
                   aria-label='Fechar'
                   className='inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 transition cursor-pointer'
                 >
-                  <IconX className='size-4' />
+                  <Cancel01Icon className='size-4' />
                 </button>
               </DialogClose>
             </div>

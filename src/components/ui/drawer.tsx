@@ -1,5 +1,5 @@
 import * as DrawerPrimitive from '@radix-ui/react-dialog';
-import { IconX } from '@tabler/icons-react';
+import { Cancel01Icon } from 'hugeicons-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
@@ -20,7 +20,7 @@ const DrawerOverlay = React.forwardRef<
   <DrawerPrimitive.Overlay
     className={cn(
       'fixed inset-0 z-50 bg-black/80  data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-      className
+      className,
     )}
     {...props}
     ref={ref}
@@ -44,7 +44,7 @@ const drawerVariants = cva(
     defaultVariants: {
       side: 'right',
     },
-  }
+  },
 );
 
 type DrawerContentProps = React.ComponentPropsWithoutRef<
@@ -65,7 +65,7 @@ const DrawerContent = React.forwardRef<
     >
       {children}
       <DrawerPrimitive.Close className='cursor-pointer absolute right-8 top-7.5 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary'>
-        <IconX className='size-4' />
+        <Cancel01Icon className='size-4' />
         <span className='sr-only'>Close</span>
       </DrawerPrimitive.Close>
     </DrawerPrimitive.Content>
@@ -80,7 +80,7 @@ const DrawerHeader = ({
   <div
     className={cn(
       'flex flex-col space-y-2 text-center sm:text-left',
-      className
+      className,
     )}
     {...props}
   />
@@ -94,7 +94,7 @@ const DrawerFooter = ({
   <div
     className={cn(
       'flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2',
-      className
+      className,
     )}
     {...props}
   />

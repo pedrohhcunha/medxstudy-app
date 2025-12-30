@@ -6,15 +6,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatDate, getRoleLabel } from '@/lib/utils';
 import { useGetUser } from '../api/get-user';
 import {
-  User as UserIcon,
-  Mail01 as Mail,
-  ShieldKeyhole,
-  Calendar03 as Calendar,
-  AlertTriangle,
-  CheckmarkCircle02 as CheckCircle,
-  CancelCircle as XCircle,
-  Clock01 as Clock,
-  Lock,
+  UserIcon,
+  Mail01Icon,
+  ShieldKeyIcon,
+  Calendar01Icon,
+  AlertSquareIcon,
+  CheckmarkCircle01Icon,
+  CancelCircleIcon,
+  Clock01Icon,
+  LockIcon,
 } from 'hugeicons-react';
 
 export function UserView({ userId }: { userId: string }) {
@@ -83,12 +83,12 @@ export function UserView({ userId }: { userId: string }) {
                   {fullName}
                 </h1>
                 <div className='flex items-center gap-2 mt-1'>
-                  <Mail className='h-4 w-4 text-muted-foreground' />
+                  <Mail01Icon className='h-4 w-4 text-muted-foreground' />
                   <span className='text-muted-foreground'>{email}</span>
                   {emailConfirmed ? (
-                    <CheckCircle className='h-4 w-4 text-green-500' />
+                    <CheckmarkCircle01Icon className='h-4 w-4 text-green-500' />
                   ) : (
-                    <XCircle className='h-4 w-4 text-destructive' />
+                    <CancelCircleIcon className='h-4 w-4 text-destructive' />
                   )}
                 </div>
               </div>
@@ -98,7 +98,7 @@ export function UserView({ userId }: { userId: string }) {
                   variant={role === 'ADMINISTRATOR' ? 'default' : 'secondary'}
                   className='flex items-center gap-1'
                 >
-                  <Shield className='h-3 w-3' />
+                  <ShieldKeyIcon className='h-3 w-3' />
                   {roleLabel}
                 </Badge>
 
@@ -107,7 +107,7 @@ export function UserView({ userId }: { userId: string }) {
                     variant='destructive'
                     className='flex items-center gap-1'
                   >
-                    <Lock className='h-3 w-3' />
+                    <LockIcon className='h-3 w-3' />
                     Conta Bloqueada
                   </Badge>
                 )}
@@ -122,7 +122,7 @@ export function UserView({ userId }: { userId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
-              <User className='h-5 w-5' />
+              <UserIcon className='h-5 w-5' />
               Informações da Conta
             </CardTitle>
           </CardHeader>
@@ -135,12 +135,12 @@ export function UserView({ userId }: { userId: string }) {
                 <div className='flex items-center gap-2 mt-1'>
                   {emailConfirmed ? (
                     <>
-                      <CheckCircle className='h-4 w-4 text-green-500' />
+                      <CheckmarkCircle01Icon className='h-4 w-4 text-green-500' />
                       <span className='text-green-500'>Confirmado</span>
                     </>
                   ) : (
                     <>
-                      <XCircle className='h-4 w-4 text-destructive' />
+                      <CancelCircleIcon className='h-4 w-4 text-destructive' />
                       <span className='text-destructive'>Não Confirmado</span>
                     </>
                   )}
@@ -150,7 +150,7 @@ export function UserView({ userId }: { userId: string }) {
               <div>
                 <p className='text-sm text-muted-foreground'>Data de Criação</p>
                 <div className='flex items-center gap-2 mt-1'>
-                  <Calendar className='h-4 w-4 text-muted-foreground' />
+                  <Calendar01Icon className='h-4 w-4 text-muted-foreground' />
                   <span>{formatDate(createdAt)}</span>
                 </div>
               </div>
@@ -174,7 +174,7 @@ export function UserView({ userId }: { userId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
-              <Shield className='h-5 w-5' />
+              <ShieldKeyIcon className='h-5 w-5' />
               Informações de Segurança
             </CardTitle>
           </CardHeader>
@@ -185,7 +185,7 @@ export function UserView({ userId }: { userId: string }) {
                   Tentativas de Login Falhadas
                 </p>
                 <div className='flex items-center gap-2 mt-1'>
-                  <AlertTriangle
+                  <AlertSquareIcon
                     className={`h-4 w-4 ${failedLoginAttempts > 0 ? 'text-yellow-500' : 'text-muted-foreground'}`}
                   />
                   <span
@@ -201,7 +201,7 @@ export function UserView({ userId }: { userId: string }) {
                 <div>
                   <p className='text-sm text-muted-foreground'>Último Login</p>
                   <div className='flex items-center gap-2 mt-1'>
-                    <Clock className='h-4 w-4 text-muted-foreground' />
+                    <Clock01Icon className='h-4 w-4 text-muted-foreground' />
                     <span>{formatDate(lastLogin.toString())}</span>
                   </div>
                 </div>
@@ -211,7 +211,7 @@ export function UserView({ userId }: { userId: string }) {
                 <div>
                   <p className='text-sm text-muted-foreground'>Bloqueado Até</p>
                   <div className='flex items-center gap-2 mt-1'>
-                    <Lock
+                    <LockIcon
                       className={`h-4 w-4 ${isLocked ? 'text-destructive' : 'text-muted-foreground'}`}
                     />
                     <span className={isLocked ? 'text-destructive' : ''}>

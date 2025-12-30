@@ -1,4 +1,4 @@
-import { IconEdit } from '@tabler/icons-react';
+import { PencilEdit01Icon } from 'hugeicons-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
               >
                 <div className='flex items-center gap-1'>
                   <span>Editar</span>
-                  <IconEdit className='size-4' />
+                  <PencilEdit01Icon className='size-4' />
                 </div>
               </Button>
             </span>

@@ -8,7 +8,12 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
-import { Calendar03, Clock01, Location01, UserMultiple } from 'hugeicons-react';
+import {
+  Calendar01Icon,
+  Clock01Icon,
+  Location01Icon,
+  UserMultipleIcon,
+} from 'hugeicons-react';
 
 type EventViewDialogProps = {
   event: ScheduleEvent;
@@ -113,13 +118,13 @@ export const EventViewDialog = ({
 
           {/* Data e Hora */}
           <div className='flex items-start gap-3'>
-            <Calendar03 className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+            <Calendar01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
             <div className='space-y-0.5'>
               <p className='text-sm font-medium'>
                 {startDate.charAt(0).toUpperCase() + startDate.slice(1)}
               </p>
               <div className='flex items-center gap-2'>
-                <Clock01 className='h-3 w-3 text-muted-foreground' />
+                <Clock01Icon className='h-3 w-3 text-muted-foreground' />
                 <p className='text-xs text-muted-foreground'>
                   {startTime} - {endTime}
                 </p>
@@ -130,7 +135,7 @@ export const EventViewDialog = ({
           {/* Localização */}
           {event.location && (
             <div className='flex items-start gap-3'>
-              <Location01 className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+              <Location01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
               <div>
                 <p className='text-sm'>{event.location}</p>
               </div>
@@ -140,7 +145,7 @@ export const EventViewDialog = ({
           {/* Participantes */}
           {event.attendees && event.attendees.length > 0 && (
             <div className='flex items-start gap-3 pt-2 border-t'>
-              <UserMultiple className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+              <UserMultipleIcon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
               <div className='flex-1'>
                 <p className='text-xs font-medium text-muted-foreground mb-2'>
                   Participantes

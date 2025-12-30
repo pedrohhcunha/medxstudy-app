@@ -1,5 +1,5 @@
 import { toast } from '@/components/ui/sonner';
-import { IconPlus } from '@tabler/icons-react';
+import { PlusSignIcon } from 'hugeicons-react';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormDialog, Input, Textarea } from '@/components/ui/form';
@@ -23,7 +23,7 @@ export const CreateFaq = () => {
       <FormDialog
         isDone={createFaqMutation.isSuccess}
         triggerButton={
-          <Button size='sm' icon={<IconPlus className='size-4' />}>
+          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
             Criar FAQ
           </Button>
         }

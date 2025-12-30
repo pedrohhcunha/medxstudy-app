@@ -5,7 +5,7 @@ import { useGetUserExportFields, exportUsers } from '../api/export-users';
 import { type ExportFormat } from '@/types/export';
 import { toast } from '@/components/ui/sonner';
 import { useSearchParams } from 'react-router';
-import { IconDatabase } from '@tabler/icons-react';
+import { Database01Icon } from 'hugeicons-react';
 
 export function ExportUsers() {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,7 +51,7 @@ export function ExportUsers() {
         variant='outline'
         size='sm'
         onClick={() => setIsOpen(true)}
-        icon={<IconDatabase className='mr-1 h-3 w-3 text-gray-2' />}
+        icon={<Database01Icon className='mr-1 h-3 w-3 text-gray-2' />}
       >
         Exportar
       </Button>

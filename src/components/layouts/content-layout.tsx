@@ -1,4 +1,4 @@
-import { IconDotsVertical } from '@tabler/icons-react';
+import { MoreVerticalIcon } from 'hugeicons-react';
 import * as React from 'react';
 
 import { Head } from '../seo';
@@ -44,7 +44,7 @@ export const ContentLayout = ({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant='outline' size='sm' className='px-2'>
-                  <IconDotsVertical className='size-4' />
+                  <MoreVerticalIcon className='size-4' />
                   <span className='sr-only'>Abrir menu de ações</span>
                 </Button>
               </DropdownMenuTrigger>

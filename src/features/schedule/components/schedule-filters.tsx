@@ -14,7 +14,7 @@ import { FormProvider } from '@/components/ui/form';
 import { useDrawerDirection } from '@/hooks/use-drawer-direction';
 import { transformToFilters } from '@/lib/utils/filters';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { IconAdjustments, IconTrash } from '@tabler/icons-react';
+import { Settings02Icon, Delete02Icon } from 'hugeicons-react';
 
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -83,7 +83,7 @@ export function ScheduleFilters() {
       },
       {
         replace: true,
-      }
+      },
     );
 
     setIsOpen(false);
@@ -113,7 +113,7 @@ export function ScheduleFilters() {
           <Button
             variant='outline'
             size='sm'
-            icon={<IconAdjustments className='size-4' />}
+            icon={<Settings02Icon className='size-4' />}
           >
             <span className='ml-1'>Filtrar</span>
           </Button>
@@ -130,7 +130,7 @@ export function ScheduleFilters() {
       <DrawerContent side={drawerSide} className='h-full flex flex-col'>
         <DrawerHeader className='border-b border-border flex flex-row items-center gap-2'>
           <span className='flex items-center gap-2'>
-            <IconAdjustments className='size-5' />
+            <Settings02Icon className='size-5' />
             <DrawerTitle className='text-gray-2'>Filtrar</DrawerTitle>
           </span>
         </DrawerHeader>
@@ -165,14 +165,14 @@ export function ScheduleFilters() {
               <Button
                 variant='outline'
                 onClick={onClear}
-                icon={<IconTrash className='size-4' />}
+                icon={<Delete02Icon className='size-4' />}
               >
                 Limpar
               </Button>
               <Button
                 type='submit'
                 disabled={!isDirty}
-                icon={<IconAdjustments className='size-4' />}
+                icon={<Settings02Icon className='size-4' />}
               >
                 Filtrar
               </Button>

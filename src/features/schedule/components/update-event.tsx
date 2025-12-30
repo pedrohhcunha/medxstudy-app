@@ -1,4 +1,4 @@
-import { PencilEdit01 } from 'hugeicons-react';
+import { PencilEdit01Icon } from 'hugeicons-react';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -108,7 +108,7 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
         isDone={updateEventMutation.isSuccess}
         triggerButton={
           <ActionItem>
-            <PencilEdit01 className='h-4 w-4' />
+            <PencilEdit01Icon className='h-4 w-4' />
             Editar
           </ActionItem>
         }

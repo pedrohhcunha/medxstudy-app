@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate } from '@/lib/utils';
-import { Calendar03, HelpCircle } from 'hugeicons-react';
+import { Calendar01Icon, HelpSquareIcon } from 'hugeicons-react';
 import { useFaq } from '../api/get-faq';
 
 export function FaqView({ faqId }: { faqId: string }) {
@@ -40,7 +40,7 @@ export function FaqView({ faqId }: { faqId: string }) {
         <CardHeader className='pb-3'>
           <CardTitle className='flex items-center gap-2.5 text-lg'>
             <div className='w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0'>
-              <HelpCircle className='h-4 w-4 text-primary' />
+              <HelpSquareIcon className='h-4 w-4 text-primary' />
             </div>
             Pergunta
           </CardTitle>
@@ -67,7 +67,7 @@ export function FaqView({ faqId }: { faqId: string }) {
         <CardHeader className='pb-3'>
           <CardTitle className='flex items-center gap-2.5 text-lg'>
             <div className='w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0'>
-              <Calendar03 className='h-4 w-4 text-primary' />
+              <Calendar01Icon className='h-4 w-4 text-primary' />
             </div>
             Informações
           </CardTitle>

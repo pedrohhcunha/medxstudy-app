@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react';
+import { PlusSignIcon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export const CreateUser = () => {
       <FormDialog
         isDone={createUserMutation.isSuccess}
         triggerButton={
-          <Button size='sm' icon={<IconPlus className='size-4' />}>
+          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
             Criar usuário
           </Button>
         }

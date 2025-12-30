@@ -8,7 +8,7 @@ import {
   subMonths,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowLeft01, ArrowRight01 } from 'hugeicons-react';
+import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -168,7 +168,7 @@ export const ScheduleCalendar = () => {
             onClick={goToPreviousMonth}
             className='h-9 w-9'
           >
-            <ArrowLeft01 className='h-4 w-4' />
+            <ArrowLeft01Icon className='h-4 w-4' />
           </Button>
 
           <h2 className='text-lg font-semibold capitalize min-w-[180px] text-center'>
@@ -181,7 +181,7 @@ export const ScheduleCalendar = () => {
             onClick={goToNextMonth}
             className='h-9 w-9'
           >
-            <ArrowRight01 className='h-4 w-4' />
+            <ArrowRight01Icon className='h-4 w-4' />
           </Button>
         </div>
       </div>

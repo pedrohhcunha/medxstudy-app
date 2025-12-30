@@ -1,5 +1,5 @@
 import { useQuery, type QueryKey } from '@tanstack/react-query';
-import { IconCheck } from '@tabler/icons-react';
+import { Tick02Icon } from 'hugeicons-react';
 import React, { useState } from 'react';
 import {
   ArrowDown01Icon as ChevronDown,
@@ -234,7 +234,7 @@ export const QuerySelect = <
                         setSearchQuery('');
                       }}
                     >
-                      <IconCheck
+                      <Tick02Icon
                         className={cn(
                           'mr-2 h-4 w-4 inline shrink-0',
                           itemValue === currentFieldValue

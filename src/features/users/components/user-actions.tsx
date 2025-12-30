@@ -1,4 +1,4 @@
-import { View, MoreHorizontal } from 'hugeicons-react';
+import { ViewIcon, MoreHorizontalIcon } from 'hugeicons-react';
 import { Link } from 'react-router';
 
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ export const UserActions = ({ user }: UserActionsProps) => {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant='ghost' size='icon'>
-          <MoreHorizontal className='h-4 w-4' />
+          <MoreHorizontalIcon className='h-4 w-4' />
           <span className='sr-only'>Abrir menu de ações</span>
         </Button>
       </PopoverTrigger>
@@ -34,7 +34,7 @@ export const UserActions = ({ user }: UserActionsProps) => {
             to={paths.app.user.getHref(user._id)}
             className='flex flex-row items-center justify-start gap-2 w-full'
           >
-            <View className='h-4 w-4' />
+            <ViewIcon className='h-4 w-4' />
             Visualizar
           </Link>
         </ActionItem>

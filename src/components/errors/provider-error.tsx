@@ -1,4 +1,4 @@
-import { IconAlertHexagon } from '@tabler/icons-react';
+import { AlertDiamondIcon } from 'hugeicons-react';
 
 import { Button } from '../ui/button';
 
@@ -11,7 +11,7 @@ export default function ProviderError({ error }: { error: unknown }) {
         className='flex h-screen w-screen flex-col items-center justify-center p-4'
         role='alert'
       >
-        <IconAlertHexagon size={48} stroke={1.5} className='text-destructive' />
+        <AlertDiamondIcon size={48} stroke={1.5} className='text-destructive' />
         <h2 className='text-lg font-semibold mt-4'>Erro na inicialização</h2>
         <div className='mt-4 max-w-xl overflow-auto p-4 rounded-md'>
           <pre className='text-sm whitespace-pre-wrap break-words'>

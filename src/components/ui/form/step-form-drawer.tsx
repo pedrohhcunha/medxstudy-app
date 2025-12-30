@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
 
 import { useDisclosure } from '@/hooks/use-disclosure';
 
@@ -144,7 +144,7 @@ export const StepFormDrawer = ({
                   variant='outline'
                   type='button'
                   onClick={handlePrevious}
-                  icon={<IconChevronLeft className='size-4' />}
+                  icon={<ArrowLeft01Icon className='size-4' />}
                 >
                   Anterior
                 </Button>
@@ -155,7 +155,7 @@ export const StepFormDrawer = ({
                   type='button'
                   onClick={handleNext}
                   disabled={!canProceedToNext}
-                  icon={<IconChevronRight className='size-4' />}
+                  icon={<ArrowRight01Icon className='size-4' />}
                 >
                   Próximo
                 </Button>

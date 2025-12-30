@@ -5,7 +5,7 @@ import { ContentLayout } from '@/components/layouts';
 import { FaqView } from '@/features/faqs/components/faq-view';
 import { getFaqQueryOptions } from '@/features/faqs/api/get-faq';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft01 as ChevronLeft } from 'hugeicons-react';
+import { ArrowLeft01Icon as ChevronLeft } from 'hugeicons-react';
 import { paths } from '@/config/paths';
 
 export const clientLoader =

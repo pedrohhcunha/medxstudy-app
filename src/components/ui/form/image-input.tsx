@@ -1,6 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { IconPhoto, IconUpload, IconX, IconLoader2 } from '@tabler/icons-react';
+import {
+  Image02Icon,
+  Upload02Icon,
+  Cancel01Icon,
+  Loading03Icon,
+} from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { cn } from '@/lib/utils';
 import { FieldError, type FieldErrorProps } from '@/components/ui/form';
@@ -123,7 +128,7 @@ export const ImageInput = ({
                 onClick={clearImage}
                 className='absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-white hover:bg-destructive/90'
               >
-                <IconX className='size-4' />
+                <Cancel01Icon className='size-4' />
               </button>
             )}
           </div>
@@ -132,21 +137,21 @@ export const ImageInput = ({
             <div className='flex flex-col items-center gap-2'>
               {isUploading ? (
                 <>
-                  <IconLoader2 className='size-8 animate-spin text-primary' />
+                  <Loading03Icon className='size-8 animate-spin text-primary' />
                   <p className='text-sm text-gray-500'>
                     Enviando... {uploadProgress}%
                   </p>
                 </>
               ) : isDragActive ? (
                 <>
-                  <IconUpload className='size-8 text-gray-500' />
+                  <Upload02Icon className='size-8 text-gray-500' />
                   <p className='text-sm text-gray-500'>
                     Arraste e solte a imagem aqui
                   </p>
                 </>
               ) : (
                 <>
-                  <IconPhoto className='size-8 text-gray-500' />
+                  <Image02Icon className='size-8 text-gray-500' />
                   <div className='text-sm text-gray-500'>
                     <span className='font-semibold text-primary'>
                       Clique para fazer upload

@@ -1,5 +1,5 @@
 import { Slot } from '@radix-ui/react-slot';
-import { IconLayoutSidebar } from '@tabler/icons-react';
+import { SidebarLeftIcon } from 'hugeicons-react';
 import { type VariantProps, cva } from 'class-variance-authority';
 import * as React from 'react';
 import { Input } from '@/components/ui/input';
@@ -633,7 +633,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <IconLayoutSidebar className='w-[1.2rem] h-[1.2rem]' />
+      <SidebarLeftIcon className='w-[1.2rem] h-[1.2rem]' />
     </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { IconBrandGoogle, IconPlus } from '@tabler/icons-react';
+import { GoogleIcon, PlusSignIcon } from 'hugeicons-react';
 import { useQuery } from '@tanstack/react-query';
 import Axios from 'axios';
 import {
@@ -57,7 +57,7 @@ const createEventSchema = z
       message:
         'Data e hora de término devem ser posteriores à data e hora de início',
       path: ['endTime'],
-    }
+    },
   )
   .refine(
     (data) => {
@@ -70,7 +70,7 @@ const createEventSchema = z
       message:
         'Frequência e quantidade são obrigatórias quando repetir está ativado',
       path: ['repeatFrequency'],
-    }
+    },
   );
 
 export const CreateEvent = () => {
@@ -129,7 +129,7 @@ export const CreateEvent = () => {
 
     // Combinar data e hora em formato ISO 8601
     const originalStartTime = new Date(
-      `${startDate}T${startTimeStr}`
+      `${startDate}T${startTimeStr}`,
     ).toISOString();
     const originalEndTime = new Date(`${endDate}T${endTimeStr}`).toISOString();
 
@@ -189,7 +189,7 @@ export const CreateEvent = () => {
       {!isConnected && (
         <Button
           size='sm'
-          icon={<IconBrandGoogle className='size-4' />}
+          icon={<GoogleIcon className='size-4' />}
           variant='outline'
           onClick={() => setShowAuthDialog(true)}
           className='mr-2'
@@ -200,7 +200,7 @@ export const CreateEvent = () => {
       <FormDialog
         isDone={createEventMutation.isSuccess}
         triggerButton={
-          <Button size='sm' icon={<IconPlus className='size-4' />}>
+          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
             Criar evento
           </Button>
         }
@@ -270,10 +270,10 @@ export const CreateEvent = () => {
 
               const dates = [];
               const startDateObj = parseISO(
-                new Date(`${startDate}T${startTime}`).toISOString()
+                new Date(`${startDate}T${startTime}`).toISOString(),
               );
               const endDateObj = parseISO(
-                new Date(`${endDate}T${endTime}`).toISOString()
+                new Date(`${endDate}T${endTime}`).toISOString(),
               );
               const timeDifference =
                 endDateObj.getTime() - startDateObj.getTime();
@@ -296,12 +296,12 @@ export const CreateEvent = () => {
                 }
 
                 const occurrenceEndDate = new Date(
-                  date.getTime() + timeDifference
+                  date.getTime() + timeDifference,
                 );
                 const formattedDate = format(
                   date,
                   "dd 'de' MMMM 'de' yyyy 'às' HH:mm",
-                  { locale: ptBR }
+                  { locale: ptBR },
                 );
 
                 dates.push({

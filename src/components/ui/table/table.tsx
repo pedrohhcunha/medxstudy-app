@@ -1,4 +1,4 @@
-import { IconBoxOff } from '@tabler/icons-react';
+import { PackageIcon } from 'hugeicons-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
@@ -144,8 +144,8 @@ export const Table = <Entry extends BaseEntity>({
   columns,
   pagination,
   className,
-  onClick = () => {}, 
-  }: TableProps<Entry>) => {
+  onClick = () => {},
+}: TableProps<Entry>) => {
   const breakpoints = useBreakpoints();
 
   const visibleColumns = React.useMemo(() => {
@@ -158,7 +158,7 @@ export const Table = <Entry extends BaseEntity>({
   if (!data?.length) {
     return (
       <div className='flex h-80 flex-col items-center justify-center gap-2'>
-        <IconBoxOff className='size-24' />
+        <PackageIcon className='size-24' />
         <h4 className='text-lg'>Nenhum registro encontrado</h4>
       </div>
     );
@@ -176,7 +176,10 @@ export const Table = <Entry extends BaseEntity>({
         </TableHeader>
         <TableBody>
           {data.map((entry, entryIndex) => (
-            <TableRow onClick={() => onClick(entry)} key={entry?._id || entryIndex}>
+            <TableRow
+              onClick={() => onClick(entry)}
+              key={entry?._id || entryIndex}
+            >
               {visibleColumns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>
                   {Cell ? <Cell entry={entry} /> : `${entry[field]}`}

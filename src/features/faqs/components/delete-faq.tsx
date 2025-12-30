@@ -1,4 +1,4 @@
-import { Delete02 } from 'hugeicons-react';
+import { Delete01Icon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,7 @@ export const DeleteFaq = ({ id }: DeleteFaqProps) => {
       body='Tem certeza que deseja remover esta FAQ? Esta ação não pode ser desfeita.'
       triggerButton={
         <ActionItem>
-          <Delete02 className='h-4 w-4' />
+          <Delete01Icon className='h-4 w-4' />
           Remover
         </ActionItem>
       }

@@ -1,4 +1,4 @@
-import { IconBrandGoogle } from '@tabler/icons-react';
+import { GoogleIcon } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -62,7 +62,7 @@ export const GoogleCalendarAuthDialog = ({
           <Button
             onClick={handleAuthenticate}
             disabled={isLoading}
-            icon={<IconBrandGoogle className='size-4' />}
+            icon={<GoogleIcon className='size-4' />}
           >
             {isLoading ? 'Carregando...' : 'Conectar Google Calendar'}
           </Button>

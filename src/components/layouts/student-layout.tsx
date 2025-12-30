@@ -26,13 +26,13 @@ import {
 import { cn } from '@/lib/utils';
 import { Role } from '@/types/api';
 import {
-  Calendar03Icon,
-  ChatBotIcon,
-  HelpCircleIcon,
-  LayoutGridIcon,
+  Calendar01Icon,
+  Message01Icon,
   Logout01Icon,
-  Notebook01Icon,
   Settings02Icon,
+  DashboardBrowsingIcon,
+  NotebookIcon,
+  HelpSquareIcon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
@@ -137,32 +137,32 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     {
       name: 'Dashboard',
       to: paths.student.root.getHref(studentIdParam as string),
-      icon: LayoutGridIcon,
+      icon: DashboardBrowsingIcon,
       hidden: needRedirect,
     },
     {
       name: 'Chats',
       to: paths.student.chat.getHref(studentIdParam as string),
-      icon: ChatBotIcon,
+      icon: Message01Icon,
       aditionalConponent: <ChatSessionsPanel />,
       hidden: needRedirect,
     },
     {
       name: 'Notas',
       to: paths.student.notes.getHref(studentIdParam as string),
-      icon: Notebook01Icon,
+      icon: NotebookIcon,
       aditionalConponent: <NoteSessionsPanel />,
       hidden: needRedirect,
     },
     {
       name: 'Agenda',
       to: paths.student.schedule.getHref(studentIdParam as string),
-      icon: Calendar03Icon,
+      icon: Calendar01Icon,
     },
     {
       name: 'Suporte',
       to: paths.student.support.getHref(studentIdParam as string),
-      icon: HelpCircleIcon,
+      icon: HelpSquareIcon,
       hidden: needRedirect,
     },
   ].filter(Boolean) as SideNavigationItem[];
@@ -188,7 +188,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='p-4 bg-sidebar p-0 h-screen border-r border-border/40'
+          className='bg-sidebar p-0 h-screen border-r border-border/40'
           aditionalComponent={aditionalComponent}
         >
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>

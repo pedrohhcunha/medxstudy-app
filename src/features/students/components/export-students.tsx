@@ -8,7 +8,7 @@ import {
 import { type ExportFormat } from '@/types/export';
 import { toast } from '@/components/ui/sonner';
 import { useSearchParams } from 'react-router';
-import { IconDatabase } from '@tabler/icons-react';
+import { Database01Icon } from 'hugeicons-react';
 
 export function ExportStudents() {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,7 +23,7 @@ export function ExportStudents() {
 
   const handleExport = async (
     selectedFields: string[],
-    format: ExportFormat
+    format: ExportFormat,
   ) => {
     try {
       setIsExporting(true);
@@ -54,7 +54,7 @@ export function ExportStudents() {
         variant='outline'
         size='sm'
         onClick={() => setIsOpen(true)}
-        icon={<IconDatabase className='mr-1 h-3 w-3 text-gray-2' />}
+        icon={<Database01Icon className='mr-1 h-3 w-3 text-gray-2' />}
       >
         Exportar
       </Button>

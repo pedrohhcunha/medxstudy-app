@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'hugeicons-react';
+import { MoreHorizontalIcon } from 'hugeicons-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,7 +20,7 @@ export const EventActions = ({ event }: EventActionsProps) => {
     <Popover>
       <PopoverTrigger onClick={(e) => e.stopPropagation()} asChild>
         <Button variant='ghost' size='icon'>
-          <MoreHorizontal className='h-4 w-4' />
+          <MoreHorizontalIcon className='h-4 w-4' />
           <span className='sr-only'>Abrir menu de ações</span>
         </Button>
       </PopoverTrigger>

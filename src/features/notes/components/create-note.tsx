@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react';
+import { PlusSignIcon } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -47,7 +47,7 @@ export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
     <Authorization allowedRoles={[ROLES.STUDENT]}>
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
-          <Button size='sm' icon={<IconPlus className='size-4' />}>
+          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
             Iniciar nova anotação
           </Button>
         </PopoverTrigger>

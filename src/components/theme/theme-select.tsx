@@ -1,8 +1,4 @@
-import {
-  IconDeviceDesktop,
-  IconFlare,
-  IconMoonStars,
-} from '@tabler/icons-react';
+import { ComputerIcon, Sun03Icon, Moon02Icon } from 'hugeicons-react';
 
 import { useTheme } from '@/components/theme/theme-provider';
 import {
@@ -23,9 +19,9 @@ export function ThemeSelect() {
     >
       <SelectTrigger className='w-[180px]'>
         <div className='flex items-center gap-2'>
-          {theme === 'light' && <IconFlare className='size-4' />}
-          {theme === 'dark' && <IconMoonStars className='size-4' />}
-          {theme === 'system' && <IconDeviceDesktop className='size-4' />}
+          {theme === 'light' && <Sun03Icon className='size-4' />}
+          {theme === 'dark' && <Moon02Icon className='size-4' />}
+          {theme === 'system' && <ComputerIcon className='size-4' />}
           <SelectValue>
             {theme === 'light' && 'Claro'}
             {theme === 'dark' && 'Escuro'}
@@ -36,19 +32,19 @@ export function ThemeSelect() {
       <SelectContent>
         <SelectItem value='light'>
           <div className='flex items-center gap-2'>
-            <IconFlare className='size-4' />
+            <Sun03Icon className='size-4' />
             <span>Claro</span>
           </div>
         </SelectItem>
         <SelectItem value='dark'>
           <div className='flex items-center gap-2'>
-            <IconMoonStars className='size-4' />
+            <Moon02Icon className='size-4' />
             <span>Escuro</span>
           </div>
         </SelectItem>
         <SelectItem value='system'>
           <div className='flex items-center gap-2'>
-            <IconDeviceDesktop className='size-4' />
+            <ComputerIcon className='size-4' />
             <span>Sistema</span>
           </div>
         </SelectItem>

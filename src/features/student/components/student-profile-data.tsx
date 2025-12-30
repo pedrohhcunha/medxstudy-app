@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useUser } from '@/lib/auth';
-import { IconEdit } from '@tabler/icons-react';
+import { PencilEdit01Icon } from 'hugeicons-react';
 
 type StudentProfileDataProps = {
   setIsEditing: (value: boolean) => void;
@@ -30,7 +30,7 @@ export const StudentProfileData = ({
               >
                 <div className='flex items-center gap-1'>
                   <span>Editar</span>
-                  <IconEdit className='size-4' />
+                  <PencilEdit01Icon className='size-4' />
                 </div>
               </Button>
             </span>

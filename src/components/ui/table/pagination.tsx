@@ -1,9 +1,9 @@
 import * as React from 'react';
 import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconDots,
-} from '@tabler/icons-react';
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  MoreHorizontalIcon,
+} from 'hugeicons-react';
 
 import { type ButtonProps, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -61,7 +61,7 @@ const PaginationLink = ({
         variant: isActive ? 'outline' : 'ghost',
         size,
       }),
-      className
+      className,
     )}
     {...props}
   >
@@ -80,7 +80,7 @@ const PaginationPrevious = ({
     className={cn('gap-1 pl-2.5', className)}
     {...props}
   >
-    <IconChevronLeft className='size-4' />
+    <ArrowLeft01Icon className='size-4' />
     <span>Anterior</span>
   </PaginationLink>
 );
@@ -97,7 +97,7 @@ const PaginationNext = ({
     {...props}
   >
     <span>Próximo</span>
-    <IconChevronRight className='size-4' />
+    <ArrowRight01Icon className='size-4' />
   </PaginationLink>
 );
 PaginationNext.displayName = 'PaginationNext';
@@ -111,7 +111,7 @@ const PaginationEllipsis = ({
     className={cn('flex h-9 w-9 items-center justify-center', className)}
     {...props}
   >
-    <IconDots className='size-4' />
+    <MoreHorizontalIcon className='size-4' />
     <span className='sr-only'>More pages</span>
   </span>
 );

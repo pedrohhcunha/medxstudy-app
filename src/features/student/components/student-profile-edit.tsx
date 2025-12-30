@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Form, Input, Select } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
 import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
-import { IconCheck } from '@tabler/icons-react';
+import { Tick02Icon } from 'hugeicons-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -67,7 +67,7 @@ export const StudentProfileEdit = ({
               >
                 <div className='flex items-center gap-1'>
                   <span className='text-primary'>Salvar</span>
-                  <IconCheck className='size-4 text-primary' />
+                  <Tick02Icon className='size-4 text-primary' />
                 </div>
               </Button>
             </span>

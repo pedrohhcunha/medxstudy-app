@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { FaqsSection, SupportForm } from '@/features/support';
 import { useUser } from '@/lib/auth';
-import { HelpCircle } from 'hugeicons-react';
+import { HelpSquareIcon } from 'hugeicons-react';
 
 const StudentSupportRoute = () => {
   const { isLoading } = useUser();
@@ -23,7 +23,7 @@ const StudentSupportRoute = () => {
           <div className='space-y-4'>
             <div className='flex items-center gap-3'>
               <div className='w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0'>
-                <HelpCircle className='h-6 w-6 text-primary' />
+                <HelpSquareIcon className='h-6 w-6 text-primary' />
               </div>
               <h1 className='text-3xl font-bold'>Precisa de Ajuda?</h1>
             </div>

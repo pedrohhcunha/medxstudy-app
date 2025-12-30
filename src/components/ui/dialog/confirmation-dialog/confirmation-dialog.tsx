@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-react';
+import { Alert01Icon, InformationCircleIcon } from 'hugeicons-react';
 import * as React from 'react';
 import { useEffect } from 'react';
 
@@ -68,15 +68,15 @@ export const ConfirmationDialog = ({
 
     if (icon === 'danger') {
       return (
-        <IconAlertCircle
-          className={`size-42 ${iconColor}`}
-          aria-hidden='true'
-        />
+        <Alert01Icon className={`size-42 ${iconColor}`} aria-hidden='true' />
       );
     }
 
     return (
-      <IconInfoCircle className={`size-42 ${iconColor}`} aria-hidden='true' />
+      <InformationCircleIcon
+        className={`size-42 ${iconColor}`}
+        aria-hidden='true'
+      />
     );
   };
 

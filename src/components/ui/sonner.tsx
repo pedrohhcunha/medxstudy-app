@@ -5,11 +5,11 @@ import {
   toast as sonnerToast,
 } from 'sonner';
 import {
-  IconCheck,
-  IconAlertTriangle,
-  IconX,
-  IconInfoCircle,
-} from '@tabler/icons-react';
+  Tick02Icon,
+  Alert02Icon,
+  Cancel01Icon,
+  InformationCircleIcon,
+} from 'hugeicons-react';
 import * as React from 'react';
 
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -89,11 +89,11 @@ const BannerToast = ({
     variant: 'info' | 'warning' | 'error' | 'success' | 'default' = 'info',
   ) => {
     const icons = {
-      info: <IconInfoCircle />,
-      success: <IconCheck />,
-      warning: <IconAlertTriangle />,
-      error: <IconX />,
-      default: <IconInfoCircle />,
+      info: <InformationCircleIcon />,
+      success: <Tick02Icon />,
+      warning: <Alert02Icon />,
+      error: <Cancel01Icon />,
+      default: <InformationCircleIcon />,
     };
     return icons[variant];
   };

@@ -1,4 +1,4 @@
-import { View } from 'hugeicons-react';
+import { ViewIcon } from 'hugeicons-react';
 import { useState } from 'react';
 
 import { ActionItem } from '@/components/ui/table/action-item';
@@ -15,7 +15,7 @@ export const ViewEvent = ({ event }: ViewEventProps) => {
   return (
     <>
       <ActionItem onClick={() => setIsOpen(true)}>
-        <View className='h-4 w-4' />
+        <ViewIcon className='h-4 w-4' />
         Visualizar
       </ActionItem>
       <EventViewDialog event={event} open={isOpen} onOpenChange={setIsOpen} />
