@@ -46,24 +46,26 @@ export const SupportForm = () => {
 
         return (
           <div className='space-y-4'>
-            <div className='-mt-2'>
-              <Textarea
-                label='Sua mensagem'
-                placeholder='Descreva sua dúvida ou solicitação...'
-                error={formState.errors['message']}
-                registration={register('message')}
-                rows={5}
-                className='resize-none'
-              />
+            <Textarea
+              label='Sua mensagem'
+              placeholder='Descreva sua dúvida, problema ou sugestão de forma detalhada...'
+              error={formState.errors['message']}
+              registration={register('message')}
+              rows={6}
+              className='resize-none'
+            />
+            <div className='flex items-center justify-between pt-2'>
+              <p className='text-xs text-muted-foreground'>
+                Respondemos em até 24 horas úteis
+              </p>
+              <Button
+                type='submit'
+                isLoading={createSupportMessageMutation.isPending}
+                icon={<SentIcon className='size-4' />}
+              >
+                Enviar Mensagem
+              </Button>
             </div>
-            <Button
-              type='submit'
-              isLoading={createSupportMessageMutation.isPending}
-              className='w-full sm:w-auto'
-              icon={<SentIcon className='size-4' />}
-            >
-              Enviar Mensagem
-            </Button>
           </div>
         );
       }}

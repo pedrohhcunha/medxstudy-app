@@ -13,7 +13,7 @@ export default function DashboardRoute() {
   return (
     <ContentLayout title='Dashboard'>
       <div
-        className='grid gap-6'
+        className='grid gap-6 p-4'
         style={{
           gridTemplateColumns: 'repeat(3, 1fr)',
           gridTemplateAreas: `
