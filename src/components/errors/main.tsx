@@ -7,7 +7,7 @@ export const MainErrorFallback = () => {
       className='flex h-screen w-screen flex-col items-center justify-center text-red-500'
       role='alert'
     >
-      <AlertDiamondIcon size={48} className='text-red-500' stroke={1.5} />
+      <AlertDiamondIcon size={48} className='text-red-500' />
       <h2 className='text-lg font-semibold'>Ooops, algo deu errado :( </h2>
       <Button
         className='mt-4'

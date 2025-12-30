@@ -1,15 +1,7 @@
 import { ContentLayout } from '@/components/layouts';
 import { ThemeSelect } from '@/components/theme/theme-select';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -98,7 +90,7 @@ const StudentSettingsRoute = () => {
 
   if (isLoading) {
     return (
-      <div className='flex min-h-[320px] items-center justify-center'>
+      <div className='flex min-h-80 items-center justify-center'>
         <Spinner size='lg' />
       </div>
     );

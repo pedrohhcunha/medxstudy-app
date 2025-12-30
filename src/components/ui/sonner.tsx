@@ -63,29 +63,6 @@ const BannerToast = ({
   description,
   action,
 }: BannerToastProps) => {
-  const getVariantStyles = (
-    variant: 'info' | 'warning' | 'error' | 'success' | 'default' = 'info',
-  ) => {
-    const variants = {
-      info: {
-        gradient: 'from-primary to-primary-lighter',
-      },
-      success: {
-        gradient: 'from-success-darker to-success',
-      },
-      warning: {
-        gradient: 'from-alert-darker to-alert',
-      },
-      error: {
-        gradient: 'from-error-lighter to-error',
-      },
-      default: {
-        gradient: 'from-muted to-muted-foreground/20',
-      },
-    };
-    return variants[variant];
-  };
-
   const getDefaultIcon = (
     variant: 'info' | 'warning' | 'error' | 'success' | 'default' = 'info',
   ) => {
@@ -100,7 +77,6 @@ const BannerToast = ({
   };
 
   const variant = banner?.variant || 'default';
-  const { gradient } = getVariantStyles(variant);
   const icon = banner?.icon || getDefaultIcon(variant);
 
   const getVariantColors = (
@@ -144,7 +120,7 @@ const BannerToast = ({
     >
       {/* Gradiente de fundo suave */}
       <div
-        className={`absolute inset-0 bg-gradient-to-br ${variantColors.gradient}`}
+        className={`absolute inset-0 bg-linear-to-br ${variantColors.gradient}`}
       />
 
       <div className='p-4 flex items-start gap-3 relative z-10'>
