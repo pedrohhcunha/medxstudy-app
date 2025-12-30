@@ -2,10 +2,11 @@ import { ContentLayout } from '@/components/layouts';
 import { useParams } from 'react-router';
 import { useGetNote } from '@/features/notes/api/use-get-note';
 import { NoteInferface } from '@/features/notes/components/note-interface';
-import { Editable } from '@/features/notes/components/editable';
 import { useUpdateNote } from '@/features/notes/api/use-update-note';
 import { Spinner } from '@/components/ui/spinner';
 import { File02Icon } from 'hugeicons-react';
+import { useState, useEffect } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const NotesRoute = () => {
   const { noteId } = useParams<{ noteId?: string }>();
@@ -34,7 +35,35 @@ const NotesRoute = () => {
 // Componente separado para o conteúdo da nota
 const NoteContent = ({ noteId }: { noteId: string }) => {
   const { data: note, isLoading } = useGetNote(noteId);
-  const { mutateAsync: editTitle } = useUpdateNote(noteId);
+  const { mutateAsync: updateNote, isPending } = useUpdateNote(noteId);
+
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+
+  const debouncedTitle = useDebounce(title, 1000);
+  const debouncedContent = useDebounce(content, 2000);
+
+  // Sincronizar com dados da nota
+  useEffect(() => {
+    if (note) {
+      setTitle(note.title);
+      setContent(note.content);
+    }
+  }, [note?._id]);
+
+  // Auto-save do título
+  useEffect(() => {
+    if (!note || !title || title === note.title) return;
+
+    updateNote({ title });
+  }, [debouncedTitle]);
+
+  // Auto-save do conteúdo
+  useEffect(() => {
+    if (!note || content === note.content) return;
+
+    updateNote({ content });
+  }, [debouncedContent]);
 
   if (isLoading) {
     return (
@@ -57,19 +86,34 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
   }
 
   return (
-    <ContentLayout title={note.title} hideTitle>
-      <div className='flex flex-col h-full'>
-        <div className='border-b border-border/40 px-12 py-6'>
-          <Editable
-            initialValue={note.title}
-            onSave={async (title) => {
-              await editTitle({ title });
-            }}
-            className='text-4xl font-bold'
+    <ContentLayout
+      title={title || 'Sem título'}
+      rightContent={
+        isPending && (
+          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+            <Spinner className='w-4 h-4' />
+            <span>Salvando...</span>
+          </div>
+        )
+      }
+    >
+      <div className='flex flex-col h-[calc(100vh-50px)]'>
+        <div className='px-12 py-6 shrink-0'>
+          <input
+            type='text'
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder='Nova anotação'
+            className='text-4xl font-bold w-full bg-transparent border-none outline-none focus:outline-none'
           />
         </div>
-        <div className='flex-1 overflow-hidden'>
-          <NoteInferface originalContent={note.content} noteId={note._id} />
+
+        {/* Editor de conteúdo */}
+        <div className='overflow-hidden w-full h-full'>
+          <NoteInferface
+            originalContent={content}
+            onChange={(newContent) => setContent(newContent)}
+          />
         </div>
       </div>
     </ContentLayout>
