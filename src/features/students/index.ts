@@ -1,18 +1,39 @@
-import { getStudentsQueryOptions, useStudents } from './api/get-students';
-import { StudentsList } from './components/students-list';
-import { ExportStudents } from './components/export-students';
-import { StudentFilters } from './components/student-filters';
-import { CreateStudent } from './components/create-student';
-import { StudentView } from './components/student-view';
-import { StudentActions } from './components/student-actions';
-
+// ============================================================================
+// API Exports
+// ============================================================================
 export {
+  getStudents,
   getStudentsQueryOptions,
   useStudents,
-  StudentsList,
-  ExportStudents,
-  StudentFilters,
-  CreateStudent,
-  StudentView,
-  StudentActions,
-};
+} from './api/get-students';
+export {
+  getStudent,
+  getStudentQueryOptions,
+  useGetStudent,
+} from './api/get-student';
+export {
+  exportStudents,
+  exportStudentsInputSchema,
+  getSelectableFields,
+  getSelectableFieldsQueryOptions,
+  useGetStudentExportFields,
+  type ExportStudentsInput,
+} from './api/export-students';
+
+// ============================================================================
+// Component Exports
+// ============================================================================
+export { StudentsList } from './components/students-list';
+export { StudentFilters } from './components/student-filters';
+export { ExportStudents } from './components/export-students';
+export { StudentActions } from './components/student-actions';
+export { StudentViewDialog } from './components/student-view-dialog';
+
+// ============================================================================
+// Lib Exports
+// ============================================================================
+export {
+  STUDENT_STATUS_OPTIONS,
+  STUDENT_STATUS_BADGE_VARIANTS,
+} from './lib/constants';
+export { getStudentStatusLabel, parseStudentFilters } from './lib/utils';

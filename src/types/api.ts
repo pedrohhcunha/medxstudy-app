@@ -131,6 +131,11 @@ export type Student = Entity<{
     objective?: string;
     routine?: string;
   };
+  stats?: {
+    notesCount: number;
+    chatInteractions: number;
+    agendaItems: number;
+  };
 }>;
 
 export type ScheduleEvent = Entity<{

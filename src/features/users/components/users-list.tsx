@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
+import { EmptyState } from '@/components/ui/empty-state';
 import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
@@ -13,6 +14,7 @@ import { UserActions } from './user-actions';
 import { Role } from '@/types/api';
 import { parseUserFilters, getUserStatusLabel } from '../lib/utils';
 import { USER_STATUS_BADGE_VARIANTS } from '../lib/constants';
+import { UserGroupIcon, Search01Icon } from 'hugeicons-react';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
@@ -64,6 +66,33 @@ export const UsersList = () => {
 
   const users = usersQuery.data?.data;
   const meta = usersQuery.data?.metadata;
+  const hasSearch = searchParams.get('search');
+  const hasFilters = currentFilters && currentFilters !== '{}';
+
+  // Empty state when no users found
+  if (users && users.length === 0) {
+    return (
+      <EmptyState
+        icon={
+          hasSearch || hasFilters ? (
+            <Search01Icon className='size-12' />
+          ) : (
+            <UserGroupIcon className='size-12' />
+          )
+        }
+        title={
+          hasSearch || hasFilters
+            ? 'Nenhum usuário encontrado'
+            : 'Nenhum usuário cadastrado'
+        }
+        description={
+          hasSearch || hasFilters
+            ? 'Tente ajustar os filtros ou termos de busca para encontrar o que procura.'
+            : 'Ainda não há usuários cadastrados no sistema. Crie o primeiro usuário para começar.'
+        }
+      />
+    );
+  }
 
   return (
     <div className='space-y-4'>
