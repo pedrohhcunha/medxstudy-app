@@ -82,12 +82,12 @@ export function UserViewDialog({
             {/* Informações da Conta */}
             <div className='space-y-3'>
               <div className='flex items-center gap-2'>
-                <UserIcon className='h-4 w-4 text-muted-foreground' />
+                <UserIcon className='size-4 text-muted-foreground' />
                 <h3 className='text-sm font-semibold'>Informações da Conta</h3>
               </div>
 
               <div className='flex items-center gap-3 pl-6'>
-                <Calendar01Icon className='h-4 w-4 text-muted-foreground' />
+                <Calendar01Icon className='size-4 text-muted-foreground' />
                 <div className='flex-1 flex justify-between items-center'>
                   <span className='text-sm text-muted-foreground'>
                     Data de Criação
@@ -102,13 +102,13 @@ export function UserViewDialog({
             {/* Segurança e Acesso */}
             <div className='space-y-3'>
               <div className='flex items-center gap-2'>
-                <ShieldKeyIcon className='h-4 w-4 text-muted-foreground' />
+                <ShieldKeyIcon className='size-4 text-muted-foreground' />
                 <h3 className='text-sm font-semibold'>Segurança e Acesso</h3>
               </div>
 
               {user.lastLogin && (
                 <div className='flex items-center gap-3 pl-6'>
-                  <Clock01Icon className='h-4 w-4 text-muted-foreground' />
+                  <Clock01Icon className='size-4 text-muted-foreground' />
                   <div className='flex-1 flex justify-between items-center'>
                     <span className='text-sm text-muted-foreground'>
                       Último Login
@@ -121,7 +121,7 @@ export function UserViewDialog({
               )}
 
               <div className='flex items-center gap-3 pl-6'>
-                <AlertCircleIcon className='h-4 w-4 text-muted-foreground' />
+                <AlertCircleIcon className='size-4 text-muted-foreground' />
                 <div className='flex-1 flex justify-between items-center'>
                   <span className='text-sm text-muted-foreground'>
                     Tentativas Falhadas

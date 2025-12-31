@@ -23,9 +23,9 @@ export const ResendPassword = ({ userId }: ResendPasswordProps) => {
       onClick={() => mutate({ userId })}
       disabled={isPending || isSuccess}
     >
-      {isSuccess && <Tick02Icon className='h-4 w-4 mr-2' />}
-      {isPending && <Loading03Icon className='h-4 w-4 mr-2 animate-spin' />}
-      {!isSuccess && !isPending && <Mail01Icon className='h-4 w-4 mr-2' />}
+      {isSuccess && <Tick02Icon className='size-4 mr-2' />}
+      {isPending && <Loading03Icon className='size-4 mr-2 animate-spin' />}
+      {!isSuccess && !isPending && <Mail01Icon className='size-4 mr-2' />}
       Reenviar convite
     </DropdownMenuItem>
   );

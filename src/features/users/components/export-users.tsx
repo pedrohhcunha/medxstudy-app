@@ -49,9 +49,8 @@ export function ExportUsers() {
     <>
       <Button
         variant='secondary'
-        size='sm'
         onClick={() => setIsOpen(true)}
-        leftIcon={<Database01Icon className='h-4 w-4' />}
+        leftIcon={<Database01Icon className='size-4' />}
       >
         Exportar
       </Button>

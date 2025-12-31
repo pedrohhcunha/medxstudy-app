@@ -39,7 +39,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
         isDone={updateUserMutation.isSuccess}
         triggerButton={
           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-            <PencilEdit01Icon className='h-4 w-4 mr-2' />
+            <PencilEdit01Icon className='size-4 mr-2' />
             Editar
           </DropdownMenuItem>
         }

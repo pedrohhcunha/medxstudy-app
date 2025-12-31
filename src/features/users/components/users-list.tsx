@@ -9,14 +9,8 @@ import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 
 import { useUsers } from '../api/get-users';
-
 import { UserActions } from './user-actions';
 import { Role } from '@/types/api';
-import {
-  CheckmarkCircle01Icon,
-  CancelCircleIcon,
-  LockIcon,
-} from 'hugeicons-react';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
@@ -38,6 +32,7 @@ export const UsersList = () => {
 
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
+    search: searchParams.get('search') || undefined,
     filters: JSON.stringify({
       ...(parsedFilters ? parsedFilters : {}),
       role: {

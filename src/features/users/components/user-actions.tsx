@@ -27,14 +27,14 @@ export const UserActions = ({ user }: UserActionsProps) => {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant='ghost' size='icon' className='h-8 w-8'>
-            <MoreVerticalIcon className='h-4 w-4' />
+          <Button variant='ghost' size='icon-sm'>
+            <MoreVerticalIcon className='size-4' />
             <span className='sr-only'>Abrir menu de ações</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-48'>
           <DropdownMenuItem onClick={() => setViewDialogOpen(true)}>
-            <ViewIcon className='h-4 w-4 mr-2' />
+            <ViewIcon className='size-4 mr-2' />
             Visualizar
           </DropdownMenuItem>
 

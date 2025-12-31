@@ -83,12 +83,12 @@ export function UserView({ userId }: { userId: string }) {
                   {fullName}
                 </h1>
                 <div className='flex items-center gap-2 mt-1'>
-                  <Mail01Icon className='h-4 w-4 text-muted-foreground' />
+                  <Mail01Icon className='size-4 text-muted-foreground' />
                   <span className='text-muted-foreground'>{email}</span>
                   {emailConfirmed ? (
-                    <CheckmarkCircle01Icon className='h-4 w-4 text-green-500' />
+                    <CheckmarkCircle01Icon className='size-4 text-green-500' />
                   ) : (
-                    <CancelCircleIcon className='h-4 w-4 text-destructive' />
+                    <CancelCircleIcon className='size-4 text-destructive' />
                   )}
                 </div>
               </div>
@@ -98,7 +98,7 @@ export function UserView({ userId }: { userId: string }) {
                   variant={role === 'ADMINISTRATOR' ? 'default' : 'secondary'}
                   className='flex items-center gap-1'
                 >
-                  <ShieldKeyIcon className='h-3 w-3' />
+                  <ShieldKeyIcon className='size-3' />
                   {roleLabel}
                 </Badge>
 
@@ -107,7 +107,7 @@ export function UserView({ userId }: { userId: string }) {
                     variant='destructive'
                     className='flex items-center gap-1'
                   >
-                    <LockIcon className='h-3 w-3' />
+                    <LockIcon className='size-3' />
                     Conta Bloqueada
                   </Badge>
                 )}
@@ -122,7 +122,7 @@ export function UserView({ userId }: { userId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
-              <UserIcon className='h-5 w-5' />
+              <UserIcon className='size-5' />
               Informações da Conta
             </CardTitle>
           </CardHeader>
@@ -135,12 +135,12 @@ export function UserView({ userId }: { userId: string }) {
                 <div className='flex items-center gap-2 mt-1'>
                   {emailConfirmed ? (
                     <>
-                      <CheckmarkCircle01Icon className='h-4 w-4 text-green-500' />
+                      <CheckmarkCircle01Icon className='size-4 text-green-500' />
                       <span className='text-green-500'>Confirmado</span>
                     </>
                   ) : (
                     <>
-                      <CancelCircleIcon className='h-4 w-4 text-destructive' />
+                      <CancelCircleIcon className='size-4 text-destructive' />
                       <span className='text-destructive'>Não Confirmado</span>
                     </>
                   )}
@@ -150,7 +150,7 @@ export function UserView({ userId }: { userId: string }) {
               <div>
                 <p className='text-sm text-muted-foreground'>Data de Criação</p>
                 <div className='flex items-center gap-2 mt-1'>
-                  <Calendar01Icon className='h-4 w-4 text-muted-foreground' />
+                  <Calendar01Icon className='size-4 text-muted-foreground' />
                   <span>{formatDate(createdAt)}</span>
                 </div>
               </div>
@@ -174,7 +174,7 @@ export function UserView({ userId }: { userId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
-              <ShieldKeyIcon className='h-5 w-5' />
+              <ShieldKeyIcon className='size-5' />
               Informações de Segurança
             </CardTitle>
           </CardHeader>
@@ -186,7 +186,7 @@ export function UserView({ userId }: { userId: string }) {
                 </p>
                 <div className='flex items-center gap-2 mt-1'>
                   <AlertSquareIcon
-                    className={`h-4 w-4 ${failedLoginAttempts > 0 ? 'text-yellow-500' : 'text-muted-foreground'}`}
+                    className={`size-4 ${failedLoginAttempts > 0 ? 'text-yellow-500' : 'text-muted-foreground'}`}
                   />
                   <span
                     className={failedLoginAttempts > 0 ? 'text-yellow-500' : ''}
@@ -201,7 +201,7 @@ export function UserView({ userId }: { userId: string }) {
                 <div>
                   <p className='text-sm text-muted-foreground'>Último Login</p>
                   <div className='flex items-center gap-2 mt-1'>
-                    <Clock01Icon className='h-4 w-4 text-muted-foreground' />
+                    <Clock01Icon className='size-4 text-muted-foreground' />
                     <span>{formatDate(lastLogin.toString())}</span>
                   </div>
                 </div>
@@ -212,7 +212,7 @@ export function UserView({ userId }: { userId: string }) {
                   <p className='text-sm text-muted-foreground'>Bloqueado Até</p>
                   <div className='flex items-center gap-2 mt-1'>
                     <LockIcon
-                      className={`h-4 w-4 ${isLocked ? 'text-destructive' : 'text-muted-foreground'}`}
+                      className={`size-4 ${isLocked ? 'text-destructive' : 'text-muted-foreground'}`}
                     />
                     <span className={isLocked ? 'text-destructive' : ''}>
                       {formatDate(lockUntil.toString())}

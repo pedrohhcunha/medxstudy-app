@@ -48,15 +48,15 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
           }}
           className='text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-900/20'
         >
-          <Delete01Icon className='h-4 w-4 mr-2' />
+          <Delete01Icon className='size-4 mr-2' />
           Remover
         </DropdownMenuItem>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <div className='flex items-center gap-3 mb-2'>
-            <div className='w-11 h-11 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center shrink-0'>
-              <Alert02Icon className='w-5 h-5 text-red-600 dark:text-red-400' />
+            <div className='size-11 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center shrink-0'>
+              <Alert02Icon className='size-5 text-red-600 dark:text-red-400' />
             </div>
             <DialogTitle className='text-lg'>Remover usuário</DialogTitle>
           </div>

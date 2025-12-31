@@ -1,36 +1,34 @@
-import { DefaultFormField } from '@/components/inputs/default-form-field';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer';
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import {
-  FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
   FormProvider,
 } from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { useDrawerDirection } from '@/hooks/use-drawer-direction';
+import { FieldWrapper } from '@/components/ui/form/field-wrapper';
+import { Label } from '@/components/ui/label';
 import { getRoleLabel } from '@/lib/utils';
 import { transformToFilters } from '@/lib/utils/filters';
-import { Role } from '@/types/api';
+import { Role, UserStatus } from '@/types/api';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Settings02Icon, Delete02Icon } from 'hugeicons-react';
+import {
+  Settings02Icon,
+  Delete02Icon,
+  Cancel01Icon,
+  Calendar03Icon,
+} from 'hugeicons-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
@@ -40,21 +38,20 @@ import {
 } from '../form/user-filters.schema';
 
 const filterConfig = {
-  fullName: { type: 'text', operator: '$regex', options: 'i' },
-  email: { type: 'text', operator: '$regex', options: 'i' },
-  role: { type: 'text', operator: 'eq' },
+  role: { type: 'array', operator: 'in' },
+  status: { type: 'array', operator: 'in' },
+  createdAtFrom: { type: 'date', operator: 'gte' },
+  createdAtTo: { type: 'date', operator: 'lte' },
 } as const;
 
 const defaultFilters: UserFiltersFormValues = {
-  fullName: '',
-  email: '',
-  role: '',
+  role: [],
+  status: [],
+  createdAtFrom: '',
+  createdAtTo: '',
 };
 
-const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
-
 export function UserFilters() {
-  const drawerSide = useDrawerDirection() === 'right' ? 'right' : 'bottom';
   const [isOpen, setIsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -63,9 +60,10 @@ export function UserFilters() {
     try {
       const filters = JSON.parse(params.filters || '{}');
       return {
-        fullName: filters.fullName?.$regex || '',
-        email: filters.email?.$regex || '',
-        role: filters.role?.eq || '',
+        role: filters.role?.in || [],
+        status: filters.status?.in || [],
+        createdAtFrom: filters.createdAt?.gte || '',
+        createdAtTo: filters.createdAt?.lte || '',
       };
     } catch {
       return defaultFilters;
@@ -89,6 +87,16 @@ export function UserFilters() {
 
   const onSubmit = (data: UserFiltersFormValues) => {
     const filters = transformToFilters(data, filterConfig);
+
+    // Merge createdAtFrom and createdAtTo into a single createdAt field
+    if (filters.createdAtFrom || filters.createdAtTo) {
+      filters.createdAt = {
+        ...(filters.createdAtFrom && { gte: filters.createdAtFrom.gte }),
+        ...(filters.createdAtTo && { lte: filters.createdAtTo.lte }),
+      };
+      delete filters.createdAtFrom;
+      delete filters.createdAtTo;
+    }
 
     setSearchParams(
       (prev) => {
@@ -119,23 +127,31 @@ export function UserFilters() {
     setIsOpen(false);
   };
 
-  const isDirty = useMemo(() => {
-    return form.formState.isDirty;
-  }, [form.formState.isDirty]);
+  const isDirty = form.formState.isDirty;
+
+  const nonStudentRoles = [
+    { value: Role.ADMINISTRATOR, label: getRoleLabel(Role.ADMINISTRATOR) },
+    { value: Role.USER, label: getRoleLabel(Role.USER) },
+  ];
+
+  const statusOptions = [
+    { value: UserStatus.ACTIVE, label: 'Ativo' },
+    { value: UserStatus.INACTIVE, label: 'Inativo' },
+    { value: UserStatus.ONBOARDING, label: 'Em Onboarding' },
+  ];
 
   return (
-    <Drawer open={isOpen} onOpenChange={setIsOpen}>
-      <DrawerDescription className='sr-only'>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogDescription className='sr-only'>
         Filtros de usuários
-      </DrawerDescription>
-      <DrawerTrigger asChild>
+      </DialogDescription>
+      <DialogTrigger asChild>
         <div className='relative'>
           <Button
             variant='secondary'
-            size='sm'
             leftIcon={<Settings02Icon className='size-4' />}
           >
-            <span className='ml-1'>Filtrar</span>
+            Filtrar
           </Button>
           {activeFiltersCount > 0 && (
             <Badge
@@ -146,95 +162,187 @@ export function UserFilters() {
             </Badge>
           )}
         </div>
-      </DrawerTrigger>
-      <DrawerContent side={drawerSide} className='h-full flex flex-col'>
-        <DrawerHeader className='border-b border-border flex flex-row items-center gap-2'>
-          <span className='flex items-center gap-2'>
-            <Settings02Icon className='size-5' />
-            <DrawerTitle className='text-gray-2'>Filtrar</DrawerTitle>
-          </span>
-        </DrawerHeader>
-        <FormProvider {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className='flex flex-col h-full'
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-              }
-            }}
-          >
-            <div className='flex-1 overflow-y-auto p-4 pb-20'>
-              <div className='flex flex-col gap-4 max-w-full overflow-hidden'>
-                <DefaultFormField
-                  form={form}
-                  name='fullName'
-                  label='Nome'
-                  placeholder='Buscar por nome'
-                />
-
-                <DefaultFormField
-                  form={form}
-                  name='email'
-                  label='E-mail'
-                  placeholder='Buscar por e-mail'
-                />
-
-                <FormField
-                  control={form.control}
-                  name='role'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Cargo</FormLabel>
-                      <Select
-                        onValueChange={(value) => {
-                          const newValue = value === 'all' ? '' : value;
-                          form.setValue('role', newValue, {
-                            shouldDirty: true,
-                            shouldTouch: true,
-                          });
-                        }}
-                        value={field.value || 'all'}
-                      >
-                        <FormControl>
-                          <SelectTrigger className='w-full !h-12'>
-                            <SelectValue placeholder='Selecione o cargo' />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value='all'>Todos os cargos</SelectItem>
-                          {nonStudentRoles.map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {getRoleLabel(role)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+      </DialogTrigger>
+      <DialogContent
+        className='p-0 flex w-full flex-col justify-between sm:max-w-135 max-w-200 overflow-hidden! rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[90vh]'
+        showCloseButton={false}
+      >
+        <div className='flex flex-col min-h-0'>
+          <DialogHeader className='relative p-6 py-4 overflow-hidden mb-0 border-b dark:border-border/40 shrink-0'>
+            <div className='relative z-10 flex items-center justify-between h-10 mb-0'>
+              <DialogTitle className='font-light leading-none'>
+                Filtrar Usuários
+              </DialogTitle>
+              <DialogClose asChild>
+                <button
+                  type='button'
+                  aria-label='Fechar'
+                  className='inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/30 transition cursor-pointer'
+                >
+                  <Cancel01Icon className='size-4' />
+                </button>
+              </DialogClose>
             </div>
-            <DrawerFooter className='flex flex-row gap-2 justify-end sticky bottom-0 z-10'>
-              <Button
-                variant='secondary'
-                onClick={onClear}
-                leftIcon={<Delete02Icon className='size-4' />}
-              >
-                Limpar
-              </Button>
-              <Button
-                type='submit'
-                disabled={!isDirty}
-                leftIcon={<Settings02Icon className='size-4' />}
-              >
-                Filtrar
-              </Button>
-            </DrawerFooter>
-          </form>
-        </FormProvider>
-      </DrawerContent>
-    </Drawer>
+            <DialogDescription className='relative z-10'>
+              Aplique filtros para refinar sua busca
+            </DialogDescription>
+            <div className='absolute -top-4 -left-4 w-40 h-40 bg-linear-to-br from-primary/40 to-primary-darker/20 rounded-full blur-2xl pointer-events-none'></div>
+            <div className='absolute -top-6 -right-6 w-48 h-48 bg-linear-to-bl from-primary-darker/35 to-primary-lighter/15 rounded-full blur-2xl pointer-events-none'></div>
+            <div className='absolute top-1/2 -left-2 w-36 h-36 bg-linear-to-tr from-primary-lighter to-primary/15 rounded-full blur-2xl pointer-events-none'></div>
+            <div className='absolute top-1/2 -right-2 w-36 h-36 bg-linear-to-bl from-primary-darker/30 to-primary-lighter/12 rounded-full blur-2xl pointer-events-none'></div>
+            <div className='absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-32 bg-linear-to-t from-primary-lighter/25 to-primary-darker/10 rounded-full blur-2xl pointer-events-none'></div>
+            <div className='absolute inset-0 bg-linear-to-r from-primary/3 via-primary-lighter/10 to-primary-darker/3 pointer-events-none rounded-lg'></div>
+          </DialogHeader>
+          <FormProvider {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className='flex flex-col min-h-0'
+            >
+              <div className='flex-1 overflow-y-auto p-6'>
+                <div className='space-y-6'>
+                  <FormField
+                    control={form.control}
+                    name='role'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FieldWrapper label='Cargo'>
+                          <div className='space-y-3'>
+                            {nonStudentRoles.map((role) => (
+                              <div
+                                key={role.value}
+                                className='flex items-center gap-3'
+                              >
+                                <Checkbox
+                                  id={`role-${role.value}`}
+                                  checked={field.value?.includes(role.value)}
+                                  onCheckedChange={(checked) => {
+                                    const currentValue = field.value || [];
+                                    const newValue = checked
+                                      ? [...currentValue, role.value]
+                                      : currentValue.filter(
+                                          (v) => v !== role.value,
+                                        );
+                                    field.onChange(newValue);
+                                  }}
+                                />
+                                <Label
+                                  htmlFor={`role-${role.value}`}
+                                  className='font-normal cursor-pointer text-sm'
+                                >
+                                  {role.label}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </FieldWrapper>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='status'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FieldWrapper label='Status'>
+                          <div className='space-y-3'>
+                            {statusOptions.map((status) => (
+                              <div
+                                key={status.value}
+                                className='flex items-center gap-3'
+                              >
+                                <Checkbox
+                                  id={`status-${status.value}`}
+                                  checked={field.value?.includes(status.value)}
+                                  onCheckedChange={(checked) => {
+                                    const currentValue = field.value || [];
+                                    const newValue = checked
+                                      ? [...currentValue, status.value]
+                                      : currentValue.filter(
+                                          (v) => v !== status.value,
+                                        );
+                                    field.onChange(newValue);
+                                  }}
+                                />
+                                <Label
+                                  htmlFor={`status-${status.value}`}
+                                  className='font-normal cursor-pointer text-sm'
+                                >
+                                  {status.label}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </FieldWrapper>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div>
+                    <FieldWrapper label='Período de Criação'>
+                      <div className='grid grid-cols-2 gap-3'>
+                        <FormField
+                          control={form.control}
+                          name='createdAtFrom'
+                          render={({ field }) => (
+                            <FormItem>
+                              <div className='relative'>
+                                <input
+                                  type='date'
+                                  className='flex h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none backdrop-blur-[20px] transition-all duration-200 hover:border-white/20 hover:bg-white/10 focus:border-primary/50 focus:bg-white/10 focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_2px_2px_0px_rgba(0,0,0,0.05),0_0_0_3px_rgba(27,100,211,0.1)] disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10'
+                                  {...field}
+                                />
+                                <Calendar03Icon className='absolute right-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground pointer-events-none' />
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name='createdAtTo'
+                          render={({ field }) => (
+                            <FormItem>
+                              <div className='relative'>
+                                <input
+                                  type='date'
+                                  className='flex h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none backdrop-blur-[20px] transition-all duration-200 hover:border-white/20 hover:bg-white/10 focus:border-primary/50 focus:bg-white/10 focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_2px_2px_0px_rgba(0,0,0,0.05),0_0_0_3px_rgba(27,100,211,0.1)] disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-calendar-picker-indicator]:opacity-0 pr-10'
+                                  {...field}
+                                />
+                                <Calendar03Icon className='absolute right-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground pointer-events-none' />
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </FieldWrapper>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter className='p-6 border-t dark:border-border/40 flex items-center justify-center gap-2'>
+                <Button
+                  variant='secondary'
+                  onClick={onClear}
+                  leftIcon={<Delete02Icon className='size-4' />}
+                  type='button'
+                >
+                  Limpar
+                </Button>
+                <Button
+                  type='submit'
+                  disabled={!isDirty}
+                  leftIcon={<Settings02Icon className='size-4' />}
+                >
+                  Filtrar
+                </Button>
+              </DialogFooter>
+            </form>
+          </FormProvider>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
