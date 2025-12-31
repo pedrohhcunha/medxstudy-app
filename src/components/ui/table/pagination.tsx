@@ -3,10 +3,21 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   MoreHorizontalIcon,
+  ArrowLeft02Icon,
+  ArrowRight02Icon,
+  ArrowRightDoubleIcon,
+  ArrowLeftDoubleIcon,
 } from 'hugeicons-react';
 
 import { type ButtonProps, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import { Link } from '../link';
 
@@ -131,58 +142,219 @@ export type TablePaginationProps = {
   totalPages: number;
   currentPage: number;
   rootUrl: string;
+  totalItems?: number;
+  itemsPerPage?: number;
+  onItemsPerPageChange?: (value: number) => void;
 };
 
 export const TablePagination = ({
   totalPages,
   currentPage,
   rootUrl,
+  totalItems,
+  itemsPerPage = 10,
+  onItemsPerPageChange,
 }: TablePaginationProps) => {
   const createHref = (page: number) => `${rootUrl}?page=${page}`;
 
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems || 0);
+
   return (
-    <Pagination className='justify-end py-8'>
-      <PaginationContent>
-        {currentPage > 1 && (
-          <PaginationItem>
-            <PaginationPrevious href={createHref(currentPage - 1)} />
-          </PaginationItem>
+    <div className='grid grid-cols-1 md:grid-cols-3 gap-4 py-6 px-2 items-center'>
+      {/* Informações (esquerda) */}
+      <div className='flex justify-center md:justify-start'>
+        {totalItems && (
+          <div className='text-sm text-muted-foreground'>
+            Exibindo{' '}
+            <span className='font-medium text-foreground'>{startItem}</span> a{' '}
+            <span className='font-medium text-foreground'>{endItem}</span> de{' '}
+            <span className='font-medium text-foreground'>{totalItems}</span>{' '}
+            resultados
+          </div>
         )}
-        {currentPage > 2 && (
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
+      </div>
+
+      {/* Controles de navegação (centro) */}
+      <div className='flex justify-center'>
+        <Pagination>
+          <PaginationContent>
+            {/* Primeira página */}
+            <PaginationItem>
+              <Link
+                to={createHref(1)}
+                aria-label='Ir para primeira página'
+                className={cn(
+                  buttonVariants({
+                    variant: 'ghost',
+                    size: 'default',
+                  }),
+                  'h-9 px-3 gap-1',
+                  currentPage === 1 && 'pointer-events-none opacity-50',
+                )}
+              >
+                <ArrowLeftDoubleIcon className='size-4' />
+              </Link>
+            </PaginationItem>
+
+            {/* Página anterior */}
+            <PaginationItem>
+              <Link
+                to={createHref(Math.max(1, currentPage - 1))}
+                aria-label='Ir para página anterior'
+                className={cn(
+                  buttonVariants({
+                    variant: 'ghost',
+                    size: 'icon',
+                  }),
+                  'h-9 w-9',
+                  currentPage === 1 && 'pointer-events-none opacity-50',
+                )}
+              >
+                <ArrowLeft01Icon className='size-4' />
+              </Link>
+            </PaginationItem>
+
+            {/* Páginas numeradas */}
+            {currentPage > 2 && (
+              <>
+                <PaginationItem>
+                  <PaginationLink
+                    href={createHref(1)}
+                    size='icon'
+                    className='h-9 w-9'
+                  >
+                    1
+                  </PaginationLink>
+                </PaginationItem>
+                {currentPage > 3 && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                )}
+              </>
+            )}
+
+            {currentPage > 1 && (
+              <PaginationItem>
+                <PaginationLink
+                  href={createHref(currentPage - 1)}
+                  size='icon'
+                  className='h-9 w-9'
+                >
+                  {currentPage - 1}
+                </PaginationLink>
+              </PaginationItem>
+            )}
+
+            <PaginationItem>
+              <PaginationLink
+                href={createHref(currentPage)}
+                isActive
+                size='icon'
+                className='h-9 w-9 bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+              >
+                {currentPage}
+              </PaginationLink>
+            </PaginationItem>
+
+            {currentPage < totalPages && (
+              <PaginationItem>
+                <PaginationLink
+                  href={createHref(currentPage + 1)}
+                  size='icon'
+                  className='h-9 w-9'
+                >
+                  {currentPage + 1}
+                </PaginationLink>
+              </PaginationItem>
+            )}
+
+            {currentPage < totalPages - 1 && (
+              <>
+                {currentPage < totalPages - 2 && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                )}
+                <PaginationItem>
+                  <PaginationLink
+                    href={createHref(totalPages)}
+                    size='icon'
+                    className='h-9 w-9'
+                  >
+                    {totalPages}
+                  </PaginationLink>
+                </PaginationItem>
+              </>
+            )}
+
+            {/* Próxima página */}
+            <PaginationItem>
+              <Link
+                to={createHref(Math.min(totalPages, currentPage + 1))}
+                aria-label='Ir para próxima página'
+                className={cn(
+                  buttonVariants({
+                    variant: 'ghost',
+                    size: 'icon',
+                  }),
+                  'h-9 w-9',
+                  currentPage === totalPages &&
+                    'pointer-events-none opacity-50',
+                )}
+              >
+                <ArrowRight01Icon className='size-4' />
+              </Link>
+            </PaginationItem>
+
+            {/* Última página */}
+            <PaginationItem>
+              <Link
+                to={createHref(totalPages)}
+                aria-label='Ir para última página'
+                className={cn(
+                  buttonVariants({
+                    variant: 'ghost',
+                    size: 'default',
+                  }),
+                  'h-9 px-3 gap-1',
+                  currentPage === totalPages &&
+                    'pointer-events-none opacity-50',
+                )}
+              >
+                <ArrowRightDoubleIcon className='size-4' />
+              </Link>
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </div>
+
+      {/* Seletor de itens por página (direita) */}
+      <div className='flex justify-center md:justify-end'>
+        {onItemsPerPageChange && (
+          <div className='flex items-center gap-2'>
+            <span className='text-sm text-muted-foreground whitespace-nowrap'>
+              Itens por página:
+            </span>
+            <Select
+              value={itemsPerPage.toString()}
+              onValueChange={(value) => onItemsPerPageChange(Number(value))}
+            >
+              <SelectTrigger className='h-9 w-20'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='5'>5</SelectItem>
+                <SelectItem value='10'>10</SelectItem>
+                <SelectItem value='20'>20</SelectItem>
+                <SelectItem value='50'>50</SelectItem>
+                <SelectItem value='100'>100</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         )}
-        {currentPage > 1 && (
-          <PaginationItem>
-            <PaginationLink href={createHref(currentPage - 1)}>
-              {currentPage - 1}
-            </PaginationLink>
-          </PaginationItem>
-        )}
-        <PaginationItem className='rounded-sm bg-primary/10'>
-          <PaginationLink href={createHref(currentPage)}>
-            {currentPage}
-          </PaginationLink>
-        </PaginationItem>
-        {totalPages > currentPage && (
-          <PaginationItem>
-            <PaginationLink href={createHref(currentPage + 1)}>
-              {currentPage + 1}
-            </PaginationLink>
-          </PaginationItem>
-        )}
-        {totalPages > currentPage + 1 && (
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-        )}
-        {currentPage < totalPages && (
-          <PaginationItem>
-            <PaginationNext href={createHref(totalPages)} />
-          </PaginationItem>
-        )}
-      </PaginationContent>
-    </Pagination>
+      </div>
+    </div>
   );
 };

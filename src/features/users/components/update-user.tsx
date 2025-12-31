@@ -9,7 +9,7 @@ import {
   Select,
   ImageInput,
 } from '@/components/ui/form';
-import { ActionItem } from '@/components/ui/table/action-item';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Authorization, ROLES } from '@/lib/authorization';
 import { Role, type User } from '@/types/api';
 import { getRoleLabel } from '@/lib/utils';
@@ -38,19 +38,20 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
       <FormDialog
         isDone={updateUserMutation.isSuccess}
         triggerButton={
-          <ActionItem>
-            <PencilEdit01Icon className='h-4 w-4' />
+          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <PencilEdit01Icon className='h-4 w-4 mr-2' />
             Editar
-          </ActionItem>
+          </DropdownMenuItem>
         }
         title='Editar usuário'
+        description='Atualize as informações do usuário abaixo'
         submitButton={
           <Button
             type='submit'
             isLoading={updateUserMutation.isPending}
             form='update-user'
           >
-            Salvar
+            Salvar alterações
           </Button>
         }
       >

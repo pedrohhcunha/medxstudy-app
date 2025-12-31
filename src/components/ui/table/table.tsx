@@ -11,12 +11,14 @@ const TableElement = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className='relative w-full overflow-auto'>
-    <table
-      ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
-      {...props}
-    />
+  <div className='relative w-full overflow-hidden rounded-lg border bg-card'>
+    <div className='overflow-auto'>
+      <table
+        ref={ref}
+        className={cn('w-full caption-bottom text-sm', className)}
+        {...props}
+      />
+    </div>
   </div>
 ));
 TableElement.displayName = 'Table';
@@ -25,7 +27,11 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />
+  <thead
+    ref={ref}
+    className={cn('border-b bg-muted/50', className)}
+    {...props}
+  />
 ));
 TableHeader.displayName = 'TableHeader';
 
@@ -78,7 +84,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      'h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+      'h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0',
       className,
     )}
     {...props}
@@ -93,7 +99,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      'p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+      'px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0',
       className,
     )}
     {...props}
@@ -157,9 +163,16 @@ export const Table = <Entry extends BaseEntity>({
 
   if (!data?.length) {
     return (
-      <div className='flex h-80 flex-col items-center justify-center gap-2'>
-        <PackageIcon className='size-24' />
-        <h4 className='text-lg'>Nenhum registro encontrado</h4>
+      <div className='flex h-96 flex-col items-center justify-center gap-4 rounded-lg border bg-card p-8'>
+        <div className='w-16 h-16 rounded-full bg-muted flex items-center justify-center'>
+          <PackageIcon className='size-8 text-muted-foreground' />
+        </div>
+        <div className='text-center space-y-1'>
+          <h4 className='text-sm font-medium'>Nenhum registro encontrado</h4>
+          <p className='text-xs text-muted-foreground'>
+            Não há dados para exibir no momento
+          </p>
+        </div>
       </div>
     );
   }
@@ -179,6 +192,8 @@ export const Table = <Entry extends BaseEntity>({
             <TableRow
               onClick={() => onClick(entry)}
               key={entry?._id || entryIndex}
+              className='animate-in fade-in-0 duration-300'
+              style={{ animationDelay: `${entryIndex * 50}ms` }}
             >
               {visibleColumns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>

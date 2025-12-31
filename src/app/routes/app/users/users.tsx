@@ -36,16 +36,18 @@ export const clientLoader =
 const UsersRoute = () => {
   return (
     <ContentLayout
-      title='Usuários'
+      title='Gerenciamento de Usuários'
       rightContent={
-        <>
+        <div className='flex items-center gap-2'>
           <UserFilters />
           <ExportUsers />
           <CreateUser />
-        </>
+        </div>
       }
     >
-      <UsersList />
+      <div className='p-4'>
+        <UsersList />
+      </div>
     </ContentLayout>
   );
 };

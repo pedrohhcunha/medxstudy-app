@@ -7,6 +7,7 @@ import { getUsersQueryOptions } from './api/get-users';
 import { UserFilters } from './components/user-filters';
 import { ExportUsers } from './components/export-users';
 import { UserActions } from './components/user-actions';
+import { UserViewDialog } from './components/user-view-dialog';
 
 export {
   getUsers,
@@ -18,4 +19,5 @@ export {
   UserFilters,
   ExportUsers,
   UserActions,
+  UserViewDialog,
 };

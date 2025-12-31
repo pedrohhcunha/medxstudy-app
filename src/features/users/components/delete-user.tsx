@@ -1,9 +1,18 @@
-import { Delete01Icon } from 'hugeicons-react';
+import { Delete01Icon, Alert02Icon } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ConfirmationDialog } from '@/components/ui/dialog/index';
-import { ActionItem } from '@/components/ui/table/action-item';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useUser } from '@/lib/auth';
 
 import { useDeleteUser } from '../api/delete-user';
@@ -14,6 +23,7 @@ type DeleteUserProps = {
 
 export const DeleteUser = ({ id }: DeleteUserProps) => {
   const { data: user } = useUser();
+  const [open, setOpen] = useState(false);
 
   const deleteUserMutation = useDeleteUser({
     mutationConfig: {
@@ -21,6 +31,7 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
         toast.success('Sucesso!', {
           description: 'Usuário deletado com sucesso',
         });
+        setOpen(false);
       },
     },
   });
@@ -28,26 +39,49 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
   if (user?._id === id || !user) return null;
 
   return (
-    <ConfirmationDialog
-      icon='danger'
-      title='Remover usuário'
-      body='Tem certeza que deseja remover este usuário?'
-      triggerButton={
-        <ActionItem>
-          <Delete01Icon className='h-4 w-4' />
-          Remover
-        </ActionItem>
-      }
-      confirmButton={
-        <Button
-          isLoading={deleteUserMutation.isPending}
-          type='button'
-          variant='destructive'
-          onClick={() => deleteUserMutation.mutate({ userId: id })}
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            setOpen(true);
+          }}
+          className='text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-900/20'
         >
-          Remover usuário
-        </Button>
-      }
-    />
+          <Delete01Icon className='h-4 w-4 mr-2' />
+          Remover
+        </DropdownMenuItem>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <div className='flex items-center gap-3 mb-2'>
+            <div className='w-11 h-11 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center shrink-0'>
+              <Alert02Icon className='w-5 h-5 text-red-600 dark:text-red-400' />
+            </div>
+            <DialogTitle className='text-lg'>Remover usuário</DialogTitle>
+          </div>
+          <DialogDescription className='text-sm'>
+            Tem certeza que deseja remover este usuário? Esta ação não pode ser
+            desfeita.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant='outline'
+            onClick={() => setOpen(false)}
+            disabled={deleteUserMutation.isPending}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant='destructive'
+            onClick={() => deleteUserMutation.mutate({ userId: id })}
+            disabled={deleteUserMutation.isPending}
+          >
+            {deleteUserMutation.isPending ? 'Removendo...' : 'Remover usuário'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
