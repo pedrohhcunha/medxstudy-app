@@ -40,13 +40,13 @@ export const UserActions = ({ user }: UserActionsProps) => {
 
           <UpdateUser userId={user._id} user={user} />
 
-          <DropdownMenuSeparator />
-
-          <DeleteUser id={user._id} />
-
           {user.status !== UserStatus.ACTIVE && (
             <ResendPassword userId={user._id} />
           )}
+
+          <DropdownMenuSeparator />
+
+          <DeleteUser id={user._id} />
         </DropdownMenuContent>
       </DropdownMenu>
 

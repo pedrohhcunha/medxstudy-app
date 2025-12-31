@@ -48,7 +48,7 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
           }}
           className='text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-900/20'
         >
-          <Delete01Icon className='size-4 mr-2' />
+          <Delete01Icon className='size-4 mr-2 text-red-400' />
           Remover
         </DropdownMenuItem>
       </DialogTrigger>
