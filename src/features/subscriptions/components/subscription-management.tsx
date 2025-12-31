@@ -276,7 +276,7 @@ export const SubscriptionManagement = ({
 
           {status?.renewalUrl && !canStartCheckout && (
             <Button
-              variant='outline'
+              variant='secondary'
               size='lg'
               className='w-full'
               onClick={() => {
@@ -314,7 +314,7 @@ export const SubscriptionManagement = ({
               }
               triggerButton={
                 <Button
-                  variant='outline'
+                  variant='secondary'
                   size='lg'
                   className='w-full'
                   disabled={isCanceling}

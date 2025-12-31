@@ -125,7 +125,7 @@ export const ConfirmationDialog = ({
         <DialogFooter className='px-6 pb-6 pt-0 flex-col-reverse sm:flex-row gap-3 !justify-center items-center w-full relative z-20'>
           <Button
             ref={cancelButtonRef}
-            variant='outline'
+            variant='secondary'
             onClick={close}
             className='w-full sm:w-auto'
             size='lg'

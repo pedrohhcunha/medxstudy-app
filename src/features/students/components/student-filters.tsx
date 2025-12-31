@@ -158,9 +158,9 @@ export function StudentFilters() {
       <DrawerTrigger asChild>
         <div className='relative'>
           <Button
-            variant='outline'
+            variant='secondary'
             size='sm'
-            icon={<Settings02Icon className='size-4' />}
+            leftIcon={<Settings02Icon className='size-4' />}
           >
             <span className='ml-1'>Filtrar</span>
           </Button>
@@ -268,16 +268,16 @@ export function StudentFilters() {
             </div>
             <DrawerFooter className='flex flex-row gap-2 justify-end sticky bottom-0 z-10'>
               <Button
-                variant='outline'
+                variant='secondary'
                 onClick={onClear}
-                icon={<Delete02Icon className='size-4' />}
+                leftIcon={<Delete02Icon className='size-4' />}
               >
                 Limpar
               </Button>
               <Button
                 type='submit'
                 disabled={!isDirty}
-                icon={<Settings02Icon className='size-4' />}
+                leftIcon={<Settings02Icon className='size-4' />}
               >
                 Filtrar
               </Button>

@@ -61,7 +61,7 @@ export const SupportForm = () => {
               <Button
                 type='submit'
                 isLoading={createSupportMessageMutation.isPending}
-                icon={<SentIcon className='size-4' />}
+                leftIcon={<SentIcon className='size-4' />}
               >
                 Enviar Mensagem
               </Button>

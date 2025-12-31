@@ -53,7 +53,7 @@ export const GoogleCalendarAuthDialog = ({
         </DialogHeader>
         <DialogFooter>
           <Button
-            variant='outline'
+            variant='secondary'
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
           >
@@ -62,7 +62,7 @@ export const GoogleCalendarAuthDialog = ({
           <Button
             onClick={handleAuthenticate}
             disabled={isLoading}
-            icon={<GoogleIcon className='size-4' />}
+            leftIcon={<GoogleIcon className='size-4' />}
           >
             {isLoading ? 'Carregando...' : 'Conectar Google Calendar'}
           </Button>

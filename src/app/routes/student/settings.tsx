@@ -213,7 +213,7 @@ const StudentSettingsRoute = () => {
                     </DialogHeader>
                     <DialogFooter>
                       <Button
-                        variant='outline'
+                        variant='secondary'
                         onClick={() => setIsLogoutDialogOpen(false)}
                         disabled={logout.isPending}
                       >
@@ -345,7 +345,7 @@ const StudentSettingsRoute = () => {
 
             <DialogFooter>
               <Button
-                variant='outline'
+                variant='secondary'
                 onClick={() => {
                   setIsDeleteDialogOpen(false);
                   setDeleteEmailInput('');

@@ -30,7 +30,7 @@ export const StudentProfileData = ({
             title='Editar dados do estudante'
             onClick={() => setIsEditing(true)}
             className='h-9'
-            icon={<PencilEdit01Icon className='size-4' />}
+            leftIcon={<PencilEdit01Icon className='size-4' />}
           >
             Editar
           </Button>

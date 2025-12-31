@@ -34,7 +34,7 @@ const FaqRoute = () => {
   return (
     <>
       <ContentLayout title='FAQ'>
-        <Button variant='outline' size='sm' className='mb-6' asChild>
+        <Button variant='secondary' size='sm' className='mb-6' asChild>
           <Link
             to={paths.app.faqs.getHref()}
             className='flex items-center gap-2'

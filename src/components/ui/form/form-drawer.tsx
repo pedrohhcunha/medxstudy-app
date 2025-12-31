@@ -59,7 +59,7 @@ export const FormDrawer = ({
         </div>
         <DrawerFooter>
           <DrawerClose asChild>
-            <Button variant='outline' type='submit'>
+            <Button variant='secondary' type='submit'>
               Fechar
             </Button>
           </DrawerClose>

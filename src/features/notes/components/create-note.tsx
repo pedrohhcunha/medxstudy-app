@@ -47,7 +47,7 @@ export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
     <Authorization allowedRoles={[ROLES.STUDENT]}>
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
-          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
+          <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
             Iniciar nova anotação
           </Button>
         </PopoverTrigger>

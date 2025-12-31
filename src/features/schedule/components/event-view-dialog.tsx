@@ -72,7 +72,7 @@ const getEventStatus = (event: ScheduleEvent) => {
 
   return {
     label: 'Agendada',
-    color: 'outline' as const,
+    color: 'secondary' as const,
     className:
       'bg-blue-100 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400',
   };

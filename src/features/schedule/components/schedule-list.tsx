@@ -65,7 +65,7 @@ const getEventStatus = (event: ScheduleEvent) => {
 
   return {
     label: 'Agendada',
-    color: 'outline' as const,
+    color: 'secondary' as const,
     className:
       'bg-blue-100 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400',
   };
@@ -125,7 +125,7 @@ export const ScheduleList = () => {
   const events = data.data || [];
   const groupedEvents = groupEventsByDate(events);
   const sortedDates = Object.keys(groupedEvents).sort(
-    (a, b) => new Date(a).getTime() - new Date(b).getTime()
+    (a, b) => new Date(a).getTime() - new Date(b).getTime(),
   );
 
   if (events.length === 0) {
@@ -156,7 +156,7 @@ export const ScheduleList = () => {
                     key={event._id}
                     className={cn(
                       'cursor-pointer transition-colors hover:bg-accent/50',
-                      event.deletedAt && 'opacity-60'
+                      event.deletedAt && 'opacity-60',
                     )}
                   >
                     <CardContent className='py-3 px-4'>

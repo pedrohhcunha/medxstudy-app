@@ -200,7 +200,7 @@ const AdminSettingsRoute = () => {
                     </DialogHeader>
                     <DialogFooter>
                       <Button
-                        variant='outline'
+                        variant='secondary'
                         onClick={() => setIsLogoutDialogOpen(false)}
                         disabled={logout.isPending}
                       >
@@ -328,7 +328,7 @@ const AdminSettingsRoute = () => {
 
             <DialogFooter>
               <Button
-                variant='outline'
+                variant='secondary'
                 onClick={() => {
                   setIsDeleteDialogOpen(false);
                   setDeleteEmailInput('');

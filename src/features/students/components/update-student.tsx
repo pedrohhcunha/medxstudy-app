@@ -36,7 +36,7 @@ export const UpdateStudent = ({ student }: UpdateStudentProps) => {
           <Button
             variant='ghost'
             size='sm'
-            icon={<PencilEdit01Icon className='h-4 w-4' />}
+            leftIcon={<PencilEdit01Icon className='h-4 w-4' />}
           >
             Editar
           </Button>

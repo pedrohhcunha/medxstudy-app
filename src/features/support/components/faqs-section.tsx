@@ -66,7 +66,7 @@ export const FaqsSection = () => {
             <AccordionTrigger className='text-left hover:no-underline'>
               <div className='flex items-start gap-3 text-left'>
                 <Badge
-                  variant='outline'
+                  variant='secondary'
                   className='mt-0.5 shrink-0 h-6 w-6 flex items-center justify-center p-0'
                 >
                   {index + 1}

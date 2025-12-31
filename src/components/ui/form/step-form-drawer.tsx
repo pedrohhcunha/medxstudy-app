@@ -133,7 +133,7 @@ export const StepFormDrawer = ({
         <DrawerFooter>
           <div className='flex gap-2'>
             <DrawerClose asChild>
-              <Button variant='outline' type='button'>
+              <Button variant='secondary' type='button'>
                 Fechar
               </Button>
             </DrawerClose>
@@ -141,10 +141,10 @@ export const StepFormDrawer = ({
             <div className='flex gap-2 ml-auto'>
               {!isFirstStep && (
                 <Button
-                  variant='outline'
+                  variant='secondary'
                   type='button'
                   onClick={handlePrevious}
-                  icon={<ArrowLeft01Icon className='size-4' />}
+                  leftIcon={<ArrowLeft01Icon className='size-4' />}
                 >
                   Anterior
                 </Button>
@@ -155,7 +155,7 @@ export const StepFormDrawer = ({
                   type='button'
                   onClick={handleNext}
                   disabled={!canProceedToNext}
-                  icon={<ArrowRight01Icon className='size-4' />}
+                  rightIcon={<ArrowRight01Icon className='size-4' />}
                 >
                   Próximo
                 </Button>

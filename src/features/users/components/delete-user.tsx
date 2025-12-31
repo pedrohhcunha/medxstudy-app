@@ -67,7 +67,7 @@ export const DeleteUser = ({ id }: DeleteUserProps) => {
         </DialogHeader>
         <DialogFooter>
           <Button
-            variant='outline'
+            variant='secondary'
             onClick={() => setOpen(false)}
             disabled={deleteUserMutation.isPending}
           >

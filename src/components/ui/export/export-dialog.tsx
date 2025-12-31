@@ -87,7 +87,7 @@ export function ExportDialog({
               <Label className='text-gray-2'>Campos</Label>
               <div className='flex gap-2'>
                 <Button
-                  variant='outline'
+                  variant='secondary'
                   size='sm'
                   type='button'
                   onClick={selectAll}
@@ -95,7 +95,7 @@ export function ExportDialog({
                   Selecionar todos
                 </Button>
                 <Button
-                  variant='outline'
+                  variant='secondary'
                   size='sm'
                   type='button'
                   onClick={unselectAll}
@@ -126,7 +126,7 @@ export function ExportDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant='outline' onClick={onClose}>
+          <Button variant='secondary' onClick={onClose}>
             Cancelar
           </Button>
           <Button

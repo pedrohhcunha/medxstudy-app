@@ -17,7 +17,7 @@ export const CreateChat = () => {
   return (
     <Authorization allowedRoles={[ROLES.STUDENT]}>
       <NavLink to={paths.student.chat.getHref(user?.studentId?._id)}>
-        <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
+        <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
           Iniciar novo chat
         </Button>
       </NavLink>

@@ -99,15 +99,15 @@ const SubscriptionSuccessRoute = () => {
             <Button
               onClick={goToPlan}
               className='w-full'
-              icon={<ArrowRight01Icon className='size-4' />}
+              rightIcon={<ArrowRight01Icon className='size-4' />}
             >
               Ver meu plano
             </Button>
             <Button
-              variant='outline'
+              variant='secondary'
               onClick={() => navigate(paths.home.getHref(), { replace: true })}
               className='w-full'
-              icon={<Home01Icon className='size-4' />}
+              leftIcon={<Home01Icon className='size-4' />}
             >
               Ir para o início
             </Button>
@@ -123,5 +123,3 @@ export default SubscriptionSuccessRoute;
 export const clientLoader = () => async () => {
   return null;
 };
-
-

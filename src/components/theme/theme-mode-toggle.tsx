@@ -16,7 +16,7 @@ export function ThemeModeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant='outline'
+          variant='secondary'
           size='icon'
           className='relative h-8 p-2 rounded-md'
         >

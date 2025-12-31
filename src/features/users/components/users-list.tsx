@@ -107,7 +107,7 @@ export const UsersList = () => {
             Cell: ({ entry: { role } }) => {
               return (
                 <Badge
-                  variant={role === 'ADMINISTRATOR' ? 'default' : 'outline'}
+                  variant={role === 'ADMINISTRATOR' ? 'default' : 'secondary'}
                 >
                   {getRoleLabel(role)}
                 </Badge>

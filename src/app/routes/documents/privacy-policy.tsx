@@ -42,10 +42,10 @@ export default function PrivacyPolicy() {
 
       <div className='max-w-5xl mx-auto px-6 py-12 relative z-10'>
         <Button
-          variant='outline'
+          variant='secondary'
           onClick={handleGoBack}
           className='mb-8 bg-card/50 backdrop-blur-xl border-white/10 hover:bg-card/70'
-          icon={<ArrowLeft01Icon className='size-4' />}
+          leftIcon={<ArrowLeft01Icon className='size-4' />}
         >
           Voltar
         </Button>
@@ -347,7 +347,7 @@ export default function PrivacyPolicy() {
 
           <div className='text-center mt-12'>
             <Button
-              variant='outline'
+              variant='secondary'
               onClick={handleGoBack}
               className='bg-card/50 backdrop-blur-xl border-white/10 hover:bg-card/70 px-8'
             >

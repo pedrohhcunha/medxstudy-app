@@ -158,7 +158,7 @@ export const QuerySelect = <
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
         <Button
-          variant='outline'
+          variant='secondary'
           role='combobox'
           aria-expanded={open}
           disabled={

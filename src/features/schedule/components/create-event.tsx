@@ -189,8 +189,8 @@ export const CreateEvent = () => {
       {!isConnected && (
         <Button
           size='sm'
-          icon={<GoogleIcon className='size-4' />}
-          variant='outline'
+          leftIcon={<GoogleIcon className='size-4' />}
+          variant='secondary'
           onClick={() => setShowAuthDialog(true)}
           className='mr-2'
         >
@@ -200,7 +200,7 @@ export const CreateEvent = () => {
       <FormDialog
         isDone={createEventMutation.isSuccess}
         triggerButton={
-          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
+          <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
             Criar evento
           </Button>
         }

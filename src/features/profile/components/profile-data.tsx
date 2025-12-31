@@ -42,7 +42,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
             onClick={() => setIsEditing(true)}
             title='Editar Perfil'
             className='h-9'
-            icon={<PencilEdit01Icon className='size-4' />}
+            leftIcon={<PencilEdit01Icon className='size-4' />}
           >
             Editar
           </Button>

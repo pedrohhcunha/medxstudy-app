@@ -125,7 +125,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               onClick={() => setIsEditing(false)}
               disabled={isLoading}
               className='h-9'
-              icon={<Cancel01Icon className='size-4' />}
+              leftIcon={<Cancel01Icon className='size-4' />}
             >
               Cancelar
             </Button>
@@ -136,7 +136,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               type='submit'
               isLoading={isLoading}
               className='h-9'
-              icon={<Tick02Icon className='size-4' />}
+              leftIcon={<Tick02Icon className='size-4' />}
             >
               Salvar
             </Button>

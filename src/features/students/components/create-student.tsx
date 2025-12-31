@@ -27,7 +27,7 @@ export const CreateStudent = () => {
       <FormDialog
         isDone={createStudentMutation.isSuccess}
         triggerButton={
-          <Button size='sm' icon={<PlusSignIcon className='size-4' />}>
+          <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
             Criar estudante
           </Button>
         }
