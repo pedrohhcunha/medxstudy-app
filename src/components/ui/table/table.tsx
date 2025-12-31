@@ -192,8 +192,6 @@ export const Table = <Entry extends BaseEntity>({
             <TableRow
               onClick={() => onClick(entry)}
               key={entry?._id || entryIndex}
-              className='animate-in fade-in-0 duration-300'
-              style={{ animationDelay: `${entryIndex * 50}ms` }}
             >
               {visibleColumns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>

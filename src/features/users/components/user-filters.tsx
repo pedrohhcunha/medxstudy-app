@@ -21,7 +21,6 @@ import { FieldWrapper } from '@/components/ui/form/field-wrapper';
 import { Label } from '@/components/ui/label';
 import { getRoleLabel } from '@/lib/utils';
 import { transformToFilters } from '@/lib/utils/filters';
-import { Role, UserStatus } from '@/types/api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Settings02Icon,
@@ -36,6 +35,7 @@ import {
   userFiltersFormSchema,
   type UserFiltersFormValues,
 } from '../form/user-filters.schema';
+import { NON_STUDENT_ROLES, USER_STATUS_OPTIONS } from '../lib/constants';
 
 const filterConfig = {
   role: { type: 'array', operator: 'in' },
@@ -129,16 +129,12 @@ export function UserFilters() {
 
   const isDirty = form.formState.isDirty;
 
-  const nonStudentRoles = [
-    { value: Role.ADMINISTRATOR, label: getRoleLabel(Role.ADMINISTRATOR) },
-    { value: Role.USER, label: getRoleLabel(Role.USER) },
-  ];
+  const nonStudentRoles = NON_STUDENT_ROLES.map((role) => ({
+    value: role,
+    label: getRoleLabel(role),
+  }));
 
-  const statusOptions = [
-    { value: UserStatus.ACTIVE, label: 'Ativo' },
-    { value: UserStatus.INACTIVE, label: 'Inativo' },
-    { value: UserStatus.ONBOARDING, label: 'Em Onboarding' },
-  ];
+  const statusOptions = USER_STATUS_OPTIONS;
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>

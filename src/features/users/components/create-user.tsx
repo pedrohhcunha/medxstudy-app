@@ -14,9 +14,9 @@ import { Role } from '@/types/api';
 import { getRoleLabel } from '@/lib/utils';
 
 import { createUserInputSchema, useCreateUser } from '../api/create-user';
+import { NON_STUDENT_ROLES } from '../lib/constants';
 
 export const CreateUser = () => {
-  const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
   const createUserMutation = useCreateUser({
     mutationConfig: {
       onSuccess: () => {
@@ -76,11 +76,13 @@ export const CreateUser = () => {
                   />
                   <Input
                     label='Nome completo *'
+                    placeholder='Digite o nome completo do usuário'
                     error={formState.errors['fullName']}
                     registration={register('fullName')}
                   />
                   <Input
                     label='Email *'
+                    placeholder='exemplo@email.com'
                     error={formState.errors['email']}
                     registration={register('email')}
                   />
@@ -88,7 +90,7 @@ export const CreateUser = () => {
                     label='Cargo *'
                     error={formState.errors['role']}
                     registration={register('role')}
-                    options={nonStudentRoles.map((role) => ({
+                    options={NON_STUDENT_ROLES.map((role) => ({
                       label: getRoleLabel(role),
                       value: role,
                     }))}

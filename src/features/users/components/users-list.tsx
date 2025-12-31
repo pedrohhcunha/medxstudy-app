@@ -11,17 +11,14 @@ import { useFilterParams } from '@/hooks/use-filter-params';
 import { useUsers } from '../api/get-users';
 import { UserActions } from './user-actions';
 import { Role } from '@/types/api';
+import { parseUserFilters, getUserStatusLabel } from '../lib/utils';
+import { USER_STATUS_BADGE_VARIANTS } from '../lib/constants';
 
 export const UsersList = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { currentFilters } = useFilterParams();
-  let parsedFilters = {};
-  try {
-    parsedFilters = currentFilters ? JSON.parse(currentFilters) : {};
-  } catch (error) {
-    parsedFilters = {};
-  }
+  const parsedFilters = parseUserFilters(currentFilters);
 
   const handleItemsPerPageChange = (newLimit: number) => {
     const params = new URLSearchParams(searchParams);
@@ -114,24 +111,23 @@ export const UsersList = () => {
             field: 'status',
             breakpoint: 'md',
             Cell: ({ entry: { status } }) => {
-              const badgeVariant = ({
-                ACTIVE: 'success',
-                INACTIVE: 'destructive',
-                ONBOARDING: 'warning',
-              }[status] || 'secondary') as
-                | 'success'
-                | 'destructive'
-                | 'warning'
-                | 'secondary';
+              const badgeVariant =
+                USER_STATUS_BADGE_VARIANTS[status] || 'secondary';
+              const badgeText = getUserStatusLabel(status);
 
-              const badgeText =
-                {
-                  ACTIVE: 'Ativo',
-                  INACTIVE: 'Inativo',
-                  ONBOARDING: 'Em Onboarding',
-                }[status] || 'Desconhecido';
-
-              return <Badge variant={badgeVariant}>{badgeText}</Badge>;
+              return (
+                <Badge
+                  variant={
+                    badgeVariant as
+                      | 'success'
+                      | 'destructive'
+                      | 'warning'
+                      | 'secondary'
+                  }
+                >
+                  {badgeText}
+                </Badge>
+              );
             },
           },
           {

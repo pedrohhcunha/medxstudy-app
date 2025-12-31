@@ -54,7 +54,9 @@ type UseUpdateUserOptions = {
   mutationConfig?: MutationConfig<typeof updateUser>;
 };
 
-export const useUpdateUser = ({ mutationConfig }: UseUpdateUserOptions) => {
+export const useUpdateUser = ({
+  mutationConfig,
+}: UseUpdateUserOptions = {}) => {
   const queryClient = useQueryClient();
   const { data: user } = useUser();
   const { onSuccess, ...restConfig } = mutationConfig || {};

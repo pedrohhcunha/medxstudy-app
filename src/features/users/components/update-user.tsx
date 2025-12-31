@@ -15,6 +15,7 @@ import { Role, type User } from '@/types/api';
 import { getRoleLabel } from '@/lib/utils';
 
 import { useUpdateUser, updateUserInputSchema } from '../api/update-user';
+import { NON_STUDENT_ROLES } from '../lib/constants';
 
 type UpdateUserProps = {
   userId: string;
@@ -22,7 +23,6 @@ type UpdateUserProps = {
 };
 
 export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
-  const nonStudentRoles = [Role.ADMINISTRATOR, Role.USER];
   const updateUserMutation = useUpdateUser({
     mutationConfig: {
       onSuccess: () => {
@@ -85,6 +85,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
                   />
                   <Input
                     label='Nome completo'
+                    placeholder='Digite o nome completo do usuário'
                     error={formState.errors['fullName']}
                     registration={register('fullName')}
                   />
@@ -92,7 +93,7 @@ export const UpdateUser = ({ userId, user }: UpdateUserProps) => {
                     label='Cargo'
                     error={formState.errors['role']}
                     registration={register('role')}
-                    options={nonStudentRoles.map((role) => ({
+                    options={NON_STUDENT_ROLES.map((role) => ({
                       label: getRoleLabel(role),
                       value: role,
                     }))}

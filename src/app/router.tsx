@@ -80,11 +80,6 @@ export const createAppRouter = (queryClient: QueryClient) =>
             import('./routes/app/users/users').then(convert(queryClient)),
         },
         {
-          path: paths.app.user.path,
-          lazy: () =>
-            import('./routes/app/users/user').then(convert(queryClient)),
-        },
-        {
           path: paths.app.settings.path,
           lazy: () =>
             import('./routes/app/settings').then(convert(queryClient)),
