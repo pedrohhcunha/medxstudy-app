@@ -6,6 +6,8 @@ import { FaqsList } from './components/faqs-list';
 import { getFaqsQueryOptions } from './api/get-faqs';
 import { FaqActions } from './components/faq-actions';
 import { FaqView } from './components/faq-view';
+import { FaqFilters } from './components/faq-filters';
+import { ExportFaqs } from './components/export-faqs';
 
 export {
   getFaqs,
@@ -16,6 +18,7 @@ export {
   getFaqsQueryOptions,
   FaqActions,
   FaqView,
+  FaqFilters,
+  ExportFaqs,
   type Faq,
 };
-

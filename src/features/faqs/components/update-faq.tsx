@@ -3,7 +3,7 @@ import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormDialog, Input, Textarea } from '@/components/ui/form';
-import { ActionItem } from '@/components/ui/table/action-item';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import type { Faq } from '../api/get-faqs';
 
 import { updateFaqInputSchema, useUpdateFaq } from '../api/update-faq';
@@ -28,10 +28,10 @@ export const UpdateFaq = ({ faqId, faq }: UpdateFaqProps) => {
     <FormDialog
       isDone={updateFaqMutation.isSuccess}
       triggerButton={
-        <ActionItem>
-          <PencilEdit01Icon className='h-4 w-4' />
+        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+          <PencilEdit01Icon className='size-4 mr-2' />
           Editar
-        </ActionItem>
+        </DropdownMenuItem>
       }
       title='Editar FAQ'
       submitButton={

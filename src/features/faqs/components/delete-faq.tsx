@@ -3,7 +3,7 @@ import { toast } from '@/components/ui/sonner';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog/index';
-import { ActionItem } from '@/components/ui/table/action-item';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
 import { useDeleteFaq } from '../api/delete-faq';
 
@@ -28,10 +28,13 @@ export const DeleteFaq = ({ id }: DeleteFaqProps) => {
       title='Remover FAQ'
       body='Tem certeza que deseja remover esta FAQ? Esta ação não pode ser desfeita.'
       triggerButton={
-        <ActionItem>
-          <Delete01Icon className='h-4 w-4' />
+        <DropdownMenuItem
+          onSelect={(e) => e.preventDefault()}
+          className='text-destructive focus:text-destructive'
+        >
+          <Delete01Icon className='size-4 mr-2' />
           Remover
-        </ActionItem>
+        </DropdownMenuItem>
       }
       confirmButton={
         <Button
