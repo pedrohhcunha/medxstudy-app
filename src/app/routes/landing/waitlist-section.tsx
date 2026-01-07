@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/form/input';
 import { MaskedInput } from '@/components/ui/form/masked-input';
 import { Select } from '@/components/ui/form/select';
 import { Textarea } from '@/components/ui/form/textarea';
+import { toast } from '@/components/ui/sonner';
 import {
   createWaitlistInputSchema,
   useCreateWaitlist,
@@ -16,7 +17,6 @@ import {
   SecurityCheckIcon as Shield,
 } from 'hugeicons-react';
 import { useRef } from 'react';
-import { toast } from 'sonner';
 
 const PERIOD_OPTIONS = [
   { label: '1º Semestre', value: '1º Semestre' },
