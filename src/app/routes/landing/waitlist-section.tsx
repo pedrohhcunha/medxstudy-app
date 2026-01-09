@@ -1,11 +1,65 @@
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
+import { Input } from '@/components/ui/form/input';
+import { MaskedInput } from '@/components/ui/form/masked-input';
+import { Select } from '@/components/ui/form/select';
+import { Textarea } from '@/components/ui/form/textarea';
+import { toast } from '@/components/ui/sonner';
+import {
+  createWaitlistInputSchema,
+  useCreateWaitlist,
+} from '@/features/waitlist/api/create-waitlist';
+import { phoneMask } from '@/lib/masks';
 import {
   ArrowRight01Icon as ArrowRight,
-  SecurityCheckIcon as Shield,
   LockPasswordIcon as Lock,
   Mail01Icon as Mail,
+  SecurityCheckIcon as Shield,
 } from 'hugeicons-react';
+import { useRef } from 'react';
+
+const PERIOD_OPTIONS = [
+  { label: '1º Semestre', value: '1º Semestre' },
+  { label: '2º Semestre', value: '2º Semestre' },
+  { label: '3º Semestre', value: '3º Semestre' },
+  { label: '4º Semestre', value: '4º Semestre' },
+  { label: '5º Semestre', value: '5º Semestre' },
+  { label: '6º Semestre', value: '6º Semestre' },
+  { label: '7º Semestre', value: '7º Semestre' },
+  { label: '8º Semestre', value: '8º Semestre' },
+  { label: '9º Semestre', value: '9º Semestre' },
+  { label: '10º Semestre', value: '10º Semestre' },
+  { label: '11º Semestre', value: '11º Semestre' },
+  { label: '12º Semestre', value: '12º Semestre' },
+  { label: 'Médico(a) Formado(a)', value: 'Médico(a) Formado(a)' },
+  { label: 'Residente', value: 'Residente' },
+];
 
 export const WaitlistSection = () => {
+  const resetRef = useRef<(() => void) | null>(null);
+
+  const createWaitlist = useCreateWaitlist({
+    mutationConfig: {
+      onSuccess: () => {
+        toast.success('Inscrição realizada com sucesso!', {
+          description: 'Você receberá atualizações em breve.',
+        });
+        if (resetRef.current) {
+          resetRef.current();
+        }
+      },
+      onError: (error: any) => {
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          'Ocorreu um erro ao realizar a inscrição. Tente novamente.';
+        toast.error('Erro ao realizar inscrição', {
+          description: errorMessage,
+        });
+      },
+    },
+  });
+
   return (
     <section id='waitlist' className='relative py-32 px-6 overflow-hidden'>
       <div className='absolute inset-0 bg-linear-to-b from-background via-primary/10 to-background' />
@@ -71,123 +125,125 @@ export const WaitlistSection = () => {
                   fundadores.
                 </p>
 
-                <form
-                  className='space-y-5'
-                  onSubmit={(e) => e.preventDefault()}
+                <Form
+                  schema={createWaitlistInputSchema}
+                  onSubmit={(values) => {
+                    createWaitlist.mutate(values);
+                  }}
+                  options={{
+                    mode: 'onSubmit',
+                    defaultValues: {
+                      fullName: '',
+                      email: '',
+                      whatsapp: '',
+                      university: '',
+                      currentPeriod: '',
+                      biggestChallenge: '',
+                    },
+                  }}
                 >
-                  <div>
-                    <label className='block text-sm font-semibold text-white mb-2'>
-                      Nome Completo *
-                    </label>
-                    <input
-                      type='text'
-                      required
-                      className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
-                      placeholder='Dr(a). Seu Nome'
-                    />
-                  </div>
+                  {({ register, formState, control, reset }) => {
+                    resetRef.current = reset;
 
-                  <div className='grid md:grid-cols-2 gap-5'>
-                    <div>
-                      <label className='block text-sm font-semibold text-white mb-2'>
-                        E-mail Institucional *
-                      </label>
-                      <input
-                        type='email'
-                        required
-                        className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
-                        placeholder='seuemail@universidade.edu.br'
-                      />
-                    </div>
+                    return (
+                      <div className='space-y-5'>
+                        <Input
+                          label='Nome Completo *'
+                          placeholder='Dr(a). Seu Nome'
+                          error={formState.errors.fullName}
+                          registration={register('fullName')}
+                          className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
+                        />
 
-                    <div>
-                      <label className='block text-sm font-semibold text-white mb-2'>
-                        WhatsApp (com DDD) *
-                      </label>
-                      <input
-                        type='tel'
-                        required
-                        className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
-                        placeholder='(11) 99999-9999'
-                      />
-                    </div>
-                  </div>
+                        <div className='grid md:grid-cols-2 gap-5'>
+                          <Input
+                            label='E-mail Institucional *'
+                            type='email'
+                            placeholder='seuemail@universidade.edu.br'
+                            error={formState.errors.email}
+                            registration={register('email')}
+                            className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
+                          />
 
-                  <div className='grid md:grid-cols-2 gap-5'>
-                    <div>
-                      <label className='block text-sm font-semibold text-white mb-2'>
-                        Universidade *
-                      </label>
-                      <input
-                        type='text'
-                        required
-                        className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
-                        placeholder='Ex: USP, UNIFESP...'
-                      />
-                    </div>
+                          <MaskedInput
+                            label='WhatsApp (com DDD) *'
+                            name='whatsapp'
+                            control={control}
+                            mask={phoneMask}
+                            error={formState.errors.whatsapp}
+                            placeholder='(11) 99999-9999'
+                            className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
+                          />
+                        </div>
 
-                    <div>
-                      <label className='block text-sm font-semibold text-white mb-2'>
-                        Período Atual *
-                      </label>
-                      <select
-                        required
-                        className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
-                      >
-                        <option value=''>Selecione</option>
-                        <option>1º Semestre</option>
-                        <option>2º Semestre</option>
-                        <option>3º Semestre</option>
-                        <option>4º Semestre</option>
-                        <option>5º Semestre</option>
-                        <option>6º Semestre</option>
-                        <option>7º Semestre</option>
-                        <option>8º Semestre</option>
-                        <option>9º Semestre</option>
-                        <option>10º Semestre</option>
-                        <option>11º Semestre</option>
-                        <option>12º Semestre</option>
-                        <option>Médico(a) Formado(a)</option>
-                        <option>Residente</option>
-                      </select>
-                    </div>
-                  </div>
+                        <div className='grid md:grid-cols-2 gap-5'>
+                          <Input
+                            label='Universidade *'
+                            placeholder='Ex: USP, UNIFESP...'
+                            error={formState.errors.university}
+                            registration={register('university')}
+                            className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
+                          />
 
-                  <div>
-                    <label className='block text-sm font-semibold text-white mb-2'>
-                      Qual seu maior desafio nos estudos?
-                    </label>
-                    <textarea
-                      rows={3}
-                      className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none'
-                      placeholder='Conte-nos brevemente...'
-                    />
-                  </div>
+                          <Select
+                            label='Período Atual *'
+                            error={formState.errors.currentPeriod}
+                            registration={register('currentPeriod')}
+                            options={PERIOD_OPTIONS}
+                            placeholder='Selecione'
+                            className='w-full bg-background border-2 border-secondary rounded-xl text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all [&>button]:px-4 [&>button]:py-3.5'
+                          />
+                        </div>
 
-                  <button
-                    type='submit'
-                    className='w-full py-4 bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white font-bold rounded-xl transition-all shadow-[0_0_30px_rgba(27,100,211,0.4)] hover:shadow-[0_0_40px_rgba(27,100,211,0.6)] text-lg flex items-center justify-center gap-2 group mt-2'
-                  >
-                    Garantir Minha Vaga de Fundador
-                    <ArrowRight className='w-5 h-5 group-hover:translate-x-1 transition-transform' />
-                  </button>
+                        <Textarea
+                          label='Qual seu maior desafio nos estudos?'
+                          rows={3}
+                          placeholder='Conte-nos brevemente...'
+                          error={formState.errors.biggestChallenge}
+                          registration={register('biggestChallenge')}
+                          className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none'
+                        />
 
-                  {/* Security Notice */}
-                  <div className='flex items-center justify-center gap-6 pt-4 text-xs text-muted-foreground'>
-                    <div className='flex items-center gap-1.5'>
-                      <Shield className='w-4 h-4 text-primary' />
-                      <span>100% Seguro</span>
-                    </div>
-                    <div className='flex items-center gap-1.5'>
-                      <Lock className='w-4 h-4 text-primary' />
-                      <span>Dados Protegidos</span>
-                    </div>
-                    <div className='flex items-center gap-1.5'>
-                      <Mail className='w-4 h-4 text-primary' />
-                      <span>Zero Spam</span>
-                    </div>
-                  </div>
-                </form>
+                        <Button
+                          type='submit'
+                          disabled={
+                            createWaitlist.isPending || formState.isSubmitting
+                          }
+                          isLoading={
+                            createWaitlist.isPending || formState.isSubmitting
+                          }
+                          className='w-full py-4 h-auto bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white font-bold rounded-xl transition-all shadow-[0_0_30px_rgba(27,100,211,0.4)] hover:shadow-[0_0_40px_rgba(27,100,211,0.6)] text-lg disabled:opacity-50 disabled:cursor-not-allowed mt-2 [&>span]:flex [&>span]:items-center [&>span]:justify-center [&>span]:gap-2 group'
+                        >
+                          {createWaitlist.isPending ||
+                          formState.isSubmitting ? (
+                            'Enviando...'
+                          ) : (
+                            <>
+                              Garantir Minha Vaga de Fundador
+                              <ArrowRight className='w-5 h-5 group-hover:translate-x-1 transition-transform' />
+                            </>
+                          )}
+                        </Button>
+
+                        {/* Security Notice */}
+                        <div className='flex items-center justify-center gap-6 pt-4 text-xs text-muted-foreground'>
+                          <div className='flex items-center gap-1.5'>
+                            <Shield className='w-4 h-4 text-primary' />
+                            <span>100% Seguro</span>
+                          </div>
+                          <div className='flex items-center gap-1.5'>
+                            <Lock className='w-4 h-4 text-primary' />
+                            <span>Dados Protegidos</span>
+                          </div>
+                          <div className='flex items-center gap-1.5'>
+                            <Mail className='w-4 h-4 text-primary' />
+                            <span>Zero Spam</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }}
+                </Form>
               </div>
             </div>
           </div>
