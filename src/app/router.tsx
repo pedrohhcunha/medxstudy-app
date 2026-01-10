@@ -33,6 +33,34 @@ export const createAppRouter = (queryClient: QueryClient) =>
       lazy: () => import('./routes/landing').then(convert(queryClient)),
     },
     {
+      path: '/about',
+      lazy: () =>
+        import('./routes/landing/legals/about').then((m) => ({
+          Component: m.AboutPage,
+        })),
+    },
+    {
+      path: '/manifesto',
+      lazy: () =>
+        import('./routes/landing/legals/manifesto').then((m) => ({
+          Component: m.ManifestoPage,
+        })),
+    },
+    {
+      path: '/terms',
+      lazy: () =>
+        import('./routes/landing/legals/terms').then((m) => ({
+          Component: m.TermsPage,
+        })),
+    },
+    {
+      path: '/privacy',
+      lazy: () =>
+        import('./routes/landing/legals/privacy').then((m) => ({
+          Component: m.PrivacyPage,
+        })),
+    },
+    {
       path: paths.auth.login.path,
       lazy: () => import('./routes/auth/login').then(convert(queryClient)),
     },

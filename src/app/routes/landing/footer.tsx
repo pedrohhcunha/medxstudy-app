@@ -5,6 +5,7 @@ import {
   InstagramIcon,
   Linkedin01Icon,
 } from 'hugeicons-react';
+import { Link } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface FooterProps {
@@ -33,7 +34,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
             </p>
             <div className='flex gap-3 pt-2'>
               <a
-                href='https://instagram.com/medxstudy'
+                href='https://www.instagram.com/medxstudy'
                 target='_blank'
                 rel='noopener noreferrer'
                 className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
@@ -93,36 +94,36 @@ export const Footer = ({ handleScroll }: FooterProps) => {
             <h4 className='font-bold text-white mb-4'>Legal</h4>
             <ul className='space-y-3'>
               <li>
-                <a
-                  href='#'
+                <Link
+                  to='/about'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Sobre Nós
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href='#'
+                <Link
+                  to='/manifesto'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Manifesto
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href='#'
+                <Link
+                  to='/terms'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Termos de Uso
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href='#'
+                <Link
+                  to='/privacy'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Política de Privacidade
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -133,27 +134,27 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               <li className='flex items-start gap-2'>
                 <MapPin className='w-4 h-4 text-primary mt-0.5 shrink-0' />
                 <span className='text-sm text-muted-foreground leading-relaxed'>
-                  Rua dos Estudantes, 123
+                  Florianópolis - SC
                   <br />
-                  São Paulo - SP, 01234-567
+                  CEP: 88000-000
                 </span>
               </li>
               <li className='flex items-center gap-2'>
                 <Mail className='w-4 h-4 text-primary shrink-0' />
                 <a
-                  href='mailto:contato@medxstudy.com'
+                  href='mailto:contato@medxstudy.com.br'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
-                  contato@medxstudy.com
+                  contato@medxstudy.com.br
                 </a>
               </li>
               <li className='flex items-center gap-2'>
                 <Phone className='w-4 h-4 text-primary shrink-0' />
                 <a
-                  href='tel:+5511999999999'
+                  href='tel:+554991645134'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
-                  +55 (11) 99999-9999
+                  +55 (49) 99164-5134
                 </a>
               </li>
             </ul>

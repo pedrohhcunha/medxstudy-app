@@ -1,10 +1,10 @@
 import {
-  Dna01Icon as Dna,
   ArtificialIntelligence01Icon as Brain,
   Activity01Icon as Activity,
   FlashIcon as Zap,
   SparklesIcon as Sparkles,
 } from 'hugeicons-react';
+import medxIconWhite from '@/assets/images/medx-icon-white.png';
 
 export const GenomeSection = () => {
   return (
@@ -21,7 +21,11 @@ export const GenomeSection = () => {
             <div className='relative'>
               <div className='absolute inset-0 bg-primary/30 blur-3xl rounded-full animate-pulse' />
               <div className='relative bg-linear-to-br from-card/80 to-card/40 backdrop-blur-xl border-2 border-primary/30 rounded-3xl p-8'>
-                <Dna className='w-20 h-20 text-primary' />
+                <img
+                  src={medxIconWhite}
+                  alt='MedX Genome'
+                  className='w-20 h-20'
+                />
               </div>
             </div>
           </div>
@@ -167,6 +171,109 @@ export const GenomeSection = () => {
                   Insights sobre sua evolução
                 </li>
               </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Additional Section */}
+        <div className='mt-16 text-center'>
+          <div className='bg-linear-to-br from-card/50 to-card/30 backdrop-blur-sm border border-secondary/30 rounded-2xl p-8 max-w-4xl mx-auto'>
+            <p className='text-lg text-white mb-6 font-semibold'>
+              A leitura é baseada no que você faz de verdade.
+            </p>
+            <p className='text-muted-foreground mb-6'>
+              Com isso, o sistema entrega:
+            </p>
+            <ul className='space-y-3 text-left max-w-2xl mx-auto'>
+              <li className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Revisões no momento certo
+                </span>
+              </li>
+              <li className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Ajuste progressivo de dificuldade
+                </span>
+              </li>
+              <li className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Insights reais sobre sua evolução
+                </span>
+              </li>
+            </ul>
+            <p className='text-muted-foreground mt-6 italic'>
+              Quanto mais você usa, mais preciso ele fica, para você.
+            </p>
+          </div>
+        </div>
+
+        {/* DNX Section */}
+        <div className='mt-20'>
+          <div className='text-center mb-12'>
+            <h3 className='text-3xl md:text-4xl font-bold mb-4'>
+              <span className='text-transparent bg-clip-text bg-linear-to-r from-primary to-primary-lighter'>
+                DNX
+              </span>
+            </h3>
+            <p className='text-xl text-white font-semibold mb-4'>
+              Tutoria ativa ao longo do seu estudo.
+            </p>
+            <p className='text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed'>
+              O DNX é o tutor cognitivo do MedXStudy. Ele acompanha sua jornada,
+              analisa sua evolução e orienta você no momento certo.
+            </p>
+          </div>
+
+          <div className='grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-8'>
+            <div className='bg-linear-to-br from-card/50 to-card/30 backdrop-blur-sm border border-secondary/30 rounded-2xl p-6'>
+              <p className='text-muted-foreground leading-relaxed'>
+                Enquanto você estuda, o DNX identifica o que está sólido, o que
+                ainda está frágil e onde focar para avançar, sem depender de
+                achismo ou autoavaliação.
+              </p>
+            </div>
+            <div className='bg-linear-to-br from-card/50 to-card/30 backdrop-blur-sm border border-secondary/30 rounded-2xl p-6'>
+              <p className='text-white font-semibold mb-2'>
+                Você não estuda sozinho.
+              </p>
+              <p className='text-muted-foreground leading-relaxed'>
+                Existe um tutor acompanhando seu processo.
+              </p>
+            </div>
+          </div>
+
+          <div className='bg-linear-to-br from-card/50 to-card/30 backdrop-blur-sm border border-secondary/30 rounded-2xl p-8 max-w-4xl mx-auto'>
+            <h4 className='text-xl font-bold text-white mb-6 text-center'>
+              O que o DNX faz:
+            </h4>
+            <div className='grid md:grid-cols-2 gap-4'>
+              <div className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Orientação contínua do estudo
+                </span>
+              </div>
+              <div className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Sugestão inteligente de revisões
+                </span>
+              </div>
+              <div className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Identificação de lacunas reais
+                </span>
+              </div>
+              <div className='flex items-center gap-3'>
+                <div className='w-1.5 h-1.5 rounded-full bg-primary shrink-0' />
+                <span className='text-foreground'>
+                  Foco no que realmente importa
+                </span>
+              </div>
             </div>
           </div>
         </div>

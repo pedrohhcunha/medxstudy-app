@@ -85,33 +85,36 @@ export const EcosystemSection = () => {
                 Módulo NOTES
               </div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
-                Transforme o caos em memória.
+                Organizar para aprender
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                O fim do resumo passivo. O sistema ajuda a cristalizar o
-                conhecimento. Seu input bagunçado vira um output estruturado
-                automaticamente.
+                Transforme informação solta em entendimento claro. Você cola
+                slides, anotações ou insights. O sistema ajuda a estruturar o
+                essencial e mostra o que ainda falta para compreender o tema.
               </p>
               <p className='text-muted-foreground'>
-                Pronto para revisão ativa e flashcards integrados.
+                Menos copiar. Mais entender.
+              </p>
+              <p className='text-muted-foreground'>
+                Pronto para revisão ativa e flashcards.
               </p>
               <ul className='space-y-3'>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
                   <span className='text-foreground'>
-                    Editor Markdown avançado
+                    Editor simples e organizado
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
                   <span className='text-foreground'>
-                    Estruturação automática por IA
+                    Estruturação inteligente das anotações
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
                   <span className='text-foreground'>
-                    Flashcards gerados automaticamente
+                    Flashcards gerados a partir do seu estudo
                   </span>
                 </li>
               </ul>
@@ -213,18 +216,16 @@ export const EcosystemSection = () => {
                 Módulo THINK
               </div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
-                Ensina a pensar, não decorar.
+                Entender para consolidar
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                O THINK não te dá respostas prontas. É uma conversa guiada por
-                IA que força você a construir a lógica:{' '}
-                <strong className='text-white'>
-                  Causa → Mecanismo → Sintoma
-                </strong>
-                .
+                Aqui você não decora. Você constrói raciocínio.
               </p>
               <p className='text-muted-foreground'>
-                Saia do "Li, então sei" para o "Sei explicar o porquê".
+                O Think te guia para conectar: causa → mecanismo → consequência
+              </p>
+              <p className='text-muted-foreground'>
+                Você sai do "Li, então sei" para "Sei explicar o porquê."
               </p>
               <ul className='space-y-3'>
                 <li className='flex items-center gap-3'>
@@ -236,13 +237,13 @@ export const EcosystemSection = () => {
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-blue-500 shrink-0' />
                   <span className='text-foreground'>
-                    Conversas guiadas por IA
+                    Conversas guiadas para organizar o pensamento
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-blue-500 shrink-0' />
                   <span className='text-foreground'>
-                    Zero decoreba, 100% compreensão
+                    Zero decoreba. Compreensão real.
                   </span>
                 </li>
               </ul>
@@ -257,33 +258,37 @@ export const EcosystemSection = () => {
                 Módulo TEST
               </div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
-                Pare de mentir para si mesmo.
+                Testar para revelar a verdade
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                O TEST não serve para dar nota, serve para{' '}
-                <strong className='text-white'>auditar sua segurança</strong>.
-                Você indica se acertou "com certeza" ou "no chute".
+                O Test não serve para dar nota. Serve para mostrar se o seu
+                conhecimento é sólido ou frágil.
               </p>
               <p className='text-muted-foreground'>
-                O sistema ignora a sorte e mede sua competência real.
+                O sistema cruza seu resultado com como você estudou antes e
+                identifica quando o acerto foi consistente ou apenas
+                reconhecimento.
+              </p>
+              <p className='text-muted-foreground'>
+                Aqui, não dá para se enganar.
               </p>
               <ul className='space-y-3'>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
                   <span className='text-foreground'>
-                    Auditoria de confiança
+                    Leitura inteligente do desempenho
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
                   <span className='text-foreground'>
-                    Detecção inteligente de "chute"
+                    Identificação de acertos frágeis
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-orange-500 shrink-0' />
                   <span className='text-foreground'>
-                    Mapeamento preciso de lacunas
+                    Mapeamento claro de lacunas reais
                   </span>
                 </li>
               </ul>
@@ -407,31 +412,35 @@ export const EcosystemSection = () => {
                 Módulo SIM
               </div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
-                O paciente não leu o livro.
+                Aplicar para fixar
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                Saber a doença é fácil. Entender o doente é difícil. Treine com
-                simulações clínicas adaptativas que evoluem do básico ao
-                prático.
+                O paciente não leu o livro.
               </p>
               <p className='text-muted-foreground'>
-                Do mecanismo à tomada de decisão real.
+                No Sim, você treina com casos clínicos progressivos, do
+                entendimento básico até a tomada de decisão prática.
+              </p>
+              <p className='text-muted-foreground'>
+                Porque na Medicina, entender não basta, é preciso decidir.
               </p>
               <ul className='space-y-3'>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
-                  <span className='text-foreground'>Casos clínicos reais</span>
-                </li>
-                <li className='flex items-center gap-3'>
-                  <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
                   <span className='text-foreground'>
-                    Níveis de dificuldade adaptativos
+                    Casos clínicos baseados na prática real
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
                   <span className='text-foreground'>
-                    Feedback detalhado de conduta
+                    Dificuldade progressiva
+                  </span>
+                </li>
+                <li className='flex items-center gap-3'>
+                  <CheckCircle2 className='w-5 h-5 text-pink-500 shrink-0' />
+                  <span className='text-foreground'>
+                    Feedback claro sobre a conduta
                   </span>
                 </li>
               </ul>
@@ -446,26 +455,23 @@ export const EcosystemSection = () => {
                 Módulo FLOW
               </div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight'>
-                Seu estudo se adapta à sua vida.
+                O estudo se adapta à sua vida
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                O FLOW é o cérebro que conecta todos os módulos. Ele entende sua
-                rotina, seu cansaço, seus plantões, e{' '}
-                <strong className='text-white'>
-                  reorganiza seu plano em tempo real
-                </strong>
-                .
+                O Flow não é uma fase cognitiva. É a camada que organiza tudo
+                isso na sua rotina real.
               </p>
               <p className='text-muted-foreground'>
-                Chega de culpa por não seguir cronogramas rígidos. O sistema se
-                ajusta a você, não o contrário.
+                Aulas, provas, plantões, dias ruins. O plano se ajusta ao tempo
+                que você realmente tem.
+              </p>
+              <p className='text-muted-foreground font-semibold'>
+                Sem culpa. Sem cronogramas irreais.
               </p>
               <ul className='space-y-3'>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
-                  <span className='text-foreground'>
-                    Agenda inteligente e flexível
-                  </span>
+                  <span className='text-foreground'>Agenda flexível</span>
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
@@ -475,7 +481,9 @@ export const EcosystemSection = () => {
                 </li>
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-primary shrink-0' />
-                  <span className='text-foreground'>Prevenção de burnout</span>
+                  <span className='text-foreground'>
+                    Estudo sustentável ao longo do tempo
+                  </span>
                 </li>
               </ul>
             </div>

@@ -16,69 +16,78 @@ export const Header = ({
 }: HeaderProps) => {
   return (
     <>
-      {/* 1. TOP BAR (Aviso) */}
-      <div className='bg-linear-to-r from-primary to-secondary text-xs md:text-sm py-2 text-center font-medium tracking-wide'>
-        🚀 Vagas limitadas para a lista de fundadores.{' '}
-        <span
-          className='underline cursor-pointer hover:text-white/80 transition'
-          onClick={() => handleScroll('waitlist')}
-        >
-          Garantir acesso antecipado.
-        </span>
-      </div>
-
       {/* 2. NAVBAR */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-background/70 backdrop-blur-xl border-b border-secondary/50 shadow-lg shadow-primary/5'
-            : 'bg-background/90 backdrop-blur-md border-b border-secondary/30'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300`}
       >
-        <div className='max-w-7xl mx-auto px-6 h-20 flex items-center justify-between'>
-          {/* Logo Concept */}
-          <div
-            className='flex items-center cursor-pointer'
-            onClick={() => window.scrollTo(0, 0)}
+        {/* 1. TOP BAR (Aviso) */}
+        <div className='bg-linear-to-r from-primary to-secondary text-xs md:text-sm py-2 text-center font-medium tracking-wide text-white'>
+          🚀 Vagas limitadas para a lista de fundadores.{' '}
+          <span
+            className='underline cursor-pointer hover:text-white/80 transition'
+            onClick={() => handleScroll('waitlist')}
           >
-            <img src={medxLogo} alt='MedX Study Logo' className='h-6 w-auto' />
-          </div>
+            Garantir acesso antecipado.
+          </span>
+        </div>
 
-          {/* Desktop Links */}
-          <div className='hidden md:flex items-center gap-8 text-muted-foreground font-medium'>
-            <button
-              onClick={() => handleScroll('problems')}
-              className='hover:text-white transition'
+        {/* Navbar Content */}
+        <div
+          className={`transition-all duration-300 ${
+            isScrolled
+              ? 'bg-background/70 backdrop-blur-xl border-b border-secondary/50 shadow-lg shadow-primary/5'
+              : 'bg-background/90 backdrop-blur-md border-b border-secondary/30'
+          }`}
+        >
+          <div className='max-w-7xl mx-auto px-6 h-20 flex items-center justify-between'>
+            {/* Logo Concept */}
+            <div
+              className='flex items-center cursor-pointer'
+              onClick={() => window.scrollTo(0, 0)}
             >
-              O Problema
-            </button>
+              <img
+                src={medxLogo}
+                alt='MedX Study Logo'
+                className='h-6 w-auto'
+              />
+            </div>
+
+            {/* Desktop Links */}
+            <div className='hidden md:flex items-center gap-8 text-muted-foreground font-medium'>
+              <button
+                onClick={() => handleScroll('problems')}
+                className='hover:text-white transition'
+              >
+                O Problema
+              </button>
+              <button
+                onClick={() => handleScroll('ecosystem')}
+                className='hover:text-white transition'
+              >
+                O Ecossistema
+              </button>
+              <button
+                onClick={() => handleScroll('genome')}
+                className='hover:text-white transition'
+              >
+                Genome AI
+              </button>
+              <button
+                onClick={() => handleScroll('waitlist')}
+                className='px-6 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-full transition-all shadow-[0_0_15px_rgba(27,100,211,0.5)] font-semibold'
+              >
+                Lista de Espera
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
             <button
-              onClick={() => handleScroll('ecosystem')}
-              className='hover:text-white transition'
+              className='md:hidden text-white'
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              O Ecossistema
-            </button>
-            <button
-              onClick={() => handleScroll('genome')}
-              className='hover:text-white transition'
-            >
-              Genome AI
-            </button>
-            <button
-              onClick={() => handleScroll('waitlist')}
-              className='px-6 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-full transition-all shadow-[0_0_15px_rgba(27,100,211,0.5)] font-semibold'
-            >
-              Lista de Espera
+              {isMenuOpen ? <X /> : <Menu />}
             </button>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className='md:hidden text-white'
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X /> : <Menu />}
-          </button>
         </div>
 
         {/* Mobile Menu */}

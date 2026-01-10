@@ -70,43 +70,29 @@ export const WaitlistSection = () => {
           <div className='lg:col-span-2 space-y-8'>
             <div>
               <h3 className='text-3xl md:text-4xl font-bold leading-tight mb-6'>
-                Você está cansado de{' '}
-                <span className='text-primary'>fingir que entende?</span>
+                <span className='text-primary'>Você não falhou.</span>
+                <br />O sistema falhou com você.
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                Todos os dias você consome horas de conteúdo. Assiste aulas, faz
-                resumos coloridos, grifa PDFs...
+                Ninguém te ensinou a pensar Medicina.
               </p>
             </div>
 
             <div>
-              <h3 className='text-2xl md:text-3xl font-bold leading-tight mb-4'>
-                Mas na prova, <span className='text-destructive'>trava.</span>
-              </h3>
-              <p className='text-lg text-muted-foreground leading-relaxed'>
-                Porque você não aprendeu a{' '}
-                <strong className='text-white'>pensar</strong>. Você decorou. E
-                decorar não salva vidas.
+              <p className='text-lg text-muted-foreground leading-relaxed mb-4'>
+                Te deram informação demais e esperaram que você desse um jeito.
+              </p>
+              <p className='text-lg text-white font-semibold'>
+                O MedXStudy nasceu para mudar isso.
               </p>
             </div>
 
             <div>
-              <h3 className='text-2xl md:text-3xl font-bold leading-tight mb-4'>
-                O problema não é <span className='text-primary'>você.</span>
-              </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
-                É o sistema. Ninguém te ensinou a construir raciocínio clínico.
-                Te encheram de informação e esperaram que você "desse um jeito".
+                Não para te fazer estudar mais.
               </p>
-            </div>
-
-            <div className='border-l-4 border-primary pl-6 py-4 bg-primary/5 rounded-r-xl'>
-              <p className='text-xl font-semibold text-white mb-2'>
-                Chegou a hora de mudar isso.
-              </p>
-              <p className='text-muted-foreground'>
-                A MedXStudy foi criada por quem passou por isso e decidiu que
-                tinha que existir um jeito melhor.
+              <p className='text-lg text-white font-semibold'>
+                Mas para te fazer estudar do jeito certo.
               </p>
             </div>
           </div>
@@ -239,6 +225,13 @@ export const WaitlistSection = () => {
                             <Mail className='w-4 h-4 text-primary' />
                             <span>Zero Spam</span>
                           </div>
+                        </div>
+
+                        {/* Slogan */}
+                        <div className='text-center pt-8 border-t border-secondary/30 mt-8'>
+                          <p className='text-lg font-bold text-white'>
+                            Study Different. Think Smart. Care Better
+                          </p>
                         </div>
                       </div>
                     );

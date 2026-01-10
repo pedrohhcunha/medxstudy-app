@@ -11,7 +11,7 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ handleScroll }: HeroSectionProps) => {
   return (
-    <section className='relative px-6 overflow-hidden pt-36 pb-24 flex items-center'>
+    <section className='relative px-6 overflow-hidden pt-44 pb-24 flex items-center'>
       {/* Enhanced Background Elements */}
       <div className='absolute top-0 left-1/2 -translate-x-1/2 w-300 h-300 bg-primary/20 rounded-full blur-[180px] animate-pulse-slow' />
       <div className='absolute top-1/4 right-0 w-175 h-175 bg-secondary/15 rounded-full blur-[120px] animate-float-medium' />

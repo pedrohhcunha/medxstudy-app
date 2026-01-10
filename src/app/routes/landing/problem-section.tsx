@@ -64,7 +64,7 @@ export const ProblemSection = () => {
           <ProblemCard
             icon={<CalendarClock className='w-8 h-8 text-purple-500' />}
             title='Planejamento Irreal'
-            desc='Cronogramas rígidos que ignoram seus plantões e a vida real, gerando apenas culpa e acúmulo de matéria.'
+            desc='Cronogramas rígidos ignoram plantões, provas e cansaço real. Resultado: culpa, atraso e abandono do plano.'
           />
         </div>
       </div>
