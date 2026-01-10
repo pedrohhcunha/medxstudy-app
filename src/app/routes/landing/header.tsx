@@ -1,4 +1,5 @@
 import { Menu01Icon as Menu, Cancel01Icon as X } from 'hugeicons-react';
+import { useNavigate, useLocation } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface HeaderProps {
@@ -14,6 +15,17 @@ export const Header = ({
   setIsMenuOpen,
   handleScroll,
 }: HeaderProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isLandingPage = location.pathname === '/';
+
+  const handleNavigation = (sectionId: string) => {
+    if (isLandingPage) {
+      handleScroll(sectionId);
+    } else {
+      navigate(`/#${sectionId}`);
+    }
+  };
   return (
     <>
       {/* 2. NAVBAR */}
@@ -25,7 +37,7 @@ export const Header = ({
           🚀 Vagas limitadas para a lista de fundadores.{' '}
           <span
             className='underline cursor-pointer hover:text-white/80 transition'
-            onClick={() => handleScroll('waitlist')}
+            onClick={() => handleNavigation('waitlist')}
           >
             Garantir acesso antecipado.
           </span>
@@ -55,25 +67,25 @@ export const Header = ({
             {/* Desktop Links */}
             <div className='hidden md:flex items-center gap-8 text-muted-foreground font-medium'>
               <button
-                onClick={() => handleScroll('problems')}
+                onClick={() => handleNavigation('problems')}
                 className='hover:text-white transition'
               >
                 O Problema
               </button>
               <button
-                onClick={() => handleScroll('ecosystem')}
+                onClick={() => handleNavigation('ecosystem')}
                 className='hover:text-white transition'
               >
                 O Ecossistema
               </button>
               <button
-                onClick={() => handleScroll('genome')}
+                onClick={() => handleNavigation('genome')}
                 className='hover:text-white transition'
               >
                 Genome AI
               </button>
               <button
-                onClick={() => handleScroll('waitlist')}
+                onClick={() => handleNavigation('waitlist')}
                 className='px-6 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-full transition-all shadow-[0_0_15px_rgba(27,100,211,0.5)] font-semibold'
               >
                 Lista de Espera
@@ -94,25 +106,25 @@ export const Header = ({
         {isMenuOpen && (
           <div className='md:hidden bg-background border-b border-secondary/30 p-6 flex flex-col gap-4'>
             <button
-              onClick={() => handleScroll('problems')}
+              onClick={() => handleNavigation('problems')}
               className='text-left text-muted-foreground'
             >
               O Problema
             </button>
             <button
-              onClick={() => handleScroll('ecosystem')}
+              onClick={() => handleNavigation('ecosystem')}
               className='text-left text-muted-foreground'
             >
               O Ecossistema
             </button>
             <button
-              onClick={() => handleScroll('genome')}
+              onClick={() => handleNavigation('genome')}
               className='text-left text-muted-foreground'
             >
               Genome AI
             </button>
             <button
-              onClick={() => handleScroll('waitlist')}
+              onClick={() => handleNavigation('waitlist')}
               className='text-center w-full py-3 bg-primary rounded-lg font-bold'
             >
               Lista de Espera

@@ -1,8 +1,13 @@
 import { Link } from 'react-router';
 import { ArrowLeft01Icon as ArrowLeft } from 'hugeicons-react';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import { Footer } from '../footer';
 
 export const TermsPage = () => {
+  const handleScroll = (id: string) => {
+    // Esta função não fará nada nesta página, mas é necessária para o Footer
+    // O Footer usará navigate internamente
+  };
   return (
     <div className='dark min-h-screen bg-background text-foreground'>
       {/* Header */}
@@ -399,12 +404,7 @@ export const TermsPage = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className='border-t border-secondary/30 bg-card/50 mt-16'>
-        <div className='max-w-4xl mx-auto px-6 py-8 text-center text-sm text-muted-foreground'>
-          © 2025 MedXStudy. Todos os direitos reservados.
-        </div>
-      </footer>
+      <Footer handleScroll={handleScroll} />
     </div>
   );
 };

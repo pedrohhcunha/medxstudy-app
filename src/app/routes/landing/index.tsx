@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { Header } from './header';
 import { HeroSection } from './hero-section';
 import { ProblemSection } from './problem-section';
@@ -11,6 +12,7 @@ import { AnimatedBackground } from './animated-background';
 const MedXLanding = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +22,20 @@ const MedXLanding = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    // Quando a página carregar com um hash (#section), faz scroll para a seção
+    const hash = location.hash.replace('#', '');
+    if (hash) {
+      // Pequeno delay para garantir que os elementos foram renderizados
+      setTimeout(() => {
+        const element = document.getElementById(hash);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    }
+  }, [location.hash]);
 
   const handleScroll = (id: string) => {
     const element = document.getElementById(id);

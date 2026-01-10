@@ -5,7 +5,7 @@ import {
   InstagramIcon,
   Linkedin01Icon,
 } from 'hugeicons-react';
-import { Link } from 'react-router';
+import { Link, useNavigate, useLocation } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface FooterProps {
@@ -13,6 +13,17 @@ interface FooterProps {
 }
 
 export const Footer = ({ handleScroll }: FooterProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isLandingPage = location.pathname === '/';
+
+  const handleNavigation = (sectionId: string) => {
+    if (isLandingPage) {
+      handleScroll(sectionId);
+    } else {
+      navigate(`/#${sectionId}`);
+    }
+  };
   return (
     <footer className='bg-card border-t border-secondary/30 pt-20 pb-8 px-6'>
       <div className='max-w-7xl mx-auto'>
@@ -34,7 +45,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
             </p>
             <div className='flex gap-3 pt-2'>
               <a
-                href='https://www.instagram.com/medxstudy'
+                href='https://www.instagram.com/medx.study'
                 target='_blank'
                 rel='noopener noreferrer'
                 className='w-10 h-10 rounded-lg bg-secondary/20 border border-secondary/30 flex items-center justify-center hover:bg-primary hover:border-primary transition-all group'
@@ -57,7 +68,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
             <ul className='space-y-3'>
               <li>
                 <button
-                  onClick={() => handleScroll('problems')}
+                  onClick={() => handleNavigation('problems')}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   O Problema
@@ -65,7 +76,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <button
-                  onClick={() => handleScroll('ecosystem')}
+                  onClick={() => handleNavigation('ecosystem')}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   O Ecossistema
@@ -73,7 +84,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <button
-                  onClick={() => handleScroll('genome')}
+                  onClick={() => handleNavigation('genome')}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Genome AI
@@ -81,7 +92,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <button
-                  onClick={() => handleScroll('waitlist')}
+                  onClick={() => handleNavigation('waitlist')}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Lista de Espera
