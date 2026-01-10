@@ -126,7 +126,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
         <div className='relative flex items-center justify-center w-6 h-6 animate-pulse'>
           <div className='absolute inset-0 rounded-full border-2 border-destructive/50' />
           <Button
-            size='smallIcon'
+            size='icon-sm'
             variant='ghost'
             className={cn(
               'rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 relative z-10',
@@ -142,7 +142,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
           {formatTime(duration)}
         </span>
         <Button
-          size='smallIcon'
+          size='icon-sm'
           variant='ghost'
           className='h-6 w-6 rounded-full hover:bg-destructive/20 text-destructive transition-colors'
           onClick={cancelRecording}
@@ -156,7 +156,7 @@ export function AudioRecorder({ setInput }: AudioRecorderProps) {
 
   return (
     <Button
-      size='smallIcon'
+      size='icon-sm'
       variant='ghost'
       className={cn(
         'rounded-full transition-all duration-300 ease-in-out',

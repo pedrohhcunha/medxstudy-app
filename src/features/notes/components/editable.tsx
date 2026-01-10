@@ -82,13 +82,13 @@ export function Editable({ initialValue = '', onSave, className }: Props) {
         {!editing ? (
           <Button
             onClick={() => setEditing(true)}
-            size='smallIcon'
+            size='icon-sm'
             variant='ghost'
           >
             <PencilEdit01Icon />
           </Button>
         ) : (
-          <Button size='smallIcon' variant='ghost'>
+          <Button size='icon-sm' variant='ghost'>
             <Tick02Icon />
           </Button>
         )}

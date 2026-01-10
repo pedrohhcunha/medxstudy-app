@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/form';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Authorization, ROLES } from '@/lib/authorization';
-import { Role, type User } from '@/types/api';
+import { type User } from '@/types/api';
 import { getRoleLabel } from '@/lib/utils';
 
 import { useUpdateUser, updateUserInputSchema } from '../api/update-user';

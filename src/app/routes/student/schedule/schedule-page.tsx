@@ -16,7 +16,7 @@ const ScheduleRoute = () => {
         <div className='flex items-center gap-2'>
           <div className='inline-flex rounded-lg border bg-muted/30 p-0.5'>
             <Button
-              variant={viewMode === 'day' ? 'default' : 'ghost'}
+              variant={viewMode === 'day' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('day')}
               className='h-8 px-3 text-xs'
@@ -24,7 +24,7 @@ const ScheduleRoute = () => {
               Dia
             </Button>
             <Button
-              variant={viewMode === 'week' ? 'default' : 'ghost'}
+              variant={viewMode === 'week' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('week')}
               className='h-8 px-3 text-xs'
@@ -32,7 +32,7 @@ const ScheduleRoute = () => {
               Semana
             </Button>
             <Button
-              variant={viewMode === 'month' ? 'default' : 'ghost'}
+              variant={viewMode === 'month' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('month')}
               className='h-8 px-3 text-xs'
@@ -40,7 +40,7 @@ const ScheduleRoute = () => {
               Mês
             </Button>
             <Button
-              variant={viewMode === 'year' ? 'default' : 'ghost'}
+              variant={viewMode === 'year' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('year')}
               className='h-8 px-3 text-xs'

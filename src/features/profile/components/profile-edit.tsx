@@ -130,7 +130,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               Cancelar
             </Button>
             <Button
-              variant='default'
+              variant='primary'
               size='sm'
               form='update-profile-combined'
               type='submit'

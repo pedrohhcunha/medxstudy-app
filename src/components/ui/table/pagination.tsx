@@ -3,8 +3,6 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   MoreHorizontalIcon,
-  ArrowLeft02Icon,
-  ArrowRight02Icon,
   ArrowRightDoubleIcon,
   ArrowLeftDoubleIcon,
 } from 'hugeicons-react';

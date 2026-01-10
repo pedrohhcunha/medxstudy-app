@@ -26,8 +26,6 @@ export {
 export { StudentsList } from './components/students-list';
 export { StudentFilters } from './components/student-filters';
 export { ExportStudents } from './components/export-students';
-export { StudentActions } from './components/student-actions';
-export { StudentViewDialog } from './components/student-view-dialog';
 
 // ============================================================================
 // Lib Exports
