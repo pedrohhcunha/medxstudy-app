@@ -34,12 +34,12 @@ export const Header = ({
       >
         {/* 1. TOP BAR (Aviso) */}
         <div className='bg-linear-to-r from-primary to-secondary text-xs md:text-sm py-2 text-center font-medium tracking-wide text-white'>
-          🚀 Vagas limitadas para a lista de fundadores.{' '}
+          🚀 Vagas limitadas para acesso antecipado.{' '}
           <span
             className='underline cursor-pointer hover:text-white/80 transition'
             onClick={() => handleNavigation('waitlist')}
           >
-            Garantir acesso antecipado.
+            Garantir minha vaga.
           </span>
         </div>
 

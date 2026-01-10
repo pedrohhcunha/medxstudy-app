@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/form/checkbox';
 import { Input } from '@/components/ui/form/input';
 import { MaskedInput } from '@/components/ui/form/masked-input';
 import { Select } from '@/components/ui/form/select';
@@ -107,8 +108,7 @@ export const WaitlistSection = () => {
                   Cadastre-se agora
                 </h3>
                 <p className='text-muted-foreground mb-8'>
-                  Preencha o formulário e garanta sua posição entre os
-                  fundadores.
+                  Preencha o formulário e garanta sua vaga de acesso antecipado.
                 </p>
 
                 <Form
@@ -125,6 +125,8 @@ export const WaitlistSection = () => {
                       university: '',
                       currentPeriod: '',
                       biggestChallenge: '',
+                      interestedInBetaTesting: false,
+                      acceptTerms: false,
                     },
                   }}
                 >
@@ -135,7 +137,7 @@ export const WaitlistSection = () => {
                       <div className='space-y-5'>
                         <Input
                           label='Nome Completo *'
-                          placeholder='Dr(a). Seu Nome'
+                          placeholder='Seu Nome'
                           error={formState.errors.fullName}
                           registration={register('fullName')}
                           className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all'
@@ -190,6 +192,58 @@ export const WaitlistSection = () => {
                           className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none'
                         />
 
+                        <div className='flex items-start gap-3'>
+                          <Checkbox
+                            registration={register('interestedInBetaTesting')}
+                            error={formState.errors.interestedInBetaTesting}
+                          />
+                          <label
+                            htmlFor='interestedInBetaTesting'
+                            className='text-sm text-muted-foreground leading-relaxed cursor-pointer'
+                          >
+                            Tenho interesse em participar do período de testes
+                            beta da plataforma.
+                          </label>
+                        </div>
+
+                        <div>
+                          <div className='flex items-start gap-3'>
+                            <Checkbox
+                              registration={register('acceptTerms')}
+                              error={formState.errors.acceptTerms}
+                            />
+                            <label
+                              htmlFor='acceptTerms'
+                              className='text-sm text-muted-foreground leading-relaxed cursor-pointer'
+                            >
+                              Eu li e aceito os{' '}
+                              <a
+                                href='/terms'
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                className='text-primary hover:text-primary/80 underline transition-colors'
+                              >
+                                Termos de Uso
+                              </a>{' '}
+                              e a{' '}
+                              <a
+                                href='/policy'
+                                target='_blank'
+                                rel='noopener noreferrer'
+                                className='text-primary hover:text-primary/80 underline transition-colors'
+                              >
+                                Política de Privacidade
+                              </a>
+                              . *
+                            </label>
+                          </div>
+                          {formState.errors.acceptTerms && (
+                            <p className='text-destructive text-xs mt-2 ml-8'>
+                              {formState.errors.acceptTerms.message}
+                            </p>
+                          )}
+                        </div>
+
                         <Button
                           type='submit'
                           disabled={
@@ -205,7 +259,7 @@ export const WaitlistSection = () => {
                             'Enviando...'
                           ) : (
                             <>
-                              Garantir Minha Vaga de Fundador
+                              Garantir Minha Vaga
                               <ArrowRight className='w-5 h-5 group-hover:translate-x-1 transition-transform' />
                             </>
                           )}
