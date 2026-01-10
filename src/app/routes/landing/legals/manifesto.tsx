@@ -4,10 +4,6 @@ import medxLogo from '@/assets/images/medx-vertical-branca.png';
 import { Footer } from '../footer';
 
 export const ManifestoPage = () => {
-  const handleScroll = (id: string) => {
-    // Esta função não fará nada nesta página, mas é necessária para o Footer
-    // O Footer usará navigate internamente
-  };
   return (
     <div className='dark min-h-screen bg-background text-foreground'>
       {/* Header */}
@@ -112,7 +108,7 @@ export const ManifestoPage = () => {
         </div>
       </main>
 
-      <Footer handleScroll={handleScroll} />
+      <Footer />
     </div>
   );
 };

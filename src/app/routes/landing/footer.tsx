@@ -9,7 +9,7 @@ import { Link, useNavigate, useLocation } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
 
 interface FooterProps {
-  handleScroll: (id: string) => void;
+  handleScroll?: (id: string) => void;
 }
 
 export const Footer = ({ handleScroll }: FooterProps) => {
@@ -18,7 +18,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
   const isLandingPage = location.pathname === '/';
 
   const handleNavigation = (sectionId: string) => {
-    if (isLandingPage) {
+    if (isLandingPage && handleScroll) {
       handleScroll(sectionId);
     } else {
       navigate(`/#${sectionId}`);
