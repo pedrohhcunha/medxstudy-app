@@ -46,15 +46,7 @@ export const WaitlistSection = () => {
           description: 'Você receberá atualizações em breve.',
         });
         if (resetRef.current) {
-          resetRef.current({
-            fullName: '',
-            email: '',
-            whatsapp: '',
-            university: '',
-            currentPeriod: '',
-            biggestChallenge: '',
-            acceptTerms: false,
-          });
+          resetRef.current();
         }
       },
       onError: (error: any) => {
