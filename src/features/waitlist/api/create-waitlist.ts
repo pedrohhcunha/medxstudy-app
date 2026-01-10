@@ -23,7 +23,6 @@ export const createWaitlistInputSchema = z.object({
     .string()
     .max(1000, 'O texto deve ter no máximo 1000 caracteres')
     .optional(),
-  interestedInBetaTesting: z.boolean().optional(),
   acceptTerms: z.boolean().refine((val) => val === true, {
     message: 'Você deve aceitar os termos de uso e política de privacidade',
   }),

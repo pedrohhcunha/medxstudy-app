@@ -46,7 +46,15 @@ export const WaitlistSection = () => {
           description: 'Você receberá atualizações em breve.',
         });
         if (resetRef.current) {
-          resetRef.current();
+          resetRef.current({
+            fullName: '',
+            email: '',
+            whatsapp: '',
+            university: '',
+            currentPeriod: '',
+            biggestChallenge: '',
+            acceptTerms: false,
+          });
         }
       },
       onError: (error: any) => {
@@ -62,7 +70,10 @@ export const WaitlistSection = () => {
   });
 
   return (
-    <section id='waitlist' className='relative py-32 px-6 overflow-hidden'>
+    <section
+      id='waitlist'
+      className='relative py-32 px-4 sm:px-6 overflow-hidden'
+    >
       <div className='absolute inset-0 bg-linear-to-b from-background via-primary/10 to-background' />
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-250 h-250 bg-primary/20 rounded-full blur-[150px]' />
 
@@ -99,7 +110,7 @@ export const WaitlistSection = () => {
           </div>
 
           <div className='lg:col-span-3'>
-            <div className='bg-card border border-secondary/30 rounded-2xl p-8 md:p-10 shadow-[0_0_50px_rgba(27,100,211,0.3)] relative overflow-hidden'>
+            <div className='bg-card border border-secondary/30 rounded-2xl p-6 md:p-10 shadow-[0_0_50px_rgba(27,100,211,0.3)] relative overflow-hidden'>
               <div className='absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl' />
               <div className='absolute bottom-0 left-0 w-40 h-40 bg-secondary/10 rounded-full blur-3xl' />
 
@@ -125,7 +136,6 @@ export const WaitlistSection = () => {
                       university: '',
                       currentPeriod: '',
                       biggestChallenge: '',
-                      interestedInBetaTesting: false,
                       acceptTerms: false,
                     },
                   }}
@@ -184,32 +194,19 @@ export const WaitlistSection = () => {
                         </div>
 
                         <Textarea
-                          label='Qual seu maior desafio nos estudos?'
-                          rows={3}
-                          placeholder='Conte-nos brevemente...'
+                          label='Conte-nos sobre seus desafios e interesse em participar do teste beta'
+                          rows={4}
+                          placeholder='Ex: Tenho dificuldade em organizar o tempo de estudo... Gostaria de participar do teste beta para ter acesso antecipado.'
                           error={formState.errors.biggestChallenge}
                           registration={register('biggestChallenge')}
                           className='w-full bg-background border-2 border-secondary rounded-xl px-4 py-3.5 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none'
                         />
 
-                        <div className='flex items-start gap-3'>
-                          <Checkbox
-                            registration={register('interestedInBetaTesting')}
-                            error={formState.errors.interestedInBetaTesting}
-                          />
-                          <label
-                            htmlFor='interestedInBetaTesting'
-                            className='text-sm text-muted-foreground leading-relaxed cursor-pointer'
-                          >
-                            Tenho interesse em participar do período de testes
-                            beta da plataforma.
-                          </label>
-                        </div>
-
                         <div>
                           <div className='flex items-start gap-3'>
                             <Checkbox
-                              registration={register('acceptTerms')}
+                              name='acceptTerms'
+                              control={control}
                               error={formState.errors.acceptTerms}
                             />
                             <label

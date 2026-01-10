@@ -33,10 +33,12 @@ export const Header = ({
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300`}
       >
         {/* 1. TOP BAR (Aviso) */}
-        <div className='bg-linear-to-r from-primary to-secondary text-xs md:text-sm py-2 text-center font-medium tracking-wide text-white'>
-          🚀 Vagas limitadas para acesso antecipado.{' '}
+        <div className='bg-linear-to-r from-primary to-secondary text-xs md:text-sm py-2.5 md:py-2 text-center font-medium tracking-wide text-white px-4'>
+          <span className='inline-block'>
+            🚀 Vagas limitadas para acesso antecipado.
+          </span>{' '}
           <span
-            className='underline cursor-pointer hover:text-white/80 transition'
+            className='hidden sm:inline underline cursor-pointer hover:text-white/80 transition'
             onClick={() => handleNavigation('waitlist')}
           >
             Garantir minha vaga.
