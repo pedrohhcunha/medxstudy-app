@@ -36,8 +36,18 @@ const PERIOD_OPTIONS = [
   { label: 'Residente', value: 'Residente' },
 ];
 
+const DEFAULT_VALUES = {
+  fullName: '',
+  email: '',
+  whatsapp: '',
+  university: '',
+  currentPeriod: '',
+  biggestChallenge: '',
+  acceptTerms: false,
+};
+
 export const WaitlistSection = () => {
-  const resetRef = useRef<(() => void) | null>(null);
+  const resetRef = useRef<any>(null);
 
   const createWaitlist = useCreateWaitlist({
     mutationConfig: {
@@ -46,7 +56,11 @@ export const WaitlistSection = () => {
           description: 'Você receberá atualizações em breve.',
         });
         if (resetRef.current) {
-          resetRef.current();
+          resetRef.current(DEFAULT_VALUES, {
+            keepErrors: false,
+            keepDirty: false,
+            keepTouched: false,
+          });
         }
       },
       onError: (error: any) => {
@@ -121,15 +135,7 @@ export const WaitlistSection = () => {
                   }}
                   options={{
                     mode: 'onSubmit',
-                    defaultValues: {
-                      fullName: '',
-                      email: '',
-                      whatsapp: '',
-                      university: '',
-                      currentPeriod: '',
-                      biggestChallenge: '',
-                      acceptTerms: false,
-                    },
+                    defaultValues: DEFAULT_VALUES,
                   }}
                 >
                   {({ register, formState, control, reset }) => {
