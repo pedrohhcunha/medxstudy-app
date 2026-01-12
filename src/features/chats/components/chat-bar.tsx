@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
-import { Mic01Icon, ArrowRight01Icon } from 'hugeicons-react';
+import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
 
 const chatMessageSchema = z.object({
@@ -48,7 +48,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
         };
 
         const handleKeyPress = (
-          e: React.KeyboardEvent<HTMLTextAreaElement>,
+          e: React.KeyboardEvent<HTMLTextAreaElement>
         ) => {
           if (e.key === 'Enter' && !e.shiftKey && messageValue.trim()) {
             e.preventDefault();
@@ -72,7 +72,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
               registration={register('message')}
               placeholder='Pergunte alguma coisa ou envie uma mensagem...'
               disabled={recording || transcribing}
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-24 max-h-48 placeholder:text-white/60 text-white hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-white/60 text-white hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 
@@ -127,7 +127,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
             )}
 
             {!recording && !transcribing && (
-              <div className='flex items-center justify-between gap-3 px-4 py-2.5'>
+              <div className='flex items-center justify-between gap-3 px-4 py-2'>
                 <div className='flex items-center gap-2'>
                   {/* Espaço para futuros botões de ação */}
                 </div>

@@ -1,8 +1,8 @@
-import { useUser } from '@/lib/auth';
-import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageBubble, PendingMessage } from './message-bubble';
+import { useUser } from '@/lib/auth';
 import { useChatMessages } from '../hooks/use-chat-messages';
+import { ChatBar, type ChatMessageInput } from './chat-bar';
+import { MessageBubble, PendingMessage } from './message-bubble';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -72,7 +72,7 @@ const ChatConversation = ({
   scrollViewportRef,
   onSendMessage,
 }: ChatConversationProps) => (
-  <div className='flex flex-col h-full w-full relative'>
+  <div className='flex flex-col h-full w-full'>
     <ScrollArea
       ref={scrollViewportRef}
       className='flex-1 w-full overflow-y-auto'
@@ -85,7 +85,7 @@ const ChatConversation = ({
       </div>
     </ScrollArea>
 
-    <div className='absolute bottom-0 pb-10 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
+    <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
       <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
         <ChatBar handleSendMessage={onSendMessage} />
       </div>
