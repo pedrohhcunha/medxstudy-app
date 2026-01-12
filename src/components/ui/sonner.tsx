@@ -11,13 +11,16 @@ import {
   InformationCircleIcon,
 } from 'hugeicons-react';
 import * as React from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme();
+  const isMobile = useIsMobile();
 
   return (
     <Sonner
       theme={theme as ToasterProps['theme']}
+      position={isMobile ? 'top-center' : 'top-right'}
       className='toaster group'
       style={
         {
@@ -32,7 +35,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           borderRadius: '1rem',
           padding: '0',
           background: 'transparent',
-          width: '380px',
+          width: isMobile ? 'calc(100vw - 2rem)' : '380px',
           boxShadow: 'none',
         },
         className: 'toast',
