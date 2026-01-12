@@ -106,7 +106,7 @@ export default function RegisterPage() {
         onSuccess={() => {
           toast.success('Sucesso!', {
             description:
-              'Conta de estudante criada com sucesso. Faça login para iniciar seu teste gratuito.',
+              'Conta de estudante criada com sucesso. Um e-mail de verificação foi enviado ao endereço cadastrado. Realize a verificação para ativar sua conta.',
           });
           navigate(
             `${redirectTo ? `${redirectTo}` : paths.app.dashboard.getHref()}`,
