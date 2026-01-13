@@ -44,29 +44,12 @@ export interface ContentStats {
   averageAgendaPerUser: number;
 }
 
-export interface RevenueByPlan {
-  planType: string;
-  revenue: number;
-  subscribers: number;
-  percentage: number;
-}
-
-export interface EngagementMetrics {
-  dailyActiveUsers: number;
-  weeklyActiveUsers: number;
-  monthlyActiveUsers: number;
-  averageSessionDuration: number;
-  averageActionsPerSession: number;
-}
-
 export interface DashboardStats {
   keyMetrics: KeyMetrics;
   recentUsers: RecentUser[];
   usersOverTime: UsersOverTime[];
   chatModeStats: ChatModeStats[];
   contentStats: ContentStats;
-  revenueByPlan: RevenueByPlan[];
-  engagementMetrics: EngagementMetrics;
 }
 
 // Dados fictícios para desenvolvimento - Remover quando o backend estiver pronto
@@ -137,23 +120,6 @@ const mockDashboardStats: DashboardStats = {
     averageChatsPerUser: 12.4,
     averageNotesPerUser: 7.2,
     averageAgendaPerUser: 3.6,
-  },
-  revenueByPlan: [
-    { planType: 'Básico', revenue: 13800, subscribers: 345, percentage: 30.5 },
-    { planType: 'Premium', revenue: 24720, subscribers: 412, percentage: 54.6 },
-    {
-      planType: 'Enterprise',
-      revenue: 6760,
-      subscribers: 135,
-      percentage: 14.9,
-    },
-  ],
-  engagementMetrics: {
-    dailyActiveUsers: 342,
-    weeklyActiveUsers: 856,
-    monthlyActiveUsers: 1089,
-    averageSessionDuration: 28.5,
-    averageActionsPerSession: 15.3,
   },
 };
 
