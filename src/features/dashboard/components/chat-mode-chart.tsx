@@ -7,9 +7,14 @@ import {
   ResponsiveContainer,
   XAxis,
   YAxis,
-  Tooltip,
   Cell,
 } from 'recharts';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 import type { ChatModeStats } from '../api/get-dashboard-stats';
 import { AiBrain05Icon } from 'hugeicons-react';
 
@@ -19,9 +24,9 @@ interface ChatModeChartProps {
 }
 
 const COLORS: Record<string, string> = {
-  SIM: 'hsl(var(--chart-1))',
-  TEST: 'hsl(var(--chart-2))',
-  THINK: 'hsl(var(--chart-3))',
+  SIM: '#4facfe',
+  TEST: '#1b64d3',
+  THINK: '#0d4a9f',
 };
 
 const MODE_LABELS: Record<string, string> = {
@@ -29,6 +34,24 @@ const MODE_LABELS: Record<string, string> = {
   TEST: 'Provas',
   THINK: 'Pensamento',
 };
+
+const chartConfig = {
+  count: {
+    label: 'Interações',
+  },
+  SIM: {
+    label: 'Simulados',
+    color: COLORS.SIM,
+  },
+  TEST: {
+    label: 'Provas',
+    color: COLORS.TEST,
+  },
+  THINK: {
+    label: 'Pensamento',
+    color: COLORS.THINK,
+  },
+} satisfies ChartConfig;
 
 export function ChatModeChart({ data, isLoading }: ChatModeChartProps) {
   if (isLoading) {
@@ -67,37 +90,40 @@ export function ChatModeChart({ data, isLoading }: ChatModeChartProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width='100%' height={300}>
-          <BarChart data={chartData}>
-            <XAxis
-              dataKey='label'
-              tick={{ fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              className='text-muted-foreground'
-            />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              className='text-muted-foreground'
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'hsl(var(--popover))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
-                fontSize: '12px',
-              }}
-              cursor={{ fill: 'hsl(var(--muted))', opacity: 0.3 }}
-            />
-            <Bar dataKey='count' radius={[8, 8, 0, 0]}>
-              {chartData.map((entry) => (
-                <Cell key={entry.mode} fill={COLORS[entry.mode]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <ChartContainer config={chartConfig} className='h-[300px] w-full'>
+          <ResponsiveContainer width='100%' height='100%'>
+            <BarChart data={chartData} barCategoryGap={20}>
+              <XAxis
+                dataKey='label'
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                className='text-muted-foreground'
+              />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                className='text-muted-foreground'
+              />
+              <ChartTooltip
+                cursor={false}
+                content={
+                  <ChartTooltipContent
+                    nameKey='mode'
+                    hideLabel
+                    hideIndicator
+                  />
+                }
+              />
+              <Bar dataKey='count' radius={[8, 8, 0, 0]}>
+                {chartData.map((entry) => (
+                  <Cell key={entry.mode} fill={COLORS[entry.mode]} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartContainer>
 
         <div className='grid grid-cols-3 gap-4 mt-6'>
           {data.map((item) => (

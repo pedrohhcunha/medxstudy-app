@@ -1,6 +1,6 @@
 import { useQuery, queryOptions } from '@tanstack/react-query';
 
-// import { api } from '@/lib/api-client';
+import { api } from '@/lib/api-client';
 import { type QueryConfig } from '@/lib/react-query';
 
 export interface KeyMetrics {
@@ -11,7 +11,6 @@ export interface KeyMetrics {
   subscriptionGrowth: number;
   totalUsers: number;
   userGrowth: number;
-  churnRate: number;
 }
 
 export interface RecentUser {
@@ -52,88 +51,10 @@ export interface DashboardStats {
   contentStats: ContentStats;
 }
 
-// Dados fictícios para desenvolvimento - Remover quando o backend estiver pronto
-const mockDashboardStats: DashboardStats = {
-  keyMetrics: {
-    mrr: 45280,
-    mrrGrowth: 15.3,
-    totalRevenue: 542340,
-    activeSubscriptions: 892,
-    subscriptionGrowth: 12.8,
-    totalUsers: 1248,
-    userGrowth: 18.5,
-    churnRate: 3.2,
-  },
-  recentUsers: [
-    {
-      _id: '1',
-      fullName: 'Maria Silva',
-      email: 'maria.silva@example.com',
-      createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-      plan: 'Premium',
-    },
-    {
-      _id: '2',
-      fullName: 'João Santos',
-      email: 'joao.santos@example.com',
-      createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-      plan: 'Básico',
-    },
-    {
-      _id: '3',
-      fullName: 'Ana Costa',
-      email: 'ana.costa@example.com',
-      createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-      plan: 'Premium',
-    },
-    {
-      _id: '4',
-      fullName: 'Pedro Oliveira',
-      email: 'pedro.oliveira@example.com',
-      createdAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-      plan: 'Enterprise',
-    },
-    {
-      _id: '5',
-      fullName: 'Carla Ferreira',
-      email: 'carla.ferreira@example.com',
-      createdAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
-      plan: 'Básico',
-    },
-  ],
-  usersOverTime: Array.from({ length: 30 }, (_, i) => ({
-    date: new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .split('T')[0],
-    users: 1000 + Math.floor(Math.random() * 250) + i * 8,
-    activeUsers: 750 + Math.floor(Math.random() * 150) + i * 5,
-  })),
-  chatModeStats: [
-    { mode: 'SIM', count: 6847, percentage: 44.4 },
-    { mode: 'TEST', count: 5234, percentage: 33.9 },
-    { mode: 'THINK', count: 3351, percentage: 21.7 },
-  ],
-  contentStats: {
-    totalChats: 15432,
-    totalNotes: 8947,
-    totalAgendaItems: 4523,
-    averageChatsPerUser: 12.4,
-    averageNotesPerUser: 7.2,
-    averageAgendaPerUser: 3.6,
-  },
-};
-
 export const getDashboardStats = async (): Promise<{
   data: DashboardStats;
 }> => {
-  // Simulando delay de rede
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  // Retornando dados fictícios
-  return { data: mockDashboardStats };
-
-  // TODO: Descomentar quando o backend estiver pronto
-  // return api.get('/admin/dashboard/stats');
+  return api.get('/dashboard/admin/stats');
 };
 
 export const getDashboardStatsQueryOptions = () => {

@@ -12,10 +12,15 @@ import {
   AreaChart,
   CartesianGrid,
   ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 import type { UsersOverTime } from '../api/get-dashboard-stats';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -25,6 +30,17 @@ interface UsersGrowthChartProps {
   data: UsersOverTime[];
   isLoading?: boolean;
 }
+
+const chartConfig = {
+  users: {
+    label: 'Total de Usuários',
+    color: 'hsl(217, 91%, 80%)',
+  },
+  activeUsers: {
+    label: 'Usuários Ativos',
+    color: 'hsl(217, 91%, 60%)',
+  },
+} satisfies ChartConfig;
 
 export function UsersGrowthChart({ data, isLoading }: UsersGrowthChartProps) {
   if (isLoading) {
@@ -74,79 +90,84 @@ export function UsersGrowthChart({ data, isLoading }: UsersGrowthChartProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width='100%' height={300}>
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id='colorUsers' x1='0' y1='0' x2='0' y2='1'>
-                <stop
-                  offset='5%'
-                  stopColor='hsl(var(--primary))'
-                  stopOpacity={0.3}
-                />
-                <stop
-                  offset='95%'
-                  stopColor='hsl(var(--primary))'
-                  stopOpacity={0}
-                />
-              </linearGradient>
-              <linearGradient id='colorActive' x1='0' y1='0' x2='0' y2='1'>
-                <stop
-                  offset='5%'
-                  stopColor='hsl(var(--chart-2))'
-                  stopOpacity={0.3}
-                />
-                <stop
-                  offset='95%'
-                  stopColor='hsl(var(--chart-2))'
-                  stopOpacity={0}
-                />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray='3 3'
-              className='stroke-muted'
-              vertical={false}
-            />
-            <XAxis
-              dataKey='date'
-              tick={{ fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              className='text-muted-foreground'
-            />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              tickLine={false}
-              axisLine={false}
-              className='text-muted-foreground'
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: 'hsl(var(--popover))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '8px',
-                fontSize: '12px',
-              }}
-              labelStyle={{ color: 'hsl(var(--popover-foreground))' }}
-            />
-            <Area
-              type='monotone'
-              dataKey='users'
-              stroke='hsl(var(--primary))'
-              strokeWidth={2}
-              fill='url(#colorUsers)'
-              name='Total de Usuários'
-            />
-            <Area
-              type='monotone'
-              dataKey='activeUsers'
-              stroke='hsl(var(--chart-2))'
-              strokeWidth={2}
-              fill='url(#colorActive)'
-              name='Usuários Ativos'
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+        <ChartContainer config={chartConfig} className='h-[345px] w-full'>
+          <ResponsiveContainer width='100%' height='100%'>
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id='colorUsers' x1='0' y1='0' x2='0' y2='1'>
+                  <stop
+                    offset='5%'
+                    stopColor='hsl(217, 90%, 80%)'
+                    stopOpacity={0.5}
+                  />
+                  <stop
+                    offset='95%'
+                    stopColor='hsl(217, 91%, 80%)'
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+                <linearGradient id='colorActive' x1='0' y1='0' x2='0' y2='1'>
+                  <stop
+                    offset='5%'
+                    stopColor='hsl(217, 90%, 60%)'
+                    stopOpacity={0.8}
+                  />
+                  <stop
+                    offset='95%'
+                    stopColor='hsl(217, 91%, 60%)'
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray='3 3'
+                className='stroke-muted'
+                vertical={false}
+              />
+              <XAxis
+                dataKey='date'
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                className='text-muted-foreground'
+              />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                className='text-muted-foreground'
+              />
+              <ChartTooltip
+                cursor={false}
+                content={
+                  <ChartTooltipContent
+                    indicator='dot'
+                    className='min-w-[12rem]'
+                    labelFormatter={(value) => {
+                      return value as string;
+                    }}
+                  />
+                }
+              />
+              <Area
+                type='monotone'
+                dataKey='users'
+                stroke='hsl(217, 91%, 80%)'
+                strokeWidth={1.5}
+                fill='url(#colorUsers)'
+                name='users'
+              />
+              <Area
+                type='monotone'
+                dataKey='activeUsers'
+                stroke='hsl(217, 91%, 60%)'
+                strokeWidth={1.5}
+                fill='url(#colorActive)'
+                name='activeUsers'
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </ChartContainer>
       </CardContent>
     </Card>
   );
