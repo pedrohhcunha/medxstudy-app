@@ -10,7 +10,6 @@ import { RecentUsersCard } from '@/features/dashboard/components/recent-users-ca
 import { UsersGrowthChart } from '@/features/dashboard/components/users-growth-chart';
 import { ChatModeChart } from '@/features/dashboard/components/chat-mode-chart';
 import { ContentStatsCards } from '@/features/dashboard/components/content-stats-cards';
-import { AdditionalMetrics } from '@/features/dashboard/components/additional-metrics';
 
 export const clientLoader = (queryClient: QueryClient) => async () => {
   try {
@@ -89,13 +88,6 @@ const DashboardRoute = () => {
 
         {/* Gráfico de Modos de Chat */}
         <ChatModeChart data={stats.chatModeStats} isLoading={isLoading} />
-
-        {/* Métricas Adicionais */}
-        <AdditionalMetrics
-          revenueByPlan={stats.revenueByPlan}
-          engagement={stats.engagementMetrics}
-          isLoading={isLoading}
-        />
       </div>
     </ContentLayout>
   );

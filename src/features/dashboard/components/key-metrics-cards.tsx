@@ -7,7 +7,6 @@ import {
   CreditCardIcon,
   ArrowUpDoubleIcon,
   ArrowDownDoubleIcon,
-  UserRemove01Icon,
 } from 'hugeicons-react';
 import type { KeyMetrics } from '../api/get-dashboard-stats';
 
@@ -19,8 +18,8 @@ interface KeyMetricsCardsProps {
 export function KeyMetricsCards({ data, isLoading }: KeyMetricsCardsProps) {
   if (isLoading) {
     return (
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
-        {[1, 2, 3, 4].map((i) => (
+      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
+        {[1, 2, 3].map((i) => (
           <Card key={i} className='animate-pulse'>
             <CardContent className='p-6'>
               <div className='h-4 w-20 bg-muted rounded mb-3' />
@@ -61,25 +60,13 @@ export function KeyMetricsCards({ data, isLoading }: KeyMetricsCardsProps) {
       bgColor: 'bg-purple-500/10',
       description: 'Usuários cadastrados',
     },
-    {
-      label: 'Churn Rate',
-      value: `${data.churnRate.toFixed(1)}%`,
-      change: -data.churnRate,
-      icon: UserRemove01Icon,
-      color: 'text-orange-600 dark:text-orange-500',
-      bgColor: 'bg-orange-500/10',
-      description: 'Taxa de cancelamento',
-      inverse: true,
-    },
   ];
 
   return (
-    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
+    <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
       {metrics.map((metric) => {
         const Icon = metric.icon;
-        const isPositive = metric.inverse
-          ? metric.change < 0
-          : metric.change > 0;
+        const isPositive = metric.change > 0;
         const ChangeIcon = isPositive ? ArrowUpDoubleIcon : ArrowDownDoubleIcon;
 
         return (
