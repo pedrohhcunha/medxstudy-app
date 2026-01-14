@@ -35,7 +35,7 @@ export function KeyMetricsCards({ data, isLoading }: KeyMetricsCardsProps) {
   const metrics = [
     {
       label: 'MRR',
-      value: `R$ ${(data.mrr / 1000).toFixed(1)}k`,
+      value: `R$ ${(data.mrr / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       change: data.mrrGrowth,
       icon: DollarCircleIcon,
       color: 'text-emerald-600 dark:text-emerald-500',
