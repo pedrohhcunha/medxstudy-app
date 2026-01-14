@@ -1,3 +1,5 @@
+import { RichTextEditor } from '@/components/inputs/rich-text-editor';
+
 type NoteInferfaceProps = {
   originalContent: string;
   onChange: (content: string) => void;
@@ -8,18 +10,10 @@ export const NoteInferface = ({
   onChange,
 }: NoteInferfaceProps) => {
   return (
-    <textarea
-      className='h-full w-full py-10 px-14'
-      value={originalContent}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder='Comece a escrever...'
-      style={{
-        border: 'none',
-        background: 'transparent',
-        resize: 'none',
-        boxShadow: 'none',
-        outline: 'none',
-      }}
+    <RichTextEditor
+      content={originalContent}
+      onChange={onChange}
+      className='h-full w-full'
     />
   );
 };
