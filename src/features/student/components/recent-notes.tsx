@@ -1,66 +1,74 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { File02Icon } from 'hugeicons-react';
-
-type Note = {
-  title: string;
-  description: string;
-  time: string;
-};
+import { Skeleton } from '@/components/ui/skeleton';
+import { useStudentDashboard } from '../api/get-student-dashboard';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useNavigate } from 'react-router';
 
 export function RecentNotes() {
-  const notes: Note[] = [
-    {
-      title: 'Fisiopatologia do IAM',
-      description: 'Revisão dos conceitos fundamentais',
-      time: 'Há 5 horas',
-    },
-    {
-      title: 'Protocolo de Atendimento',
-      description: 'Emergências cardiovasculares',
-      time: 'Há 2 dias',
-    },
-    {
-      title: 'Farmacologia Básica',
-      description: 'Mecanismos de ação dos betabloqueadores',
-      time: 'Há 3 dias',
-    },
-    {
-      title: 'Semiologia Cardiológica',
-      description: 'Ausculta cardíaca e sopros',
-      time: 'Há 4 dias',
-    },
-  ];
+  const { data, isLoading, isError } = useStudentDashboard();
+  const navigate = useNavigate();
+
+  const notes = data?.data?.recentNotes ?? [];
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className='h-[400px] flex flex-col'>
+      <CardHeader className='flex-shrink-0'>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
           <File02Icon className='h-5 w-5' />
           Últimas Notas
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className='space-y-3'>
-          {notes.map((note, index) => (
-            <div
-              key={index}
-              className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
-            >
-              <div className='p-2 rounded-md bg-success/10 text-success'>
-                <File02Icon className='h-4 w-4' />
+      <CardContent className='flex-1 flex flex-col min-h-0'>
+        {isLoading ? (
+          <div className='space-y-3'>
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className='flex items-start gap-3 p-3'>
+                <Skeleton className='h-8 w-8 rounded-md' />
+                <div className='flex-1 space-y-2'>
+                  <Skeleton className='h-4 w-3/4' />
+                  <Skeleton className='h-3 w-full' />
+                  <Skeleton className='h-3 w-20' />
+                </div>
               </div>
-              <div className='flex-1 min-w-0'>
-                <p className='text-sm font-medium truncate'>{note.title}</p>
-                <p className='text-xs text-muted-foreground truncate'>
-                  {note.description}
-                </p>
-                <p className='text-xs text-muted-foreground mt-1'>
-                  {note.time}
-                </p>
+            ))}
+          </div>
+        ) : isError ? (
+          <div className='text-center py-6 text-muted-foreground'>
+            <p className='text-sm'>Erro ao carregar notas</p>
+          </div>
+        ) : notes.length === 0 ? (
+          <div className='flex-1 flex items-center justify-center text-center text-muted-foreground'>
+            <p className='text-sm'>Nenhuma nota criada ainda</p>
+          </div>
+        ) : (
+          <div className='space-y-3 overflow-y-auto pr-1'>
+            {notes.map((note) => (
+              <div
+                key={note._id}
+                className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
+                onClick={() => navigate(`/student/notes/${note._id}`)}
+              >
+                <div className='flex-shrink-0 p-2 rounded-md bg-success/10 text-success'>
+                  <File02Icon className='h-4 w-4' />
+                </div>
+                <div className='flex-1 min-w-0'>
+                  <p className='text-sm font-medium truncate'>{note.title}</p>
+                  <p className='text-xs text-muted-foreground truncate'>
+                    {note.content}
+                  </p>
+                  <p className='text-xs text-muted-foreground mt-1'>
+                    {formatDistanceToNow(new Date(note.createdAt), {
+                      addSuffix: true,
+                      locale: ptBR,
+                    })}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

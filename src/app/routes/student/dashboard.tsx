@@ -5,58 +5,41 @@ import {
   CombinedStatistics,
   MotivationalQuoteBanner,
   CalendarCard,
-  UsageTimeChart,
   ChatModeChart,
 } from '@/features/student/components';
 
 export default function DashboardRoute() {
   return (
     <ContentLayout title='Dashboard'>
-      <div
-        className='grid gap-6 p-4'
-        style={{
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gridTemplateAreas: `
-            "motivational motivational calendar"
-            "chart chart calendar"
-            "chart chart statistics"
-            "notes chats chat-mode"
-          `,
-        }}
-      >
+      <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {/* Frase Motivacional */}
-        <div style={{ gridArea: 'motivational' }}>
+        <div className='lg:col-span-2 lg:row-span-1'>
           <MotivationalQuoteBanner />
         </div>
 
         {/* Calendário */}
-        <div style={{ gridArea: 'calendar' }}>
+        <div className='lg:col-span-1 lg:row-span-2'>
           <CalendarCard />
         </div>
 
-        {/* Gráfico de Tempo de Uso */}
-        <div style={{ gridArea: 'chart' }}>
-          <UsageTimeChart />
-        </div>
-
         {/* Estatísticas */}
-        <div style={{ gridArea: 'statistics' }}>
+        <div className='lg:col-span-2 lg:row-span-1'>
           <CombinedStatistics />
         </div>
 
-        {/* Gráfico de Modos de Chat */}
-        <div style={{ gridArea: 'chat-mode' }}>
-          <ChatModeChart />
-        </div>
-
         {/* Últimas Notas */}
-        <div style={{ gridArea: 'notes' }}>
+        <div className='lg:col-span-1'>
           <RecentNotes />
         </div>
 
         {/* Últimos Chats */}
-        <div style={{ gridArea: 'chats' }}>
+        <div className='lg:col-span-1'>
           <RecentChats />
+        </div>
+
+        {/* Gráfico de Modos de Chat */}
+        <div className='lg:col-span-1'>
+          <ChatModeChart />
         </div>
       </div>
     </ContentLayout>
