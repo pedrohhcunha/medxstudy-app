@@ -2,15 +2,27 @@ import { Button } from '@/components/ui/button';
 import { Form, Input } from '@/components/ui/form';
 import { paths } from '@/config/paths';
 import { useLogin, loginInputSchema } from '@/lib/auth';
-import { Link } from 'react-router';
+import { Role, type User } from '@/types/api';
+import { Link, useNavigate } from 'react-router';
 
 type LoginFormProps = {
-  onSuccess: () => void;
+  redirectTo: string | null | undefined;
 };
 
-export const LoginForm = ({ onSuccess }: LoginFormProps) => {
+export const LoginForm = ({ redirectTo }: LoginFormProps) => {
+  const navigate = useNavigate();
   const login = useLogin({
-    onSuccess,
+    onSuccess: (user: User | null | undefined) => {
+      if (!user) return;
+
+      let targetPath = paths.app.dashboard.getHref();
+
+      if (user.role === Role.STUDENT) {
+        targetPath = paths.student.dashboard.getHref(user.studentId?._id!);
+      }
+
+      navigate(redirectTo ?? targetPath, { replace: true });
+    },
   });
 
   return (

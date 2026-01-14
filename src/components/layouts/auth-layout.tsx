@@ -10,6 +10,7 @@ import {
   SparklesIcon as Sparkles,
   SchoolIcon as GraduationCap,
 } from 'hugeicons-react';
+import { Role } from '@/types/api';
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -31,7 +32,13 @@ export const AuthLayout = ({
 
   useEffect(() => {
     if (user.data) {
-      navigate(redirectTo ? redirectTo : paths.app.dashboard.getHref(), {
+      let targetPath = paths.app.dashboard.getHref();
+
+      if (user.data.role === Role.STUDENT) {
+        targetPath = paths.student.dashboard.getHref(user.data.studentId?._id!);
+      }
+
+      navigate(redirectTo ? redirectTo : targetPath, {
         replace: true,
       });
     }
