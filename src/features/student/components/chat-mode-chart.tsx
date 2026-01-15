@@ -29,9 +29,9 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const modeColorMap = {
-  THINK: 'var(--color-THINK)',
-  TEST: 'var(--color-TEST)',
-  SIM: 'var(--color-SIM)',
+  THINK: chartConfig.THINK.color,
+  TEST: chartConfig.TEST.color,
+  SIM: chartConfig.SIM.color,
 };
 
 export function ChatModeChart() {
