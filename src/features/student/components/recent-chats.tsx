@@ -5,9 +5,12 @@ import { useStudentDashboard } from '../api/get-student-dashboard';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useNavigate } from 'react-router';
+import { useUser } from '@/lib/auth';
+import { paths } from '@/config/paths';
 
 export function RecentChats() {
   const { data, isLoading, isError } = useStudentDashboard();
+  const { data: user } = useUser();
   const navigate = useNavigate();
 
   const chats = data?.data?.recentChats ?? [];
@@ -48,7 +51,11 @@ export function RecentChats() {
               <div
                 key={chat._id}
                 className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
-                onClick={() => navigate(`/student/chats/${chat._id}`)}
+                onClick={() => {
+                  if (user?.studentId?._id) {
+                    navigate(paths.student.chat.getHref(user.studentId._id, chat._id));
+                  }
+                }}
               >
                 <div className='flex-shrink-0 p-2 rounded-md bg-primary/10 text-primary'>
                   <Message01Icon className='h-4 w-4' />
