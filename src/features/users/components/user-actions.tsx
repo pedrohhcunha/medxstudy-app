@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useUser } from '@/lib/auth';
 import { UserStatus, type User } from '@/types/api';
 
 import { DeleteUser } from './delete-user';
@@ -22,6 +23,9 @@ interface UserActionsProps {
 
 export const UserActions = ({ user }: UserActionsProps) => {
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const { data: currentUser } = useUser();
+
+  const canDelete = currentUser && currentUser._id !== user._id;
 
   return (
     <>
@@ -44,9 +48,12 @@ export const UserActions = ({ user }: UserActionsProps) => {
             <ResendPassword userId={user._id} />
           )}
 
-          <DropdownMenuSeparator />
-
-          <DeleteUser id={user._id} />
+          {canDelete && (
+            <>
+              <DropdownMenuSeparator />
+              <DeleteUser id={user._id} />
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

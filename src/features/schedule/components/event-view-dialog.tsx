@@ -3,6 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -14,6 +15,8 @@ import {
   Location01Icon,
   UserMultipleIcon,
 } from 'hugeicons-react';
+import { DeleteEvent } from './delete-event';
+import { UpdateEvent } from './update-event';
 
 type EventViewDialogProps = {
   event: ScheduleEvent;
@@ -165,6 +168,12 @@ export const EventViewDialog = ({
             </div>
           )}
         </div>
+
+        <DialogFooter className='flex-row justify-end gap-2 pt-4 border-t'>
+          <UpdateEvent eventId={event._id} event={event} />
+          <DeleteEvent id={event._id} />
+        </DialogFooter>
+        
       </DialogContent>
     </Dialog>
   );

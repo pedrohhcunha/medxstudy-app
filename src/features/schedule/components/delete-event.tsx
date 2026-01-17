@@ -27,7 +27,7 @@ export const DeleteEvent = ({ id }: DeleteEventProps) => {
     <ConfirmationDialog
       icon='danger'
       title='Remover evento'
-      body='Tem certeza que deseja remover esse evento'
+      body='Tem certeza que deseja remover esse evento? Esta ação não pode ser desfeita.'
       triggerButton={
         <ActionItem>
           <Delete01Icon className='h-4 w-4' />

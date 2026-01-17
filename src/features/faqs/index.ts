@@ -8,6 +8,7 @@ import { FaqActions } from './components/faq-actions';
 import { FaqView } from './components/faq-view';
 import { FaqFilters } from './components/faq-filters';
 import { ExportFaqs } from './components/export-faqs';
+import { useFaqSearch } from './hooks/use-faq-search';
 
 export {
   getFaqs,
@@ -20,5 +21,6 @@ export {
   FaqView,
   FaqFilters,
   ExportFaqs,
+  useFaqSearch,
   type Faq,
 };

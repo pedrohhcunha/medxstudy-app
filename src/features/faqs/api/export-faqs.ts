@@ -5,7 +5,7 @@ import { type QueryConfig } from '@/lib/react-query';
 import { type ExportParams, type ExportResponse } from '@/types/export';
 
 export const getSelectableFields = async () => {
-  return api.get('/admin/faqs/export/selectable-fields');
+  return api.get('/faqs/export/selectable-fields');
 };
 
 export const getSelectableFieldsQueryOptions = () => {
@@ -46,5 +46,5 @@ export const exportFaqs = async (
     queryParams.append('filters', JSON.stringify(params.filters));
   }
 
-  return api.get(`/admin/faqs/export?${queryParams.toString()}`);
+  return api.get(`/faqs/export?${queryParams.toString()}`);
 };

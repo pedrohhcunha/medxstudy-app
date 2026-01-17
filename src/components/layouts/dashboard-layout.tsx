@@ -26,6 +26,7 @@ import {
   Settings02Icon,
   StudentIcon,
   UserGroupIcon,
+  UserMultiple02Icon,
 } from 'hugeicons-react';
 import { Link } from '../ui/link';
 
@@ -108,6 +109,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       name: 'Estudantes',
       to: paths.app.students.getHref(),
       icon: StudentIcon,
+    },
+    {
+      name: 'Lista de Espera',
+      to: paths.app.waitlist.getHref(),
+      icon: UserMultiple02Icon,
     },
     {
       name: 'FAQ',

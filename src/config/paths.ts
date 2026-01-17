@@ -67,6 +67,10 @@ export const paths = {
       path: 'faqs/:faqId',
       getHref: (faqId: string) => `/app/faqs/${faqId}`,
     },
+    waitlist: {
+      path: 'waitlist',
+      getHref: () => '/app/waitlist',
+    },
   },
 
   subscription: {
