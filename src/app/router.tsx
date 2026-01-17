@@ -127,6 +127,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
           lazy: () =>
             import('./routes/app/faqs/faq').then(convert(queryClient)),
         },
+        {
+          path: paths.app.waitlist.path,
+          lazy: () =>
+            import('./routes/app/waitlist').then(convert(queryClient)),
+        },
       ],
     },
     {
