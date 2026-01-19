@@ -1,12 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { GradientDialog } from '@/components/ui/dialog/gradient-dialog';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
 import {
@@ -93,88 +86,82 @@ export const EventViewDialog = ({
   const endTime = formatTime(event.endTime);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-[550px]'>
-        <DialogHeader>
-          <div className='flex items-start gap-3 pr-8'>
-            <DialogTitle className='text-xl font-semibold leading-tight flex-1'>
-              {event.title}
-            </DialogTitle>
-            <Badge className={cn('text-xs', status.className)}>
-              {status.label}
-            </Badge>
-          </div>
-          <DialogDescription className='sr-only'>
-            Detalhes do evento
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className='space-y-4 pt-2'>
-          {/* Descrição */}
-          {event.description && (
-            <div className='pb-2 border-b'>
-              <p className='text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed'>
-                {event.description}
-              </p>
-            </div>
-          )}
-
-          {/* Data e Hora */}
-          <div className='flex items-start gap-3'>
-            <Calendar01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
-            <div className='space-y-0.5'>
-              <p className='text-sm font-medium'>
-                {startDate.charAt(0).toUpperCase() + startDate.slice(1)}
-              </p>
-              <div className='flex items-center gap-2'>
-                <Clock01Icon className='h-3 w-3 text-muted-foreground' />
-                <p className='text-xs text-muted-foreground'>
-                  {startTime} - {endTime}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Localização */}
-          {event.location && (
-            <div className='flex items-start gap-3'>
-              <Location01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
-              <div>
-                <p className='text-sm'>{event.location}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Participantes */}
-          {event.attendees && event.attendees.length > 0 && (
-            <div className='flex items-start gap-3 pt-2 border-t'>
-              <UserMultipleIcon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
-              <div className='flex-1'>
-                <p className='text-xs font-medium text-muted-foreground mb-2'>
-                  Participantes
-                </p>
-                <div className='flex flex-wrap gap-1.5'>
-                  {event.attendees.map((attendee, index) => (
-                    <Badge
-                      key={index}
-                      variant='secondary'
-                      className='text-xs font-normal'
-                    >
-                      {attendee}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <DialogFooter className='flex-row justify-end gap-2 pt-4 border-t'>
+    <GradientDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={event.title}
+      trigger={<></>}
+      footer={
+        <div className='flex justify-end gap-2 w-full'>
           <UpdateEvent eventId={event._id} event={event} />
           <DeleteEvent id={event._id} />
-        </DialogFooter>
-        
-      </DialogContent>
-    </Dialog>
+        </div>
+      }
+      headerRight={
+        <Badge variant={status.color} className={cn(status.className, "shrink-0")}>
+          {status.label}
+        </Badge>
+      }
+    >
+      <div className='space-y-4'>
+        {/* Descrição */}
+        {event.description && (
+          <div className='pb-2 border-b'>
+            <p className='text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed'>
+              {event.description}
+            </p>
+          </div>
+        )}
+
+        {/* Data e Hora */}
+        <div className='flex items-start gap-3'>
+          <Calendar01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+          <div className='space-y-0.5'>
+            <p className='text-sm font-medium'>
+              {startDate.charAt(0).toUpperCase() + startDate.slice(1)}
+            </p>
+            <div className='flex items-center gap-2'>
+              <Clock01Icon className='h-3 w-3 text-muted-foreground' />
+              <p className='text-xs text-muted-foreground'>
+                {startTime} - {endTime}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Localização */}
+        {event.location && (
+          <div className='flex items-start gap-3'>
+            <Location01Icon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+            <div>
+              <p className='text-sm'>{event.location}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Participantes */}
+        {event.attendees && event.attendees.length > 0 && (
+          <div className='flex items-start gap-3 pt-2 border-t'>
+            <UserMultipleIcon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
+            <div className='flex-1'>
+              <p className='text-xs font-medium text-muted-foreground mb-2'>
+                Participantes
+              </p>
+              <div className='flex flex-wrap gap-1.5'>
+                {event.attendees.map((attendee, index) => (
+                  <Badge
+                    key={index}
+                    variant='secondary'
+                    className='text-xs font-normal'
+                  >
+                    {attendee}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </GradientDialog>
   );
 };

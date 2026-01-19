@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormDialog, Input, Textarea } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
-import { ActionItem } from '@/components/ui/table/action-item';
 import { Authorization, ROLES } from '@/lib/authorization';
 import type { ScheduleEvent } from '@/types/api';
 
@@ -107,10 +106,9 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
       <FormDialog
         isDone={updateEventMutation.isSuccess}
         triggerButton={
-          <ActionItem>
-            <PencilEdit01Icon className='h-4 w-4' />
+          <Button variant='outline' size='sm' leftIcon={<PencilEdit01Icon className='size-4' />}>
             Editar
-          </ActionItem>
+          </Button>
         }
         title='Editar evento'
         submitButton={

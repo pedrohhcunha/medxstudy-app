@@ -3,7 +3,6 @@ import { Delete01Icon } from 'hugeicons-react';
 
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog/index';
-import { ActionItem } from '@/components/ui/table/action-item';
 import { useDeleteEvent } from '../api/use-delete-event';
 
 type DeleteEventProps = {
@@ -29,10 +28,9 @@ export const DeleteEvent = ({ id }: DeleteEventProps) => {
       title='Remover evento'
       body='Tem certeza que deseja remover esse evento? Esta ação não pode ser desfeita.'
       triggerButton={
-        <ActionItem>
-          <Delete01Icon className='h-4 w-4' />
+        <Button variant='destructive' size='sm' leftIcon={<Delete01Icon className='size-4' />}>
           Remover
-        </ActionItem>
+        </Button>
       }
       confirmButton={
         <Button
