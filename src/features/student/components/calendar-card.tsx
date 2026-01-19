@@ -100,7 +100,7 @@ export function CalendarCard() {
   }, [weekEvents]);
 
   return (
-    <Card className='h-[400px] flex flex-col'>
+    <Card className='h-full flex flex-col'>
       <CardHeader className='pb-3 flex-shrink-0'>
         <div className='flex items-center justify-between'>
           <CardTitle className='text-lg font-semibold flex items-center gap-2'>
