@@ -49,31 +49,30 @@ export function ChatModeChart() {
 
   if (isLoading) {
     return (
-      <Card className='h-[400px] flex flex-col'>
-      <CardHeader className='flex-shrink-0'>
-      <CardTitle className='text-lg font-semibold flex items-center gap-2'>
+      <Card className='h-full flex flex-col'>
+        <CardHeader className='flex-shrink-0 pb-4'>
+          <CardTitle className='text-lg font-semibold flex items-center gap-2'>
             <BrainIcon className='h-5 w-5' />
             Modos de Chat
           </CardTitle>
         </CardHeader>
-        <CardContent className='flex items-center justify-center min-h-[300px]'>
+        <CardContent className='flex-1 flex items-center justify-center'>
           <Skeleton className='h-16 w-16 rounded-xl' />
         </CardContent>
       </Card>
     );
   }
 
-
   if (chartData.length === 0) {
     return (
-      <Card className='h-[400px] flex flex-col'>
-      <CardHeader className='flex-shrink-0'>
-      <CardTitle className='text-lg font-semibold flex items-center gap-2'>
+      <Card className='h-full flex flex-col'>
+        <CardHeader className='flex-shrink-0 pb-4'>
+          <CardTitle className='text-lg font-semibold flex items-center gap-2'>
             <BrainIcon className='h-5 w-5' />
             Modos de Chat
           </CardTitle>
         </CardHeader>
-        <CardContent className='flex items-center justify-center min-h-[300px] text-muted-foreground'>
+        <CardContent className='flex-1 flex items-center justify-center text-muted-foreground'>
           Nenhum chat criado ainda
         </CardContent>
       </Card>
@@ -81,17 +80,17 @@ export function ChatModeChart() {
   }
 
   return (
-    <Card className='h-[400px] flex flex-col'>
-      <CardHeader className='flex-shrink-0'>
-      <CardTitle className='text-lg font-semibold flex items-center gap-2'>
+    <Card className='h-full flex flex-col'>
+      <CardHeader className='flex-shrink-0 pb-4'>
+        <CardTitle className='text-lg font-semibold flex items-center gap-2'>
           <BrainIcon className='h-5 w-5' />
           Modos de Chat
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className='flex-1 flex flex-col justify-center pb-6'>
         <ChartContainer
           config={chartConfig}
-          className='mx-auto aspect-square max-h-[200px]'
+          className='mx-auto aspect-square max-h-[220px] w-full'
         >
           <PieChart>
             <ChartTooltip
@@ -102,7 +101,7 @@ export function ChatModeChart() {
               data={chartData}
               dataKey='usage'
               nameKey='mode'
-              innerRadius={50}
+              innerRadius={60}
               strokeWidth={5}
             >
               <Label
@@ -137,14 +136,14 @@ export function ChatModeChart() {
             </Pie>
           </PieChart>
         </ChartContainer>
-        <div className='mt-4 grid grid-cols-3 gap-2'>
+        <div className='mt-6 grid grid-cols-3 gap-3'>
           {chatModeUsage.map((item) => (
             <div
               key={item.mode}
-              className='flex flex-col items-center p-2 rounded-lg bg-muted/50'
+              className='flex flex-col items-center p-3 rounded-lg bg-muted/50'
             >
               <div
-                className='w-3 h-3 rounded-full mb-1'
+                className='w-3 h-3 rounded-full mb-2'
                 style={{ backgroundColor: modeColorMap[item.mode] }}
               />
               <span className='text-xs font-medium uppercase'>
