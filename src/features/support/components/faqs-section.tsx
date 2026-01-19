@@ -8,10 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { useFaqs } from '@/features/faqs/api/get-faqs';
 import { InformationCircleIcon } from 'hugeicons-react';
+import { useSearchParams } from 'react-router';
 
 export const FaqsSection = () => {
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get('search') || undefined;
+  
   const faqsQuery = useFaqs({
     page: 1,
+    search,
   });
 
   if (faqsQuery.isLoading) {
@@ -43,7 +48,9 @@ export const FaqsSection = () => {
         <div className='text-center'>
           <InformationCircleIcon className='h-12 w-12 text-muted-foreground mx-auto mb-3' />
           <p className='text-sm text-muted-foreground'>
-            Nenhuma pergunta frequente disponível no momento.
+            {search 
+              ? 'Nenhuma pergunta frequente encontrada para sua pesquisa.' 
+              : 'Nenhuma pergunta frequente disponível no momento.'}
           </p>
         </div>
       </div>
@@ -52,14 +59,6 @@ export const FaqsSection = () => {
 
   return (
     <div className='space-y-4'>
-      <div className='flex items-center justify-between'>
-        <p className='text-sm text-muted-foreground'>
-          Encontre respostas rápidas para as dúvidas mais comuns
-        </p>
-        <Badge variant='secondary' className='text-xs'>
-          {faqs.length} {faqs.length === 1 ? 'pergunta' : 'perguntas'}
-        </Badge>
-      </div>
       <Accordion type='single' collapsible className='w-full'>
         {faqs.map((faq, index) => (
           <AccordionItem key={faq._id} value={faq._id}>
