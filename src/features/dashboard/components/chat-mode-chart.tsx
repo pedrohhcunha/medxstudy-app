@@ -30,9 +30,9 @@ const COLORS: Record<string, string> = {
 };
 
 const MODE_LABELS: Record<string, string> = {
-  SIM: 'Simulados',
-  TEST: 'Provas',
-  THINK: 'Pensamento',
+  SIM: 'SIM',
+  TEST: 'TEST',
+  THINK: 'THINK',
 };
 
 const chartConfig = {
@@ -40,15 +40,15 @@ const chartConfig = {
     label: 'Interações',
   },
   SIM: {
-    label: 'Simulados',
+    label: 'SIM',
     color: COLORS.SIM,
   },
   TEST: {
-    label: 'Provas',
+    label: 'TEST',
     color: COLORS.TEST,
   },
   THINK: {
-    label: 'Pensamento',
+    label: 'THINK',
     color: COLORS.THINK,
   },
 } satisfies ChartConfig;
