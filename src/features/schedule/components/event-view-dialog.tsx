@@ -141,7 +141,7 @@ export const EventViewDialog = ({
 
         {/* Participantes */}
         {event.attendees && event.attendees.length > 0 && (
-          <div className='flex items-start gap-3 pt-2 border-t'>
+          <div className='flex items-start gap-3 pt-4 border-t'>
             <UserMultipleIcon className='h-4 w-4 text-muted-foreground mt-0.5 shrink-0' />
             <div className='flex-1'>
               <p className='text-xs font-medium text-muted-foreground mb-2'>

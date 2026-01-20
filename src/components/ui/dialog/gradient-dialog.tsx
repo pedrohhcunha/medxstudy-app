@@ -78,7 +78,9 @@ export function GradientDialog(props: GradientDialogProps) {
           </DialogHeader>
           <div className='p-6'>{children}</div>
         </div>
-        <DialogFooter className='p-6 pt-0'>{footer}</DialogFooter>
+        {footer && (
+          <DialogFooter className='p-3 border-t'>{footer}</DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

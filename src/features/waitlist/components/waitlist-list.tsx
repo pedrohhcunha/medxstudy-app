@@ -8,7 +8,7 @@ import { formatDate, formatPhone } from '@/lib/utils';
 import { Search01Icon, UserMultiple02Icon } from 'hugeicons-react';
 
 import { useWaitlist } from '../api/get-waitlist';
-import { WaitlistViewDrawer } from './waitlist-view-drawer';
+import { WaitlistViewDialog } from './waitlist-view-dialog';
 import { WaitlistActions } from './waitlist-actions';
 import type { Waitlist } from '../types';
 
@@ -18,7 +18,7 @@ export const WaitlistList = () => {
   const [selectedWaitlist, setSelectedWaitlist] = useState<Waitlist | null>(
     null,
   );
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleItemsPerPageChange = (newLimit: number) => {
     const params = new URLSearchParams(searchParams);
@@ -34,7 +34,7 @@ export const WaitlistList = () => {
 
   const handleView = (waitlist: Waitlist) => {
     setSelectedWaitlist(waitlist);
-    setIsDrawerOpen(true);
+    setIsDialogOpen(true);
   };
 
   if (waitlistQuery.isLoading) {
@@ -173,12 +173,14 @@ export const WaitlistList = () => {
         />
       </div>
 
-      <WaitlistViewDrawer
+      <WaitlistViewDialog
         waitlist={selectedWaitlist}
-        isOpen={isDrawerOpen}
-        onClose={() => {
-          setIsDrawerOpen(false);
-          setSelectedWaitlist(null);
+        open={isDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) {
+            setSelectedWaitlist(null);
+          }
         }}
       />
     </>
