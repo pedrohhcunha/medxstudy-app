@@ -7,12 +7,14 @@ type ChatSessionGroupProps = {
   dayKey: string;
   sessions: ChatSession[];
   onSessionClick: (sessionId: string) => void;
+  activeSessionId?: string;
 };
 
 export function ChatSessionGroup({
   dayKey,
   sessions,
   onSessionClick,
+  activeSessionId,
 }: ChatSessionGroupProps) {
   const date = parseISO(dayKey);
   const dayLabel = formatDayLabel(date);
@@ -28,6 +30,7 @@ export function ChatSessionGroup({
             key={session._id}
             session={session}
             onClick={() => onSessionClick(session._id)}
+            isActive={activeSessionId === session._id}
           />
         ))}
       </div>

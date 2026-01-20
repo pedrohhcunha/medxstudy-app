@@ -1,7 +1,7 @@
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useChatSessions } from '../api/get-chat-sessions';
 import { ChatSessionGroup } from './chat-session-panel/chat-session-group';
 import { ChatSessionsLoading } from './chat-session-panel/chat-sessions-loading';
@@ -15,6 +15,7 @@ export default function ChatSessionsPanel() {
   const { data: user } = useUser();
   const navigate = useNavigate();
   const { search, setSearch, debouncedSearch } = useChatSearch();
+  const { sessionId } = useParams();
 
   const {
     data: sessions,
@@ -69,6 +70,7 @@ export default function ChatSessionsPanel() {
             dayKey={dayKey}
             sessions={groupedChats[dayKey]}
             onSessionClick={handleSessionClick}
+            activeSessionId={sessionId}
           />
         ))}
       </div>
