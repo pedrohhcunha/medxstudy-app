@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { File02Icon } from 'hugeicons-react';
 import { useState, useEffect } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
+import { ChildrenNotesSection } from '@/features/notes/components/children-notes-section';
 
 const NotesRoute = () => {
   const { noteId } = useParams<{ noteId?: string }>();
@@ -115,6 +116,9 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
             onChange={(newContent) => setContent(newContent)}
           />
         </div>
+
+        {/* Anotações filhas */}
+        <ChildrenNotesSection noteId={noteId} />
       </div>
     </ContentLayout>
   );

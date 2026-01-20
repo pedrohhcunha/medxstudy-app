@@ -14,6 +14,12 @@ export const useDeleteNote = (noteId: string) => {
       queryClient.invalidateQueries({
         queryKey: ['student-notes'],
       });
+      queryClient.invalidateQueries({
+        queryKey: ['root-notes'],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ['children-notes'],
+      });
     },
   });
 };

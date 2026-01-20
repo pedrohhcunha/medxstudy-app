@@ -2,7 +2,7 @@ import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { useGetStudentNotes } from '../api/use-get-student-notes';
+import { useGetRootNotes } from '../api/use-get-root-notes';
 import { NoteSessionGroup } from './note-session-panel/note-session-group';
 import { NoteSessionsLoading } from './note-session-panel/note-sessions-loading';
 import { EmptyState } from './note-session-panel/empty-state';
@@ -24,7 +24,7 @@ export default function NoteSessionsPanel() {
     data: notes,
     isLoading,
     isError,
-  } = useGetStudentNotes({
+  } = useGetRootNotes({
     page: 1,
     filters: debouncedSearch,
   });

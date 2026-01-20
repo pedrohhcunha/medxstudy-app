@@ -93,6 +93,8 @@ export type Note = Entity<{
   title: string;
   content: string;
   createdBy: string;
+  parentId?: string;
+  children?: string[];
 
   createdAt: string;
   updatedAt: string;
