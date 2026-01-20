@@ -1,5 +1,5 @@
 import { ContentLayout } from '@/components/layouts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { FaqsSection, SupportForm } from '@/features/support';
@@ -8,10 +8,26 @@ import {
   CustomerSupportIcon,
   Mail01Icon,
   InformationCircleIcon,
+  CancelCircleIcon,
+  Search01Icon,
 } from 'hugeicons-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useFaqSearch } from '@/features/faqs';
+import { useFaqs } from '@/features/faqs/api/get-faqs';
 
 const StudentSupportRoute = () => {
   const { isLoading, data: user } = useUser();
+  const { search, setSearch } = useFaqSearch();
+
+  const faqsQuery = useFaqs({
+    page: 1,
+    search,
+  });
+
+  const handleClearSearch = () => {
+    setSearch('');
+  };
 
   if (isLoading) {
     return (
@@ -22,7 +38,8 @@ const StudentSupportRoute = () => {
   }
 
   const firstName = user?.fullName?.split(' ')[0] || 'Estudante';
-
+  const faqs = faqsQuery.data?.data || [];
+  
   return (
     <ContentLayout title='Suporte'>
       <div className='space-y-6 p-4'>
@@ -71,8 +88,36 @@ const StudentSupportRoute = () => {
                 <InformationCircleIcon className='h-5 w-5' />
                 Perguntas Frequentes
               </CardTitle>
+              <div className='flex items-center justify-between'>
+                <CardDescription>
+                  Encontre respostas rápidas para as dúvidas mais comuns
+                </CardDescription>
+                <Badge variant='secondary' className='text-xs'>
+                  {faqs.length} {faqs.length === 1 ? 'pergunta' : 'perguntas'}
+                </Badge>
+              </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className='space-y-4'>
+              <div className='relative'>
+                <Search01Icon className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground' />
+                <Input
+                  type='text'
+                  placeholder='Buscar perguntas ou respostas...'
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className='pl-9 pr-9'
+                />
+                {search && (
+                  <Button
+                    variant='ghost'
+                    size='icon-xs'
+                    onClick={handleClearSearch}
+                    className='absolute right-1 top-1/2 -translate-y-1/2'
+                  >
+                    <CancelCircleIcon className='size-4' />
+                  </Button>
+                )}
+              </div>
               <FaqsSection />
             </CardContent>
           </Card>

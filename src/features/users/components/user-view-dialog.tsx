@@ -1,9 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
+  GradientDialog,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,6 +12,7 @@ import {
   Calendar01Icon,
   Clock01Icon,
   AlertCircleIcon,
+  Mail01Icon,
 } from 'hugeicons-react';
 
 interface UserViewDialogProps {
@@ -32,9 +30,14 @@ export function UserViewDialog({
   const user = userQuery.data;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-w-xl'>
-        {userQuery.isLoading && (
+    <GradientDialog 
+      open={open} 
+      onOpenChange={onOpenChange}
+      title='Detalhes do Usuário'
+      trigger={<></>}
+    >
+      <div className='space-y-4'>
+      {userQuery.isLoading && (
           <div className='flex h-96 w-full items-center justify-center'>
             <Spinner size='lg' />
           </div>
@@ -47,11 +50,10 @@ export function UserViewDialog({
         )}
 
         {user && (
-          <div className='space-y-6'>
+          <>
             {/* Header com Avatar e Nome */}
-            <DialogHeader>
-              <div className='flex items-start gap-4'>
-                <Avatar className='h-14 w-14'>
+            <div className='flex items-start gap-4 pb-4 border-b'>
+                <Avatar className='h-15 w-15'>
                   <AvatarImage src={user.avatarUrl} alt={user.fullName} />
                   <AvatarFallback className='text-lg font-medium bg-muted'>
                     {getInitials(user.fullName)}
@@ -59,11 +61,16 @@ export function UserViewDialog({
                 </Avatar>
 
                 <div className='flex-1 space-y-2'>
-                  <DialogTitle className='text-xl font-semibold'>
+                  <h2 className='text-lg font-semibold truncate'>
                     {user.fullName}
-                  </DialogTitle>
-                  <p className='text-sm text-muted-foreground'>{user.email}</p>
-                  <div className='flex gap-2'>
+                  </h2>
+
+                  <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+                    <Mail01Icon className='size-4' />
+                    <span className='truncate'>{user.email}</span>
+                  </div>
+                  
+                  <div className='flex gap-2 pt-1'>
                     <Badge
                       variant={
                         user.role === 'ADMINISTRATOR' ? 'default' : 'secondary'
@@ -77,7 +84,6 @@ export function UserViewDialog({
                   </div>
                 </div>
               </div>
-            </DialogHeader>
 
             {/* Informações da Conta */}
             <div className='space-y-3'>
@@ -100,7 +106,7 @@ export function UserViewDialog({
             </div>
 
             {/* Segurança e Acesso */}
-            <div className='space-y-3'>
+            <div className='space-y-3 mt-5'>
               <div className='flex items-center gap-2'>
                 <ShieldKeyIcon className='size-4 text-muted-foreground' />
                 <h3 className='text-sm font-semibold'>Segurança e Acesso</h3>
@@ -132,9 +138,9 @@ export function UserViewDialog({
                 </div>
               </div>
             </div>
-          </div>
+          </>
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </GradientDialog>
   );
 }

@@ -16,7 +16,7 @@ export function RecentNotes() {
   const notes = data?.data?.recentNotes ?? [];
 
   return (
-    <Card className='h-[400px] flex flex-col'>
+    <Card className='h-full flex flex-col'>
       <CardHeader className='flex-shrink-0'>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
           <File02Icon className='h-5 w-5' />

@@ -16,7 +16,7 @@ export function RecentChats() {
   const chats = data?.data?.recentChats ?? [];
 
   return (
-    <Card className='h-[400px] flex flex-col'>
+    <Card className='h-full flex flex-col'>
       <CardHeader className='flex-shrink-0'>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
           <Message01Icon className='h-5 w-5' />
