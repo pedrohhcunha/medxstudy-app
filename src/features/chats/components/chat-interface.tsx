@@ -16,7 +16,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const userName = user?.fullName?.split(' ')[0] || 'Usuário';
 
   const onSendMessage = async (values: ChatMessageInput) => {
-    await handleSendMessage(values.message);
+    await handleSendMessage(values);
   };
 
   // Renderizar estado vazio quando não há mensagens

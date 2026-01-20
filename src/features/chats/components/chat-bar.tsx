@@ -4,9 +4,13 @@ import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
 import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
+import { AttachmentMenu } from './attachment-menu';
+import { useState } from 'react';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
+  noteIds: z.array(z.string()).optional(),
+  documentIds: z.array(z.string()).optional(),
 });
 
 export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
@@ -25,6 +29,24 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
     stopRecording,
     cancelRecording,
   } = useAudioRecording();
+  const [selectedNotes, setSelectedNotes] = useState<string[]>([]);
+  const [selectedDocuments, setSelectedDocuments] = useState<string[]>([]);
+
+  const handleSelectNotes = (id: string) => {
+    if (selectedNotes.includes(id)) {
+      setSelectedNotes((prev) => prev.filter((p) => p != id));
+    } else {
+      setSelectedNotes((prev) => [...prev, id]);
+    }
+  };
+
+  const handleSelectDocuments = (id: string) => {
+    if (selectedDocuments.includes(id)) {
+      setSelectedDocuments((prev) => prev.filter((p) => p != id));
+    } else {
+      setSelectedDocuments((prev) => [...prev, id]);
+    }
+  };
 
   return (
     <Form
@@ -44,11 +66,15 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
 
         const onSubmit = async (values: ChatMessageInput) => {
           reset(); // Limpa imediatamente
-          await handleSendMessage(values);
+          await handleSendMessage({
+            message: values.message,
+            noteIds: selectedNotes,
+            documentIds: selectedDocuments,
+          });
         };
 
         const handleKeyPress = (
-          e: React.KeyboardEvent<HTMLTextAreaElement>
+          e: React.KeyboardEvent<HTMLTextAreaElement>,
         ) => {
           if (e.key === 'Enter' && !e.shiftKey && messageValue.trim()) {
             e.preventDefault();
@@ -144,6 +170,14 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
                       >
                         <Mic01Icon className='size-5' />
                       </Button>
+
+                      <AttachmentMenu
+                        selectedNotes={selectedNotes}
+                        selectedDocuments={selectedDocuments}
+                        onSelectDocuments={handleSelectDocuments}
+                        onSelectNotes={handleSelectNotes}
+                      />
+
                       {messageValue?.trim() && (
                         <Button
                           type='button'

@@ -5,6 +5,8 @@ import { getChatSessionsQueryOptions } from './get-chat-sessions';
 export type CreateMessageInput = {
   prompt: string;
   sessionId?: string;
+  documentIds?: string[];
+  noteIds?: string[];
 };
 
 export type CreateMessageOutput = {
@@ -13,11 +15,11 @@ export type CreateMessageOutput = {
 };
 
 export const createMessage = async (
-  data: CreateMessageInput
+  data: CreateMessageInput,
 ): Promise<CreateMessageOutput> => {
   const response = await api.post<CreateMessageInput, CreateMessageOutput>(
     '/messages',
-    data
+    data,
   );
   return response;
 };

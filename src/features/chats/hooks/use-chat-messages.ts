@@ -8,6 +8,12 @@ type UseChatMessagesProps = {
   currentSessionId?: string;
 };
 
+type SendMessageInput = {
+  message: string;
+  documentIds?: string[];
+  noteIds?: string[];
+};
+
 export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
   const [sessionId, setSessionId] = useState(currentSessionId);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -60,10 +66,19 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     setMessages((prevState) => [...prevState, newMessage]);
   };
 
-  const handleSendMessage = async (message: string) => {
+  const handleSendMessage = async ({
+    message,
+    documentIds,
+    noteIds,
+  }: SendMessageInput) => {
     try {
       addMessage(message, MessageRole.User);
-      const response = await sendMessage({ prompt: message, sessionId });
+      const response = await sendMessage({
+        prompt: message,
+        sessionId,
+        documentIds,
+        noteIds,
+      });
 
       if (!currentSessionId && response.chatSessionId) {
         setSessionId(response.chatSessionId);
