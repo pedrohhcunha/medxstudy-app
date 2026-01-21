@@ -182,7 +182,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   )?.aditionalConponent;
 
   return (
-    <div className='relative flex min-h-screen bg-green-400 w-full overflow-hidden'>
+    <div className='relative flex min-h-screen w-full overflow-hidden'>
       <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
         <Sidebar
           collapsible='icon'
@@ -254,7 +254,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                     onClick={() => logout.mutate({})}
                     title='Sair'
                     className='flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75 hover:text-white hover:bg-transparent text-muted-foreground'
-                    >
+                  >
                     <Logout01Icon className='size-4' />
                   </Button>
                 </SidebarMenuItem>

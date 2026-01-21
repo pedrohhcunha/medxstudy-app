@@ -67,7 +67,7 @@ export function UsersGrowthChart({ data, isLoading }: UsersGrowthChartProps) {
     0;
 
   return (
-    <Card className='border-none bg-linear-to-br from-card/80 to-card/40 backdrop-blur-sm'>
+    <Card>
       <CardHeader>
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-3'>
