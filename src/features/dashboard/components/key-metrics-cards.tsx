@@ -70,12 +70,8 @@ export function KeyMetricsCards({ data, isLoading }: KeyMetricsCardsProps) {
         const ChangeIcon = isPositive ? ArrowUpDoubleIcon : ArrowDownDoubleIcon;
 
         return (
-          <Card
-            key={metric.label}
-            className='relative overflow-hidden group hover:shadow-lg transition-all duration-300 border-none bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm'
-          >
-            <div className='absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
-            <CardContent className='p-6 relative'>
+          <Card key={metric.label}>
+            <CardContent className='p-6'>
               <div className='flex items-center justify-between mb-4'>
                 <span className='text-sm font-medium text-muted-foreground'>
                   {metric.label}

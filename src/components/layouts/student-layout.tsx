@@ -182,7 +182,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   )?.aditionalConponent;
 
   return (
-    <div className='relative flex min-h-screen bg-green-400 w-full overflow-hidden'>
+    <div className='relative flex min-h-screen w-full overflow-hidden'>
       <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
         <Sidebar
           collapsible='icon'

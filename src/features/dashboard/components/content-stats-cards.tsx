@@ -72,10 +72,7 @@ export function ContentStatsCards({ data, isLoading }: ContentStatsCardsProps) {
         const Icon = stat.icon;
 
         return (
-          <Card
-            key={stat.title}
-            className={`border-none bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm hover:shadow-lg transition-all duration-300`}
-          >
+          <Card key={stat.title}>
             <CardHeader className='pb-3'>
               <div className='flex items-center gap-3'>
                 <div

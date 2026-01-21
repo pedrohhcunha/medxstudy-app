@@ -123,7 +123,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
-    <div className='flex min-h-screen w-full'>
+    <div className='relative flex min-h-screen w-full overflow-hidden'>
       <SidebarProvider defaultOpen={false}>
         <Sidebar
           collapsible='icon'

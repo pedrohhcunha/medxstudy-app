@@ -47,7 +47,7 @@ export function RecentUsersCard({ users, isLoading }: RecentUsersCardProps) {
   };
 
   return (
-    <Card className='border-none bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm'>
+    <Card>
       <CardHeader>
         <div className='flex items-center gap-2'>
           <div className='h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center'>

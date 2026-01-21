@@ -22,9 +22,12 @@ const registerFormSchema = studentSignUpSchema.extend({
 export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
   const signup = useStudentSignUp({
     onSuccess,
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error('Erro no cadastro', {
-        description: error.message || 'Ocorreu um erro ao tentar cadastrar.',
+        description:
+          error.response?.data?.message ||
+          error.message ||
+          'Ocorreu um erro ao tentar cadastrar.',
       });
     },
   });

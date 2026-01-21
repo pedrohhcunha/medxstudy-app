@@ -75,7 +75,7 @@ export function ChatModeChart({ data, isLoading }: ChatModeChartProps) {
   const total = data.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <Card className='border-none bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-sm'>
+    <Card>
       <CardHeader>
         <div className='flex items-center gap-3'>
           <div className='h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center'>
@@ -109,11 +109,7 @@ export function ChatModeChart({ data, isLoading }: ChatModeChartProps) {
               <ChartTooltip
                 cursor={false}
                 content={
-                  <ChartTooltipContent
-                    nameKey='mode'
-                    hideLabel
-                    hideIndicator
-                  />
+                  <ChartTooltipContent nameKey='mode' hideLabel hideIndicator />
                 }
               />
               <Bar dataKey='count' radius={[8, 8, 0, 0]}>
