@@ -59,8 +59,8 @@ const MessageContent = ({
     <div
       className={`rounded-2xl mb-10 px-4 py-3 backdrop-blur-sm ${
         isUser
-          ? 'bg-white/5 text-foreground shadow-lg border border-white/5'
-          : 'bg-white/5 text-foreground shadow-lg border border-white/5'
+          ? 'bg-muted/50 text-foreground shadow-lg border border-border/50'
+          : 'bg-white/5 text-foreground shadow-lg border border-border/50'
       }`}
     >
       {isAssistant ? (
@@ -102,7 +102,7 @@ const MessageActions = ({ copied, onCopy }: MessageActionsProps) => {
 export const PendingMessage = () => (
   <div className='flex gap-4 justify-start'>
     <div className='flex gap-3 max-w-[75%]'>
-      <div className='rounded-2xl px-4 py-3 bg-white/10 backdrop-blur-sm shadow-lg border border-white/20'>
+      <div className='rounded-2xl px-4 py-3 bg-white/10 backdrop-blur-sm shadow-lg border border-border/50'>
         <div className='flex items-center gap-2'>
           <div className='flex gap-1'>
             <span

@@ -44,10 +44,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             input:-webkit-autofill:focus,
             input:-webkit-autofill:active {
               -webkit-background-clip: text;
-              -webkit-text-fill-color: #ffffff !important;
+              -webkit-text-fill-color: hsl(var(--foreground)) !important;
               transition: background-color 5000s ease-in-out 0s;
-              box-shadow: inset 0 0 20px 20px rgba(255, 255, 255, 0.05) !important;
-              border-color: rgba(255, 255, 255, 0.1);
+              box-shadow: inset 0 0 20px 20px hsl(var(--background) / 0.05) !important;
             }
           `}</style>
           <input
@@ -61,6 +60,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               'hover:border-white/20 hover:bg-white/10',
               'focus:border-primary/50 focus:bg-white/10 focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
               'aria-invalid:border-destructive/50 aria-invalid:bg-destructive/5',
+              'text-foreground',
               isPassword && 'pr-12',
               isDate &&
                 '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',

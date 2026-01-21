@@ -253,7 +253,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                     size='icon'
                     onClick={() => logout.mutate({})}
                     title='Sair'
-                    className='flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75 hover:text-white hover:bg-transparent text-muted-foreground'
+                    className='flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75 hover:text-foreground hover:bg-transparent text-muted-foreground'
                   >
                     <Logout01Icon className='size-4' />
                   </Button>

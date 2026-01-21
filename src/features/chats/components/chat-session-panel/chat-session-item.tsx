@@ -1,24 +1,27 @@
 import logo from '@/assets/images/medx.png';
 import { cn } from '@/lib/utils';
 import type { ChatSession } from '@/types/api';
+import { DeleteChatSession } from '../delete-chat-session';
 
 type ChatSessionItemProps = {
   session: ChatSession;
   onClick: () => void;
   isActive?: boolean;
+  onDelete?: () => void;
 };
 
 export function ChatSessionItem({
   session,
   onClick,
   isActive,
+  onDelete,
 }: ChatSessionItemProps) {
   return (
     <div
       onClick={onClick}
       className={cn(
         'px-2 py-1.5 cursor-pointer hover:bg-muted/50 transition-colors',
-        'flex items-center gap-2 group h-10 shrink-0 rounded-md',
+        'flex items-center gap-2 group/chat h-10 shrink-0 rounded-md',
         isActive &&
           'bg-primary/10 hover:bg-primary/15 border border-primary/20',
       )}
@@ -39,6 +42,14 @@ export function ChatSessionItem({
         >
           {session.title}
         </p>
+      </div>
+      <div
+        className={cn(
+          'shrink-0 transition-all duration-150',
+          'opacity-0 group-hover/chat:opacity-100',
+        )}
+      >
+        <DeleteChatSession id={session._id} onDelete={onDelete} />
       </div>
     </div>
   );

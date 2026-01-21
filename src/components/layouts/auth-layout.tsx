@@ -90,7 +90,7 @@ export const AuthLayout = ({
 
             <div className='bg-card/50 backdrop-blur-xl border border-secondary/30 rounded-2xl p-8 md:p-10 shadow-[0_0_50px_rgba(27,100,211,0.2)]'>
               <div className='mb-8 text-center'>
-                <h1 className='text-3xl font-bold mb-2 bg-linear-to-r from-white to-white/80 bg-clip-text text-transparent'>
+                <h1 className='text-3xl font-bold mb-2 text-foreground'>
                   {pageTitle}
                 </h1>
                 <p className='text-muted-foreground text-sm'>{pageSubtitle}</p>
