@@ -61,7 +61,7 @@ export const AttachmentMenu = ({
             type='button'
             size='icon'
             variant='ghost'
-            className='h-9 w-9 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors'
+            className='h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors'
           >
             <Attachment01Icon className='size-5' />
             {attachments > 0 ? (

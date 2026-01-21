@@ -84,7 +84,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
 
         return (
           <div
-            className='w-full rounded-lg border border-white/10 flex flex-col overflow-hidden'
+            className='w-full rounded-lg border border-border/50 flex flex-col overflow-hidden'
             style={{
               background:
                 'linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 88.89%)',
@@ -98,29 +98,29 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
               registration={register('message')}
               placeholder='Pergunte alguma coisa ou envie uma mensagem...'
               disabled={recording || transcribing}
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-white/60 text-white hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 
             {/* Barra de status de gravação/transcrição */}
             {(recording || transcribing) && (
-              <div className='w-full px-4 py-2 border-t border-white/10 bg-white/5'>
+              <div className='w-full px-4 py-2 border-t border-border/50 bg-muted/50'>
                 <div className='flex items-center justify-between'>
                   <div className='flex items-center gap-2'>
                     {transcribing ? (
                       <>
                         <div className='w-2 h-2 bg-blue-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-white/80 font-medium'>
+                        <span className='text-sm text-foreground/80 font-medium'>
                           Transcrevendo áudio...
                         </span>
                       </>
                     ) : (
                       <>
                         <div className='w-2 h-2 bg-red-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-white/80 font-medium'>
+                        <span className='text-sm text-foreground/80 font-medium'>
                           Gravando
                         </span>
-                        <span className='text-sm text-white/60 font-mono'>
+                        <span className='text-sm text-muted-foreground font-mono'>
                           {formatTime(duration)}
                         </span>
                       </>
@@ -166,7 +166,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
                         size='icon'
                         variant='ghost'
                         onClick={startRecording}
-                        className='h-9 w-9 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors'
+                        className='h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors'
                       >
                         <Mic01Icon className='size-5' />
                       </Button>

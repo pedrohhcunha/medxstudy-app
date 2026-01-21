@@ -81,8 +81,8 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
 
       <Link to={paths.auth.register.getHref()}>
         <Button
-          variant='secondary'
-          className='w-full h-12 border-secondary/50 hover:border-primary hover:bg-primary/5 rounded-xl font-medium'
+          variant='outline'
+          className='w-full h-12 rounded-xl font-medium'
         >
           Crie uma conta
         </Button>
