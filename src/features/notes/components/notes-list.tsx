@@ -7,8 +7,8 @@ import { useFilterParams } from '@/hooks/use-filter-params';
 import { useGetStudentNotes } from '../api/use-get-student-notes';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
-import { NoteActions } from './user-actions';
 import type { Note } from '@/types/api';
+import { DeleteNote } from './delete-note';
 
 export const NoteList = () => {
   const { data: user } = useUser();
@@ -60,7 +60,7 @@ export const NoteList = () => {
             Cell: ({ entry }: { entry: Note }) => {
               return (
                 <div className='flex gap-0 justify-end items-center'>
-                  <NoteActions noteId={entry._id} />
+                  <DeleteNote id={entry._id} />
                 </div>
               );
             },

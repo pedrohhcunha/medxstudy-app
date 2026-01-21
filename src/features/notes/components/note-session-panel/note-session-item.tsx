@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/sonner';
 import { useNavigate } from 'react-router';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
+import { DeleteNote } from '../delete-note';
 
 type NoteSessionItemProps = {
   note: Note;
@@ -22,6 +23,7 @@ type NoteSessionItemProps = {
   depth?: number;
   onNoteClick?: (noteId: string) => void;
   activeNoteId?: string;
+  onDelete?: () => void;
 };
 
 export function NoteSessionItem({
@@ -31,6 +33,7 @@ export function NoteSessionItem({
   depth = 0,
   onNoteClick,
   activeNoteId,
+  onDelete,
 }: NoteSessionItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const hasChildren = note.children && note.children.length > 0;
@@ -122,26 +125,32 @@ export function NoteSessionItem({
           </p>
         </div>
 
-        <button
-          onClick={handleCreateChild}
-          disabled={isCreating}
+        <div
           className={cn(
-            'shrink-0 w-5 h-5 flex items-center justify-center rounded',
+            'shrink-0 flex items-center gap-1',
             'transition-all duration-150',
-            isCreating
-              ? 'opacity-100'
-              : 'opacity-0 group-hover/note:opacity-100',
-            'hover:bg-primary/20 text-muted-foreground hover:text-primary',
+            'opacity-0 group-hover/note:opacity-100',
           )}
-          aria-label='Adicionar anotação'
-          title='Adicionar anotação'
         >
-          {isCreating ? (
-            <Spinner size='sm' />
-          ) : (
-            <PlusSignIcon className='w-3.5 h-3.5' />
-          )}
-        </button>
+          <button
+            onClick={handleCreateChild}
+            disabled={isCreating}
+            className={cn(
+              'w-7 h-7 flex items-center justify-center rounded',
+              'hover:bg-primary/20 text-muted-foreground hover:text-primary',
+            )}
+            aria-label='Adicionar anotação'
+            title='Adicionar anotação'
+          >
+            {isCreating ? (
+              <Spinner size='sm' />
+            ) : (
+              <PlusSignIcon className='w-3.5 h-3.5' />
+            )}
+          </button>
+
+          <DeleteNote id={note._id} onDelete={onDelete} />
+        </div>
 
         {isLoading && <Spinner size='sm' className='shrink-0' />}
       </div>
@@ -157,6 +166,7 @@ export function NoteSessionItem({
               depth={depth + 1}
               onNoteClick={onNoteClick}
               activeNoteId={activeNoteId}
+              onDelete={onDelete}
             />
           ))}
         </div>
