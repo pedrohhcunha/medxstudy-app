@@ -31,6 +31,8 @@ export function NoteSessionGroup({
             note={note}
             onClick={() => onNoteClick(note._id)}
             isActive={activeNoteId === note._id}
+            onNoteClick={onNoteClick}
+            activeNoteId={activeNoteId}
           />
         ))}
       </div>
