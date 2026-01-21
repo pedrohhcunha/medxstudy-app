@@ -25,12 +25,13 @@ export function ChatSessionGroup({
         {dayLabel}
       </div>
       <div className='space-y-0'>
-        {sessions.map((session) => (
+        {sessions.map((session, index) => (
           <ChatSessionItem
             key={session._id}
             session={session}
             onClick={() => onSessionClick(session._id)}
             isActive={activeSessionId === session._id}
+            index={index}
           />
         ))}
       </div>

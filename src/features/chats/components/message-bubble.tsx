@@ -99,25 +99,35 @@ const MessageActions = ({ copied, onCopy }: MessageActionsProps) => {
   );
 };
 
-export const PendingMessage = () => (
+type StreamingMessageProps = {
+  content: string;
+};
+
+export const StreamingMessage = ({ content }: StreamingMessageProps) => (
   <div className='flex gap-4 justify-start'>
     <div className='flex gap-3 max-w-[75%]'>
-      <div className='rounded-2xl px-4 py-3 bg-white/10 backdrop-blur-sm shadow-lg border border-border/50'>
-        <div className='flex items-center gap-2'>
-          <div className='flex gap-1'>
-            <span
-              className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
-              style={{ animationDelay: '0ms' }}
-            />
-            <span
-              className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
-              style={{ animationDelay: '150ms' }}
-            />
-            <span
-              className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
-              style={{ animationDelay: '300ms' }}
-            />
-          </div>
+      <div className='flex flex-col gap-2 flex-1'>
+        <div className='rounded-2xl mb-10 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
+          {content ? (
+            <MarkdownRenderer content={content} className='text-[15px]' />
+          ) : (
+            <div className='flex items-center gap-2'>
+              <div className='flex gap-1'>
+                <span
+                  className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
+                  style={{ animationDelay: '0ms' }}
+                />
+                <span
+                  className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
+                  style={{ animationDelay: '150ms' }}
+                />
+                <span
+                  className='w-2 h-2 bg-foreground/40 rounded-full animate-bounce'
+                  style={{ animationDelay: '300ms' }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

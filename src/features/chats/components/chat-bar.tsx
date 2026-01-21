@@ -17,9 +17,10 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
 
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
+  disabled?: boolean;
 };
 
-export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
+export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
   const {
     recording,
     transcribing,
@@ -97,7 +98,7 @@ export const ChatBar = ({ handleSendMessage }: ChatBarProps) => {
             <Textarea
               registration={register('message')}
               placeholder='Pergunte alguma coisa ou envie uma mensagem...'
-              disabled={recording || transcribing}
+              disabled={recording || transcribing || disabled}
               className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />

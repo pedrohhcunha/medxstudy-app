@@ -1,9 +1,8 @@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/lib/auth';
 import { useChatMessages } from '../hooks/use-chat-messages';
-import { useChatStore } from '../stores/chat-store';
 import { ChatBar, type ChatMessageInput } from './chat-bar';
-import { MessageBubble, PendingMessage } from './message-bubble';
+import { MessageBubble, StreamingMessage } from './message-bubble';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -11,9 +10,13 @@ type ChatInterfaceProps = {
 
 export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const { data: user } = useUser();
-  const { pendingMessage, scrollViewportRef, handleSendMessage } =
-    useChatMessages({ currentSessionId });
-  const { messages, isConversationStarted } = useChatStore();
+  const {
+    messages,
+    isStreaming,
+    streamingContent,
+    scrollViewportRef,
+    handleSendMessage,
+  } = useChatMessages({ currentSessionId });
 
   const userName = user?.fullName?.split(' ')[0] || 'Usuário';
 
@@ -21,8 +24,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     await handleSendMessage(values);
   };
 
-  const showConversation =
-    messages.length > 0 || pendingMessage || isConversationStarted;
+  const showConversation = messages.length > 0 || isStreaming;
 
   if (!showConversation) {
     return <EmptyState userName={userName} onSendMessage={onSendMessage} />;
@@ -32,7 +34,8 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   return (
     <ChatConversation
       messages={messages}
-      pendingMessage={pendingMessage}
+      isStreaming={isStreaming}
+      streamingContent={streamingContent}
       scrollViewportRef={scrollViewportRef}
       onSendMessage={onSendMessage}
     />
@@ -65,14 +68,16 @@ const EmptyState = ({ userName, onSendMessage }: EmptyStateProps) => (
 // Conversa com mensagens
 type ChatConversationProps = {
   messages: any[];
-  pendingMessage: boolean;
+  isStreaming: boolean;
+  streamingContent: string;
   scrollViewportRef: React.RefObject<HTMLDivElement | null>;
   onSendMessage: (values: ChatMessageInput) => void;
 };
 
 const ChatConversation = ({
   messages,
-  pendingMessage,
+  isStreaming,
+  streamingContent,
   scrollViewportRef,
   onSendMessage,
 }: ChatConversationProps) => (
@@ -85,13 +90,13 @@ const ChatConversation = ({
         {messages.map((message) => (
           <MessageBubble key={message._id} {...message} />
         ))}
-        {pendingMessage && <PendingMessage />}
+        {isStreaming && <StreamingMessage content={streamingContent} />}
       </div>
     </ScrollArea>
 
     <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
       <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
-        <ChatBar handleSendMessage={onSendMessage} />
+        <ChatBar handleSendMessage={onSendMessage} disabled={isStreaming} />
       </div>
     </div>
   </div>
