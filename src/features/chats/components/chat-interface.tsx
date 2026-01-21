@@ -1,6 +1,7 @@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/lib/auth';
 import { useChatMessages } from '../hooks/use-chat-messages';
+import { useChatStore } from '../stores/chat-store';
 import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, PendingMessage } from './message-bubble';
 
@@ -10,8 +11,9 @@ type ChatInterfaceProps = {
 
 export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const { data: user } = useUser();
-  const { messages, pendingMessage, scrollViewportRef, handleSendMessage } =
+  const { pendingMessage, scrollViewportRef, handleSendMessage } =
     useChatMessages({ currentSessionId });
+  const { messages, isConversationStarted } = useChatStore();
 
   const userName = user?.fullName?.split(' ')[0] || 'Usuário';
 
@@ -19,8 +21,10 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     await handleSendMessage(values);
   };
 
-  // Renderizar estado vazio quando não há mensagens
-  if (messages.length === 0) {
+  const showConversation =
+    messages.length > 0 || pendingMessage || isConversationStarted;
+
+  if (!showConversation) {
     return <EmptyState userName={userName} onSendMessage={onSendMessage} />;
   }
 
