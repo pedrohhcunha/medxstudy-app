@@ -21,6 +21,7 @@ import {
   ProfileData,
   ProfileEdit,
 } from '@/features/profile';
+import { GoogleCalendarIntegration } from '@/features/schedule/components/google-calendar-integration';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
@@ -36,6 +37,7 @@ import {
   UserIcon,
   ViewIcon,
   LinkSquare02Icon,
+  PuzzleIcon,
 } from 'hugeicons-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -130,6 +132,17 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <ViewIcon className='size-4' />
                     Aparência
+                  </span>
+                </TabsTrigger>
+
+                <TabsTrigger
+                  value='integrations'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <PuzzleIcon className='size-4' />
+                    Integrações
                   </span>
                 </TabsTrigger>
 
@@ -275,6 +288,29 @@ const StudentSettingsRoute = () => {
                       </div>
                       <ThemeSelect />
                     </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value='integrations' className='mt-0'>
+                <Card className='border shadow-sm'>
+                  <CardHeader className='pb-6'>
+                    <div className='flex items-center gap-3'>
+                      <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
+                        <PuzzleIcon className='w-5 h-5 text-primary' />
+                      </div>
+                      <div>
+                        <CardTitle className='text-lg font-semibold'>
+                          Integrações
+                        </CardTitle>
+                        <p className='text-sm text-muted-foreground mt-0.5'>
+                          Gerencie suas integrações com serviços externos
+                        </p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <GoogleCalendarIntegration studentId={user?._id} />
                   </CardContent>
                 </Card>
               </TabsContent>
