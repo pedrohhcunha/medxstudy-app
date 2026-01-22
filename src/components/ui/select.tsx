@@ -47,6 +47,7 @@ function SelectTrigger({
         'hover:border-white/20 hover:bg-white/10',
         'focus:border-primary/50 focus:bg-white/10 focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
         'aria-invalid:border-destructive/50 aria-invalid:bg-destructive/5',
+        'text-foreground dark:text-white',
         'data-[size=default]:h-12 data-[size=sm]:h-10',
         className,
       )}
