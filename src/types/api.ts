@@ -153,3 +153,36 @@ export type ScheduleEvent = Entity<{
   updatedAt?: string;
   deletedAt?: string;
 }>;
+
+export enum MemoryOrigin {
+  CHAT = 'chat',
+  NOTE = 'note',
+}
+
+export enum MemoryTopic {
+  STUDY_DIFFICULTIES = 'study_difficulties',
+  STUDY_PREFERENCES = 'study_preferences',
+  STUDY_METHODS = 'study_methods',
+  STUDY_ROUTINE = 'study_routine',
+  STRONG_AREAS = 'strong_areas',
+  WEAK_AREAS = 'weak_areas',
+}
+
+export type MemorySource = {
+  origin: MemoryOrigin;
+  id: string;
+};
+
+export type MemoryMetadata = {
+  source?: MemorySource;
+  text?: string;
+  originalSource?: string;
+};
+
+export type Memory = Entity<{
+  studentId: string;
+  topic: MemoryTopic;
+  resume: string;
+  metadata?: MemoryMetadata;
+  embedding?: number[];
+}>;

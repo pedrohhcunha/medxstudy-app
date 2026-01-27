@@ -22,6 +22,7 @@ import {
   ProfileEdit,
 } from '@/features/profile';
 import { GoogleCalendarIntegration } from '@/features/schedule/components/google-calendar-integration';
+import { MemoriesList } from '@/features/student/components/memories-list';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
@@ -38,6 +39,7 @@ import {
   ViewIcon,
   LinkSquare02Icon,
   PuzzleIcon,
+  Brain02Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -132,6 +134,16 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <ViewIcon className='size-4' />
                     Aparência
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value='memories'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <Brain02Icon className='size-4' />
+                    Memórias
                   </span>
                 </TabsTrigger>
 
@@ -288,6 +300,29 @@ const StudentSettingsRoute = () => {
                       </div>
                       <ThemeSelect />
                     </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value='memories' className='mt-0'>
+                <Card className='border shadow-sm'>
+                  <CardHeader className='pb-6'>
+                    <div className='flex items-center gap-3'>
+                      <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
+                        <Brain02Icon className='w-5 h-5 text-primary' />
+                      </div>
+                      <div>
+                        <CardTitle className='text-lg font-semibold'>
+                          Memórias
+                        </CardTitle>
+                        <p className='text-sm text-muted-foreground mt-0.5'>
+                          Visualize suas memórias salvas pelo genome
+                        </p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <MemoriesList />
                   </CardContent>
                 </Card>
               </TabsContent>
