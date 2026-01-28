@@ -55,19 +55,19 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     }
   }, [currentSessionId, sessionId]);
 
-  // Auto-scroll
   useEffect(() => {
     if (scrollViewportRef.current) {
-      scrollViewportRef.current.scrollTo({
-        top: scrollViewportRef.current.scrollHeight,
-        behavior: 'smooth',
+      requestAnimationFrame(() => {
+        if (scrollViewportRef.current) {
+          scrollViewportRef.current.scrollTop =
+            scrollViewportRef.current.scrollHeight;
+        }
       });
     }
   }, [messages.length, streamingContent]);
 
   const handleSendMessage = useCallback(
     async ({ message, documentIds, noteIds }: SendMessageInput) => {
-      // Cancela stream anterior se existir
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
