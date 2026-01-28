@@ -1,7 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useMessages } from '../api/get-messages';
 import { useChatStream } from './use-chat-stream';
 import { useChatSession } from '../api/get-chat-session';
+import { useUpdateChatMode } from '../api/update-chat-mode';
+import { ChatMode } from '@/types/api';
+import { toast } from '@/components/ui/sonner';
 
 type UseChatMessagesProps = {
   currentSessionId?: string;
@@ -30,9 +33,15 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     sessionId: currentSessionId || sessionId,
   });
 
+  const activeSessionId = currentSessionId || sessionId;
   const { data: currentChatMode } = useChatSession({
-    chatSessionId: sessionId!,
+    chatSessionId: activeSessionId!,
+    queryConfig: {
+      enabled: !!activeSessionId,
+    },
   });
+
+  const updateChatModeMutation = useUpdateChatMode();
 
   const handleSendMessage = async ({
     message,
@@ -41,6 +50,29 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
   }: SendMessageInput) => {
     await sendStreamMessage({ message, documentIds, noteIds });
   };
+
+  const handleUpdateChatMode = useCallback(
+    async (mode: ChatMode) => {
+      if (!activeSessionId) {
+        // If no session, just update local state
+        setChatMode(mode);
+        return;
+      }
+
+      try {
+        await updateChatModeMutation.mutateAsync({
+          chatSessionId: activeSessionId,
+          mode,
+        });
+        setChatMode(mode);
+        toast.success('Modo de chat atualizado');
+      } catch (error) {
+        toast.error('Erro ao atualizar modo de chat');
+        console.error('Error updating chat mode:', error);
+      }
+    },
+    [activeSessionId, updateChatModeMutation, setChatMode],
+  );
 
   useEffect(() => {
     if (fetchedMessages?.data?.length && messages.length === 0) {
@@ -55,8 +87,11 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
   useEffect(() => {
     if (currentChatMode?.mode) {
       setChatMode(currentChatMode.mode);
+    } else if (!activeSessionId) {
+      // Reset mode when there's no active session
+      setChatMode(undefined);
     }
-  }, [currentChatMode?.mode]);
+  }, [currentChatMode?.mode, activeSessionId, setChatMode]);
 
   return {
     messages,
@@ -66,6 +101,6 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     scrollViewportRef,
     handleSendMessage,
     chatMode,
-    setChatMode,
+    setChatMode: handleUpdateChatMode,
   };
 };
