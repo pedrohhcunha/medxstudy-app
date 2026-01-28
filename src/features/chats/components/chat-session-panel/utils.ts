@@ -32,7 +32,7 @@ export const groupChatsByDay = (chats: ChatSession[]): GroupedChats => {
   const grouped: GroupedChats = {};
 
   chats.forEach((chat) => {
-    const date = parseISO(chat.createdAt);
+    const date = parseISO(chat.lastMessageAt);
     const dayKey = format(startOfDay(date), 'yyyy-MM-dd');
 
     if (!grouped[dayKey]) {
@@ -44,7 +44,7 @@ export const groupChatsByDay = (chats: ChatSession[]): GroupedChats => {
 
   Object.keys(grouped).forEach((key) => {
     grouped[key].sort((a, b) => {
-      return compareDesc(parseISO(a.createdAt), parseISO(b.createdAt));
+      return compareDesc(parseISO(a.lastMessageAt), parseISO(b.lastMessageAt));
     });
   });
 

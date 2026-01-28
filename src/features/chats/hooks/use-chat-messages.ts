@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useMessages } from '../api/get-messages';
 import { useChatStream } from './use-chat-stream';
+import { useChatSession } from '../api/get-chat-session';
 
 type UseChatMessagesProps = {
   currentSessionId?: string;
@@ -29,6 +30,10 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     sessionId: currentSessionId || sessionId,
   });
 
+  const { data: currentChatMode } = useChatSession({
+    chatSessionId: sessionId!,
+  });
+
   const handleSendMessage = async ({
     message,
     documentIds,
@@ -46,6 +51,12 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
       setMessages(sorted);
     }
   }, [fetchedMessages?.data, messages.length, setMessages]);
+
+  useEffect(() => {
+    if (currentChatMode?.mode) {
+      setChatMode(currentChatMode.mode);
+    }
+  }, [currentChatMode?.mode]);
 
   return {
     messages,

@@ -95,6 +95,7 @@ export enum ChatMode {
 export type ChatSession = Entity<{
   title: string;
   mode: ChatMode;
+  lastMessageAt: string;
 }>;
 
 export type Note = Entity<{
