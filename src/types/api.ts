@@ -85,8 +85,16 @@ export type Movie = Entity<{
   director: User;
 }>;
 
+export enum ChatMode {
+  THINK = 'think',
+  TEST = 'test',
+  SIM = 'sim',
+  DEFAULT = 'default',
+}
+
 export type ChatSession = Entity<{
   title: string;
+  mode: ChatMode;
 }>;
 
 export type Note = Entity<{
@@ -112,6 +120,8 @@ export type Message = {
   _id: string;
   content: string;
   role: MessageRole;
+  documentIds?: string[];
+  noteIds?: string[];
   createdAt: string;
 };
 export type StudentPreferences = {

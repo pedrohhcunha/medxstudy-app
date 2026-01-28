@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MessageRole, type Message } from '@/types/api';
+import { ChatMode, MessageRole, type Message } from '@/types/api';
 import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { paths } from '@/config/paths';
@@ -19,10 +19,18 @@ type SendMessageInput = {
   noteIds?: string[];
 };
 
+enum EventType {
+  SESSION = 'session',
+  TEXT = 'text',
+  CHAT_MODE = 'chatMode',
+  DONE = 'done',
+}
+
 type StreamEvent =
-  | { type: 'session'; chatSessionId: string }
-  | { type: 'text'; content: string }
-  | { type: 'done' };
+  | { type: EventType.SESSION; chatSessionId: string }
+  | { type: EventType.TEXT; content: string }
+  | { type: EventType.CHAT_MODE; mode: ChatMode }
+  | { type: EventType.DONE };
 
 export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   const scrollViewportRef = useRef<HTMLDivElement>(null);
@@ -39,6 +47,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
+  const [chatMode, setChatMode] = useState<ChatMode | undefined>(undefined);
 
   useEffect(() => {
     if (currentSessionId !== prevSessionIdRef.current) {
@@ -75,12 +84,13 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
-      // Adiciona mensagem do usuário imediatamente
       const userMessage: Message = {
         _id: `temp-user-${Date.now()}`,
         content: message,
         role: MessageRole.User,
         createdAt: new Date().toISOString(),
+        documentIds,
+        noteIds,
       };
       setMessages((prev) => [...prev, userMessage]);
 
@@ -98,6 +108,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
           body: JSON.stringify({
             prompt: message,
             sessionId: sessionId,
+            mode: chatMode,
             documentIds,
             noteIds,
           }),
@@ -129,10 +140,9 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
               try {
                 const data = JSON.parse(line.slice(6)) as StreamEvent;
 
-                if (data.type === 'session') {
+                if (data.type === EventType.SESSION) {
                   newSessionId = data.chatSessionId;
 
-                  // Navega para a nova sessão se não tinha sessionId
                   if (
                     !currentSessionId &&
                     newSessionId &&
@@ -147,10 +157,10 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                       { replace: true },
                     );
                   }
-                } else if (data.type === 'text') {
+                } else if (data.type === EventType.TEXT) {
                   accumulatedContent += data.content;
                   setStreamingContent(accumulatedContent);
-                } else if (data.type === 'done') {
+                } else if (data.type === EventType.DONE) {
                   // Adiciona a mensagem completa do assistente
                   const assistantMessage: Message = {
                     _id: `temp-assistant-${Date.now()}`,
@@ -165,9 +175,14 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                   queryClient.invalidateQueries({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
+                } else if (data.type === EventType.CHAT_MODE) {
+                  setChatMode(data.mode);
                 }
-              } catch {
-                // Ignora linhas mal-formadas
+              } catch (error) {
+                console.error(
+                  'Erro ao processar streaming de mensagem:',
+                  error,
+                );
               }
             }
           }
@@ -193,6 +208,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   }, []);
 
   return {
+    chatMode,
     messages,
     sessionId,
     isStreaming,
@@ -201,5 +217,6 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     handleSendMessage,
     stopStreaming,
     setMessages,
+    setChatMode,
   };
 };

@@ -18,9 +18,11 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     sessionId,
     isStreaming,
     streamingContent,
+    chatMode,
     scrollViewportRef,
     handleSendMessage: sendStreamMessage,
     setMessages,
+    setChatMode,
   } = useChatStream({ currentSessionId });
 
   const { data: fetchedMessages } = useMessages({
@@ -52,5 +54,7 @@ export const useChatMessages = ({ currentSessionId }: UseChatMessagesProps) => {
     streamingContent,
     scrollViewportRef,
     handleSendMessage,
+    chatMode,
+    setChatMode,
   };
 };

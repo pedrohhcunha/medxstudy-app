@@ -4,8 +4,10 @@ import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
 import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
-import { AttachmentMenu } from './attachment-menu';
 import { useState } from 'react';
+import { AttachmentMenu } from '../file-upload/attachment-menu';
+import { ChatModeBadge } from './chat-module-badge';
+import { ChatMode } from '@/types/api';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -18,9 +20,16 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
   disabled?: boolean;
+  chatMode: ChatMode | undefined;
+  setChatMode: (mode: ChatMode) => void;
 };
 
-export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
+export const ChatBar = ({
+  handleSendMessage,
+  disabled,
+  chatMode,
+  setChatMode,
+}: ChatBarProps) => {
   const {
     recording,
     transcribing,
@@ -156,7 +165,7 @@ export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
             {!recording && !transcribing && (
               <div className='flex items-center justify-between gap-3 px-4 py-2'>
                 <div className='flex items-center gap-2'>
-                  {/* Espaço para futuros botões de ação */}
+                  <ChatModeBadge mode={chatMode} setMode={setChatMode} />
                 </div>
 
                 <div className='flex items-center gap-2'>
