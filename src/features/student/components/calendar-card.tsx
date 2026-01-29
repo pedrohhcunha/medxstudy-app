@@ -75,7 +75,11 @@ export function CalendarCard() {
     return JSON.stringify(filters);
   }, [weekStart, weekEnd]);
 
-  const { data: eventsData, isLoading, isError } = useGetStudentEvents({
+  const {
+    data: eventsData,
+    isLoading,
+    isError,
+  } = useGetStudentEvents({
     page: 1,
     filters: weekFilters,
     limit: 100,
@@ -153,81 +157,87 @@ export function CalendarCard() {
         </div>
 
         {/* Eventos da Semana */}
-        <div className='space-y-3 flex-1 overflow-y-auto min-h-0 pr-1'>
-          {isLoading ? (
-            <div className='space-y-2'>
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className='h-16 w-full rounded-lg' />
-              ))}
-            </div>
-          ) : isError ? (
-            <div className='text-center py-4 text-sm text-muted-foreground'>
-              Erro ao carregar eventos
-            </div>
-          ) : weekEvents.length > 0 ? (
-            weekDays.map((day) => {
-              const dateKey = format(day.date, 'yyyy-MM-dd');
-              const dayEvents = eventsByDay[dateKey] || [];
+        <div className='flex-shrink-0 h-[250px] overflow-hidden'>
+          <div className='h-full overflow-y-auto pr-1 space-y-3'>
+            {isLoading ? (
+              <div className='space-y-2'>
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className='h-16 w-full rounded-lg' />
+                ))}
+              </div>
+            ) : isError ? (
+              <div className='text-center py-4 text-sm text-muted-foreground'>
+                Erro ao carregar eventos
+              </div>
+            ) : weekEvents.length > 0 ? (
+              weekDays.map((day) => {
+                const dateKey = format(day.date, 'yyyy-MM-dd');
+                const dayEvents = eventsByDay[dateKey] || [];
 
-              if (dayEvents.length === 0) return null;
+                if (dayEvents.length === 0) return null;
 
-              return (
-                <div key={dateKey} className='space-y-2'>
-                  <div className='flex items-center gap-2'>
-                    <span
-                      className={cn(
-                        'text-xs font-semibold',
-                        day.isToday
-                          ? 'text-primary'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {day.isToday
-                        ? 'Hoje'
-                        : format(day.date, 'dd/MM', { locale: ptBR })}
-                    </span>
-                    <div className='flex-1 h-px bg-border' />
-                    <span className='text-xs text-muted-foreground'>
-                      {dayEvents.length}
-                    </span>
-                  </div>
-                  {dayEvents.map((event) => {
-                    const startTime = format(parseISO(event.startTime), 'HH:mm', {
-                      locale: ptBR,
-                    });
-                    const endTime = format(parseISO(event.endTime), 'HH:mm', {
-                      locale: ptBR,
-                    });
-                    return (
-                      <div
-                        key={event._id}
-                        className='p-2.5 rounded-lg border bg-card hover:bg-muted/50 transition-colors cursor-pointer'
-                      >
-                        <h4 className='font-medium text-sm mb-1 line-clamp-1'>
-                          {event.title}
-                        </h4>
-                        <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-                          <Clock01Icon className='h-3 w-3 flex-shrink-0' />
-                          <span>
-                            {startTime} - {endTime}
-                          </span>
-                        </div>
-                        {event.description && (
-                          <p className='text-xs text-muted-foreground mt-1 line-clamp-1'>
-                            {event.description}
-                          </p>
+                return (
+                  <div key={dateKey} className='space-y-2'>
+                    <div className='flex items-center gap-2'>
+                      <span
+                        className={cn(
+                          'text-xs font-semibold',
+                          day.isToday
+                            ? 'text-primary'
+                            : 'text-muted-foreground',
                         )}
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })
-          ) : (
-            <div className='text-center py-6 text-sm text-muted-foreground'>
-              Nenhum evento nesta semana
-            </div>
-          )}
+                      >
+                        {day.isToday
+                          ? 'Hoje'
+                          : format(day.date, 'dd/MM', { locale: ptBR })}
+                      </span>
+                      <div className='flex-1 h-px bg-border' />
+                      <span className='text-xs text-muted-foreground'>
+                        {dayEvents.length}
+                      </span>
+                    </div>
+                    {dayEvents.map((event) => {
+                      const startTime = format(
+                        parseISO(event.startTime),
+                        'HH:mm',
+                        {
+                          locale: ptBR,
+                        },
+                      );
+                      const endTime = format(parseISO(event.endTime), 'HH:mm', {
+                        locale: ptBR,
+                      });
+                      return (
+                        <div
+                          key={event._id}
+                          className='p-2.5 rounded-lg border bg-card hover:bg-muted/50 transition-colors cursor-pointer'
+                        >
+                          <h4 className='font-medium text-sm mb-1 line-clamp-1'>
+                            {event.title}
+                          </h4>
+                          <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
+                            <Clock01Icon className='h-3 w-3 flex-shrink-0' />
+                            <span>
+                              {startTime} - {endTime}
+                            </span>
+                          </div>
+                          {event.description && (
+                            <p className='text-xs text-muted-foreground mt-1 line-clamp-1'>
+                              {event.description}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })
+            ) : (
+              <div className='text-center py-6 text-sm text-muted-foreground'>
+                Nenhum evento nesta semana
+              </div>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
