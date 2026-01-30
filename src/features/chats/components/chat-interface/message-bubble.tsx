@@ -1,27 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Tick02Icon, Copy01Icon } from 'hugeicons-react';
+import {
+  Tick02Icon,
+  Copy01Icon,
+  PencilIcon,
+  Cancel01Icon,
+} from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
 import { MarkdownRenderer } from './markdown-renderer';
+import { cn } from '@/lib/utils';
 
-type MessageBubbleProps = Message;
+type MessageBubbleProps = Message & {
+  onEditMessage?: (id: string, content: string) => void;
+};
 
-export const MessageBubble = ({ content, role, _id }: MessageBubbleProps) => {
-  const [copied, setCopied] = useState(false);
+export const MessageBubble = ({
+  content,
+  role,
+  _id,
+  onEditMessage,
+}: MessageBubbleProps) => {
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Erro ao copiar mensagem:', err);
-      toast.error('Erro ao copiar mensagem');
-    }
-  };
+  const [isEditing, setIsEditing] = useState(false);
 
   return (
     <div
@@ -31,12 +34,20 @@ export const MessageBubble = ({ content, role, _id }: MessageBubbleProps) => {
       <div className={`flex gap-3 max-w-[75%]`}>
         <div className='flex flex-col gap-2 flex-1'>
           <MessageContent
+            id={_id}
             content={content}
             isUser={isUser}
             isAssistant={isAssistant}
+            isEditing={isEditing}
+            setIsEditing={setIsEditing}
+            onEditMessage={onEditMessage}
           />
-          {isAssistant && (
-            <MessageActions copied={copied} onCopy={handleCopy} />
+          {isAssistant && <AiMessageActions content={content} id={_id} />}
+          {isUser && (
+            <UserMessageActions
+              isEditing={isEditing}
+              setIsEditing={setIsEditing}
+            />
           )}
         </div>
       </div>
@@ -45,19 +56,91 @@ export const MessageBubble = ({ content, role, _id }: MessageBubbleProps) => {
 };
 
 type MessageContentProps = {
+  id: string;
   content: string;
   isUser: boolean;
   isAssistant: boolean;
+  isEditing: boolean;
+  setIsEditing: (isEditing: boolean) => void;
+  onEditMessage?: (id: string, content: string) => void;
 };
 
 const MessageContent = ({
+  id,
   content,
   isUser,
   isAssistant,
+  isEditing,
+  setIsEditing,
+  onEditMessage,
 }: MessageContentProps) => {
+  const [editedContent, setEditedContent] = useState(content);
+
+  useEffect(() => {
+    setEditedContent(content);
+  }, [content]);
+
+  const handleSaveEdit = () => {
+    if (onEditMessage) {
+      onEditMessage(id, editedContent);
+    }
+    setIsEditing(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditedContent(content);
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <div className='rounded-2xl w-full mb-3 px-4 py-3 backdrop-blur-sm bg-muted/50 text-foreground shadow-lg border border-border/50'>
+        <textarea
+          value={editedContent}
+          onChange={(e) => setEditedContent(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSaveEdit();
+            }
+            if (e.key === 'Escape') handleCancelEdit();
+          }}
+          className={cn(
+            'min-h-[80px] w-[400px] text-[15px] resize-none border-0 bg-transparent p-0',
+            'focus:outline-none focus:ring-0',
+          )}
+          autoFocus
+        />
+        <div className='flex items-center gap-1 mt-2 justify-end'>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={handleCancelEdit}
+            className='h-7 text-muted-foreground hover:text-foreground'
+          >
+            <span className='flex flex-row items-center gap-1'>
+              Cancelar
+              <Cancel01Icon className='h-3.5 w-3.5 mr-1' />
+            </span>
+          </Button>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={handleSaveEdit}
+            className='h-7 text-muted-foreground hover:text-foreground'
+          >
+            <span className='flex flex-row items-center gap-1'>
+              Enviar
+              <Tick02Icon className='h-3.5 w-3.5 mr-1' />
+            </span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
-      className={`rounded-2xl mb-10 px-4 py-3 backdrop-blur-sm ${
+      className={`rounded-2xl px-4 py-3 backdrop-blur-sm ${
         isUser
           ? 'bg-muted/50 text-foreground shadow-lg border border-border/50'
           : 'bg-white/5 text-foreground shadow-lg border border-border/50'
@@ -75,17 +158,34 @@ const MessageContent = ({
 };
 
 type MessageActionsProps = {
-  copied: boolean;
-  onCopy: () => void;
+  content: string;
+  id: string;
 };
 
-const MessageActions = ({ copied, onCopy }: MessageActionsProps) => {
+type UserMessageActionsProps = {
+  isEditing: boolean;
+  setIsEditing: (isEditing: boolean) => void;
+};
+
+const AiMessageActions = ({ content }: MessageActionsProps) => {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Erro ao copiar mensagem:', err);
+      toast.error('Erro ao copiar mensagem');
+    }
+  };
+
   return (
     <div className='flex items-center gap-1 px-1'>
       <Button
         variant='ghost'
         size='icon'
-        onClick={onCopy}
+        onClick={handleCopy}
         className='h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors rounded-lg'
         title={copied ? 'Copiado!' : 'Copiar mensagem'}
       >
@@ -99,15 +199,35 @@ const MessageActions = ({ copied, onCopy }: MessageActionsProps) => {
   );
 };
 
+const UserMessageActions = ({
+  isEditing,
+  setIsEditing,
+}: UserMessageActionsProps) => {
+  if (isEditing) return null;
+  return (
+    <div className='flex items-center gap-1 px-1 justify-end'>
+      <Button
+        variant='ghost'
+        size='icon'
+        onClick={() => setIsEditing(true)}
+        className='h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors rounded-lg'
+        title='Editar mensagem'
+      >
+        <PencilIcon className='h-3.5 w-3.5' />
+      </Button>
+    </div>
+  );
+};
+
 type StreamingMessageProps = {
-  content: string;
+  content?: string;
 };
 
 export const StreamingMessage = ({ content }: StreamingMessageProps) => (
   <div className='flex gap-4 justify-start'>
     <div className='flex gap-3 max-w-[75%]'>
       <div className='flex flex-col gap-2 flex-1'>
-        <div className='rounded-2xl mb-10 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
+        <div className='rounded-2xl mb-5 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
           {content ? (
             <MarkdownRenderer content={content} className='text-[15px]' />
           ) : (

@@ -1,12 +1,14 @@
 import { create } from 'zustand';
-import { MessageRole, type Message } from '@/types/api';
+import { ChatMode, MessageRole, type Message } from '@/types/api';
 
 type ChatState = {
   sessionId: string | undefined;
+  chatMode: ChatMode | undefined;
   messages: Message[];
   isConversationStarted: boolean;
 
   setSessionId: (sessionId: string | undefined) => void;
+  setChatMode: (chatMode: ChatMode | undefined) => void;
   addMessage: (content: string, role: MessageRole) => void;
   setMessages: (messages: Message[]) => void;
   startConversation: () => void;
@@ -16,10 +18,12 @@ type ChatState = {
 
 export const useChatStore = create<ChatState>((set, get) => ({
   sessionId: undefined,
+  chatMode: undefined,
   messages: [],
   isConversationStarted: false,
 
   setSessionId: (sessionId) => set({ sessionId }),
+  setChatMode: (chatMode) => set({ chatMode }),
 
   addMessage: (content, role) => {
     const randomId = `${Math.floor(Math.random() * 10000) + 1}`;

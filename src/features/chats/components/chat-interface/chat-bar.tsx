@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { AttachmentMenu } from '../file-upload/attachment-menu';
 import { ChatModeBadge } from './chat-module-badge';
 import { ChatMode } from '@/types/api';
+import { useChatStore } from '../../stores/chat-store';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -20,14 +21,12 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
   disabled?: boolean;
-  chatMode: ChatMode | undefined;
   setChatMode: (mode: ChatMode) => void;
 };
 
 export const ChatBar = ({
   handleSendMessage,
   disabled,
-  chatMode,
   setChatMode,
 }: ChatBarProps) => {
   const {
@@ -41,6 +40,7 @@ export const ChatBar = ({
   } = useAudioRecording();
   const [selectedNotes, setSelectedNotes] = useState<string[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<string[]>([]);
+  const { chatMode } = useChatStore();
 
   const handleSelectNotes = (id: string) => {
     if (selectedNotes.includes(id)) {
