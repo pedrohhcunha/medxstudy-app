@@ -14,10 +14,11 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   const { data: user } = useUser();
   const {
     scrollViewportRef,
-    handleSendMessage,
     setChatMode,
     messages,
+    handleSendMessage,
     handleEditMessage,
+    handleReloadMessage,
   } = useChatStream({
     currentSessionId,
   });
@@ -45,6 +46,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
               key={message._id}
               {...message}
               onEditMessage={handleEditMessage}
+              reloadMessage={handleReloadMessage}
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}

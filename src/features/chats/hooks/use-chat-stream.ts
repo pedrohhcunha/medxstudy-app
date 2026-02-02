@@ -15,6 +15,7 @@ import { useUpdateChatMode } from '../api/update-chat-mode';
 import { useMessages } from '../api/get-messages';
 import { useChatSession } from '../api/get-chat-session';
 import { useEditMessage } from '../api/use-edit-message';
+import { useRemoveMessage } from '../api/use-remove-message';
 
 type UseChatStreamProps = {
   currentSessionId?: string;
@@ -58,11 +59,12 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
   // QUERIES
   const { data: user } = useUser();
-  const { mutateAsync: updateChatMode } = useUpdateChatMode();
-  const { mutateAsync: editMessage } = useEditMessage();
   const { data: fetchedMessages } = useMessages({
     sessionId: activeSessionId,
   });
+  const { mutateAsync: updateChatMode } = useUpdateChatMode();
+  const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
+  const { mutateAsync: editMessage } = useEditMessage();
 
   const { data: currentChatMode } = useChatSession({
     chatSessionId: activeSessionId!,
@@ -236,7 +238,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   );
 
   const handleRegenerate = useCallback(
-    async (regenerateSessionId: string) => {
+    async (regenerateSessionId: string, details?: string) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -257,7 +259,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
               'Content-Type': 'application/json',
               Authorization: `Bearer ${token}`,
             },
-            body: JSON.stringify({ sessionId: regenerateSessionId }),
+            body: JSON.stringify({ sessionId: regenerateSessionId, details }),
             signal: controller.signal,
           },
         );
@@ -363,11 +365,26 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     }
   };
 
+  const handleReloadMessage = useCallback(
+    async (messageId: string, details: string) => {
+      const editedIndex = messages.findIndex((m) => m._id === messageId);
+
+      if (editedIndex === -1) return;
+      await removeMessage({ messageId });
+
+      const previousMessages = messages.slice(0, editedIndex);
+      setMessages(previousMessages);
+      await handleRegenerate(activeSessionId!, details);
+    },
+    [activeSessionId, messages.length],
+  );
+
   return {
     messages,
     scrollViewportRef,
     handleSendMessage,
     handleEditMessage,
+    handleReloadMessage,
     setChatMode: handleUpdateChatMode,
   };
 };

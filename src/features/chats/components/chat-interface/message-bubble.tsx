@@ -10,9 +10,11 @@ import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
 import { MarkdownRenderer } from './markdown-renderer';
 import { cn } from '@/lib/utils';
+import { ReloadAiResponse } from './reload-ai-response';
 
 type MessageBubbleProps = Message & {
   onEditMessage?: (id: string, content: string) => void;
+  reloadMessage: (id: string, details: string) => void;
 };
 
 export const MessageBubble = ({
@@ -20,6 +22,7 @@ export const MessageBubble = ({
   role,
   _id,
   onEditMessage,
+  reloadMessage,
 }: MessageBubbleProps) => {
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
@@ -42,7 +45,13 @@ export const MessageBubble = ({
             setIsEditing={setIsEditing}
             onEditMessage={onEditMessage}
           />
-          {isAssistant && <AiMessageActions content={content} id={_id} />}
+          {isAssistant && (
+            <AiMessageActions
+              content={content}
+              id={_id}
+              reloadMessage={reloadMessage}
+            />
+          )}
           {isUser && (
             <UserMessageActions
               isEditing={isEditing}
@@ -157,17 +166,17 @@ const MessageContent = ({
   );
 };
 
-type MessageActionsProps = {
+type AiMessageActionsProps = {
   content: string;
   id: string;
+  reloadMessage: (id: string, details: string) => void;
 };
 
-type UserMessageActionsProps = {
-  isEditing: boolean;
-  setIsEditing: (isEditing: boolean) => void;
-};
-
-const AiMessageActions = ({ content }: MessageActionsProps) => {
+const AiMessageActions = ({
+  content,
+  id,
+  reloadMessage,
+}: AiMessageActionsProps) => {
   const [copied, setCopied] = useState(false);
   const handleCopy = async () => {
     try {
@@ -195,8 +204,14 @@ const AiMessageActions = ({ content }: MessageActionsProps) => {
           <Copy01Icon className='h-3.5 w-3.5' />
         )}
       </Button>
+      <ReloadAiResponse id={id} reloadMessage={reloadMessage} />
     </div>
   );
+};
+
+type UserMessageActionsProps = {
+  isEditing: boolean;
+  setIsEditing: (isEditing: boolean) => void;
 };
 
 const UserMessageActions = ({
