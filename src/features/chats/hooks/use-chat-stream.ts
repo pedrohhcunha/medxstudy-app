@@ -49,7 +49,6 @@ type StreamEvent =
 export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
-  const prevSessionIdRef = useRef<string | undefined>(currentSessionId);
   const abortControllerRef = useRef<AbortController | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -61,21 +60,23 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   const { setStreamingContent, setIsStreaming, streamingContent } =
     useStreamingStore();
 
-  const activeSessionId = currentSessionId || sessionId;
-
   // QUERIES
   const { data: user } = useUser();
-  const { data: fetchedMessages } = useMessages({
-    sessionId: activeSessionId,
+  const {
+    data: fetchedMessages,
+    refetch,
+    isLoading,
+  } = useMessages({
+    sessionId,
   });
   const { mutateAsync: updateChatMode } = useUpdateChatMode();
-  const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
+  const { mutateAsync: removeMessage } = useRemoveMessage(sessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
   const { data: currentChatMode } = useChatSession({
-    chatSessionId: activeSessionId!,
+    chatSessionId: sessionId!,
     queryConfig: {
-      enabled: !!activeSessionId,
+      enabled: !!sessionId,
     },
   });
 
@@ -88,30 +89,29 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
       );
       setMessages(sorted);
     }
-  }, [fetchedMessages?.data, messages.length, setMessages]);
+  }, [fetchedMessages?.data, sessionId]);
 
   useEffect(() => {
     if (currentChatMode?.mode) {
       setChatMode(currentChatMode.mode);
-    } else if (!activeSessionId) {
+    } else if (!sessionId) {
       setChatMode(undefined);
     }
-  }, [currentChatMode?.mode, activeSessionId]);
+  }, [currentChatMode?.mode, sessionId]);
 
   useEffect(() => {
-    if (currentSessionId !== prevSessionIdRef.current) {
-      if (!currentSessionId) {
-        setSessionId(undefined);
-        setMessages([]);
-        setStreamingContent('');
-      } else if (currentSessionId !== sessionId) {
-        setSessionId(currentSessionId);
-        setMessages([]);
-        setStreamingContent('');
-      }
-      prevSessionIdRef.current = currentSessionId;
+    console.log('🚀 ~ useChatStream ~ currentSessionId:', currentSessionId);
+    if (!currentSessionId) {
+      setSessionId(undefined);
+      setMessages([]);
+      setStreamingContent('');
+    } else {
+      setSessionId(currentSessionId);
+      // setMessages([]);
+      refetch();
+      setStreamingContent('');
     }
-  }, [currentSessionId, sessionId]);
+  }, [currentSessionId]);
 
   useEffect(() => {
     if (scrollViewportRef.current) {
@@ -331,11 +331,11 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
   const handleUpdateChatMode = useCallback(
     async (mode: ChatMode) => {
-      if (!activeSessionId) return setChatMode(mode);
+      if (!sessionId) return setChatMode(mode);
 
       try {
         await updateChatMode({
-          chatSessionId: activeSessionId,
+          chatSessionId: sessionId,
           mode,
         });
         setChatMode(mode);
@@ -345,17 +345,17 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         console.error('Error updating chat mode:', error);
       }
     },
-    [activeSessionId],
+    [sessionId],
   );
 
   const handleEditMessage = async (messageId: string, newContent: string) => {
-    if (!activeSessionId) {
+    if (!sessionId) {
       toast.error('Sessão não encontrada');
       return;
     }
     try {
       await editMessage({
-        chatSessionId: activeSessionId,
+        chatSessionId: sessionId,
         messageId,
         content: newContent,
       });
@@ -365,7 +365,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         .slice(0, editedIndex + 1)
         .map((m) => (m._id === messageId ? { ...m, content: newContent } : m));
       setMessages(messagesUpToEdited);
-      await handleRegenerate(activeSessionId);
+      await handleRegenerate(sessionId);
     } catch {
       toast.error('Erro ao editar mensagem');
     }
@@ -380,9 +380,9 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
       const previousMessages = messages.slice(0, editedIndex);
       setMessages(previousMessages);
-      await handleRegenerate(activeSessionId!, details);
+      await handleRegenerate(sessionId!, details);
     },
-    [activeSessionId, messages.length],
+    [sessionId, messages.length],
   );
 
   return {
@@ -391,6 +391,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
+    isLoading,
     setChatMode: handleUpdateChatMode,
   };
 };

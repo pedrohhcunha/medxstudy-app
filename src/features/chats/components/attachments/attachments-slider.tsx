@@ -19,7 +19,6 @@ export const AttachmentsSlider = ({
   className,
 }: AttachmentsSliderProps) => {
   const attachments: AttachmentItem[] = [...documents, ...notes] as any;
-  console.log('🚀 ~ AttachmentsSlider ~ documents:', documents);
 
   const notesModal = useModal(NotesViewerModal);
   const documentsModal = useModal(DocumentsViewerModal);

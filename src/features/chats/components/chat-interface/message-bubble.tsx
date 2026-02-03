@@ -40,11 +40,7 @@ export const MessageBubble = ({
       <div className={`flex gap-3 max-w-[75%]`}>
         <div className='flex flex-col gap-2 flex-1'>
           {hasAttachments && (
-            <AttachmentsSlider
-              documents={documentIds}
-              notes={noteIds}
-              className='mb-2'
-            />
+            <AttachmentsSlider documents={documentIds} notes={noteIds} />
           )}
           <MessageContent
             id={_id}

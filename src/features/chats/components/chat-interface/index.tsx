@@ -5,6 +5,8 @@ import { MessageBubble, StreamingMessage } from './message-bubble';
 import type { ChatMode } from '@/types/api';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { useStreamingStore } from '../../stores/streaming-store';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -33,6 +35,11 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
       />
     );
   }
+
+  // TODO: SOMETIMES THE LOAD BLINKS
+  // if (isLoading && !!sessionId && !streamingContent) {
+  //   return <LoadingState />;
+  // }
 
   return (
     <div className='flex flex-col h-full w-full'>
@@ -89,6 +96,43 @@ const EmptyState = ({
       </p>
 
       <ChatBar handleSendMessage={onSendMessage} setChatMode={setChatMode} />
+    </div>
+  </div>
+);
+
+export const LoadingState = () => (
+  <div className='flex flex-col h-full w-full'>
+    <ScrollArea className='flex-1 w-full overflow-y-auto'>
+      <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-32'>
+        {[1, 2, 3, 4].map((message) => {
+          const isUser = message % 2 === 1;
+          return (
+            <div
+              className={cn(
+                'flex gap-4',
+                isUser ? 'justify-end' : 'justify-start',
+              )}
+            >
+              <Skeleton
+                className={cn(
+                  'w-full rounded-md max-w-[75%]',
+                  isUser ? 'h-20' : 'h-40',
+                )}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </ScrollArea>
+
+    <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
+      <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
+        <ChatBar
+          handleSendMessage={() => {}}
+          disabled={true}
+          setChatMode={() => {}}
+        />
+      </div>
     </div>
   </div>
 );
