@@ -3,14 +3,15 @@ import { Button } from '@/components/ui/button';
 import {
   Tick02Icon,
   Copy01Icon,
-  PencilIcon,
   Cancel01Icon,
+  Edit03Icon,
 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
 import { MarkdownRenderer } from './markdown-renderer';
 import { cn } from '@/lib/utils';
 import { ReloadAiResponse } from './reload-ai-response';
+import { AttachmentsSlider } from '../attachments/attachments-slider';
 
 type MessageBubbleProps = Message & {
   onEditMessage?: (id: string, content: string) => void;
@@ -23,11 +24,13 @@ export const MessageBubble = ({
   _id,
   onEditMessage,
   reloadMessage,
+  documentIds = [],
+  noteIds = [],
 }: MessageBubbleProps) => {
+  const [isEditing, setIsEditing] = useState(false);
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
-
-  const [isEditing, setIsEditing] = useState(false);
+  const hasAttachments = documentIds.length + noteIds.length > 0;
 
   return (
     <div
@@ -36,6 +39,13 @@ export const MessageBubble = ({
     >
       <div className={`flex gap-3 max-w-[75%]`}>
         <div className='flex flex-col gap-2 flex-1'>
+          {hasAttachments && (
+            <AttachmentsSlider
+              documents={documentIds}
+              notes={noteIds}
+              className='mb-2'
+            />
+          )}
           <MessageContent
             id={_id}
             content={content}
@@ -228,7 +238,7 @@ const UserMessageActions = ({
         className='h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors rounded-lg'
         title='Editar mensagem'
       >
-        <PencilIcon className='h-3.5 w-3.5' />
+        <Edit03Icon className='h-3.5 w-3.5' />
       </Button>
     </div>
   );

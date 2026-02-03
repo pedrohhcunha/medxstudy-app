@@ -1,7 +1,13 @@
 import { useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChatMode, MessageRole, type Message } from '@/types/api';
+import {
+  ChatMode,
+  MessageRole,
+  type Document,
+  type Message,
+  type Note,
+} from '@/types/api';
 import { toast } from '@/components/ui/sonner';
 import { useUser } from '@/lib/auth';
 import { paths } from '@/config/paths';
@@ -23,8 +29,8 @@ type UseChatStreamProps = {
 
 type SendMessageInput = {
   message: string;
-  documentIds?: string[];
-  noteIds?: string[];
+  documents?: Document[];
+  notes?: Note[];
 };
 
 enum EventType {
@@ -75,7 +81,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
   // EFFECTS
   useEffect(() => {
-    if (fetchedMessages?.data?.length && messages.length === 0) {
+    if (fetchedMessages?.data?.length) {
       const sorted = [...fetchedMessages.data].sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -120,7 +126,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
   // HANDLERS
   const handleSendMessage = useCallback(
-    async ({ message, documentIds, noteIds }: SendMessageInput) => {
+    async ({ message, documents, notes }: SendMessageInput) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -133,8 +139,8 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         content: message,
         role: MessageRole.User,
         createdAt: new Date().toISOString(),
-        documentIds,
-        noteIds,
+        documentIds: documents,
+        noteIds: notes,
       };
       addMessage(userMessage);
 
@@ -153,8 +159,8 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
             prompt: message,
             sessionId: sessionId,
             mode: chatMode,
-            documentIds,
-            noteIds,
+            documentIds: documents?.map((d) => d._id),
+            noteIds: notes?.map((n) => n._id),
           }),
           signal: controller.signal,
         });

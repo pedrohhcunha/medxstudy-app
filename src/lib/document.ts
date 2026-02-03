@@ -1,5 +1,6 @@
 import { api } from './api-client';
 import type { PaginatedApiResponse } from '@/types/api';
+import type { Document } from '@/types/api';
 
 export function sanitizeFileName(fileName: string): string {
   return fileName
@@ -14,16 +15,6 @@ interface UploadDocumentOptions {
   onProgress?: (progress: number) => void;
 }
 
-type Document = {
-  _id: string;
-  fileName: string;
-  fileType: string;
-  fileSize: number;
-  uploadDate: Date;
-  tags: string[];
-  metadata: Record<string, any>;
-};
-
 export const documentApi = {
   async uploadDocument({ file }: UploadDocumentOptions): Promise<Document> {
     const form = new FormData();
@@ -32,6 +23,12 @@ export const documentApi = {
     const response = await api.post<any, Document>(`/documents`, form, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+
+    return response;
+  },
+
+  async getDocument({ id }: { id: string }): Promise<Document> {
+    const response = await api.get<any, Document>(`/documents/${id}`);
 
     return response;
   },

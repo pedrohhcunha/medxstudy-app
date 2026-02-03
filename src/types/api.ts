@@ -117,18 +117,30 @@ export enum MessageRole {
   Tool = 'tool',
 }
 
-export type Message = {
-  _id: string;
-  content: string;
-  role: MessageRole;
-  documentIds?: string[];
-  noteIds?: string[];
-  createdAt: string;
-};
 export type StudentPreferences = {
   emailNotifications: boolean;
   timezone?: string;
   language?: string;
+};
+
+export type Document = {
+  _id: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  fileSize: number;
+  uploadDate: Date;
+  tags: string[];
+  metadata: Record<string, any>;
+};
+
+export type Message = {
+  _id: string;
+  content: string;
+  role: MessageRole;
+  documentIds?: Document[];
+  noteIds?: Note[];
+  createdAt: string;
 };
 
 export type Student = Entity<{

@@ -21,14 +21,15 @@ import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 import { useModal } from '@ebay/nice-modal-react';
 import { UploadFileDialog } from './upload-file-dialog';
-import { useGetDocuments } from '@/features/documents/hooks/use-get-documents';
+import { useGetDocuments } from '@/features/documents/hooks/use-list-documents';
+import type { Document, Note } from '@/types/api';
 
 type AttachmentMenuProps = {
   children?: React.ReactNode;
-  selectedNotes: string[];
-  selectedDocuments: string[];
-  onSelectDocuments: (id: string) => void;
-  onSelectNotes: (id: string) => void;
+  selectedNotes: Note[];
+  selectedDocuments: Document[];
+  onSelectDocuments: (document: Document) => void;
+  onSelectNotes: (note: Note) => void;
 };
 
 export const AttachmentMenu = ({
@@ -83,8 +84,10 @@ export const AttachmentMenu = ({
           <DropdownMenuItem
             onClick={() =>
               uploadFileDialog.show({
-                onUploadComplete: (ids: string[]) => {
-                  ids.forEach((id) => onSelectDocuments(id));
+                onUploadComplete: (uploadedDocuments: Document[]) => {
+                  uploadedDocuments.forEach((document) =>
+                    onSelectDocuments(document),
+                  );
                 },
               })
             }
@@ -93,13 +96,15 @@ export const AttachmentMenu = ({
             <span>Adicionar arquivo</span>
           </DropdownMenuItem>
           {(documents?.data || []).map((d) => {
-            const isSelected = selectedDocuments.includes(d._id);
+            const isSelected = selectedDocuments.some(
+              (document) => document._id === d._id,
+            );
             return (
               <AttachItem
                 id={d._id}
                 title={d.fileName}
                 isSelected={isSelected}
-                onSelect={onSelectDocuments}
+                onSelect={() => onSelectDocuments(d)}
               />
             );
           })}
@@ -107,13 +112,13 @@ export const AttachmentMenu = ({
         <DropdownMenuGroup>
           <DropdownMenuLabel>Anotações</DropdownMenuLabel>
           {(notes?.data || []).map((n) => {
-            const isSelected = selectedNotes.includes(n._id);
+            const isSelected = selectedNotes.some((note) => note._id === n._id);
             return (
               <AttachItem
                 id={n._id}
                 title={n.title}
                 isSelected={isSelected}
-                onSelect={onSelectNotes}
+                onSelect={() => onSelectNotes(n)}
               />
             );
           })}
@@ -152,14 +157,14 @@ const AttachItem = ({
   id: string;
   title: string;
   isSelected: boolean;
-  onSelect: (id: string) => void;
+  onSelect: () => void;
 }) => {
   return (
     <DropdownMenuItem
       key={id}
       onClick={(e) => {
         e.preventDefault();
-        onSelect(id);
+        onSelect();
       }}
       className={cn('w-full', isSelected && 'bg-accent')}
     >

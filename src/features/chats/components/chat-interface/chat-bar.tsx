@@ -5,18 +5,19 @@ import { useAudioRecording } from '@/hooks/use-audio-recording';
 import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
 import { useState } from 'react';
-import { AttachmentMenu } from '../file-upload/attachment-menu';
+import { AttachmentMenu } from '../attachments/attachment-menu';
 import { ChatModeBadge } from './chat-module-badge';
-import { ChatMode } from '@/types/api';
+import { ChatMode, type Document, type Note } from '@/types/api';
 import { useChatStore } from '../../stores/chat-store';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
-  noteIds: z.array(z.string()).optional(),
-  documentIds: z.array(z.string()).optional(),
 });
 
-export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
+export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
+  notes: Note[];
+  documents: Document[];
+};
 
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
@@ -38,29 +39,29 @@ export const ChatBar = ({
     stopRecording,
     cancelRecording,
   } = useAudioRecording();
-  const [selectedNotes, setSelectedNotes] = useState<string[]>([]);
-  const [selectedDocuments, setSelectedDocuments] = useState<string[]>([]);
+  const [selectedNotes, setSelectedNotes] = useState<Note[]>([]);
+  const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
   const { chatMode } = useChatStore();
 
-  const handleSelectNotes = (id: string) => {
-    if (selectedNotes.includes(id)) {
-      setSelectedNotes((prev) => prev.filter((p) => p != id));
+  const handleSelectNotes = (note: Note) => {
+    if (selectedNotes.includes(note)) {
+      setSelectedNotes((prev) => prev.filter((p) => p != note));
     } else {
-      setSelectedNotes((prev) => [...prev, id]);
+      setSelectedNotes((prev) => [...prev, note]);
     }
   };
 
-  const handleSelectDocuments = (id: string) => {
-    if (selectedDocuments.includes(id)) {
-      setSelectedDocuments((prev) => prev.filter((p) => p != id));
+  const handleSelectDocuments = (document: Document) => {
+    if (selectedDocuments.includes(document)) {
+      setSelectedDocuments((prev) => prev.filter((p) => p != document));
     } else {
-      setSelectedDocuments((prev) => [...prev, id]);
+      setSelectedDocuments((prev) => [...prev, document]);
     }
   };
 
   return (
     <Form
-      onSubmit={async (values) => {
+      onSubmit={async (values: ChatMessageInput) => {
         handleSendMessage(values);
         return Promise.resolve();
       }}
@@ -78,8 +79,8 @@ export const ChatBar = ({
           reset(); // Limpa imediatamente
           await handleSendMessage({
             message: values.message,
-            noteIds: selectedNotes,
-            documentIds: selectedDocuments,
+            notes: selectedNotes,
+            documents: selectedDocuments,
           });
         };
 

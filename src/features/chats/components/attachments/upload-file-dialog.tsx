@@ -21,9 +21,10 @@ import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { useUploadDocument } from '@/features/documents/hooks/use-upload-document';
+import type { Document } from '@/types/api';
 
 interface UploadFileDialogProps {
-  onUploadComplete?: (ids: string[]) => void;
+  onUploadComplete?: (documents: Document[]) => void;
 }
 
 interface FileWithProgress {
@@ -85,7 +86,7 @@ export const UploadFileDialog = NiceModal.create(
       if (files.length === 0 || isUploading) return;
 
       setIsUploading(true);
-      const uploadedIds: string[] = [];
+      const uploadedDocuments: Document[] = [];
 
       for (let i = 0; i < files.length; i++) {
         const fileItem = files[i];
@@ -98,7 +99,7 @@ export const UploadFileDialog = NiceModal.create(
           setFiles((prev) =>
             updateFile(prev, i, { status: 'completed', id: document._id }),
           );
-          uploadedIds.push(document._id);
+          uploadedDocuments.push(document);
         } catch (error) {
           console.error('Upload error:', error);
           setFiles((prev) =>
@@ -115,12 +116,12 @@ export const UploadFileDialog = NiceModal.create(
 
       setIsUploading(false);
 
-      if (uploadedIds.length > 0) {
+      if (uploadedDocuments.length > 0) {
         toast.success('Sucesso!', {
-          description: `${uploadedIds.length} arquivo(s) enviado(s) com sucesso!`,
+          description: `${uploadedDocuments.length} arquivo(s) enviado(s) com sucesso!`,
         });
 
-        onUploadComplete?.(uploadedIds);
+        onUploadComplete?.(uploadedDocuments);
         setTimeout(() => {
           remove();
           setFiles([]);
