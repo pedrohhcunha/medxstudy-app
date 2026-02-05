@@ -100,7 +100,6 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   }, [currentChatMode?.mode, sessionId]);
 
   useEffect(() => {
-    console.log('🚀 ~ useChatStream ~ currentSessionId:', currentSessionId);
     if (!currentSessionId) {
       setSessionId(undefined);
       setMessages([]);
@@ -391,6 +390,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
+    handleRegenerate,
     isLoading,
     setChatMode: handleUpdateChatMode,
   };

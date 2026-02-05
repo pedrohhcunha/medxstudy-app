@@ -71,6 +71,10 @@ export const paths = {
       path: 'waitlist',
       getHref: () => '/app/waitlist',
     },
+    documents: {
+      path: 'documents',
+      getHref: () => '/app/documents',
+    },
   },
 
   subscription: {

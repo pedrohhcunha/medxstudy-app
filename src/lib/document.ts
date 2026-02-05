@@ -37,10 +37,12 @@ export const documentApi = {
     page = 1,
     filters = '',
     limit = 10,
+    search,
   }: {
     page?: number;
     filters?: string;
     limit?: number;
+    search?: string;
   }): Promise<PaginatedApiResponse<Document[]>> {
     const response = await api.get<any, PaginatedApiResponse<Document[]>>(
       `/documents`,
@@ -49,9 +51,14 @@ export const documentApi = {
           page,
           limit,
           ...(filters && { filters }),
+          ...(search && { search }),
         },
       },
     );
     return response;
+  },
+
+  async deleteDocument({ id }: { id: string }): Promise<void> {
+    await api.delete(`/documents/${id}`);
   },
 };

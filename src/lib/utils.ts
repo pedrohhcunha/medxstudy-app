@@ -93,6 +93,14 @@ export function convertDateToISO(dateString: string): string {
   return dateString;
 }
 
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+}
+
 // Convert yyyy-MM-dd to dd/MM/yyyy
 export function convertDateFromISO(dateString: string): string {
   if (!dateString || dateString.length !== 10) return dateString;

@@ -143,6 +143,7 @@ export type TablePaginationProps = {
   totalItems?: number;
   itemsPerPage?: number;
   onItemsPerPageChange?: (value: number) => void;
+  createHref?: (page: number) => string;
 };
 
 export const TablePagination = ({
@@ -152,8 +153,10 @@ export const TablePagination = ({
   totalItems,
   itemsPerPage = 10,
   onItemsPerPageChange,
+  createHref: createHrefProp,
 }: TablePaginationProps) => {
-  const createHref = (page: number) => `${rootUrl}?page=${page}`;
+  const createHref =
+    createHrefProp ?? ((page: number) => `${rootUrl}?page=${page}`);
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems || 0);

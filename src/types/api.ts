@@ -123,8 +123,7 @@ export type StudentPreferences = {
   language?: string;
 };
 
-export type Document = {
-  _id: string;
+export type Document = BaseEntity & {
   fileName: string;
   fileUrl: string;
   fileType: string;

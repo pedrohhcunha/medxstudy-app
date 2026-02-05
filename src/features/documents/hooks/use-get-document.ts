@@ -9,7 +9,6 @@ export const useGetDocument = ({ id }: { id: string }) =>
         id,
       });
 
-      console.log('🚀 ~ useGetDocument ~ response:', response);
       if (!response) {
         throw Error('Falha ao buscar documentos');
       }
