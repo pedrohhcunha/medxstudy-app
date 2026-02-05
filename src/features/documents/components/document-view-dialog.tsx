@@ -22,9 +22,9 @@ export const DocumentViewDialog = ({
 }: DocumentViewDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='sm:max-w-md'>
+      <DialogContent className='max-w-lg'>
         <DialogHeader>
-          <div className='flex items-center gap-3'>
+          <div className='flex items-center gap-3 max-w-100'>
             <div className='size-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
               <File01Icon className='size-6 text-primary' />
             </div>
