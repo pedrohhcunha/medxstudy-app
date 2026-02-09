@@ -8,16 +8,19 @@ import type { Waitlist } from '../types';
 
 export const getWaitlist = ({
   page,
+  limit,
   search,
   filters,
 }: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }): Promise<{ data: Waitlist[]; metadata: Meta }> => {
   return api.get(`/waitlist`, {
     params: {
       page,
+      limit,
       search,
       filters,
     },
@@ -26,26 +29,29 @@ export const getWaitlist = ({
 
 export const getWaitlistQueryOptions = (options?: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }) => {
-  const { page, search, filters } = options || {};
+  const { page, limit, search, filters } = options || {};
   return queryOptions({
     queryKey: [
       'waitlist',
       {
         ...(page && { page }),
+        ...(limit && { limit }),
         ...(search && { search }),
         ...(filters && { filters }),
       },
     ],
-    queryFn: () => getWaitlist({ page, search, filters }),
+    queryFn: () => getWaitlist({ page, limit, search, filters }),
   });
 };
 
 type UseWaitlistOptions = {
   queryConfig?: QueryConfig<typeof getWaitlistQueryOptions>;
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 };
@@ -53,11 +59,12 @@ type UseWaitlistOptions = {
 export const useWaitlist = ({
   queryConfig,
   page,
+  limit,
   search,
   filters,
 }: UseWaitlistOptions = {}) => {
   return useQuery({
-    ...getWaitlistQueryOptions({ page, search, filters }),
+    ...getWaitlistQueryOptions({ page, limit, search, filters }),
     ...queryConfig,
   });
 };

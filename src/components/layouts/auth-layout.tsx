@@ -141,7 +141,7 @@ export const AuthLayout = ({
                   <h3 className='text-lg font-bold mb-1'>IA Personalizada</h3>
                   <p className='text-sm text-muted-foreground'>
                     O GENOME AI mapeia seu perfil cognitivo e adapta o conteúdo
-                    ao seu ritmo
+                    ao seu ritmo.
                   </p>
                 </div>
               </div>
@@ -156,7 +156,7 @@ export const AuthLayout = ({
                   </h3>
                   <p className='text-sm text-muted-foreground'>
                     NOTES, THINK, TEST, SIM e FLOW trabalham juntos pela sua
-                    aprovação
+                    aprovação.
                   </p>
                 </div>
               </div>
@@ -169,7 +169,7 @@ export const AuthLayout = ({
                   <h3 className='text-lg font-bold mb-1'>Validação Real</h3>
                   <p className='text-sm text-muted-foreground'>
                     Método testado e aprovado por quem já passou no que você
-                    quer passar
+                    quer passar.
                   </p>
                 </div>
               </div>

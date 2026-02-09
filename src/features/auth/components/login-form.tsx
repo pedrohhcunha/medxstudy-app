@@ -62,7 +62,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
             <Button
               isLoading={login.isPending}
               type='submit'
-              className='w-full h-12 bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white font-semibold rounded-xl transition-all shadow-[0_0_20px_rgba(27,100,211,0.3)] hover:shadow-[0_0_30px_rgba(27,100,211,0.5)] text-base flex items-center justify-center gap-2 group'
+              className='w-full h-12 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-all border-primary shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'
             >
               Entrar na plataforma
             </Button>
@@ -82,7 +82,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       <Link to={paths.auth.register.getHref()}>
         <Button
           variant='outline'
-          className='w-full h-12 rounded-xl font-medium'
+          className='w-full h-12 bg-white hover:bg-white/90 text-foreground font-semibold rounded-xl transition-all border-border shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'
         >
           Crie uma conta
         </Button>
