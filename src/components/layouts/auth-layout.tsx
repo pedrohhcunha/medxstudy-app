@@ -4,7 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Head } from '@/components/seo';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
-import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import medxLogoWhite from '@/assets/images/medx-vertical-branca.png';
+import medxLogo from '@/assets/images/medx-vertical.png';
 import {
   ArtificialIntelligence01Icon as Brain,
   SparklesIcon as Sparkles,
@@ -84,7 +85,12 @@ export const AuthLayout = ({
               <img
                 src={medxLogo}
                 alt='MedX Study Logo'
-                className='h-10 w-auto'
+                className='h-10 w-auto dark:hidden'
+              />
+              <img
+                src={medxLogoWhite}
+                alt='MedX Study Logo'
+                className='h-10 w-auto hidden dark:block'
               />
             </Link>
 
