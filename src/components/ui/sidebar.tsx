@@ -375,7 +375,7 @@ function SidebarMenuItem({
       {...props}
     >
       <Tooltip>
-        <TooltipTrigger>{children}</TooltipTrigger>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
         <TooltipContent
           side='right'
           align='center'
