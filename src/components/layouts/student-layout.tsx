@@ -46,13 +46,13 @@ type SideNavigationItem = {
   aditionalConponent?: React.ReactNode;
 };
 
-const Logo = () => {
+const Logo = ({ studentId }: { studentId?: string }) => {
+  const href = studentId
+    ? paths.student.dashboard.getHref(studentId)
+    : paths.home.getHref();
   return (
-    <Link
-      className='flex items-center justify-center w-full'
-      to={paths.home.getHref()}
-    >
-      <img className='h-8 w-auto object-contain' src={icon} alt='Epicora' />
+    <Link className='flex items-center justify-center w-full' to={href}>
+      <img className='h-8 w-auto object-contain' src={icon} alt='MedX' />
     </Link>
   );
 };
@@ -191,7 +191,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
           aditionalComponent={aditionalComponent}
         >
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
-            <Logo />
+            <Logo studentId={studentIdParam ?? undefined} />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between max-w-[60px]'>
             <SidebarGroup className='px-2'>
