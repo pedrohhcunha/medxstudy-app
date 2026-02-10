@@ -7,6 +7,7 @@ import { useChatStream } from '../../hooks/use-chat-stream';
 import { useStreamingStore } from '../../stores/streaming-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { RewriteMessage } from './rewrite-message';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -21,6 +22,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
+    handleRegenerate,
   } = useChatStream({
     currentSessionId,
   });
@@ -41,6 +43,9 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
   //   return <LoadingState />;
   // }
 
+  const showRewriteMessage =
+    messages[messages.length - 1]?.role === 'user' && !isStreaming;
+
   return (
     <div className='flex flex-col h-full w-full'>
       <ScrollArea
@@ -57,6 +62,9 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}
+          {showRewriteMessage && (
+            <RewriteMessage regenerateMessage={handleRegenerate} />
+          )}
         </div>
       </ScrollArea>
 

@@ -144,6 +144,7 @@ export type TablePaginationProps = {
   totalItems?: number;
   itemsPerPage?: number;
   onItemsPerPageChange?: (value: number) => void;
+  createHref?: (page: number) => string;
 };
 
 export const TablePagination = ({
@@ -153,6 +154,7 @@ export const TablePagination = ({
   totalItems,
   itemsPerPage = 10,
   onItemsPerPageChange,
+  createHref: createHrefProp,
 }: TablePaginationProps) => {
   const [searchParams] = useSearchParams();
 

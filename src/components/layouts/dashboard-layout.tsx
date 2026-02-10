@@ -20,6 +20,7 @@ import { useLogout } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 import {
+  File01Icon,
   LayoutGridIcon,
   Logout01Icon,
   QuestionIcon,
@@ -111,6 +112,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       icon: StudentIcon,
     },
     {
+      name: 'Documentos',
+      to: paths.app.documents.getHref(),
+      icon: File01Icon,
+    },
+    {
       name: 'Lista de Espera',
       to: paths.app.waitlist.getHref(),
       icon: UserMultiple02Icon,
@@ -128,7 +134,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='p-4 bg-sidebar p-0 h-screen border-r border-border/40'
+          className='bg-sidebar p-0 h-screen border-r border-border/40'
         >
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
             <Logo />
@@ -136,7 +142,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <SidebarContent className='flex flex-col justify-between max-w-[60px]'>
             <SidebarGroup className='px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-2 gap-3'>
+                <SidebarMenu className='gap-3'>
                   {navigation.map((item) => (
                     <SidebarMenuItem
                       description={item.name}
@@ -164,8 +170,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarFooter className='py-4 px-2 space-y-2 px-2'>
-              <SidebarMenu className='gap-2 gap-1'>
+            <SidebarFooter className='py-4 px-2 space-y-2'>
+              <SidebarMenu className='gap-1'>
                 <SidebarMenuItem
                   description='Configurações'
                   className='max-w-[60px]'

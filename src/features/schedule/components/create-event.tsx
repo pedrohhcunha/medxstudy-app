@@ -1,6 +1,5 @@
 import { GoogleIcon, PlusSignIcon } from 'hugeicons-react';
 import { useQuery } from '@tanstack/react-query';
-import Axios from 'axios';
 import {
   addDays,
   addMonths,
@@ -81,32 +80,7 @@ export const CreateEvent = () => {
     queryFn: () => getConnectionStatus(),
   });
 
-  const createEventMutation = useCreateEvent({
-    mutationConfig: {
-      onError: (error: unknown) => {
-        // Verificar se o erro é relacionado à autenticação do Google Calendar
-        if (Axios.isAxiosError(error)) {
-          const errorMessage =
-            error.response?.data?.message ||
-            (error.response?.data as any)?.message ||
-            error.message ||
-            '';
-          const status = error.response?.status;
-
-          if (
-            status === 401 &&
-            (errorMessage.includes('Google Calendar') ||
-              errorMessage.includes('não conectou') ||
-              errorMessage.includes('não conectado'))
-          ) {
-            setShowAuthDialog(true);
-            return;
-          }
-        }
-        // Outros erros serão tratados pelo hook useCreateEvent
-      },
-    },
-  });
+  const createEventMutation = useCreateEvent();
 
   const handleSubmit = (values: z.infer<typeof createEventSchema>) => {
     const {
@@ -237,6 +211,7 @@ export const CreateEvent = () => {
           schema={createEventSchema}
         >
           {({ register, formState, watch, setValue, control }) => {
+            console.log('🚀 ~ CreateEvent ~ formState:', formState.errors);
             const startDate = watch('startDate');
             const endDate = watch('endDate');
             const repeatEnabled = watch('repeat');
