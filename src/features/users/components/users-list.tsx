@@ -31,6 +31,7 @@ export const UsersList = () => {
 
   const usersQuery = useUsers({
     page: Number(searchParams.get('page') ?? 1),
+    limit: Number(searchParams.get('limit') ?? 10),
     search: searchParams.get('search') || undefined,
     filters: JSON.stringify({
       ...(parsedFilters ? parsedFilters : {}),

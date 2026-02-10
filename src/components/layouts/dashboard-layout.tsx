@@ -42,9 +42,9 @@ const Logo = () => {
   return (
     <Link
       className='flex items-center justify-center w-full'
-      to={paths.home.getHref()}
+      to={paths.app.dashboard.getHref()}
     >
-      <img className='h-8 w-auto object-contain ' src={icon} alt='Epicora' />
+      <img className='h-8 w-auto object-contain ' src={icon} alt='MedX' />
     </Link>
   );
 };

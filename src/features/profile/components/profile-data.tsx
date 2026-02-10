@@ -51,7 +51,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
       <CardContent className='pb-6'>
         <div className='space-y-6'>
           <div>
-            <h4 className='text-sm font-semibold mb-3 text-foreground/80'>
+            <h4 className='text-md font-semibold mb-3 text-foreground/80'>
               Informações Pessoais
             </h4>
             <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
@@ -84,7 +84,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
 
           {student && (
             <div>
-              <h4 className='text-sm font-semibold mb-3 text-foreground/80'>
+              <h4 className='text-md font-semibold mb-3 text-foreground/80'>
                 Informações Acadêmicas
               </h4>
               <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>

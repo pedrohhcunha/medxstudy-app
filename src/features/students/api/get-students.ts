@@ -6,16 +6,19 @@ import type { Meta, Student } from '@/types/api';
 
 export const getStudents = ({
   page,
+  limit,
   search,
   filters,
 }: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }): Promise<{ data: Student[]; metadata: Meta }> => {
   return api.get(`/students`, {
     params: {
       page,
+      limit,
       search,
       filters,
     },
@@ -24,26 +27,29 @@ export const getStudents = ({
 
 export const getStudentsQueryOptions = (options?: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }) => {
-  const { page, search, filters } = options || {};
+  const { page, limit, search, filters } = options || {};
   return queryOptions({
     queryKey: [
       'students',
       {
         ...(page && { page }),
+        ...(limit && { limit }),
         ...(search && { search }),
         ...(filters && { filters }),
       },
     ],
-    queryFn: () => getStudents({ page, search, filters }),
+    queryFn: () => getStudents({ page, limit, search, filters }),
   });
 };
 
 type UseStudentsOptions = {
   queryConfig?: QueryConfig<typeof getStudentsQueryOptions>;
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 };
@@ -51,11 +57,12 @@ type UseStudentsOptions = {
 export const useStudents = ({
   queryConfig,
   page,
+  limit,
   search,
   filters,
 }: UseStudentsOptions = {}) => {
   return useQuery({
-    ...getStudentsQueryOptions({ page, search, filters }),
+    ...getStudentsQueryOptions({ page, limit, search, filters }),
     ...queryConfig,
   });
 };

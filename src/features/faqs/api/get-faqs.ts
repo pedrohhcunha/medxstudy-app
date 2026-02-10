@@ -14,16 +14,19 @@ export type Faq = {
 
 export const getFaqs = ({
   page,
+  limit,
   search,
   filters,
 }: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }): Promise<{ data: Faq[]; metadata: Meta }> => {
   return api.get(`/faqs`, {
     params: {
       page,
+      limit,
       search,
       filters,
     },
@@ -32,26 +35,29 @@ export const getFaqs = ({
 
 export const getFaqsQueryOptions = (options?: {
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 }) => {
-  const { page, search, filters } = options || {};
+  const { page, limit, search, filters } = options || {};
   return queryOptions({
     queryKey: [
       'faqs',
       {
         ...(page && { page }),
+        ...(limit && { limit }),
         ...(search && { search }),
         ...(filters && { filters }),
       },
     ],
-    queryFn: () => getFaqs({ page, search, filters }),
+    queryFn: () => getFaqs({ page, limit, search, filters }),
   });
 };
 
 type UseFaqsOptions = {
   queryConfig?: QueryConfig<typeof getFaqsQueryOptions>;
   page?: number;
+  limit?: number;
   search?: string;
   filters?: string;
 };
@@ -59,11 +65,12 @@ type UseFaqsOptions = {
 export const useFaqs = ({
   queryConfig,
   page,
+  limit,
   search,
   filters,
 }: UseFaqsOptions = {}) => {
   return useQuery({
-    ...getFaqsQueryOptions({ page, search, filters }),
+    ...getFaqsQueryOptions({ page, limit, search, filters }),
     ...queryConfig,
   });
 };

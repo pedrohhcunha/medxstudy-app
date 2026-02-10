@@ -2,9 +2,9 @@ import { api } from '@/lib/api-client';
 import type { Note, PaginatedApiResponse } from '@/types/api';
 import { useQuery } from '@tanstack/react-query';
 
-export const useGetRootNotes = ({ page = 1, filters = '' }) =>
+export const useGetRootNotes = ({ page = 1, search = '', filters = '' }) =>
   useQuery({
-    queryKey: ['root-notes', { page, filters }],
+    queryKey: ['root-notes', { page, search, filters }],
     queryFn: async () => {
       const response = await api.get<any, PaginatedApiResponse<Note[]>>(
         '/notes/my/root',
@@ -12,6 +12,7 @@ export const useGetRootNotes = ({ page = 1, filters = '' }) =>
           params: {
             page,
             limit: 100,
+            ...(search && { search }),
             ...(filters && { filters }),
           },
         },
