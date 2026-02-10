@@ -26,7 +26,7 @@ export default function NoteSessionsPanel() {
     isError,
   } = useGetRootNotes({
     page: 1,
-    filters: debouncedSearch,
+    search: debouncedSearch,
   });
 
   const groupedNotes = useMemo(() => {

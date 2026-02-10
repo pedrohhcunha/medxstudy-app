@@ -44,7 +44,7 @@ export const AttachmentMenu = ({
 
   const { data: notes, isLoading: notesIsLoading } = useGetStudentNotes({
     page: 1,
-    filters: debouncedSearch,
+    search: debouncedSearch,
   });
 
   const { data: documents, isLoading: documentsIsLoading } = useGetDocuments({
