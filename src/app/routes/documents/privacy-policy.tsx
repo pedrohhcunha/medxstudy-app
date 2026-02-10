@@ -1,14 +1,4 @@
-import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router';
-import { ArrowLeft01Icon } from 'hugeicons-react';
-
 export default function PrivacyPolicy() {
-  const navigate = useNavigate();
-
-  const handleGoBack = () => {
-    navigate(-1);
-  };
-
   return (
     <div className='min-h-screen relative overflow-hidden'>
       {/* Background animado */}
@@ -41,15 +31,6 @@ export default function PrivacyPolicy() {
       `}</style>
 
       <div className='max-w-5xl mx-auto px-6 py-12 relative z-10'>
-        <Button
-          variant='secondary'
-          onClick={handleGoBack}
-          className='mb-8 bg-card/50 backdrop-blur-xl border-white/10 hover:bg-card/70'
-          leftIcon={<ArrowLeft01Icon className='size-4' />}
-        >
-          Voltar
-        </Button>
-
         <div className='bg-card/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-12 shadow-[0_0_50px_rgba(27,100,211,0.1)]'>
           <div className='text-center mb-12'>
             <h1 className='text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-primary-lighter to-primary bg-clip-text text-transparent'>
@@ -343,16 +324,6 @@ export default function PrivacyPolicy() {
                 </p>
               </div>
             </section>
-          </div>
-
-          <div className='text-center mt-12'>
-            <Button
-              variant='secondary'
-              onClick={handleGoBack}
-              className='bg-card/50 backdrop-blur-xl border-white/10 hover:bg-card/70 px-8'
-            >
-              Voltar
-            </Button>
           </div>
         </div>
       </div>
