@@ -4,7 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Head } from '@/components/seo';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
-import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import medxLogoWhite from '@/assets/images/medx-vertical-branca.png';
+import medxLogo from '@/assets/images/medx-vertical.png';
 import {
   ArtificialIntelligence01Icon as Brain,
   SparklesIcon as Sparkles,
@@ -84,7 +85,12 @@ export const AuthLayout = ({
               <img
                 src={medxLogo}
                 alt='MedX Study Logo'
-                className='h-10 w-auto'
+                className='h-10 w-auto dark:hidden'
+              />
+              <img
+                src={medxLogoWhite}
+                alt='MedX Study Logo'
+                className='h-10 w-auto hidden dark:block'
               />
             </Link>
 
@@ -135,7 +141,7 @@ export const AuthLayout = ({
                   <h3 className='text-lg font-bold mb-1'>IA Personalizada</h3>
                   <p className='text-sm text-muted-foreground'>
                     O GENOME AI mapeia seu perfil cognitivo e adapta o conteúdo
-                    ao seu ritmo
+                    ao seu ritmo.
                   </p>
                 </div>
               </div>
@@ -150,7 +156,7 @@ export const AuthLayout = ({
                   </h3>
                   <p className='text-sm text-muted-foreground'>
                     NOTES, THINK, TEST, SIM e FLOW trabalham juntos pela sua
-                    aprovação
+                    aprovação.
                   </p>
                 </div>
               </div>
@@ -163,7 +169,7 @@ export const AuthLayout = ({
                   <h3 className='text-lg font-bold mb-1'>Validação Real</h3>
                   <p className='text-sm text-muted-foreground'>
                     Método testado e aprovado por quem já passou no que você
-                    quer passar
+                    quer passar.
                   </p>
                 </div>
               </div>

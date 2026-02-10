@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useSearchParams } from 'react-router';
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -153,7 +154,17 @@ export const TablePagination = ({
   itemsPerPage = 10,
   onItemsPerPageChange,
 }: TablePaginationProps) => {
-  const createHref = (page: number) => `${rootUrl}?page=${page}`;
+  const [searchParams] = useSearchParams();
+
+  const createHref = (page: number, limit?: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', page.toString());
+    if (limit !== undefined) {
+      params.set('limit', limit.toString());
+    }
+    const queryString = params.toString();
+    return rootUrl ? `${rootUrl}?${queryString}` : `?${queryString}`;
+  };
 
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems || 0);

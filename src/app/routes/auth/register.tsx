@@ -77,15 +77,14 @@ export default function RegisterPage() {
 
             <div className='flex flex-col gap-3'>
               <Link to={paths.home.getHref()}>
-                <Button className='w-full h-12 bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white font-semibold rounded-xl transition-all shadow-[0_0_20px_rgba(27,100,211,0.3)] hover:shadow-[0_0_30px_rgba(27,100,211,0.5)]'>
+                <Button className='w-full h-12 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl transition-all border-primary shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'>
                   Ir para Lista de Espera
                 </Button>
               </Link>
               <Link to={paths.auth.login.getHref()}>
                 <Button
                   variant='outline'
-                  className='w-full h-12 border-secondary/50 hover:border-primary hover:bg-primary/5 rounded-xl font-medium'
-                >
+                  className='w-full h-12 bg-white hover:bg-white/90 text-foreground font-semibold rounded-xl transition-all border-border shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'>
                   Fazer login
                 </Button>
               </Link>
