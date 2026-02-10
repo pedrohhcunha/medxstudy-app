@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useSearchParams } from 'react-router';
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -19,6 +18,7 @@ import {
 } from '@/components/ui/select';
 
 import { Link } from '../link';
+import { useSearchParams } from 'react-router';
 
 const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => (
   <nav
@@ -154,7 +154,6 @@ export const TablePagination = ({
   totalItems,
   itemsPerPage = 10,
   onItemsPerPageChange,
-  createHref: createHrefProp,
 }: TablePaginationProps) => {
   const [searchParams] = useSearchParams();
 
