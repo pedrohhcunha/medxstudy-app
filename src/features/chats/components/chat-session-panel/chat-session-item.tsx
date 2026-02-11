@@ -1,6 +1,12 @@
-import logo from '@/assets/images/medx.png';
 import { cn } from '@/lib/utils';
 import type { ChatSession } from '@/types/api';
+import { ChatMode } from '@/types/api';
+import {
+  BrainIcon,
+  BubbleChatIcon,
+  TestTube01Icon,
+  TextCheckIcon,
+} from 'hugeicons-react';
 import { DeleteChatSession } from '../delete-chat-session';
 
 type ChatSessionItemProps = {
@@ -33,11 +39,7 @@ export function ChatSessionItem({
       )}
     >
       <div className='shrink-0 w-7 h-7 rounded-md bg-linear-to-r from-gray-200/40 to-gray-300/40 dark:from-gray-600/40 dark:to-gray-900/40 flex items-center justify-center overflow-hidden transition-all'>
-        <img
-          src={logo}
-          alt='MedX'
-          className='w-3 h-3 object-contain chat-logo-filter opacity-40'
-        />
+        {getChatModeIcon(session.mode)}
       </div>
       <div className='flex-1 min-w-0 max-w-50'>
         <p
@@ -59,4 +61,18 @@ export function ChatSessionItem({
       </div>
     </div>
   );
+}
+
+function getChatModeIcon(mode: ChatMode) {
+  switch (mode) {
+    case ChatMode.THINK:
+      return <BrainIcon className='size-3.5 text-blue-400 opacity-60' />;
+    case ChatMode.TEST:
+      return <TextCheckIcon className='size-3.5 text-green-400 opacity-60' />;
+    case ChatMode.SIM:
+      return <TestTube01Icon className='size-3.5 text-purple-400 opacity-60' />;
+    case ChatMode.DEFAULT:
+    default:
+      return <BubbleChatIcon className='size-3.5 opacity-60' />;
+  }
 }
