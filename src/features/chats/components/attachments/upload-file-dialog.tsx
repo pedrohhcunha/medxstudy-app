@@ -75,6 +75,9 @@ export const UploadFileDialog = NiceModal.create(
       onDrop,
       disabled: isUploading,
       multiple: true,
+      accept: {
+        'application/pdf': ['.pdf'],
+      },
     });
 
     const removeFile = (index: number) => {
