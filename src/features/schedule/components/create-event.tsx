@@ -211,7 +211,6 @@ export const CreateEvent = () => {
           schema={createEventSchema}
         >
           {({ register, formState, watch, setValue, control }) => {
-            console.log('🚀 ~ CreateEvent ~ formState:', formState.errors);
             const startDate = watch('startDate');
             const endDate = watch('endDate');
             const repeatEnabled = watch('repeat');

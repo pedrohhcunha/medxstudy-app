@@ -18,7 +18,6 @@ export const ChatInferface = ({
   currentSessionId,
   chatMode,
 }: ChatInterfaceProps) => {
-  console.log('🚀 ~ ChatInferface ~ chatMode:', chatMode);
   const { data: user } = useUser();
   const {
     scrollViewportRef,

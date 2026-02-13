@@ -44,7 +44,6 @@ import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
 type SideNavigationItem = {
   name: string;
   to: string;
-  aditionalPath?: string;
   icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
   hidden?: boolean;
   aditionalConponent?: React.ReactNode;
@@ -149,9 +148,22 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       hidden: needRedirect,
     },
     {
-      name: 'Chats',
+      name: 'DNX',
+      to: `/student/${studentIdParam}/chat/default`,
+      icon: Message01Icon,
+      aditionalConponent: <ChatSessionsPanel />,
+      hidden: needRedirect,
+    },
+    {
+      name: 'Notas',
+      to: paths.student.notes.getHref(studentIdParam as string),
+      icon: NotebookIcon,
+      aditionalConponent: <NoteSessionsPanel />,
+      hidden: needRedirect,
+    },
+    {
+      name: 'Estudo',
       to: chatBasePath,
-      aditionalPath: 'default',
       icon: Message01Icon,
       aditionalConponent: <ChatSessionsPanel />,
       hidden: needRedirect,
@@ -178,13 +190,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
           ),
         },
       ],
-    },
-    {
-      name: 'Notas',
-      to: paths.student.notes.getHref(studentIdParam as string),
-      icon: NotebookIcon,
-      aditionalConponent: <NoteSessionsPanel />,
-      hidden: needRedirect,
     },
     {
       name: 'Agenda',
@@ -225,7 +230,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       }
     });
     setOpenGroups((prev) => ({ ...newState, ...prev }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routerLocation.pathname]);
 
   const toggleGroup = (name: string) => {
@@ -251,6 +255,9 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                   {navigation.map((item) => {
                     if (item.children && item.children.length > 0) {
                       const isOpen = !!openGroups[item.name];
+                      const childrenActive = item.children.some((child) =>
+                        routerLocation.pathname.startsWith(child.to),
+                      );
 
                       return (
                         <SidebarMenuItem
@@ -259,30 +266,19 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                           hidden={item.hidden}
                         >
                           <div className='w-full'>
-                            <NavLink
-                              to={
-                                item.to +
-                                (item.aditionalPath
-                                  ? `/${item.aditionalPath}`
-                                  : '')
-                              }
-                              className={({ isActive }) =>
-                                cn(
-                                  'relative flex items-center justify-start gap-3 h-10 px-3 rounded-md transition-colors duration-75 w-full',
-                                  isActive
-                                    ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                    : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
-                                )
-                              }
+                            <button
+                              onClick={() => toggleGroup(item.name)}
+                              className={cn(
+                                'relative flex items-center justify-start gap-3 h-10 px-3 rounded-md transition-colors duration-75 w-full',
+                                childrenActive
+                                  ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
+                                  : 'text-sidebar-accent-foreground/80',
+                              )}
+                              aria-expanded={isOpen}
                             >
                               <item.icon className='size-5' />
                               <span className='text-sm'>{item.name}</span>
                               <svg
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  toggleGroup(item.name);
-                                }}
                                 className={cn(
                                   'ml-auto size-4 transition-transform duration-150',
                                   isOpen ? 'rotate-90' : '',
@@ -296,7 +292,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                               >
                                 <path d='M9 18l6-6-6-6' />
                               </svg>
-                            </NavLink>
+                            </button>
                             {isOpen && (
                               <div className='mt-1'>
                                 <SidebarMenuSub>
