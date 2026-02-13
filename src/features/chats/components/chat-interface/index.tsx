@@ -2,22 +2,26 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/lib/auth';
 import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, StreamingMessage } from './message-bubble';
-import type { ChatMode } from '@/types/api';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { useStreamingStore } from '../../stores/streaming-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
+import type { ChatMode } from '@/types/api';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
+  chatMode?: ChatMode;
 };
 
-export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
+export const ChatInferface = ({
+  currentSessionId,
+  chatMode,
+}: ChatInterfaceProps) => {
+  console.log('🚀 ~ ChatInferface ~ chatMode:', chatMode);
   const { data: user } = useUser();
   const {
     scrollViewportRef,
-    setChatMode,
     messages,
     handleSendMessage,
     handleEditMessage,
@@ -25,6 +29,7 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
     handleRegenerate,
   } = useChatStream({
     currentSessionId,
+    currentMode: chatMode,
   });
   const { isStreaming, streamingContent } = useStreamingStore();
 
@@ -33,7 +38,6 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
         onSendMessage={handleSendMessage}
-        setChatMode={setChatMode}
       />
     );
   }
@@ -73,7 +77,6 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
           <ChatBar
             handleSendMessage={handleSendMessage}
             disabled={isStreaming}
-            setChatMode={setChatMode}
           />
         </div>
       </div>
@@ -84,14 +87,9 @@ export const ChatInferface = ({ currentSessionId }: ChatInterfaceProps) => {
 type EmptyStateProps = {
   userName: string;
   onSendMessage: (values: ChatMessageInput) => void;
-  setChatMode: (mode: ChatMode) => void;
 };
 
-const EmptyState = ({
-  userName,
-  onSendMessage,
-  setChatMode,
-}: EmptyStateProps) => (
+const EmptyState = ({ userName, onSendMessage }: EmptyStateProps) => (
   <div className='h-full flex flex-col flex-1 items-center justify-center px-4 relative'>
     <div className='w-full max-w-2xl'>
       <h1 className='text-4xl font-semibold text-center mb-6'>
@@ -103,7 +101,7 @@ const EmptyState = ({
         Escreva o que você precisa de ajuda e farei o possível para te ajudar.
       </p>
 
-      <ChatBar handleSendMessage={onSendMessage} setChatMode={setChatMode} />
+      <ChatBar handleSendMessage={onSendMessage} />
     </div>
   </div>
 );
@@ -135,11 +133,7 @@ export const LoadingState = () => (
 
     <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
       <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
-        <ChatBar
-          handleSendMessage={() => {}}
-          disabled={true}
-          setChatMode={() => {}}
-        />
+        <ChatBar handleSendMessage={() => {}} disabled={true} />
       </div>
     </div>
   </div>

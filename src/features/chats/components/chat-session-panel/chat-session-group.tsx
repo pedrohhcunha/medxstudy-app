@@ -6,7 +6,7 @@ import { formatDayLabel } from './utils';
 type ChatSessionGroupProps = {
   dayKey: string;
   sessions: ChatSession[];
-  onSessionClick: (sessionId: string) => void;
+  onSessionClick: (session: ChatSession) => void;
   activeSessionId?: string;
 };
 
@@ -29,7 +29,7 @@ export function ChatSessionGroup({
           <ChatSessionItem
             key={session._id}
             session={session}
-            onClick={() => onSessionClick(session._id)}
+            onClick={onSessionClick}
             isActive={activeSessionId === session._id}
             index={index}
           />

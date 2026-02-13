@@ -15,8 +15,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
-const SIDEBAR_WIDTH = '60px';
-const EXPANDED_SIDEBAR_WIDTH = '330px';
+const SIDEBAR_ICON_WIDTH = '60px';
+const SIDEBAR_NAV_WIDTH = '200px';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 type SidebarContextProps = {
@@ -96,9 +96,14 @@ function SidebarProvider({
           data-slot='sidebar-wrapper'
           style={
             {
-              '--sidebar-width': expandedWidth
-                ? EXPANDED_SIDEBAR_WIDTH
-                : SIDEBAR_WIDTH,
+              // Width used by the navigation column (icon + label).
+              '--sidebar-width-nav': SIDEBAR_NAV_WIDTH,
+              // Fallback / icon-only width used when the sidebar is in "icon" collapsible mode.
+              '--sidebar-width-icon': SIDEBAR_ICON_WIDTH,
+              // Extra width to account for an additional panel (e.g. sessions panel).
+              // When `expandedWidth` is true this will be set to the extra width in pixels,
+              // otherwise it will be 0.
+              '--sidebar-width-extra': expandedWidth ? '270px' : '0px',
               ...style,
             } as React.CSSProperties
           }
@@ -145,17 +150,22 @@ function Sidebar({
       <div
         data-slot='sidebar-gap'
         className={cn(
-          'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+          // Use the CSS variable via Tailwind's arbitrary value syntax.
+          // Include any extra width when an additional panel is present.
+          'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
           'group-data-[collapsible=offcanvas]:w-0',
           'group-data-[side=right]:rotate-180',
-          'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
+          'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
         )}
       />
       <div
         data-slot='sidebar-container'
         className={cn(
-          'fixed inset-y-0 z-10 h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
-          'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]',
+          // Make container width auto so it can fit nav + optional additional panel.
+          'fixed inset-y-0 z-10 h-svh w-auto transition-[left,right,width] duration-200 ease-linear md:flex',
+          // When in offcanvas mode, move the container off-screen by the nav width
+          // plus any extra expanded width.
+          'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
           className,
         )}
         {...props}
@@ -166,7 +176,10 @@ function Sidebar({
           className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm'
         >
           <div className='flex h-full flex-row w-full'>
-            <div className='flex h-full w-full flex-col'>{children}</div>
+            {/* Left navigation column: fixed width (nav width) so labels never get cut. */}
+            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)]'>
+              {children}
+            </div>
             {aditionalComponent && aditionalComponent}
           </div>
         </div>
@@ -369,7 +382,8 @@ function SidebarMenuItem({
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
       className={cn(
-        'group/menu-item relative flex items-center justify-center',
+        // Make menu items left-aligned and take full width so icon + label layout inside children works.
+        'group/menu-item relative flex items-center justify-start w-full',
         className,
       )}
       {...props}

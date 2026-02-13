@@ -6,9 +6,7 @@ import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
 import { useState } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
-import { ChatModeBadge } from './chat-module-badge';
-import { ChatMode, type Document, type Note } from '@/types/api';
-import { useChatStore } from '../../stores/chat-store';
+import { type Document, type Note } from '@/types/api';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -22,14 +20,9 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
   disabled?: boolean;
-  setChatMode: (mode: ChatMode) => void;
 };
 
-export const ChatBar = ({
-  handleSendMessage,
-  disabled,
-  setChatMode,
-}: ChatBarProps) => {
+export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
   const {
     recording,
     transcribing,
@@ -41,7 +34,6 @@ export const ChatBar = ({
   } = useAudioRecording();
   const [selectedNotes, setSelectedNotes] = useState<Note[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
-  const { chatMode } = useChatStore();
 
   const handleSelectNotes = (note: Note) => {
     if (selectedNotes.includes(note)) {
@@ -165,9 +157,7 @@ export const ChatBar = ({
 
             {!recording && !transcribing && (
               <div className='flex items-center justify-between gap-3 px-4 py-2'>
-                <div className='flex items-center gap-2'>
-                  <ChatModeBadge mode={chatMode} setMode={setChatMode} />
-                </div>
+                <div className='flex items-center gap-2'></div>
 
                 <div className='flex items-center gap-2'>
                   {!recording && !transcribing && (

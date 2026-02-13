@@ -10,12 +10,13 @@ import { NewChatButton } from './chat-session-panel/new-chat-button';
 import { SearchInput } from './chat-session-panel/search-input';
 import { useChatSearch } from './chat-session-panel/use-chat-search';
 import { groupChatsByDay, sortGroupKeys } from './chat-session-panel/utils';
+import type { ChatMode, ChatSession } from '@/types/api';
 
 export default function ChatSessionsPanel() {
   const { data: user } = useUser();
   const navigate = useNavigate();
   const { search, setSearch, debouncedSearch } = useChatSearch();
-  const { sessionId } = useParams();
+  const { sessionId, mode } = useParams();
 
   const {
     data: sessions,
@@ -23,6 +24,7 @@ export default function ChatSessionsPanel() {
     isError,
   } = useChatSessions({
     search: debouncedSearch,
+    mode: mode as ChatMode,
     page: 1,
     limit: 100,
   });
@@ -42,9 +44,15 @@ export default function ChatSessionsPanel() {
     }
   };
 
-  const handleSessionClick = (sessionId: string) => {
+  const handleSessionClick = (session: ChatSession) => {
     if (user?.studentId?._id) {
-      navigate(paths.student.chat.getHref(user.studentId._id, sessionId));
+      navigate(
+        paths.student.chat.getHref(
+          user.studentId._id,
+          session.mode,
+          session._id,
+        ),
+      );
     }
   };
 

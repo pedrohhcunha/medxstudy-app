@@ -17,14 +17,13 @@ import { getChatSessionsQueryOptions } from '../api/get-chat-sessions';
 import { useStreamingStore } from '../stores/streaming-store';
 import { useChatStore } from '../stores/chat-store';
 import { useMessageStore } from '../stores/message.store';
-import { useUpdateChatMode } from '../api/update-chat-mode';
 import { useMessages } from '../api/get-messages';
-import { useChatSession } from '../api/get-chat-session';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
 
 type UseChatStreamProps = {
   currentSessionId?: string;
+  currentMode?: ChatMode;
 };
 
 type SendMessageInput = {
@@ -36,17 +35,18 @@ type SendMessageInput = {
 enum EventType {
   SESSION = 'session',
   TEXT = 'text',
-  CHAT_MODE = 'chatMode',
   DONE = 'done',
 }
 
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
-  | { type: EventType.CHAT_MODE; mode: ChatMode }
   | { type: EventType.DONE; assistantMessage: Message; userMessageId: string };
 
-export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
+export const useChatStream = ({
+  currentSessionId,
+  currentMode,
+}: UseChatStreamProps) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -54,7 +54,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   const queryClient = useQueryClient();
 
   // STORES
-  const { setChatMode, chatMode, sessionId, setSessionId } = useChatStore();
+  const { chatMode, sessionId, setSessionId } = useChatStore();
   const { messages, setMessages, addMessage, updateMessageId } =
     useMessageStore();
   const { setStreamingContent, setIsStreaming, streamingContent } =
@@ -69,16 +69,8 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
   } = useMessages({
     sessionId,
   });
-  const { mutateAsync: updateChatMode } = useUpdateChatMode();
   const { mutateAsync: removeMessage } = useRemoveMessage(sessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
-
-  const { data: currentChatMode } = useChatSession({
-    chatSessionId: sessionId!,
-    queryConfig: {
-      enabled: !!sessionId,
-    },
-  });
 
   // EFFECTS
   useEffect(() => {
@@ -90,14 +82,6 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
       setMessages(sorted);
     }
   }, [fetchedMessages?.data, sessionId]);
-
-  useEffect(() => {
-    if (currentChatMode?.mode) {
-      setChatMode(currentChatMode.mode);
-    } else if (!sessionId) {
-      setChatMode(undefined);
-    }
-  }, [currentChatMode?.mode, sessionId]);
 
   useEffect(() => {
     if (!currentSessionId) {
@@ -201,6 +185,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                     navigate(
                       paths.student.chat.getHref(
                         user.studentId._id,
+                        currentMode,
                         newSessionId,
                       ),
                       { replace: true },
@@ -217,8 +202,6 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                   queryClient.invalidateQueries({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
-                } else if (data.type === EventType.CHAT_MODE) {
-                  setChatMode(data.mode);
                 }
               } catch (error) {
                 console.error(
@@ -304,8 +287,6 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                 queryClient.invalidateQueries({
                   queryKey: getChatSessionsQueryOptions().queryKey,
                 });
-              } else if (data.type === EventType.CHAT_MODE) {
-                setChatMode(data.mode);
               }
             } catch (error) {
               console.error(
@@ -325,26 +306,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         abortControllerRef.current = null;
       }
     },
-    [queryClient, setChatMode],
-  );
-
-  const handleUpdateChatMode = useCallback(
-    async (mode: ChatMode) => {
-      if (!sessionId) return setChatMode(mode);
-
-      try {
-        await updateChatMode({
-          chatSessionId: sessionId,
-          mode,
-        });
-        setChatMode(mode);
-        toast.success('Modo de chat atualizado');
-      } catch (error) {
-        toast.error('Erro ao atualizar modo de chat');
-        console.error('Error updating chat mode:', error);
-      }
-    },
-    [sessionId],
+    [queryClient],
   );
 
   const handleEditMessage = async (messageId: string, newContent: string) => {
@@ -392,6 +354,5 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
     handleReloadMessage,
     handleRegenerate,
     isLoading,
-    setChatMode: handleUpdateChatMode,
   };
 };

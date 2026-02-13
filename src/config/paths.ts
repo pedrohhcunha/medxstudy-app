@@ -1,3 +1,5 @@
+import { ChatMode } from '@/types/api';
+
 export const paths = {
   home: {
     path: '/',
@@ -110,11 +112,15 @@ export const paths = {
       getHref: (studentId: string) => `/student/${studentId}/chat-sessions`,
     },
     chat: {
-      path: 'chat/:sessionId?',
-      getHref: (studentId: string, sessionId?: string) =>
+      path: 'chat/:mode/:sessionId?',
+      getHref: (
+        studentId: string,
+        mode: ChatMode = ChatMode.DEFAULT,
+        sessionId?: string,
+      ) =>
         sessionId
-          ? `/student/${studentId}/chat/${sessionId}`
-          : `/student/${studentId}/chat`,
+          ? `/student/${studentId}/chat/${mode}/${sessionId}`
+          : `/student/${studentId}/chat/${mode}`,
     },
     settings: {
       path: 'settings',
