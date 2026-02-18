@@ -155,6 +155,7 @@ export type Student = Entity<{
     objective?: string;
     routine?: string;
   };
+  systemPrompt?: string;
   stats?: {
     notesCount: number;
     chatInteractions: number;

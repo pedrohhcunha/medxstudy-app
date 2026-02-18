@@ -13,6 +13,14 @@ import { useStudents } from '../api/get-students';
 import { parseStudentFilters, getStudentStatusLabel } from '../lib/utils';
 import { STUDENT_STATUS_BADGE_VARIANTS } from '../lib/constants';
 import { StudentIcon, Search01Icon } from 'hugeicons-react';
+import { MoreVerticalIcon } from 'hugeicons-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { UpdateStudentSystemPrompt } from './update-student-system-prompt';
 
 export const StudentsList = () => {
   const [searchParams] = useSearchParams();
@@ -170,6 +178,30 @@ export const StudentsList = () => {
                 <span className='text-sm text-muted-foreground'>
                   {formatDate(createdAt)}
                 </span>
+              );
+            },
+          },
+          {
+            title: 'Ações',
+            field: '_id',
+            Cell: ({ entry }) => {
+              return (
+                <div className='flex items-center justify-end'>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' size='icon-sm'>
+                        <MoreVerticalIcon className='size-4' />
+                        <span className='sr-only'>Abrir menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end' className='w-64'>
+                      <UpdateStudentSystemPrompt
+                        studentId={entry._id}
+                        currentPrompt={entry.systemPrompt}
+                      />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               );
             },
           },
