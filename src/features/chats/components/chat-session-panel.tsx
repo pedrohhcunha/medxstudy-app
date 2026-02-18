@@ -40,7 +40,9 @@ export default function ChatSessionsPanel() {
 
   const handleNewChat = () => {
     if (user?.role === 'STUDENT') {
-      navigate(paths.student.chat.getHref(user!.studentId!._id));
+      navigate(
+        paths.student.chat.getHref(user!.studentId!._id, mode as ChatMode),
+      );
     }
   };
 
