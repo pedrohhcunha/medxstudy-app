@@ -90,7 +90,7 @@ export const FloatingChat = () => {
     <div className='fixed right-6 bottom-6 z-50' aria-live='polite'>
       <div
         className={cn(
-          'rounded-2xl shadow-lg overflow-hidden transition-all duration-200 ease-in-out',
+          'rounded-2xl border border-border/50 shadow-xl overflow-hidden transition-all duration-200 ease-in-out',
           open
             ? 'w-96 h-[520px] bg-popover'
             : 'w-14 h-14 bg-primary text-primary-foreground',
@@ -105,7 +105,7 @@ export const FloatingChat = () => {
           </div>
         ) : (
           <div className='flex flex-col w-96 h-[520px] text-xs'>
-            <div className='flex items-center justify-between px-3 py-2 border-b border-border/40 bg-background/50'>
+            <div className='flex items-center justify-between px-3 py-2 border-b border-border/40 bg-primary/15'>
               <div className='flex items-center gap-2 min-w-0'>
                 <Chat01Icon className='h-6 w-6 text-foreground' />
                 <DropdownMenu>
@@ -189,7 +189,7 @@ export const FloatingChat = () => {
               </div>
             </ScrollArea>
 
-            <div className='border-t border-border/40 p-3 bg-background/50'>
+            <div className='border-t border-border/40 p-3 bg-primary/15'>
               <ChatBar
                 placeholder='Converse com DNX'
                 handleSendMessage={handleSendMessage}
