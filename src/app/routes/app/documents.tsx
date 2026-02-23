@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { getDocumentsQueryOptions } from '@/features/documents/api/get-documents';
 import { CreateDocument } from '@/features/documents/components/create-document';
 import { DocumentsList } from '@/features/documents/components/documents-list';
+import { DocumentFilters } from '@/features/documents/components/document-filters';
 
 export const clientLoader =
   (queryClient: QueryClient) =>
@@ -105,6 +106,7 @@ const DocumentsRoute = () => {
               </Button>
             )}
           </div>
+          <DocumentFilters />
           <CreateDocument />
         </div>
       }

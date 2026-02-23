@@ -31,6 +31,7 @@ export const DocumentsList = () => {
   const documentsQuery = useDocuments({
     page: Number(searchParams.get('page') ?? 1),
     search: searchParams.get('search') || undefined,
+    filters: searchParams.get('filters') || undefined,
     limit: Number(searchParams.get('limit') ?? 10),
   });
 
