@@ -50,7 +50,7 @@ export const FloatingChat = () => {
     handleEditMessage,
     handleReloadMessage,
     clearChat,
-  } = useChatStream();
+  } = useChatStream({ shouldNavigate: false });
   const { sessionId, setSessionId } = useChatStore();
   const { isStreaming, streamingContent } = useStreamingStore();
 

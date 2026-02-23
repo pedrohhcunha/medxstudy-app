@@ -24,6 +24,7 @@ import { useRemoveMessage } from '../api/use-remove-message';
 type UseChatStreamProps = {
   currentSessionId?: string;
   currentMode?: ChatMode;
+  shouldNavigate?: boolean;
 };
 
 type SendMessageInput = {
@@ -46,6 +47,7 @@ type StreamEvent =
 export const useChatStream = ({
   currentSessionId,
   currentMode,
+  shouldNavigate = true,
 }: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
@@ -182,14 +184,16 @@ export const useChatStream = ({
                     user?.studentId?._id
                   ) {
                     setSessionId(newSessionId);
-                    navigate(
-                      paths.student.chat.getHref(
-                        user.studentId._id,
-                        currentMode,
-                        newSessionId,
-                      ),
-                      { replace: true },
-                    );
+                    if (shouldNavigate) {
+                      navigate(
+                        paths.student.chat.getHref(
+                          user.studentId._id,
+                          currentMode,
+                          newSessionId,
+                        ),
+                        { replace: true },
+                      );
+                    }
                   }
                 } else if (data.type === EventType.TEXT) {
                   accumulatedContent += data.content;
