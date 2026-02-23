@@ -40,10 +40,7 @@ export const DocumentViewDialog = ({
               label='Tipo de conteúdo'
               value={document.metadata?.contentType}
             />
-            <AttributeRow
-              label='Tags'
-              value={document.metadata?.tags?.join(', ')}
-            />
+            <AttributeRow label='Tags' value={document.tags?.join(', ')} />
 
             <AttributeRow label='Tipo de arquivo' value={document.fileType} />
             <AttributeRow
