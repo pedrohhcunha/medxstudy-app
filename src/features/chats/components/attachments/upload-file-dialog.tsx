@@ -97,7 +97,7 @@ export const UploadFileDialog = NiceModal.create(
         try {
           setFiles((prev) => updateFile(prev, i, { status: 'uploading' }));
 
-          const document = await uploadDocument(fileItem.file);
+          const document = await uploadDocument({ file: fileItem.file });
 
           setFiles((prev) =>
             updateFile(prev, i, { status: 'completed', id: document._id }),

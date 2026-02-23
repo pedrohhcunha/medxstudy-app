@@ -29,32 +29,35 @@ export const DocumentViewDialog = ({
               <File01Icon className='size-6 text-primary' />
             </div>
             <DialogTitle className='text-lg truncate'>
-              {document.fileName}
+              {document?.metadata?.title}
             </DialogTitle>
           </div>
         </DialogHeader>
         <div className='space-y-4'>
           <div className='grid gap-3 text-sm'>
-            <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Tipo</span>
-              <span className='font-medium'>{document.fileType}</span>
-            </div>
-            <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Tamanho</span>
-              <span className='font-medium'>
-                {formatFileSize(document.fileSize)}
-              </span>
-            </div>
-            <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Data de upload</span>
-              <span className='font-medium'>
-                {formatDate(
-                  typeof document.uploadDate === 'string'
-                    ? document.uploadDate
-                    : (document.uploadDate as Date).toISOString(),
-                )}
-              </span>
-            </div>
+            <AttributeRow label='Assunto' value={document.metadata?.topic} />
+            <AttributeRow
+              label='Tipo de conteúdo'
+              value={document.metadata?.contentType}
+            />
+            <AttributeRow
+              label='Tags'
+              value={document.metadata?.tags?.join(', ')}
+            />
+
+            <AttributeRow label='Tipo de arquivo' value={document.fileType} />
+            <AttributeRow
+              label='Tamanho'
+              value={formatFileSize(document.fileSize)}
+            />
+            <AttributeRow
+              label='Data de upload'
+              value={formatDate(
+                typeof document.uploadDate === 'string'
+                  ? document.uploadDate
+                  : (document.uploadDate as Date).toISOString(),
+              )}
+            />
           </div>
           {document.fileUrl && (
             <a
@@ -69,5 +72,14 @@ export const DocumentViewDialog = ({
         </div>
       </DialogContent>
     </Dialog>
+  );
+};
+
+const AttributeRow = ({ label, value }: { label: string; value: string }) => {
+  return (
+    <div className='flex justify-between'>
+      <span className='text-muted-foreground'>{label}</span>
+      <span className='font-medium'>{value}</span>
+    </div>
   );
 };

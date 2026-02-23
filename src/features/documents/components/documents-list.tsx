@@ -8,6 +8,7 @@ import { formatDate, formatFileSize } from '@/lib/utils';
 
 import { useDocuments } from '../api/get-documents';
 import { DocumentActions } from './document-actions';
+import type { BaseEntity } from '@/types/api';
 
 export const DocumentsList = () => {
   const [searchParams] = useSearchParams();
@@ -92,20 +93,38 @@ export const DocumentsList = () => {
           {
             title: 'Arquivo',
             field: 'fileName',
-            Cell: ({ entry: { fileName, fileType } }) => (
+            Cell: ({ entry: { fileName, metadata } }) => (
               <div className='flex items-center gap-3'>
                 <div className='size-9 rounded-lg bg-muted flex items-center justify-center shrink-0'>
                   <File01Icon className='size-4 text-muted-foreground' />
                 </div>
                 <div className='flex flex-col min-w-0'>
                   <span className='text-sm font-medium truncate'>
-                    {fileName}
+                    {metadata?.title}
                   </span>
                   <span className='text-xs text-muted-foreground'>
-                    {fileType}
+                    {fileName}
                   </span>
                 </div>
               </div>
+            ),
+          },
+          {
+            title: 'Assunto',
+            field: 'topic' as unknown as keyof BaseEntity,
+            Cell: ({ entry: { metadata } }) => (
+              <span className='text-sm text-muted-foreground'>
+                {metadata?.topic}
+              </span>
+            ),
+          },
+          {
+            title: 'Tipo',
+            field: 'contentType' as unknown as keyof BaseEntity,
+            Cell: ({ entry: { metadata } }) => (
+              <span className='text-sm text-muted-foreground'>
+                {metadata?.contentType}
+              </span>
             ),
           },
           {
