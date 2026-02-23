@@ -46,7 +46,7 @@ type StreamEvent =
 export const useChatStream = ({
   currentSessionId,
   currentMode,
-}: UseChatStreamProps) => {
+}: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -346,6 +346,14 @@ export const useChatStream = ({
     [sessionId, messages.length],
   );
 
+  const clearChat = useCallback(() => {
+    setMessages([]);
+    setStreamingContent('');
+    setIsStreaming(false);
+    abortControllerRef.current = null;
+    setSessionId(undefined);
+  }, []);
+
   return {
     messages,
     scrollViewportRef,
@@ -354,5 +362,6 @@ export const useChatStream = ({
     handleReloadMessage,
     handleRegenerate,
     isLoading,
+    clearChat,
   };
 };

@@ -3,6 +3,7 @@ import { useRouteError } from 'react-router';
 
 import { StudentLayout } from '@/components/layouts/student-layout';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import FloatingChat from '@/features/chats/components/floating-chat';
 
 export const ErrorBoundary = () => {
   const error = useRouteError();
@@ -28,6 +29,7 @@ const AppRoot = () => {
     <SidebarProvider>
       <StudentLayout>
         <Outlet />
+        <FloatingChat />
       </StudentLayout>
     </SidebarProvider>
   );

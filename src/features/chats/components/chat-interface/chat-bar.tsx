@@ -20,9 +20,14 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
 type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
   disabled?: boolean;
+  placeholder?: string;
 };
 
-export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
+export const ChatBar = ({
+  handleSendMessage,
+  disabled,
+  placeholder = 'Pergunte alguma coisa ou envie uma mensagem...',
+}: ChatBarProps) => {
   const {
     recording,
     transcribing,
@@ -86,22 +91,15 @@ export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
         };
 
         return (
-          <div
-            className='w-full rounded-lg border border-border/50 flex flex-col overflow-hidden'
-            style={{
-              background:
-                'linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 88.89%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow:
-                '0px 10px 10px 0px #0000001A, 0px 4px 4px 0px #0000000D, 0px 1px 0px 0px #0000000D',
-            }}
-          >
+          <div className='w-full rounded-lg border border-border/50 flex flex-col overflow-hidden bg-popover/60 backdrop-blur-md shadow-sm'>
             {/* Textarea sempre visível */}
             <Textarea
               registration={register('message')}
-              placeholder='Pergunte alguma coisa ou envie uma mensagem...'
+              placeholder={placeholder}
               disabled={recording || transcribing || disabled}
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              rows={1}
+              autoResize
+              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 
@@ -113,17 +111,17 @@ export const ChatBar = ({ handleSendMessage, disabled }: ChatBarProps) => {
                     {transcribing ? (
                       <>
                         <div className='w-2 h-2 bg-blue-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-foreground/80 font-medium'>
+                        <span className='text-xs text-foreground/80 font-medium'>
                           Transcrevendo áudio...
                         </span>
                       </>
                     ) : (
                       <>
                         <div className='w-2 h-2 bg-red-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-foreground/80 font-medium'>
+                        <span className='text-xs text-foreground/80 font-medium'>
                           Gravando
                         </span>
-                        <span className='text-sm text-muted-foreground font-mono'>
+                        <span className='text-xs text-muted-foreground font-mono'>
                           {formatTime(duration)}
                         </span>
                       </>

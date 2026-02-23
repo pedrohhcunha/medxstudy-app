@@ -12,15 +12,72 @@ export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement> &
   FieldWrapperPassThroughProps & {
     className?: string;
     registration: Partial<UseFormRegisterReturn>;
+    /**
+     * When true the textarea will automatically resize vertically to fit content.
+     * Default: false
+     */
+    autoResize?: boolean;
   };
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, label, error, registration, ...props }, ref) => {
+    const internalRef = React.useRef<HTMLTextAreaElement | null>(null);
+
+    const setRefs = (el: HTMLTextAreaElement | null) => {
+      internalRef.current = el;
+
+      if (typeof ref === 'function') {
+        try {
+          ref(el);
+        } catch {}
+      } else if (ref && typeof ref === 'object') {
+        (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current =
+          el;
+      }
+
+      if (registration && registration.ref) {
+        const regRef = registration.ref as
+          | ((instance: HTMLTextAreaElement | null) => void)
+          | React.MutableRefObject<HTMLTextAreaElement | null>;
+        if (typeof regRef === 'function') {
+          try {
+            regRef(el);
+          } catch {}
+        } else if (typeof regRef === 'object') {
+          try {
+            regRef.current = el;
+          } catch {}
+        }
+      }
+    };
+
+    const autoResize = !!props.autoResize;
+
+    const handleInput = (e: React.FormEvent<HTMLTextAreaElement>) => {
+      if (autoResize) {
+        const ta = e.currentTarget as HTMLTextAreaElement;
+        ta.style.height = 'auto';
+        ta.style.height = `${ta.scrollHeight}px`;
+      }
+
+      if (props.onInput) {
+        props.onInput(e);
+      }
+    };
+
+    React.useEffect(() => {
+      if (autoResize && internalRef.current) {
+        const ta = internalRef.current;
+        ta.style.height = 'auto';
+        ta.style.height = `${ta.scrollHeight}px`;
+      }
+    }, []);
+
     return (
       <FieldWrapper label={label} error={error}>
         <textarea
           className={cn(
-            'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex min-h-[120px] w-full min-w-0 rounded-xl border px-4 py-3 text-base outline-none resize-y disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+            'file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground flex w-full min-w-0 rounded-xl border px-4 py-3 text-base outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
             'bg-white/5 backdrop-blur-[20px]',
             'border-white/10',
             'shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
@@ -31,7 +88,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             'text-foreground dark:text-white',
             className,
           )}
-          ref={ref}
+          ref={setRefs}
+          onInput={handleInput}
           {...registration}
           {...props}
         />
