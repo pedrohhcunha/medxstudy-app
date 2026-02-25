@@ -32,8 +32,14 @@ import { formatDayLabel, groupChatsByDay } from './chat-session-panel/utils';
 import { sortGroupKeys } from '@/features/notes/components/note-session-panel/utils';
 import { parseISO } from 'date-fns';
 import { useLocation } from 'react-router';
+import {
+  needsSubscriptionRedirect,
+  useSubscriptionStatus,
+} from '@/lib/subscription';
+import { useUser } from '@/lib/auth';
 
 export const FloatingChat = () => {
+  const { data: user } = useUser();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -42,6 +48,8 @@ export const FloatingChat = () => {
     page: 1,
     limit: 10,
   });
+  const subscription = useSubscriptionStatus(user ?? undefined);
+  const needRedirect = needsSubscriptionRedirect(subscription);
 
   const {
     scrollViewportRef,
@@ -76,7 +84,7 @@ export const FloatingChat = () => {
   }, [open]);
 
   useEffect(() => {
-    if (pathname.includes('chat')) {
+    if (pathname.includes('chat') || pathname.includes('onboarding')) {
       setOpen(false);
       setVisible(false);
     } else {
@@ -84,7 +92,7 @@ export const FloatingChat = () => {
     }
   }, [pathname]);
 
-  if (!visible) return null;
+  if (!visible || needRedirect) return null;
 
   return (
     <div className='fixed right-6 bottom-6 z-50' aria-live='polite'>

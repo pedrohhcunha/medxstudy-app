@@ -148,10 +148,13 @@ export type Student = Entity<{
   phone: string;
   state: string;
   fullName: string;
+  preferredName?: string;
+  birthDate?: string;
+  semester?: string;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
-  study: {
-    difficulties: string;
+  study?: {
+    difficulties?: string;
     objective?: string;
     routine?: string;
   };

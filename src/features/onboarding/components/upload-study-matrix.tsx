@@ -1,0 +1,125 @@
+import { Button } from '@/components/ui/button';
+import { useRef, useState } from 'react';
+import { Label } from 'recharts';
+import { toast } from 'sonner';
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+export const StudyMatrixUpload = ({
+  handleFileChange,
+  handleConfirm,
+  isSaving,
+}: {
+  handleFileChange: (file: File | null) => void;
+  handleConfirm: () => void;
+  isSaving: boolean;
+}) => {
+  const [localFile, setLocalFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const validateAndSet = (f: File | null) => {
+    setError(null);
+    if (!f) {
+      setLocalFile(null);
+      handleFileChange(null);
+      return;
+    }
+    if (f.type !== 'application/pdf') {
+      setError('Apenas arquivos PDF são aceitos.');
+      toast.error('Apenas arquivos PDF são aceitos.');
+      return;
+    }
+    if (f.size > MAX_FILE_SIZE) {
+      setError('Arquivo muito grande. Máx 10MB.');
+      toast.error('Arquivo muito grande. Máx 10MB.');
+      return;
+    }
+    setLocalFile(f);
+    handleFileChange(f);
+  };
+
+  const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    validateAndSet(e.target.files?.[0] ?? null);
+  };
+
+  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files?.[0] ?? null;
+    validateAndSet(f);
+  };
+
+  const onDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const removeFile = () => {
+    setLocalFile(null);
+    handleFileChange(null);
+    if (inputRef.current) inputRef.current.value = '';
+  };
+
+  return (
+    <div className='w-full flex flex-col gap-3'>
+      <div>
+        <Label className='mb-1'>Matriz curricular (PDF)</Label>
+        <div
+          onDrop={onDrop}
+          onDragOver={onDragOver}
+          role='button'
+          tabIndex={0}
+          onKeyDown={() => {}}
+          className='border border-dashed rounded-md p-4 flex items-center justify-between gap-4 hover:bg-muted/5'
+        >
+          <div className='flex items-center gap-3'>
+            <div className='text-sm text-muted-foreground'>
+              {localFile ? (
+                <div>
+                  <div className='font-medium'>{localFile.name}</div>
+                  <div className='text-xs text-muted-foreground'>
+                    {(localFile.size / 1024 / 1024).toFixed(2)} MB
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  Arraste e solte o PDF aqui ou
+                  <button
+                    type='button'
+                    className='ml-2 underline'
+                    onClick={() => inputRef.current?.click()}
+                  >
+                    selecione um arquivo
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className='flex items-center gap-2'>
+            {localFile && (
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={removeFile}
+                disabled={isSaving}
+              >
+                Remover
+              </Button>
+            )}
+            <input
+              ref={inputRef}
+              type='file'
+              accept='application/pdf'
+              className='hidden'
+              onChange={onInputChange}
+            />
+            <Button onClick={handleConfirm} disabled={!localFile || isSaving}>
+              {isSaving ? 'Enviando...' : 'Confirmar'}
+            </Button>
+          </div>
+        </div>
+        {error && <p className='text-sm text-red-500 mt-2'>{error}</p>}
+      </div>
+    </div>
+  );
+};

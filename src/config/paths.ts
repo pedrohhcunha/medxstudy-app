@@ -141,5 +141,9 @@ export const paths = {
       path: 'schedule',
       getHref: (studentId: string) => `/student/${studentId}/schedule`,
     },
+    onboarding: {
+      path: 'onboarding',
+      getHref: (studentId: string) => `/student/${studentId}/onboarding`,
+    },
   },
 } as const;

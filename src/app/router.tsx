@@ -159,6 +159,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
             import('./routes/app/chat/chat').then(convert(queryClient)),
         },
         {
+          path: paths.student.onboarding.path,
+          lazy: () =>
+            import('./routes/onboarding/onboarding').then(convert(queryClient)),
+        },
+        {
           path: paths.student.notes.path,
           lazy: () =>
             import('./routes/student/notes/notes').then(convert(queryClient)),

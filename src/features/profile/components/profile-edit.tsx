@@ -10,6 +10,7 @@ import {
   ImageInput,
   Select,
   MaskedInput,
+  Textarea,
 } from '@/components/ui/form';
 
 import { useUser } from '@/lib/auth';
@@ -32,13 +33,28 @@ interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
 }
 
-const combinedSchema = updateProfileInputSchema.merge(
-  updateStudentInputSchema.pick({
-    phone: true,
-    university: true,
-    state: true,
-  }),
-);
+const combinedSchema = updateProfileInputSchema
+  .merge(
+    updateStudentInputSchema.pick({
+      phone: true,
+      university: true,
+      state: true,
+      preferredName: true,
+      birthDate: true,
+      semester: true,
+    }),
+  )
+  .merge(
+    z.object({
+      study: z
+        .object({
+          difficulties: z.string().optional(),
+          objective: z.string().optional(),
+          routine: z.string().optional(),
+        })
+        .optional(),
+    }),
+  );
 
 export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { data: user } = useUser();
@@ -83,6 +99,10 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             phone: data.phone,
             university: data.university,
             state: data.state,
+            preferredName: data.preferredName,
+            birthDate: data.birthDate,
+            semester: data.semester,
+            study: data.study,
           },
         });
       }
@@ -154,6 +174,16 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               phone: student?.phone ?? '',
               university: student?.university ?? '',
               state: student?.state as BrazilianStateCode | undefined,
+              preferredName: student?.preferredName ?? '',
+              birthDate: student?.birthDate
+                ? new Date(student.birthDate).toISOString().slice(0, 10)
+                : '',
+              semester: student?.semester ?? '',
+              study: {
+                difficulties: student?.study?.difficulties ?? '',
+                objective: student?.study?.objective ?? '',
+                routine: student?.study?.routine ?? '',
+              },
             },
           }}
           schema={combinedSchema}
@@ -205,9 +235,56 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         }
                         placeholder='Selecione o estado'
                       />
+
+                      <Input
+                        label='Como prefere ser chamado'
+                        error={formState.errors['preferredName']}
+                        registration={register('preferredName')}
+                      />
+
+                      <Input
+                        label='Data de nascimento'
+                        type='date'
+                        error={formState.errors['birthDate']}
+                        registration={register('birthDate')}
+                      />
+
+                      <Input
+                        label='Semestre'
+                        error={formState.errors['semester']}
+                        registration={register('semester')}
+                      />
                     </>
                   )}
                 </div>
+
+                {student && (
+                  <div className='mt-4 space-y-3'>
+                    <h4 className='text-sm font-medium'>
+                      Informações de estudo
+                    </h4>
+                    <div className='grid grid-cols-1 gap-4'>
+                      <Textarea
+                        label='Objetivo acadêmico'
+                        error={formState.errors.study?.objective}
+                        registration={register('study.objective')}
+                        autoResize
+                      />
+                      <Textarea
+                        label='Dificuldades'
+                        error={formState.errors.study?.difficulties}
+                        registration={register('study.difficulties')}
+                        autoResize
+                      />
+                      <Textarea
+                        label='Rotina'
+                        error={formState.errors.study?.routine}
+                        registration={register('study.routine')}
+                        autoResize
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             );
           }}

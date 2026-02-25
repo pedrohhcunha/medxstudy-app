@@ -195,6 +195,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       name: 'Agenda',
       to: paths.student.schedule.getHref(studentIdParam as string),
       icon: Calendar01Icon,
+      hidden: needRedirect,
     },
     {
       name: 'Suporte',

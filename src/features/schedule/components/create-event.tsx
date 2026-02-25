@@ -27,6 +27,7 @@ import { Authorization, ROLES } from '@/lib/authorization';
 import { getConnectionStatus } from '../api/get-connection-status';
 import { useCreateEvent } from '../api/use-create-event';
 import { GoogleCalendarAuthDialog } from './google-calendar-auth-dialog';
+import { useModal } from '@ebay/nice-modal-react';
 
 const createEventSchema = z
   .object({
@@ -73,7 +74,7 @@ const createEventSchema = z
   );
 
 export const CreateEvent = () => {
-  const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const { show } = useModal(GoogleCalendarAuthDialog);
 
   const { data: connectionStatus } = useQuery({
     queryKey: ['schedule', 'connection-status'],
@@ -165,7 +166,7 @@ export const CreateEvent = () => {
           size='sm'
           leftIcon={<GoogleIcon className='size-4' />}
           variant='secondary'
-          onClick={() => setShowAuthDialog(true)}
+          onClick={() => show()}
           className='mr-2'
         >
           Conectar Google Calendar
@@ -485,10 +486,6 @@ export const CreateEvent = () => {
           }}
         </Form>
       </FormDialog>
-      <GoogleCalendarAuthDialog
-        open={showAuthDialog}
-        onOpenChange={setShowAuthDialog}
-      />
     </Authorization>
   );
 };
