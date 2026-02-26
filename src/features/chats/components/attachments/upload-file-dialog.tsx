@@ -77,6 +77,13 @@ export const UploadFileDialog = NiceModal.create(
       multiple: true,
       accept: {
         'application/pdf': ['.pdf'],
+        'audio/mpeg': ['.mp3'],
+        'audio/wav': ['.wav'],
+        'audio/x-wav': ['.wav'],
+        'audio/webm': ['.webm'],
+        'audio/mp4': ['.m4a', '.mp4'],
+        'audio/ogg': ['.ogg'],
+        'audio/flac': ['.flac'],
       },
     });
 
@@ -174,7 +181,7 @@ export const UploadFileDialog = NiceModal.create(
                       ou arraste e solte
                     </p>
                     <p className='text-xs text-muted-foreground'>
-                      Suporta múltiplos arquivos
+                      PDF e áudio (MP3, WAV, WebM, M4A, OGG, FLAC)
                     </p>
                   </div>
                 )}
