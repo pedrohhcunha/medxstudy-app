@@ -11,7 +11,6 @@ import { ChatBar } from '@/features/chats/components/chat-interface/chat-bar';
 import { useUploadStudyMatrix } from '@/features/onboarding/api/use-upload-study-matrix';
 import { onboardingSteps } from '@/features/onboarding/components/onboarding-steps';
 import { useNavigate } from 'react-router';
-import { Spinner } from '@/components/ui/spinner';
 
 export enum MessageRole {
   User = 'user',
