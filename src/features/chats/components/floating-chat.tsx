@@ -31,12 +31,12 @@ import { Spinner } from '@/components/ui/spinner';
 import { formatDayLabel, groupChatsByDay } from './chat-session-panel/utils';
 import { sortGroupKeys } from '@/features/notes/components/note-session-panel/utils';
 import { parseISO } from 'date-fns';
-import { useLocation } from 'react-router';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { useUser } from '@/lib/auth';
+import { useLocation } from 'react-router';
 
 export const FloatingChat = () => {
   const { data: user } = useUser();
@@ -219,12 +219,12 @@ const EmptyChat = ({ handleSendMessage }: { handleSendMessage: any }) => {
       label: 'Listar agenda',
       prompt: 'Quais meus compromissos esta semana',
     },
-    // {
-    //   id: 's2',
-    //   icon: <File01Icon className='h-4 w-4 text-muted-foreground' />,
-    //   label: 'Translate',
-    //   prompt: 'Traduza este texto para PT-BR.',
-    // },
+    {
+      id: 's2',
+      icon: <File01Icon className='h-4 w-4 text-muted-foreground' />,
+      label: 'Informações sobre a página atual',
+      prompt: 'Quais são as informações sobre a página atual?',
+    },
     // {
     //   id: 's3',
     //   icon: <File01Icon className='h-4 w-4 text-muted-foreground' />,

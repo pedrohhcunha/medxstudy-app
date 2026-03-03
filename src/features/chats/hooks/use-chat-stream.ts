@@ -1,5 +1,5 @@
 import { useCallback, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ChatMode,
@@ -52,6 +52,7 @@ export const useChatStream = ({
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -144,6 +145,7 @@ export const useChatStream = ({
             prompt: message,
             sessionId: sessionId,
             mode: chatMode,
+            pathname,
             documentIds: documents?.map((d) => d._id),
             noteIds: notes?.map((n) => n._id),
           }),
@@ -226,7 +228,16 @@ export const useChatStream = ({
         abortControllerRef.current = null;
       }
     },
-    [sessionId, currentSessionId, user?.studentId?._id, navigate, queryClient],
+    // OFF, ITS SO BIG
+    [
+      sessionId,
+      currentSessionId,
+      user?.studentId?._id,
+      navigate,
+      queryClient,
+      pathname,
+      chatMode,
+    ],
   );
 
   const handleRegenerate = useCallback(

@@ -9,7 +9,6 @@ type OnboardingResponse = {
 
 const fetchOnboarding = async (): Promise<OnboardingResponse> => {
   const res = await api.get('/onboarding/get-onboarding');
-  console.log('🚀 ~ fetchOnboarding ~ res:', res);
   return res as OnboardingResponse;
 };
 
