@@ -2,6 +2,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/lib/auth';
 import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, StreamingMessage } from './message-bubble';
+import { RedirectBubble } from './redirect-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { useStreamingStore } from '../../stores/streaming-store';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,6 +69,7 @@ export const ChatInferface = ({
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}
+          {!isStreaming && <RedirectBubble className='mt-2' />}
           {showRewriteMessage && (
             <RewriteMessage regenerateMessage={handleRegenerate} />
           )}

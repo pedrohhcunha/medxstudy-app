@@ -17,6 +17,11 @@ type ChatState = {
 
   setSuggestivePath: (pathname: string) => void;
   suggestivePath: string | undefined;
+
+  suggestiveRedirect: { path: string; label: string } | undefined;
+  setSuggestiveRedirect: (
+    redirect: { path: string; label: string } | undefined,
+  ) => void;
 };
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -64,4 +69,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   setSuggestivePath: (suggestivePath) => set({ suggestivePath }),
   suggestivePath: undefined,
+
+  suggestiveRedirect: undefined,
+  setSuggestiveRedirect: (suggestiveRedirect) => set({ suggestiveRedirect }),
 }));

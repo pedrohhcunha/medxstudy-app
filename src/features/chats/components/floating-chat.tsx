@@ -4,6 +4,7 @@ import {
   MessageBubble,
   StreamingMessage,
 } from './chat-interface/message-bubble';
+import { RedirectBubble } from './chat-interface/redirect-bubble';
 import { useChatStream } from '../hooks/use-chat-stream';
 import { useStreamingStore } from '../stores/streaming-store';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -194,6 +195,7 @@ export const FloatingChat = () => {
                   />
                 ))}
                 {isStreaming && <StreamingMessage content={streamingContent} />}
+                {!isStreaming && <RedirectBubble className='mt-2' />}
               </div>
             </ScrollArea>
 

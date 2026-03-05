@@ -40,6 +40,8 @@ enum EventType {
   PAGE_REDIRECT = 'page_redirect',
 }
 
+export type PageRedirectPayload = { path: string; label: string };
+
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
@@ -47,7 +49,7 @@ type StreamEvent =
       type: EventType.DONE;
       assistantMessage: Message;
       userMessageId: string;
-      pageRedirect?: string;
+      pageRedirect?: PageRedirectPayload;
     };
 
 export const useChatStream = ({
@@ -63,8 +65,13 @@ export const useChatStream = ({
   const queryClient = useQueryClient();
 
   // STORES
-  const { chatMode, sessionId, setSessionId, setChatMode, setSuggestivePath } =
-    useChatStore();
+  const {
+    chatMode,
+    sessionId,
+    setSessionId,
+    setChatMode,
+    setSuggestiveRedirect,
+  } = useChatStore();
   const { messages, setMessages, addMessage, updateMessageId } =
     useMessageStore();
   const { setStreamingContent, setIsStreaming, streamingContent } =
@@ -140,6 +147,7 @@ export const useChatStream = ({
         noteIds: notes,
       };
       addMessage(userMessage);
+      setSuggestiveRedirect(undefined);
 
       setIsStreaming(true);
       setStreamingContent('');
@@ -213,7 +221,7 @@ export const useChatStream = ({
                   setStreamingContent(accumulatedContent);
                 } else if (data.type === EventType.DONE) {
                   addMessage(data.assistantMessage);
-                  if (data.pageRedirect) setSuggestivePath(data.pageRedirect);
+                  setSuggestiveRedirect(data.pageRedirect ?? undefined);
                   updateMessageId(userMessage._id, data.userMessageId);
                   setStreamingContent('');
 
@@ -240,7 +248,6 @@ export const useChatStream = ({
         abortControllerRef.current = null;
       }
     },
-    // OFF, ITS SO BIG
     [
       sessionId,
       currentSessionId,
@@ -249,6 +256,7 @@ export const useChatStream = ({
       queryClient,
       pathname,
       chatMode,
+      setSuggestiveRedirect,
     ],
   );
 
@@ -379,7 +387,8 @@ export const useChatStream = ({
     setIsStreaming(false);
     abortControllerRef.current = null;
     setSessionId(undefined);
-  }, []);
+    setSuggestiveRedirect(undefined);
+  }, [setSuggestiveRedirect]);
 
   return {
     messages,
