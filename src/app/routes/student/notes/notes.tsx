@@ -1,10 +1,19 @@
 import { ContentLayout } from '@/components/layouts';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { useGetNote } from '@/features/notes/api/use-get-note';
 import { NoteInferface } from '@/features/notes/components/note-interface';
 import { useUpdateNote } from '@/features/notes/api/use-update-note';
 import { Spinner } from '@/components/ui/spinner';
-import { File02Icon } from 'hugeicons-react';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { paths } from '@/config/paths';
+import { ChatMode } from '@/types/api';
+import { File02Icon, Message01Icon } from 'hugeicons-react';
 import { useState, useEffect } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { ChildrenNotesSection } from '@/features/notes/components/children-notes-section';
@@ -33,10 +42,24 @@ const NotesRoute = () => {
   return <NoteContent noteId={noteId} />;
 };
 
+const CHAT_MODE_OPTIONS: { label: string; mode: ChatMode }[] = [
+  { label: 'DNX', mode: ChatMode.DEFAULT },
+  { label: 'Sim', mode: ChatMode.SIM },
+  { label: 'Think', mode: ChatMode.THINK },
+  { label: 'Test', mode: ChatMode.TEST },
+];
+
 // Componente separado para o conteúdo da nota
 const NoteContent = ({ noteId }: { noteId: string }) => {
+  const { studentId } = useParams<{ studentId: string }>();
+  const navigate = useNavigate();
   const { data: note, isLoading } = useGetNote(noteId);
   const { mutateAsync: updateNote, isPending } = useUpdateNote(noteId);
+
+  const handleStartConversation = (mode: ChatMode) => {
+    if (!studentId) return;
+    navigate(paths.student.chat.getHref(studentId, mode, undefined, noteId));
+  };
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -90,12 +113,34 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
     <ContentLayout
       title={title || 'Sem título'}
       rightContent={
-        isPending && (
-          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-            <Spinner className='w-4 h-4' />
-            <span>Salvando...</span>
-          </div>
-        )
+        <div className='flex items-center gap-2'>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant='outline' size='sm' className='gap-2'>
+                <span className='text-sm flex items-center gap-2'>
+                  <Message01Icon className='size-4' />
+                  Conversar
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end'>
+              {CHAT_MODE_OPTIONS.map(({ label, mode }) => (
+                <DropdownMenuItem
+                  key={mode}
+                  onClick={() => handleStartConversation(mode)}
+                >
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {isPending && (
+            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+              <Spinner className='w-4 h-4' />
+              <span>Salvando...</span>
+            </div>
+          )}
+        </div>
       }
     >
       <div className='flex flex-col h-[calc(100vh-50px)]'>

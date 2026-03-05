@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import type { DefaultApiResponse, Note } from '@/types/api';
 
-export const useGetNote = (noteId: string) =>
+export const useGetNote = (noteId: string | undefined) =>
   useQuery({
     queryKey: ['student-notes', noteId],
     queryFn: async () => {
@@ -16,4 +16,5 @@ export const useGetNote = (noteId: string) =>
 
       return response.data;
     },
+    enabled: !!noteId,
   });

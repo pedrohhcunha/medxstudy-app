@@ -4,8 +4,9 @@ import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
 import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
+import { useGetNote } from '@/features/notes/api/use-get-note';
 import { type Document, type Note } from '@/types/api';
 
 const chatMessageSchema = z.object({
@@ -21,12 +22,14 @@ type ChatBarProps = {
   handleSendMessage: (values: ChatMessageInput) => void;
   disabled?: boolean;
   placeholder?: string;
+  initialNoteId?: string;
 };
 
 export const ChatBar = ({
   handleSendMessage,
   disabled,
   placeholder = 'Pergunte alguma coisa ou envie uma mensagem...',
+  initialNoteId,
 }: ChatBarProps) => {
   const {
     recording,
@@ -39,6 +42,18 @@ export const ChatBar = ({
   } = useAudioRecording();
   const [selectedNotes, setSelectedNotes] = useState<Note[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
+
+  const { data: initialNote } = useGetNote(initialNoteId);
+
+  useEffect(() => {
+    if (initialNote && initialNoteId) {
+      setSelectedNotes((prev) =>
+        prev.some((n) => n._id === initialNote._id)
+          ? prev
+          : [initialNote, ...prev],
+      );
+    }
+  }, [initialNote, initialNoteId]);
 
   const handleSelectNotes = (note: Note) => {
     if (selectedNotes.includes(note)) {

@@ -12,11 +12,13 @@ import type { ChatMode } from '@/types/api';
 type ChatInterfaceProps = {
   currentSessionId?: string;
   chatMode?: ChatMode;
+  initialNoteId?: string;
 };
 
 export const ChatInferface = ({
   currentSessionId,
   chatMode,
+  initialNoteId,
 }: ChatInterfaceProps) => {
   const { data: user } = useUser();
   const {
@@ -37,6 +39,7 @@ export const ChatInferface = ({
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
         onSendMessage={handleSendMessage}
+        initialNoteId={initialNoteId}
       />
     );
   }
@@ -76,6 +79,7 @@ export const ChatInferface = ({
           <ChatBar
             handleSendMessage={handleSendMessage}
             disabled={isStreaming}
+            initialNoteId={initialNoteId}
           />
         </div>
       </div>
@@ -86,9 +90,14 @@ export const ChatInferface = ({
 type EmptyStateProps = {
   userName: string;
   onSendMessage: (values: ChatMessageInput) => void;
+  initialNoteId?: string;
 };
 
-const EmptyState = ({ userName, onSendMessage }: EmptyStateProps) => (
+const EmptyState = ({
+  userName,
+  onSendMessage,
+  initialNoteId,
+}: EmptyStateProps) => (
   <div className='h-full flex flex-col flex-1 items-center justify-center px-4 relative'>
     <div className='w-full max-w-2xl'>
       <h1 className='text-4xl font-semibold text-center mb-6'>
@@ -100,7 +109,10 @@ const EmptyState = ({ userName, onSendMessage }: EmptyStateProps) => (
         Escreva o que você precisa de ajuda e farei o possível para te ajudar.
       </p>
 
-      <ChatBar handleSendMessage={onSendMessage} />
+      <ChatBar
+        handleSendMessage={onSendMessage}
+        initialNoteId={initialNoteId}
+      />
     </div>
   </div>
 );

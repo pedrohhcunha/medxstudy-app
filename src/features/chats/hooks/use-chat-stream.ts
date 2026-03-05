@@ -63,7 +63,7 @@ export const useChatStream = ({
   const queryClient = useQueryClient();
 
   // STORES
-  const { chatMode, sessionId, setSessionId, setSuggestivePath } =
+  const { chatMode, sessionId, setSessionId, setChatMode, setSuggestivePath } =
     useChatStore();
   const { messages, setMessages, addMessage, updateMessageId } =
     useMessageStore();
@@ -92,6 +92,10 @@ export const useChatStream = ({
       setMessages(sorted);
     }
   }, [fetchedMessages?.data, sessionId]);
+
+  useEffect(() => {
+    setChatMode(currentMode);
+  }, [currentMode, setChatMode]);
 
   useEffect(() => {
     if (!currentSessionId) {

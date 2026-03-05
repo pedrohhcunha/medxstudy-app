@@ -117,10 +117,13 @@ export const paths = {
         studentId: string,
         mode: ChatMode = ChatMode.DEFAULT,
         sessionId?: string,
-      ) =>
-        sessionId
+        noteId?: string,
+      ) => {
+        const base = sessionId
           ? `/student/${studentId}/chat/${mode}/${sessionId}`
-          : `/student/${studentId}/chat/${mode}`,
+          : `/student/${studentId}/chat/${mode}`;
+        return noteId ? `${base}?noteId=${encodeURIComponent(noteId)}` : base;
+      },
     },
     settings: {
       path: 'settings',
