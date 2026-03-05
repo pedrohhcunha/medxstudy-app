@@ -14,6 +14,9 @@ type ChatState = {
   startConversation: () => void;
   resetChat: () => void;
   syncFromServer: (messages: Message[]) => void;
+
+  setSuggestivePath: (pathname: string) => void;
+  suggestivePath: string | undefined;
 };
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -58,4 +61,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     );
     set({ messages: sorted });
   },
+
+  setSuggestivePath: (suggestivePath) => set({ suggestivePath }),
+  suggestivePath: undefined,
 }));

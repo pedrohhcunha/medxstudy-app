@@ -37,12 +37,18 @@ enum EventType {
   SESSION = 'session',
   TEXT = 'text',
   DONE = 'done',
+  PAGE_REDIRECT = 'page_redirect',
 }
 
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
-  | { type: EventType.DONE; assistantMessage: Message; userMessageId: string };
+  | {
+      type: EventType.DONE;
+      assistantMessage: Message;
+      userMessageId: string;
+      pageRedirect?: string;
+    };
 
 export const useChatStream = ({
   currentSessionId,
@@ -57,7 +63,8 @@ export const useChatStream = ({
   const queryClient = useQueryClient();
 
   // STORES
-  const { chatMode, sessionId, setSessionId } = useChatStore();
+  const { chatMode, sessionId, setSessionId, setSuggestivePath } =
+    useChatStore();
   const { messages, setMessages, addMessage, updateMessageId } =
     useMessageStore();
   const { setStreamingContent, setIsStreaming, streamingContent } =
@@ -202,6 +209,7 @@ export const useChatStream = ({
                   setStreamingContent(accumulatedContent);
                 } else if (data.type === EventType.DONE) {
                   addMessage(data.assistantMessage);
+                  if (data.pageRedirect) setSuggestivePath(data.pageRedirect);
                   updateMessageId(userMessage._id, data.userMessageId);
                   setStreamingContent('');
 
