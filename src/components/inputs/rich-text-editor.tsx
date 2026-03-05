@@ -19,7 +19,7 @@ import {
   TaskEdit01Icon,
   PaintBoardIcon,
 } from 'hugeicons-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -59,18 +59,39 @@ const COLOR_PALETTE = [
   { name: 'Rosa Escuro', value: '#DB2777' },
 ];
 
+export type NoteAutocompleteProps = {
+  completion: string;
+  isLoading: boolean;
+  requestCompletion: (prompt: string) => void;
+  clearCompletion: () => void;
+  stopCompletion: () => void;
+};
+
 type RichTextEditorProps = {
   content: string;
   onChange: (content: string) => void;
   className?: string;
+  autocomplete?: NoteAutocompleteProps;
 };
+
+const AUTO_COMPLETE_DEBOUNCE_MS = 1500;
+const MIN_PROMPT_LENGTH = 15;
 
 export const RichTextEditor = ({
   content,
   onChange,
   className,
+  autocomplete,
 }: RichTextEditorProps) => {
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [ghostPosition, setGhostPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+  const editorWrapperRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autocompleteRef = useRef(autocomplete);
+  autocompleteRef.current = autocomplete;
 
   const editor = useEditor({
     extensions: [
@@ -112,6 +133,79 @@ export const RichTextEditor = ({
       editor.commands.setContent(content);
     }
   }, [content, editor]);
+
+  useEffect(() => {
+    if (!editor || !autocomplete) return;
+    const onUpdate = () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        debounceRef.current = null;
+        const api = autocompleteRef.current;
+        if (!api) return;
+        const text = editor.getText().trim();
+        if (text.length >= MIN_PROMPT_LENGTH && !api.completion) {
+          api.requestCompletion(text);
+        }
+      }, AUTO_COMPLETE_DEBOUNCE_MS);
+    };
+    editor.on('update', onUpdate);
+    return () => {
+      editor.off('update', onUpdate);
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+    };
+  }, [editor, !!autocomplete]);
+
+  useEffect(() => {
+    if (!editor || !autocomplete?.completion || !editorWrapperRef.current) {
+      setGhostPosition(null);
+      return;
+    }
+    const updatePosition = () => {
+      try {
+        const { from } = editor.state.selection;
+        const coords = editor.view.coordsAtPos(from);
+        const wrapper = editorWrapperRef.current;
+        if (!wrapper) return;
+        const wrapperRect = wrapper.getBoundingClientRect();
+        setGhostPosition({
+          left: coords.right - wrapperRect.left + wrapper.scrollLeft,
+          top: coords.top - wrapperRect.top + wrapper.scrollTop,
+        });
+      } catch {
+        setGhostPosition(null);
+      }
+    };
+    updatePosition();
+    editor.on('selectionUpdate', updatePosition);
+    return () => {
+      editor.off('selectionUpdate', updatePosition);
+    };
+  }, [editor, autocomplete?.completion]);
+
+  const handleEditorKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (!autocomplete || !editor) return;
+      const { completion, clearCompletion, stopCompletion } = autocomplete;
+      if (event.key === 'Tab' && completion) {
+        event.preventDefault();
+        editor.chain().focus().insertContent(completion).run();
+        onChange(editor.getHTML());
+        clearCompletion();
+      } else if (
+        completion &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.key.length === 1
+      ) {
+        stopCompletion();
+        clearCompletion();
+      }
+    },
+    [autocomplete, editor, onChange],
+  );
 
   const setLink = useCallback(() => {
     if (!editor) return;
@@ -531,8 +625,33 @@ export const RichTextEditor = ({
       </TooltipProvider>
 
       {/* Editor Content */}
-      <div className='flex-1 overflow-y-auto'>
+      <div
+        ref={editorWrapperRef}
+        className='relative flex-1 overflow-y-auto'
+        onKeyDown={handleEditorKeyDown}
+      >
         <EditorContent editor={editor} />
+        {autocomplete?.completion && ghostPosition && (
+          <span
+            className='pointer-events-none absolute text-muted-foreground/70'
+            style={{
+              left: ghostPosition.left,
+              top: ghostPosition.top,
+              whiteSpace: 'pre',
+            }}
+            aria-hidden
+          >
+            {autocomplete.completion}
+          </span>
+        )}
+        {autocomplete?.isLoading && (
+          <span
+            className='absolute bottom-4 right-4 text-xs text-muted-foreground'
+            aria-live='polite'
+          >
+            Completando…
+          </span>
+        )}
       </div>
     </div>
   );
