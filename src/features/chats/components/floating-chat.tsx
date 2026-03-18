@@ -6,7 +6,6 @@ import {
 } from './chat-interface/message-bubble';
 import { RedirectBubble } from './chat-interface/redirect-bubble';
 import { useChatStream } from '../hooks/use-chat-stream';
-import { useStreamingStore } from '../stores/streaming-store';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,7 +27,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import { useChatStore } from '../stores/chat-store';
+import { useFloatingChatStore } from '../stores/floating-chat-store';
+import { useFloatingStreamingStore } from '../stores/floating-streaming-store';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDayLabel, groupChatsByDay } from './chat-session-panel/utils';
 import { sortGroupKeys } from '@/features/notes/components/note-session-panel/utils';
@@ -129,6 +129,10 @@ type SidebarInnerProps = {
   handleReloadMessage: (id: string, details: string) => void;
   isStreaming: boolean;
   streamingContent: string | undefined;
+  suggestiveRedirect?: { path: string; label: string };
+  setSuggestiveRedirect?: (
+    redirect: { path: string; label: string } | undefined,
+  ) => void;
 };
 
 const SidebarInner = ({
@@ -147,6 +151,8 @@ const SidebarInner = ({
   handleReloadMessage,
   isStreaming,
   streamingContent,
+  suggestiveRedirect,
+  setSuggestiveRedirect,
 }: SidebarInnerProps) => (
   <>
     {/* Header */}
@@ -237,7 +243,13 @@ const SidebarInner = ({
           />
         ))}
         {isStreaming && <StreamingMessage content={streamingContent} />}
-        {!isStreaming && <RedirectBubble className='mt-2' />}
+        {!isStreaming && (
+          <RedirectBubble
+            className='mt-2'
+            suggestiveRedirect={suggestiveRedirect}
+            setSuggestiveRedirect={setSuggestiveRedirect}
+          />
+        )}
       </div>
     </ScrollArea>
 
@@ -273,9 +285,10 @@ export const AISidebar = () => {
     handleEditMessage,
     handleReloadMessage,
     clearChat,
-  } = useChatStream({ shouldNavigate: false });
-  const { sessionId, setSessionId } = useChatStore();
-  const { isStreaming, streamingContent } = useStreamingStore();
+  } = useChatStream({ shouldNavigate: false, floating: true });
+  const { sessionId, setSessionId, suggestiveRedirect, setSuggestiveRedirect } =
+    useFloatingChatStore();
+  const { isStreaming, streamingContent } = useFloatingStreamingStore();
 
   const groupedChats = useMemo(() => {
     if (!sessions?.data) return {};
@@ -355,6 +368,8 @@ export const AISidebar = () => {
     handleReloadMessage,
     isStreaming,
     streamingContent,
+    suggestiveRedirect,
+    setSuggestiveRedirect,
   };
 
   return (

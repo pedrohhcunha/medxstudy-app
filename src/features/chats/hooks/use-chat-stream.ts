@@ -17,6 +17,9 @@ import { getChatSessionsQueryOptions } from '../api/get-chat-sessions';
 import { useStreamingStore } from '../stores/streaming-store';
 import { useChatStore } from '../stores/chat-store';
 import { useMessageStore } from '../stores/message.store';
+import { useFloatingChatStore } from '../stores/floating-chat-store';
+import { useFloatingMessageStore } from '../stores/floating-message-store';
+import { useFloatingStreamingStore } from '../stores/floating-streaming-store';
 import { useMessages } from '../api/get-messages';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
@@ -25,6 +28,7 @@ type UseChatStreamProps = {
   currentSessionId?: string;
   currentMode?: ChatMode;
   shouldNavigate?: boolean;
+  floating?: boolean;
 };
 
 type SendMessageInput = {
@@ -56,6 +60,7 @@ export const useChatStream = ({
   currentSessionId,
   currentMode,
   shouldNavigate = true,
+  floating = false,
 }: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
@@ -64,18 +69,27 @@ export const useChatStream = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // STORES
+  const mainChatStore = useChatStore();
+  const floatingChatStore = useFloatingChatStore();
   const {
     chatMode,
     sessionId,
     setSessionId,
     setChatMode,
     setSuggestiveRedirect,
-  } = useChatStore();
-  const { messages, setMessages, addMessage, updateMessageId } =
-    useMessageStore();
-  const { setStreamingContent, setIsStreaming, streamingContent } =
-    useStreamingStore();
+  } = floating ? floatingChatStore : mainChatStore;
+
+  const mainMessageStore = useMessageStore();
+  const floatingMessageStore = useFloatingMessageStore();
+  const { messages, setMessages, addMessage, updateMessageId } = floating
+    ? floatingMessageStore
+    : mainMessageStore;
+
+  const mainStreamingStore = useStreamingStore();
+  const floatingStreamingStore = useFloatingStreamingStore();
+  const { setStreamingContent, setIsStreaming, streamingContent } = floating
+    ? floatingStreamingStore
+    : mainStreamingStore;
 
   // QUERIES
   const { data: user } = useUser();

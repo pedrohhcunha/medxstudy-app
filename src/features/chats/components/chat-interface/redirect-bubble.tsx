@@ -4,9 +4,25 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight01Icon } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
 
-export const RedirectBubble = ({ className }: { className?: string }) => {
+type RedirectBubbleProps = {
+  className?: string;
+  suggestiveRedirect?: { path: string; label: string };
+  setSuggestiveRedirect?: (
+    redirect: { path: string; label: string } | undefined,
+  ) => void;
+};
+
+export const RedirectBubble = ({
+  className,
+  suggestiveRedirect: externalRedirect,
+  setSuggestiveRedirect: externalSetRedirect,
+}: RedirectBubbleProps) => {
   const navigate = useNavigate();
-  const { suggestiveRedirect, setSuggestiveRedirect } = useChatStore();
+  const store = useChatStore();
+
+  const suggestiveRedirect = externalRedirect ?? store.suggestiveRedirect;
+  const setSuggestiveRedirect =
+    externalSetRedirect ?? store.setSuggestiveRedirect;
 
   if (!suggestiveRedirect) return null;
 

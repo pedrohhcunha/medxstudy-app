@@ -53,17 +53,17 @@ export const ChatModeBadge = ({ mode, setMode }: ChatModeBadgeProps) => {
 
 const ChatModeBadgeContent = (mode?: ChatMode) => {
   const colors = {
-    [ChatMode.THINK]: 'text-blue-400',
-    [ChatMode.TEST]: 'text-green-400',
-    [ChatMode.SIM]: 'text-purple-400',
+    [ChatMode.THINK]: 'text-purple-400',
+    [ChatMode.TEST]: 'text-amber-400',
+    [ChatMode.SIM]: 'text-green-400',
     [ChatMode.DEFAULT]: 'text-foreground',
   };
   const color = (mode && colors[mode]) || 'text-foreground';
 
   const icons = {
-    [ChatMode.THINK]: <BrainIcon className='size-3.5 text-blue-400' />,
-    [ChatMode.TEST]: <TextCheckIcon className='size-3.5 text-green-400' />,
-    [ChatMode.SIM]: <TestTube01Icon className='size-3.5 text-purple-400' />,
+    [ChatMode.THINK]: <BrainIcon className='size-3.5 text-purple-400' />,
+    [ChatMode.TEST]: <TextCheckIcon className='size-3.5 text-amber-400' />,
+    [ChatMode.SIM]: <TestTube01Icon className='size-3.5 text-green-400' />,
     [ChatMode.DEFAULT]: <BubbleChatIcon className='size-3.5 text-foreground' />,
   };
   const icon = (mode && icons[mode]) || (

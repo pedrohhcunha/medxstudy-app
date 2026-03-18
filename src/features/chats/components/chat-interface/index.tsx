@@ -104,7 +104,7 @@ const EmptyState = ({
     <div className='w-full max-w-2xl'>
       <h1 className='text-4xl font-semibold text-center mb-6'>
         No que posso te ajudar hoje,{' '}
-        <span className='text-[#6B828F]'>{userName}</span>?
+        <span className='text-primary'>{userName}</span>?
       </h1>
 
       <p className='text-xl text-muted-foreground text-center mb-10'>

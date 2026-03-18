@@ -2,20 +2,17 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
 import icon from '@/assets/images/medx.png';
-import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
@@ -31,23 +28,31 @@ import { ChatMode, Role } from '@/types/api';
 import {
   Calendar01Icon,
   Message01Icon,
-  Logout01Icon,
-  Settings02Icon,
   DashboardBrowsingIcon,
   NotebookIcon,
-  HelpSquareIcon,
+  BrainIcon,
+  TextCheckIcon,
+  TestTube01Icon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
 import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
+import { NavUser } from './nav-user';
+import { useModuleStore, detectModuleFromPath } from '@/stores/module-store';
+
+type IconComponent = React.ComponentType<{ className?: string }>;
 
 type SideNavigationItem = {
   name: string;
   to: string;
-  icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
+  icon: IconComponent;
   hidden?: boolean;
   aditionalConponent?: React.ReactNode;
-  children?: { name: string; to: string }[];
+};
+
+type StudyNavigationItem = SideNavigationItem & {
+  mode: ChatMode;
+  iconColor?: string;
 };
 
 const Logo = ({ studentId }: { studentId?: string }) => {
@@ -100,6 +105,15 @@ const Progress = () => {
   );
 };
 
+const NAV_ITEM_BASE =
+  'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-1 py-1.5 group-data-[collapsible=icon]:p-1 rounded-[10px] transition-colors duration-75 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring';
+
+const NAV_ITEM_ACTIVE =
+  'bg-gradient-to-l from-primary/10 via-primary/5 to-primary/5 text-primary';
+
+const NAV_ITEM_INACTIVE =
+  'hover:text-primary dark:hover:text-sidebar-accent-foreground/80 text-muted-foreground';
+
 export function StudentLayout({ children }: { children: React.ReactNode }) {
   const routerLocation = useLocation();
   const { data: user } = useUser();
@@ -110,6 +124,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     onSuccess: () =>
       navigate(paths.auth.login.getHref(routerLocation.pathname)),
   });
+
+  const { activeModule, setActiveModule } = useModuleStore();
+
+  useEffect(() => {
+    setActiveModule(detectModuleFromPath(routerLocation.pathname));
+  }, [routerLocation.pathname, setActiveModule]);
 
   const settingsPath = studentIdParam
     ? paths.student.settings.getHref(studentIdParam)
@@ -136,11 +156,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const chatBasePath = studentIdParam
-    ? `/student/${studentIdParam}/chat`
-    : paths.home.getHref();
-
-  const navigation = [
+  const navigation: SideNavigationItem[] = [
     {
       name: 'Dashboard',
       to: paths.student.root.getHref(studentIdParam as string),
@@ -162,83 +178,51 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       hidden: needRedirect,
     },
     {
-      name: 'Estudo',
-      to: chatBasePath,
-      icon: Message01Icon,
-      aditionalConponent: <ChatSessionsPanel />,
-      hidden: needRedirect,
-      children: [
-        {
-          name: 'Sim',
-          to: paths.student.chat.getHref(
-            studentIdParam as string,
-            ChatMode.SIM,
-          ),
-        },
-        {
-          name: 'Think',
-          to: paths.student.chat.getHref(
-            studentIdParam as string,
-            ChatMode.THINK,
-          ),
-        },
-        {
-          name: 'Test',
-          to: paths.student.chat.getHref(
-            studentIdParam as string,
-            ChatMode.TEST,
-          ),
-        },
-      ],
-    },
-    {
       name: 'Agenda',
       to: paths.student.schedule.getHref(studentIdParam as string),
       icon: Calendar01Icon,
       hidden: needRedirect,
     },
-    {
-      name: 'Suporte',
-      to: paths.student.support.getHref(studentIdParam as string),
-      icon: HelpSquareIcon,
-      hidden: needRedirect,
-    },
-  ].filter(Boolean) as SideNavigationItem[];
+  ];
 
-  const bottomNavigation = [
+  const studyNavigation: StudyNavigationItem[] = [
     {
-      name: 'Configurações',
-      to: paths.student.settings.getHref(studentIdParam as string),
-      icon: Settings02Icon,
+      name: 'Think',
+      mode: ChatMode.THINK,
+      to: paths.student.chat.getHref(studentIdParam as string, ChatMode.THINK),
+      icon: BrainIcon,
+      aditionalConponent: <ChatSessionsPanel />,
+    },
+    {
+      name: 'Test',
+      mode: ChatMode.TEST,
+      to: paths.student.chat.getHref(studentIdParam as string, ChatMode.TEST),
+      icon: TextCheckIcon,
+      aditionalConponent: <ChatSessionsPanel />,
+    },
+    {
+      name: 'Sim',
+      mode: ChatMode.SIM,
+      to: paths.student.chat.getHref(studentIdParam as string, ChatMode.SIM),
+      icon: TestTube01Icon,
+      aditionalConponent: <ChatSessionsPanel />,
     },
   ];
 
-  const aditionalComponent = navigation.find(
+  const allItemsWithAdditional = [...navigation, ...studyNavigation];
+
+  const aditionalComponent = allItemsWithAdditional.find(
     (item) =>
       (routerLocation.pathname.startsWith(item.to + '/') ||
         routerLocation.pathname === item.to) &&
       item.aditionalConponent,
   )?.aditionalConponent;
 
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-
-  // open a group automatically when current route is inside it
-  useEffect(() => {
-    const newState: Record<string, boolean> = {};
-    navigation.forEach((item) => {
-      if (item.children && item.children.length > 0) {
-        newState[item.name] = routerLocation.pathname.startsWith(item.to);
-      }
-    });
-    setOpenGroups((prev) => ({ ...newState, ...prev }));
-  }, [routerLocation.pathname]);
-
-  const toggleGroup = (name: string) => {
-    setOpenGroups((s) => ({ ...s, [name]: !s[name] }));
-  };
-
   return (
-    <div className='relative flex h-screen w-full overflow-hidden'>
+    <div
+      className='relative flex h-screen w-full overflow-hidden'
+      data-module={activeModule ?? undefined}
+    >
       <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
         <Sidebar
           collapsible='icon'
@@ -249,83 +233,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
           <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start'>
             <Logo studentId={studentIdParam ?? undefined} />
           </SidebarHeader>
-          <SidebarContent className='flex flex-col justify-between '>
-            <SidebarGroup className='px-2'>
-              <SidebarGroupContent>
-                <SidebarMenu className='gap-3'>
-                  {navigation.map((item) => {
-                    if (item.children && item.children.length > 0) {
-                      const isOpen = !!openGroups[item.name];
-                      const childrenActive = item.children.some((child) =>
-                        routerLocation.pathname.startsWith(child.to),
-                      );
-
-                      return (
-                        <SidebarMenuItem
-                          description={item.name}
-                          key={item.name}
-                          hidden={item.hidden}
-                        >
-                          <div className='w-full'>
-                            <button
-                              onClick={() => toggleGroup(item.name)}
-                              className={cn(
-                                'relative flex items-center justify-start gap-3 h-10 px-3 rounded-md transition-colors duration-75 w-full',
-                                childrenActive
-                                  ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                  : 'text-sidebar-accent-foreground/80',
-                              )}
-                              aria-expanded={isOpen}
-                            >
-                              <item.icon className='size-5' />
-                              <span className='text-sm'>{item.name}</span>
-                              <svg
-                                className={cn(
-                                  'ml-auto size-4 transition-transform duration-150',
-                                  isOpen ? 'rotate-90' : '',
-                                )}
-                                viewBox='0 0 24 24'
-                                fill='none'
-                                stroke='currentColor'
-                                strokeWidth='2'
-                                strokeLinecap='round'
-                                strokeLinejoin='round'
-                              >
-                                <path d='M9 18l6-6-6-6' />
-                              </svg>
-                            </button>
-                            {isOpen && (
-                              <div className='mt-1'>
-                                <SidebarMenuSub>
-                                  {item.children.map((child) => (
-                                    <SidebarMenuSubItem key={child.name}>
-                                      <SidebarMenuSubButton asChild>
-                                        <NavLink
-                                          to={child.to}
-                                          end
-                                          className={({ isActive }) =>
-                                            cn(
-                                              'text-sm block w-full px-2 py-1 rounded-md',
-                                              isActive
-                                                ? 'text-primary font-medium'
-                                                : 'text-muted-foreground hover:text-sidebar-accent-foreground/80',
-                                            )
-                                          }
-                                        >
-                                          <span>{child.name}</span>
-                                        </NavLink>
-                                      </SidebarMenuSubButton>
-                                    </SidebarMenuSubItem>
-                                  ))}
-                                </SidebarMenuSub>
-                              </div>
-                            )}
-                          </div>
-                        </SidebarMenuItem>
-                      );
-                    }
-
-                    return (
+          <SidebarContent className='flex flex-col justify-between'>
+            <div className='flex flex-col gap-2'>
+              <SidebarGroup className='px-2'>
+                <SidebarGroupContent>
+                  <SidebarMenu className='gap-2'>
+                    {navigation.map((item) => (
                       <SidebarMenuItem
                         description={item.name}
                         key={item.name}
@@ -336,55 +249,80 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                           end
                           className={({ isActive }) =>
                             cn(
-                              'relative flex items-center justify-start gap-3 h-10 px-3 rounded-md transition-colors duration-75 w-full',
-                              isActive
-                                ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                                : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
+                              NAV_ITEM_BASE,
+                              isActive ? NAV_ITEM_ACTIVE : NAV_ITEM_INACTIVE,
                             )
                           }
                         >
                           <item.icon className='size-5' />
-                          <span className='text-sm'>{item.name}</span>
+                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                            {item.name}
+                          </span>
                         </NavLink>
                       </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-            <SidebarFooter className='py-4 px-2 space-y-2'>
-              <SidebarMenu className='gap-2'>
-                {bottomNavigation.map((item) => (
-                  <SidebarMenuItem description={item.name} key={item.name}>
-                    <NavLink
-                      to={item.to}
-                      end
-                      className={({ isActive }) =>
-                        cn(
-                          'relative flex items-center justify-start gap-3 h-10 px-3 rounded-md transition-colors duration-75 w-full',
-                          isActive
-                            ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                            : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
-                        )
-                      }
-                    >
-                      <item.icon className='size-5' />
-                      <span className='text-sm'>{item.name}</span>
-                    </NavLink>
-                  </SidebarMenuItem>
-                ))}
-                <SidebarMenuItem description='Logout' className='self-center'>
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    onClick={() => logout.mutate({})}
-                    title='Sair'
-                    className='flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75 hover:text-foreground hover:bg-transparent text-muted-foreground'
-                  >
-                    <Logout01Icon className='size-4' />
-                  </Button>
-                </SidebarMenuItem>
-              </SidebarMenu>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+
+              {!needRedirect && (
+                <SidebarGroup className='px-2'>
+                  <SidebarGroupLabel>Estudo</SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu className='gap-2'>
+                      {studyNavigation.map((item) => {
+                        const isActive =
+                          routerLocation.pathname.startsWith(item.to + '/') ||
+                          routerLocation.pathname === item.to;
+
+                        return (
+                          <SidebarMenuItem
+                            description={item.name}
+                            key={item.name}
+                          >
+                            <NavLink
+                              to={item.to}
+                              className={cn(
+                                NAV_ITEM_BASE,
+                                isActive ? NAV_ITEM_ACTIVE : NAV_ITEM_INACTIVE,
+                              )}
+                            >
+                              <item.icon
+                                className={cn(
+                                  'size-5',
+                                  !isActive && item.iconColor,
+                                )}
+                              />
+                              <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                                {item.name}
+                              </span>
+                            </NavLink>
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              )}
+            </div>
+
+            <SidebarFooter className='py-4 px-2'>
+              <NavUser
+                user={{
+                  fullName: user?.fullName ?? '',
+                  email: user?.email ?? '',
+                  avatar: user?.avatarUrl,
+                }}
+                onOpenSettings={() => {
+                  if (settingsPath) navigate(settingsPath);
+                }}
+                onOpenSupport={() => {
+                  if (studentIdParam) {
+                    navigate(paths.student.support.getHref(studentIdParam));
+                  }
+                }}
+                onLogout={() => logout.mutate({})}
+              />
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>

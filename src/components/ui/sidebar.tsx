@@ -376,29 +376,30 @@ function SidebarMenuItem({
   children,
   className,
   ...props
-}: React.ComponentProps<'li'> & { description: string }) {
+}: React.ComponentProps<'li'> & { description?: string }) {
+  const { isMobile, state } = useSidebar();
+  const showTooltip = description && state === 'collapsed' && !isMobile;
+
   return (
     <li
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
       className={cn(
-        // Make menu items left-aligned and take full width so icon + label layout inside children works.
         'group/menu-item relative flex items-center justify-start w-full',
         className,
       )}
       {...props}
     >
-      <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent
-          side='right'
-          align='center'
-          hidden={false}
-          className='group-data-[collapsible=icon]:hidden'
-        >
-          {description}
-        </TooltipContent>
-      </Tooltip>
+      {showTooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipContent side='right' align='center'>
+            {description}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        children
+      )}
     </li>
   );
 }
