@@ -303,7 +303,7 @@ export const AISidebar = () => {
   }, [isOpen]);
 
   useEffect(() => {
-    if (pathname.includes('chat') || pathname.includes('onboarding')) {
+    if (pathname.includes('onboarding') || pathname.includes('chat/default')) {
       close();
     }
   }, [pathname, close]);
@@ -332,10 +332,7 @@ export const AISidebar = () => {
     [close],
   );
 
-  const shouldHide =
-    pathname.includes('chat') ||
-    pathname.includes('onboarding') ||
-    needRedirect;
+  const shouldHide = pathname.includes('onboarding') || needRedirect;
 
   if (shouldHide) return null;
 

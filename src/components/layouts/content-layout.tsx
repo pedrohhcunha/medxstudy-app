@@ -25,7 +25,7 @@ export const ContentLayout = ({
 }: ContentLayoutProps) => {
   const { pathname } = useLocation();
   const { isOpen, toggle } = useAISidebarStore();
-  const hideAIButton = pathname.includes('chat');
+  const hideAIButton = pathname.includes('chat/default');
 
   return (
     <div className='flex flex-col h-full'>
