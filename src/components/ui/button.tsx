@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Spinner } from './spinner';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-all duration-200 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed relative overflow-hidden border',
+  'cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-all duration-200 focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed relative overflow-hidden border',
   {
     variants: {
       variant: {
