@@ -6,6 +6,7 @@ import { Head } from '../seo';
 import { SidebarTrigger } from '../ui/sidebar';
 import { Button } from '../ui/button';
 import { useAISidebarStore } from '@/features/chats/stores/ai-sidebar-store';
+import { AISidebar } from '@/features/chats/components/floating-chat';
 import { cn } from '@/lib/utils';
 
 type ContentLayoutProps = {
@@ -27,9 +28,9 @@ export const ContentLayout = ({
   const hideAIButton = pathname.includes('chat');
 
   return (
-    <>
+    <div className='flex flex-col h-full'>
       <Head title={typeof title === 'string' ? title : ''} />
-      <header className='flex items-center justify-between p-4 border-b border-border/40'>
+      <header className='flex items-center justify-between p-4 border-b border-border/40 shrink-0'>
         <div className='flex items-center gap-2'>
           <SidebarTrigger />
           {!hideTitle && (
@@ -43,10 +44,12 @@ export const ContentLayout = ({
               variant='ghost'
               size='icon'
               onClick={toggle}
-              title='DNX AI (Ctrl + J)'
+              title='DNX AI (⌘J)'
               className={cn(
-                'h-9 w-9 min-h-[40px] min-w-[40px]',
-                isOpen && 'bg-primary/15 text-primary',
+                'h-9 w-9 min-h-[40px] min-w-[40px] transition-all duration-200',
+                isOpen
+                  ? 'bg-primary/15 text-primary ring-1 ring-primary/40 shadow-[0_0_8px_0_hsl(var(--color-primary)/0.2)]'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <BubbleChatSpark01Icon className='h-5 w-5' />
@@ -54,7 +57,12 @@ export const ContentLayout = ({
           )}
         </div>
       </header>
-      <div className='mx-auto max-w-full h-full'>{children}</div>
-    </>
+
+      {/* Content + AI Sidebar split: header stays full-width above */}
+      <div className='flex flex-1 min-h-0 overflow-hidden'>
+        <div className='flex-1 min-w-0 overflow-auto'>{children}</div>
+        <AISidebar />
+      </div>
+    </div>
   );
 };

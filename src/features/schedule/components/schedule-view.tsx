@@ -7,7 +7,7 @@ type ScheduleViewProps = {
 
 export const ScheduleView = ({ viewMode }: ScheduleViewProps) => {
   return (
-    <div className='h-full'>
+    <div className='h-full pt-4'>
       <ScheduleCalendar viewMode={viewMode} />
     </div>
   );
