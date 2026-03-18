@@ -57,7 +57,7 @@ export const ChatInferface = ({
     <div className='flex flex-col h-full w-full'>
       <ScrollArea
         viewportRef={scrollViewportRef}
-        className='flex-1 w-full overflow-y-auto'
+        className='flex-1 min-h-0 w-full overflow-y-auto'
       >
         <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-39'>
           {messages.map((message) => (

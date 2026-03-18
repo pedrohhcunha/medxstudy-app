@@ -14,13 +14,13 @@ const ChatRoute = () => {
 
   return (
     <ContentLayout title='Chat'>
-      <div className='relative flex flex-col flex-1 h-[calc(100vh-70px)]'>
+      <div className='relative flex flex-col flex-1 min-h-0 overflow-hidden'>
         <img
           src={backgroundPattern}
           alt=''
           className='absolute right-0 -bottom-10 h-[90vh] pointer-events-none select-none opacity-40 z-0'
         />
-        <div className='relative z-10 flex flex-col h-full'>
+        <div className='relative z-10 flex flex-col flex-1 min-h-0'>
           <ChatInferface
             currentSessionId={sessionId}
             chatMode={mode}

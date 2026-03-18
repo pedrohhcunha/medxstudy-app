@@ -238,7 +238,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className='relative flex min-h-screen w-full overflow-hidden'>
+    <div className='relative flex h-screen w-full overflow-hidden'>
       <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
         <Sidebar
           collapsible='icon'
@@ -391,7 +391,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
         <SidebarInset>
           <Progress />
-          <main className='flex-1'>
+          <main className='flex-1 min-h-0 overflow-hidden'>
             {shouldShowActivationReminder ? (
               <div className='flex h-full min-h-[420px] items-center justify-center bg-background p-4'>
                 <SubscriptionActivationReminder
