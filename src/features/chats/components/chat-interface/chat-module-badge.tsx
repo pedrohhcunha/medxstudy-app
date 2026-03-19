@@ -8,15 +8,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { ChatMode } from '@/types/api';
-import {
-  ArrowDown01Icon,
-  BrainIcon,
-  BubbleChatIcon,
-  TestTube01Icon,
-  TextCheckIcon,
-} from 'hugeicons-react';
-
-const CHAT_MODES = Object.values(ChatMode);
+import { ArrowDown01Icon } from 'hugeicons-react';
+import { CHAT_MODES, getChatModeMeta } from '@/features/chats/chat-mode-config';
 
 type ChatModeBadgeProps = {
   mode?: ChatMode;
@@ -52,43 +45,21 @@ export const ChatModeBadge = ({ mode, setMode }: ChatModeBadgeProps) => {
 };
 
 const ChatModeBadgeContent = (mode?: ChatMode) => {
-  const colors = {
-    [ChatMode.THINK]: 'text-purple-400',
-    [ChatMode.TEST]: 'text-amber-400',
-    [ChatMode.SIM]: 'text-green-400',
-    [ChatMode.DEFAULT]: 'text-foreground',
-  };
-  const color = (mode && colors[mode]) || 'text-foreground';
-
-  const icons = {
-    [ChatMode.THINK]: <BrainIcon className='size-3.5 text-purple-400' />,
-    [ChatMode.TEST]: <TextCheckIcon className='size-3.5 text-amber-400' />,
-    [ChatMode.SIM]: <TestTube01Icon className='size-3.5 text-green-400' />,
-    [ChatMode.DEFAULT]: <BubbleChatIcon className='size-3.5 text-foreground' />,
-  };
-  const icon = (mode && icons[mode]) || (
-    <BubbleChatIcon className='size-3.5 text-foreground' />
-  );
+  const meta = getChatModeMeta(mode);
+  const Icon = meta.icon;
 
   return (
     <div className='flex items-center gap-1'>
       <span
-        className={cn('flex items-center gap-1', color, 'text-sm font-medium')}
+        className={cn(
+          'flex items-center gap-1',
+          meta.colorClassName,
+          'text-sm font-medium',
+        )}
       >
-        {icon}
-        {chatModeLabel(mode)}
+        <Icon className={cn('size-3.5', meta.colorClassName)} />
+        {meta.label}
       </span>
     </div>
   );
-};
-
-const chatModeLabel = (mode?: ChatMode) => {
-  const modes = {
-    [ChatMode.THINK]: 'Think',
-    [ChatMode.TEST]: 'Test',
-    [ChatMode.SIM]: 'Sim',
-    [ChatMode.DEFAULT]: 'Flow',
-  };
-
-  return (mode && modes[mode]) || 'Flow';
 };

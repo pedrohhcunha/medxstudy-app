@@ -2,6 +2,7 @@ import backgroundPattern from '@/assets/images/medx-background-pattern.png';
 import { ContentLayout } from '@/components/layouts';
 import { ChatInferface } from '@/features/chats/components/chat-interface';
 import type { ChatMode } from '@/types/api';
+import { getChatModeLabel } from '@/features/chats/chat-mode-config';
 import { useParams, useSearchParams } from 'react-router';
 
 const ChatRoute = () => {
@@ -13,7 +14,7 @@ const ChatRoute = () => {
   const initialNoteId = searchParams.get('noteId') ?? undefined;
 
   return (
-    <ContentLayout title='Chat'>
+    <ContentLayout title={getChatModeLabel(mode)}>
       <div className='relative flex flex-col flex-1 min-h-0 overflow-hidden'>
         <img
           src={backgroundPattern}
