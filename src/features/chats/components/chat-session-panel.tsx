@@ -11,25 +11,9 @@ import { useChatSearch } from './chat-session-panel/use-chat-search';
 import { groupChatsByDay, sortGroupKeys } from './chat-session-panel/utils';
 import { ChatMode, type ChatSession } from '@/types/api';
 import { Button } from '@/components/ui/button';
-import {
-  BrainIcon,
-  Cancel01Icon,
-  Message01Icon,
-  PlusSignIcon,
-  TestTube01Icon,
-  TextCheckIcon,
-} from 'hugeicons-react';
+import { Cancel01Icon, PlusSignIcon } from 'hugeicons-react';
+import { getChatModeMeta } from '../chat-mode-config';
 import { useSessionsPanelStore } from '../stores/sessions-panel-store';
-
-const MODE_CONFIG: Record<
-  string,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
-> = {
-  [ChatMode.THINK]: { label: 'Think', icon: BrainIcon },
-  [ChatMode.TEST]: { label: 'Test', icon: TextCheckIcon },
-  [ChatMode.SIM]: { label: 'Sim', icon: TestTube01Icon },
-  [ChatMode.DEFAULT]: { label: 'DNX', icon: Message01Icon },
-};
 
 export default function ChatSessionsPanel() {
   const { data: user } = useUser();
@@ -38,7 +22,7 @@ export default function ChatSessionsPanel() {
   const { sessionId, mode } = useParams();
   const closePanel = useSessionsPanelStore((s) => s.close);
 
-  const config = MODE_CONFIG[mode as string] ?? MODE_CONFIG[ChatMode.DEFAULT];
+  const config = getChatModeMeta(mode);
   const ModeIcon = config.icon;
 
   const {
