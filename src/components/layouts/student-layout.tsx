@@ -171,7 +171,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       hidden: needRedirect,
     },
     {
-      name: 'Notas',
+      name: 'Resumos',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: NotebookIcon,
       aditionalConponent: <NoteSessionsPanel />,
@@ -234,7 +234,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
             <Logo studentId={studentIdParam ?? undefined} />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
-            <div className='flex flex-col gap-2'>
+            <div className='flex flex-col gap-0'>
               <SidebarGroup className='px-2'>
                 <SidebarGroupContent>
                   <SidebarMenu className='gap-2'>

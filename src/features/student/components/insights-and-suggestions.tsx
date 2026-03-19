@@ -24,7 +24,7 @@ export function InsightsAndSuggestions() {
     },
     {
       type: 'reminder',
-      message: 'Lembre-se de revisar suas notas antigas',
+      message: 'Lembre-se de revisar suas resumos antigos',
       detail: 'A revisão espaçada melhora a retenção em até 80%',
     },
   ];

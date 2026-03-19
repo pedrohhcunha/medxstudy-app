@@ -31,7 +31,7 @@ export function NoteStatistic() {
             <File02Icon className='h-8 w-8 text-success' />
           </div>
           <div className='flex-1'>
-            <p className='text-sm text-muted-foreground'>Notas Criadas</p>
+            <p className='text-sm text-muted-foreground'>Resumos Criados</p>
             <p className='text-3xl font-bold mt-1'>87</p>
             <p className='text-xs text-muted-foreground mt-1'>Este mês</p>
           </div>

@@ -16,7 +16,7 @@ export function ProgressOverview() {
       color: 'text-primary',
     },
     {
-      label: 'Notas Criadas',
+      label: 'Resumos Criados',
       value: '87',
       icon: BookOpen02Icon,
       color: 'text-success',

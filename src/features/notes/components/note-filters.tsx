@@ -102,7 +102,7 @@ export function NoteFilters() {
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerDescription className='sr-only'>
-        Filtros de notas
+        Filtros de resumos
       </DrawerDescription>
       <DrawerTrigger asChild>
         <div className='relative'>
