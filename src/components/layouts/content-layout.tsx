@@ -14,6 +14,7 @@ import { AISidebar } from '@/features/chats/components/floating-chat';
 import { cn } from '@/lib/utils';
 
 const CHAT_ROUTE_PATTERN = /\/chat\/(default|think|test|sim)/;
+const NOTES_ROUTE_PATTERN = /\/student\/[^/]+\/notes(?:\/|$)/;
 
 type ContentLayoutProps = {
   children: React.ReactNode;
@@ -35,7 +36,9 @@ export const ContentLayout = ({
     useSessionsPanelStore();
   const hideAIButton = pathname.includes('chat/default');
   const isChatRoute = CHAT_ROUTE_PATTERN.test(pathname);
-  const showSessionsPanelButton = isChatRoute && !isSessionsPanelOpen;
+  const isNotesRoute = NOTES_ROUTE_PATTERN.test(pathname);
+  const showSessionsPanelButton =
+    (isChatRoute || isNotesRoute) && !isSessionsPanelOpen;
 
   return (
     <div className='flex flex-col h-full'>
@@ -47,7 +50,7 @@ export const ContentLayout = ({
               variant='ghost'
               size='icon'
               onClick={openSessionsPanel}
-              title='Abrir conversas'
+              title={isNotesRoute ? 'Abrir resumos' : 'Abrir conversas'}
               className='h-8 w-8 text-muted-foreground hover:text-foreground'
             >
               <LeftToRightListBulletIcon className='h-[1.1rem] w-[1.1rem]' />

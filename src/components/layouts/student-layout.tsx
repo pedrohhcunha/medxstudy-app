@@ -222,17 +222,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   )?.aditionalConponent;
 
   const hasAdditional = !!aditionalComponent;
-  const isChatRoute = /\/chat\/(default|think|test|sim)/.test(
-    routerLocation.pathname,
-  );
 
   useEffect(() => {
     if (hasAdditional) openSessionsPanel();
   }, [routerLocation.pathname, hasAdditional, openSessionsPanel]);
 
-  const showAdditional = isChatRoute
-    ? hasAdditional && isSessionsPanelOpen
-    : hasAdditional;
+  const showAdditional = hasAdditional && isSessionsPanelOpen;
 
   const isNavigationItemActive = (item: SideNavigationItem) => {
     if (item.to === paths.student.root.getHref(studentIdParam as string)) {
