@@ -159,6 +159,15 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                     className='text-primary underline-offset-4 hover:underline'
                   >
                     Política de Privacidade
+                  </Link>{' '}
+                  e a{' '}
+                  <Link
+                    to={paths.documents.cookiePolicy.getHref()}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary underline-offset-4 hover:underline'
+                  >
+                    Política de Cookies
                   </Link>
                 </label>
                 {formState.errors['acceptTerms'] && (

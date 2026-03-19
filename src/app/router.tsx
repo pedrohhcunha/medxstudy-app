@@ -89,6 +89,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
         import('./routes/documents/privacy-policy').then(convert(queryClient)),
     },
     {
+      path: paths.documents.cookiePolicy.path,
+      lazy: () =>
+        import('./routes/documents/cookie-policy').then(convert(queryClient)),
+    },
+    {
       path: paths.app.root.path,
       element: (
         <ProtectedRoute>

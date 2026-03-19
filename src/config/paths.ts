@@ -96,6 +96,10 @@ export const paths = {
       path: '/privacy-policy',
       getHref: () => '/privacy-policy',
     },
+    cookiePolicy: {
+      path: '/cookie-policy',
+      getHref: () => '/cookie-policy',
+    },
   },
 
   student: {
