@@ -46,6 +46,8 @@ enum EventType {
 
 export type PageRedirectPayload = { path: string; label: string };
 
+const AUTO_SCROLL_THRESHOLD_PX = 96;
+
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
@@ -64,10 +66,26 @@ export const useChatStream = ({
 }: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef(true);
   const abortControllerRef = useRef<AbortController | null>(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const isNearBottom = useCallback((element: HTMLDivElement) => {
+    const distanceFromBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight;
+
+    return distanceFromBottom <= AUTO_SCROLL_THRESHOLD_PX;
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    const viewport = scrollViewportRef.current;
+
+    if (!viewport) return;
+
+    viewport.scrollTop = viewport.scrollHeight;
+  }, []);
 
   const mainChatStore = useChatStore();
   const floatingChatStore = useFloatingChatStore();
@@ -119,6 +137,8 @@ export const useChatStream = ({
   }, [currentMode, setChatMode]);
 
   useEffect(() => {
+    shouldAutoScrollRef.current = true;
+
     if (!currentSessionId) {
       setSessionId(undefined);
       setMessages([]);
@@ -132,15 +152,29 @@ export const useChatStream = ({
   }, [currentSessionId]);
 
   useEffect(() => {
-    if (scrollViewportRef.current) {
-      requestAnimationFrame(() => {
-        if (scrollViewportRef.current) {
-          scrollViewportRef.current.scrollTop =
-            scrollViewportRef.current.scrollHeight;
-        }
-      });
-    }
-  }, [messages.length, streamingContent]);
+    const viewport = scrollViewportRef.current;
+
+    if (!viewport) return;
+
+    const handleScroll = () => {
+      shouldAutoScrollRef.current = isNearBottom(viewport);
+    };
+
+    handleScroll();
+    viewport.addEventListener('scroll', handleScroll);
+
+    return () => viewport.removeEventListener('scroll', handleScroll);
+  }, [isNearBottom, currentSessionId]);
+
+  useEffect(() => {
+    if (!shouldAutoScrollRef.current) return;
+
+    requestAnimationFrame(() => {
+      if (shouldAutoScrollRef.current) {
+        scrollToBottom();
+      }
+    });
+  }, [messages.length, streamingContent, scrollToBottom]);
 
   // HANDLERS
   const handleSendMessage = useCallback(
@@ -151,6 +185,7 @@ export const useChatStream = ({
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      shouldAutoScrollRef.current = true;
 
       const userMessage: Message = {
         _id: `temp-user-${Date.now()}`,
@@ -282,6 +317,7 @@ export const useChatStream = ({
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      shouldAutoScrollRef.current = true;
 
       setIsStreaming(true);
       setStreamingContent('');
@@ -396,6 +432,7 @@ export const useChatStream = ({
   );
 
   const clearChat = useCallback(() => {
+    shouldAutoScrollRef.current = true;
     setMessages([]);
     setStreamingContent('');
     setIsStreaming(false);
