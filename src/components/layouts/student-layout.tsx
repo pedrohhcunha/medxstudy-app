@@ -234,6 +234,17 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     ? hasAdditional && isSessionsPanelOpen
     : hasAdditional;
 
+  const isNavigationItemActive = (item: SideNavigationItem) => {
+    if (item.to === paths.student.root.getHref(studentIdParam as string)) {
+      return routerLocation.pathname === item.to;
+    }
+
+    return (
+      routerLocation.pathname === item.to ||
+      routerLocation.pathname.startsWith(item.to + '/')
+    );
+  };
+
   return (
     <div
       className='relative flex h-screen w-full overflow-hidden'
@@ -246,7 +257,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
           className='bg-sidebar p-0 h-screen border-r border-border/40'
           aditionalComponent={aditionalComponent}
         >
-          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start'>
+          <SidebarHeader className='px-2 pt-6 pb-4 group-data-[collapsible=icon]:pt-4 flex justify-center items-start'>
             <Logo studentId={studentIdParam ?? undefined} />
           </SidebarHeader>
           <SidebarContent className='flex flex-col justify-between'>
@@ -254,29 +265,30 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
               <SidebarGroup className='px-2'>
                 <SidebarGroupContent>
                   <SidebarMenu className='gap-2'>
-                    {navigation.map((item) => (
-                      <SidebarMenuItem
-                        description={item.name}
-                        key={item.name}
-                        hidden={item.hidden}
-                      >
-                        <NavLink
-                          to={item.to}
-                          end
-                          className={({ isActive }) =>
-                            cn(
+                    {navigation.map((item) => {
+                      const isActive = isNavigationItemActive(item);
+
+                      return (
+                        <SidebarMenuItem
+                          description={item.name}
+                          key={item.name}
+                          hidden={item.hidden}
+                        >
+                          <NavLink
+                            to={item.to}
+                            className={cn(
                               NAV_ITEM_BASE,
                               isActive ? NAV_ITEM_ACTIVE : NAV_ITEM_INACTIVE,
-                            )
-                          }
-                        >
-                          <item.icon className='size-5' />
-                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
-                            {item.name}
-                          </span>
-                        </NavLink>
-                      </SidebarMenuItem>
-                    ))}
+                            )}
+                          >
+                            <item.icon className='size-5' />
+                            <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                              {item.name}
+                            </span>
+                          </NavLink>
+                        </SidebarMenuItem>
+                      );
+                    })}
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>

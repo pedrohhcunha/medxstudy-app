@@ -138,34 +138,29 @@ function Sidebar({
 
   return (
     <div
-      className='group peer text-sidebar-foreground'
+      className='group peer text-sidebar-foreground hidden md:block'
       data-state={open ? 'expanded' : 'collapsed'}
       data-collapsible={!open ? collapsible : ''}
       data-variant={variant}
       data-side={side}
       data-slot='sidebar'
-      hidden={!open}
     >
-      {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot='sidebar-gap'
         className={cn(
-          // Use the CSS variable via Tailwind's arbitrary value syntax.
-          // Include any extra width when an additional panel is present.
           'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
           'group-data-[collapsible=offcanvas]:w-0',
           'group-data-[side=right]:rotate-180',
-          'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
+          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
         )}
       />
       <div
         data-slot='sidebar-container'
         className={cn(
-          // Make container width auto so it can fit nav + optional additional panel.
-          'fixed inset-y-0 z-10 h-svh w-auto transition-[left,right,width] duration-200 ease-linear md:flex',
-          // When in offcanvas mode, move the container off-screen by the nav width
-          // plus any extra expanded width.
+          'fixed inset-y-0 z-10 h-svh transition-[left,right,width] duration-200 ease-linear md:flex',
+          'w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))]',
           'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
+          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
           className,
         )}
         {...props}
@@ -173,10 +168,10 @@ function Sidebar({
         <div
           data-sidebar='sidebar'
           data-slot='sidebar-inner'
-          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm'
+          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm overflow-hidden'
         >
           <div className='flex h-full flex-row w-full'>
-            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)]'>
+            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)] group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] transition-[width] duration-200 ease-linear'>
               {children}
             </div>
             <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
