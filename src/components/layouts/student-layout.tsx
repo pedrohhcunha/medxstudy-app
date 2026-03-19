@@ -39,6 +39,7 @@ import { Link } from '../ui/link';
 import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
 import { NavUser } from './nav-user';
 import { useModuleStore, detectModuleFromPath } from '@/stores/module-store';
+import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-store';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -126,6 +127,8 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   });
 
   const { activeModule, setActiveModule } = useModuleStore();
+  const { isOpen: isSessionsPanelOpen, open: openSessionsPanel } =
+    useSessionsPanelStore();
 
   useEffect(() => {
     setActiveModule(detectModuleFromPath(routerLocation.pathname));
@@ -218,12 +221,25 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       item.aditionalConponent,
   )?.aditionalConponent;
 
+  const hasAdditional = !!aditionalComponent;
+  const isChatRoute = /\/chat\/(default|think|test|sim)/.test(
+    routerLocation.pathname,
+  );
+
+  useEffect(() => {
+    if (hasAdditional) openSessionsPanel();
+  }, [routerLocation.pathname, hasAdditional, openSessionsPanel]);
+
+  const showAdditional = isChatRoute
+    ? hasAdditional && isSessionsPanelOpen
+    : hasAdditional;
+
   return (
     <div
       className='relative flex h-screen w-full overflow-hidden'
       data-module={activeModule ?? undefined}
     >
-      <SidebarProvider defaultOpen={true} expandedWidth={!!aditionalComponent}>
+      <SidebarProvider defaultOpen={true} expandedWidth={showAdditional}>
         <Sidebar
           collapsible='icon'
           variant='inset'

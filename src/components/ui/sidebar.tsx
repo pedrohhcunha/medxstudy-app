@@ -176,11 +176,12 @@ function Sidebar({
           className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm'
         >
           <div className='flex h-full flex-row w-full'>
-            {/* Left navigation column: fixed width (nav width) so labels never get cut. */}
             <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)]'>
               {children}
             </div>
-            {aditionalComponent && aditionalComponent}
+            <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
+              {aditionalComponent}
+            </div>
           </div>
         </div>
       </div>
