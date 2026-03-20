@@ -8,7 +8,10 @@ import { useStreamingStore } from '../../stores/streaming-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
-import type { ChatMode } from '@/types/api';
+import { ChatMode } from '@/types/api';
+import { useNavigate } from 'react-router';
+import { paths } from '@/config/paths';
+import { ChatHomeActions } from './chat-home-actions';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -22,6 +25,7 @@ export const ChatInferface = ({
   initialNoteId,
 }: ChatInterfaceProps) => {
   const { data: user } = useUser();
+  const navigate = useNavigate();
   const {
     scrollViewportRef,
     messages,
@@ -41,6 +45,20 @@ export const ChatInferface = ({
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
         onSendMessage={handleSendMessage}
         initialNoteId={initialNoteId}
+        showSuggestions={chatMode === ChatMode.DEFAULT}
+        studentId={user?.studentId?._id}
+        onOpenNotes={(studentId) =>
+          navigate(paths.student.notes.getHref(studentId))
+        }
+        onOpenSchedule={(studentId) =>
+          navigate(paths.student.schedule.getHref(studentId))
+        }
+        onOpenGenome={(studentId) =>
+          navigate(`${paths.student.settings.getHref(studentId)}?tab=memories`)
+        }
+        onOpenSupport={(studentId) =>
+          navigate(paths.student.support.getHref(studentId))
+        }
       />
     );
   }
@@ -94,28 +112,91 @@ type EmptyStateProps = {
   userName: string;
   onSendMessage: (values: ChatMessageInput) => void;
   initialNoteId?: string;
+  showSuggestions: boolean;
+  studentId?: string;
+  onOpenNotes: (studentId: string) => void;
+  onOpenSchedule: (studentId: string) => void;
+  onOpenGenome: (studentId: string) => void;
+  onOpenSupport: (studentId: string) => void;
 };
 
 const EmptyState = ({
   userName,
   onSendMessage,
   initialNoteId,
+  showSuggestions,
+  studentId,
+  onOpenNotes,
+  onOpenSchedule,
+  onOpenGenome,
+  onOpenSupport,
 }: EmptyStateProps) => (
-  <div className='h-full flex flex-col flex-1 items-center justify-center px-4 relative'>
-    <div className='w-full max-w-2xl'>
-      <h1 className='text-4xl font-semibold text-center mb-6'>
-        No que posso te ajudar hoje,{' '}
-        <span className='text-primary'>{userName}</span>?
-      </h1>
+  <div className='flex h-full min-h-0 flex-1 flex-col overflow-y-auto'>
+    <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12'>
+      <div className='mx-auto w-full max-w-2xl text-center'>
+        <h1 className='mb-2 text-2xl font-semibold text-center sm:text-3xl'>
+          No que posso te ajudar hoje,{' '}
+          <span className='text-primary'>{userName}</span>?
+        </h1>
 
-      <p className='text-xl text-muted-foreground text-center mb-10'>
-        Escreva o que você precisa de ajuda e farei o possível para te ajudar.
-      </p>
+        <p className='text-sm text-muted-foreground text-center sm:text-[15px]'>
+          {showSuggestions
+            ? 'Escolha uma sugestão ou escreva sua própria pergunta.'
+            : 'Escreva sua pergunta para começar.'}
+        </p>
+      </div>
 
-      <ChatBar
-        handleSendMessage={onSendMessage}
-        initialNoteId={initialNoteId}
-      />
+      <div className='mx-auto mt-10 flex w-full max-w-3xl flex-col gap-5 pb-4 sm:mt-14 sm:gap-6 sm:pb-0'>
+        <div className='w-full'>
+          <ChatBar
+            handleSendMessage={onSendMessage}
+            initialNoteId={initialNoteId}
+          />
+        </div>
+
+        {showSuggestions && (
+          <div className='w-full'>
+            <ChatHomeActions
+              onCheckup={() =>
+                onSendMessage({
+                  message: 'Gere meu check-up de evolução.',
+                  notes: [],
+                  documents: [],
+                })
+              }
+              onPlanOfDay={() =>
+                onSendMessage({
+                  message:
+                    'Monte meu plano de estudos de hoje considerando foco, tempo disponivel e revisoes prioritarias.',
+                  notes: [],
+                  documents: [],
+                })
+              }
+              onOpenNotes={() => {
+                if (studentId) {
+                  onOpenNotes(studentId);
+                }
+              }}
+              onOpenSchedule={() => {
+                if (studentId) {
+                  onOpenSchedule(studentId);
+                }
+              }}
+              onOpenGenome={() => {
+                if (studentId) {
+                  onOpenGenome(studentId);
+                }
+              }}
+              onOpenSupport={() => {
+                if (studentId) {
+                  onOpenSupport(studentId);
+                }
+              }}
+              disabled={!studentId}
+            />
+          </div>
+        )}
+      </div>
     </div>
   </div>
 );
@@ -128,6 +209,7 @@ export const LoadingState = () => (
           const isUser = message % 2 === 1;
           return (
             <div
+              key={message}
               className={cn(
                 'flex gap-4',
                 isUser ? 'justify-end' : 'justify-start',

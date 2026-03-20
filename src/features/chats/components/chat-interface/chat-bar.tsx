@@ -106,7 +106,7 @@ export const ChatBar = ({
         };
 
         return (
-          <div className='w-full rounded-lg border border-border/50 flex flex-col overflow-hidden bg-popover/60 backdrop-blur-md shadow-sm'>
+          <div className='w-full rounded-xl border border-border/60 bg-card shadow-none flex flex-col overflow-hidden'>
             {/* Textarea sempre visível */}
             <Textarea
               registration={register('message')}

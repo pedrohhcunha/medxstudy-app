@@ -43,11 +43,23 @@ import {
   ViewIcon,
 } from 'hugeicons-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+
+const STUDENT_SETTINGS_TABS = [
+  'edit-user',
+  'password',
+  'appearance',
+  'memories',
+  'integrations',
+  'plan',
+] as const;
+
+type StudentSettingsTab = (typeof STUDENT_SETTINGS_TABS)[number];
 
 const StudentSettingsRoute = () => {
   const { data: user, isLoading } = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState<boolean>(false);
@@ -55,6 +67,11 @@ const StudentSettingsRoute = () => {
   const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>('');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const activeTab = STUDENT_SETTINGS_TABS.includes(
+    searchParams.get('tab') as StudentSettingsTab,
+  )
+    ? (searchParams.get('tab') as StudentSettingsTab)
+    : 'edit-user';
 
   const logout = useLogout({
     onSuccess: () => {
@@ -101,7 +118,15 @@ const StudentSettingsRoute = () => {
   return (
     <ContentLayout title='Configurações'>
       <div className='p-4'>
-        <Tabs defaultValue='edit-user' className='w-full'>
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.set('tab', value);
+            setSearchParams(nextParams, { replace: true });
+          }}
+          className='w-full'
+        >
           <div className='grid gap-6 md:grid-cols-[280px_1fr]'>
             <div className='space-y-2'>
               <TabsList variant='sidebar'>
