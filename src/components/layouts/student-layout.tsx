@@ -27,7 +27,6 @@ import { cn } from '@/lib/utils';
 import { ChatMode, Role } from '@/types/api';
 import {
   Calendar01Icon,
-  Message01Icon,
   DashboardBrowsingIcon,
   NotebookIcon,
   BrainIcon,
@@ -58,7 +57,7 @@ type StudyNavigationItem = SideNavigationItem & {
 
 const Logo = ({ studentId }: { studentId?: string }) => {
   const href = studentId
-    ? paths.student.dashboard.getHref(studentId)
+    ? paths.student.home.getHref(studentId)
     : paths.home.getHref();
   return (
     <Link className='flex items-center justify-center w-full' to={href}>
@@ -161,15 +160,9 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
   const navigation: SideNavigationItem[] = [
     {
-      name: 'Dashboard',
-      to: paths.student.root.getHref(studentIdParam as string),
-      icon: DashboardBrowsingIcon,
-      hidden: needRedirect,
-    },
-    {
       name: 'DNX',
-      to: `/student/${studentIdParam}/chat/default`,
-      icon: Message01Icon,
+      to: paths.student.home.getHref(studentIdParam as string),
+      icon: DashboardBrowsingIcon,
       aditionalConponent: <ChatSessionsPanel />,
       hidden: needRedirect,
     },
@@ -230,10 +223,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   const showAdditional = hasAdditional && isSessionsPanelOpen;
 
   const isNavigationItemActive = (item: SideNavigationItem) => {
-    if (item.to === paths.student.root.getHref(studentIdParam as string)) {
-      return routerLocation.pathname === item.to;
-    }
-
     return (
       routerLocation.pathname === item.to ||
       routerLocation.pathname.startsWith(item.to + '/')
@@ -249,7 +238,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
         <Sidebar
           collapsible='icon'
           variant='inset'
-          className='bg-sidebar p-0 h-screen border-r border-border/40'
+          className='bg-sidebar p-0 h-screen'
           aditionalComponent={aditionalComponent}
         >
           <SidebarHeader className='px-2 pt-6 pb-4 group-data-[collapsible=icon]:pt-4 flex justify-center items-start'>

@@ -11,6 +11,8 @@ import { ChatBar } from '@/features/chats/components/chat-interface/chat-bar';
 import { useUploadStudyMatrix } from '@/features/onboarding/api/use-upload-study-matrix';
 import { onboardingSteps } from '@/features/onboarding/components/onboarding-steps';
 import { useNavigate } from 'react-router';
+import { paths } from '@/config/paths';
+import { useUser } from '@/lib/auth';
 
 export enum MessageRole {
   User = 'user',
@@ -40,6 +42,7 @@ const generateMessageId = () => {
 
 export default function StudentOnboardingRoute() {
   const navigate = useNavigate();
+  const { data: user } = useUser();
   const [curriculumFile, setCurriculumFile] = useState<File | null>(null);
   const [isSaving] = useState(false);
   const [currentStep, setCurrentStep] = useState<OnboardStep>(
@@ -182,9 +185,17 @@ export default function StudentOnboardingRoute() {
   }
 
   if (currentStep === OnboardStep.Finalize) {
+    const studentId = user?.studentId?._id;
+
     return (
       <OnboardingFinishLayout
-        onContinue={() => navigate('/student/dashboard')}
+        onContinue={() => {
+          navigate(
+            studentId
+              ? paths.student.home.getHref(studentId)
+              : paths.home.getHref(),
+          );
+        }}
       />
     );
   }

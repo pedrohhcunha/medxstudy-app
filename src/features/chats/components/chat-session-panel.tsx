@@ -66,7 +66,7 @@ export default function ChatSessionsPanel() {
   };
 
   return (
-    <div className='flex flex-col h-full border-r border-border/40 w-67.5 shrink-0'>
+    <div className='flex flex-col h-full w-67.5 shrink-0'>
       <div className='flex items-center justify-between px-4 pt-4 pb-2'>
         <div className='flex items-center gap-2 min-w-0'>
           <div className='flex items-center justify-center h-7 w-7 rounded-lg bg-primary/10 shrink-0'>

@@ -18,7 +18,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       let targetPath = paths.app.dashboard.getHref();
 
       if (user.role === Role.STUDENT) {
-        targetPath = paths.student.dashboard.getHref(user.studentId?._id!);
+        targetPath = paths.student.home.getHref(user.studentId?._id!);
       }
 
       navigate(redirectTo ?? targetPath, { replace: true });

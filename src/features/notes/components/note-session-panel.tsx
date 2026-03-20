@@ -64,7 +64,7 @@ export default function NoteSessionsPanel() {
   };
 
   return (
-    <div className='flex flex-col h-full border-r border-border/40 w-67.5 shrink-0'>
+    <div className='flex flex-col h-full w-67.5 shrink-0'>
       <div className='flex items-center justify-between px-4 pt-4 pb-2'>
         <span className='text-sm font-semibold text-foreground truncate min-w-0'>
           Resumos
