@@ -82,7 +82,8 @@ export function CalendarCard() {
   } = useGetStudentEvents({
     page: 1,
     filters: weekFilters,
-    limit: 100,
+    limit: 1000,
+    yearMonth: format(currentWeek, 'yyyy-MM'),
   });
 
   const weekEvents = useMemo(() => {
