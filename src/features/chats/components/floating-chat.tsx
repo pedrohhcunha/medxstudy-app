@@ -230,7 +230,7 @@ const SidebarInner = ({
       viewportRef={scrollViewportRef}
       className='flex-1 min-h-0 overflow-y-auto overscroll-contain'
     >
-      <div className='p-4 space-y-3'>
+      <div className='p-4 space-y-3 overflow-x-hidden'>
         {messages.length === 0 && !isStreaming && (
           <EmptyChat handleSendMessage={handleSendMessage} />
         )}
@@ -238,6 +238,7 @@ const SidebarInner = ({
           <MessageBubble
             key={m._id}
             {...m}
+            layout='floating'
             onEditMessage={handleEditMessage}
             reloadMessage={handleReloadMessage}
           />

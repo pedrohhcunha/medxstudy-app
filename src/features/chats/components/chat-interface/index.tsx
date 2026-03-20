@@ -64,6 +64,7 @@ export const ChatInferface = ({
             <MessageBubble
               key={message._id}
               {...message}
+              layout='page'
               onEditMessage={handleEditMessage}
               reloadMessage={handleReloadMessage}
             />
