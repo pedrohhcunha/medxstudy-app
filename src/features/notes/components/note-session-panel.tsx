@@ -12,7 +12,8 @@ import { groupNotesByDay, sortGroupKeys } from './note-session-panel/utils';
 import { useCreateNote } from '../api/use-create-note';
 import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
-import { Cancel01Icon, PlusSignIcon } from 'hugeicons-react';
+import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
+import { Cancel01Icon, NotebookIcon, PlusSignIcon } from 'hugeicons-react';
 import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-store';
 
 export default function NoteSessionsPanel() {
@@ -66,9 +67,11 @@ export default function NoteSessionsPanel() {
   return (
     <div className='flex flex-col h-full w-67.5 shrink-0'>
       <div className='flex items-center justify-between px-4 pt-4 pb-2'>
-        <span className='text-sm font-semibold text-foreground truncate min-w-0'>
-          Resumos
-        </span>
+        <ScreenTitleChip
+          label='Resumos'
+          icon={NotebookIcon}
+          iconClassName='bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400'
+        />
 
         <div className='flex items-center gap-0.5'>
           <Button

@@ -11,6 +11,7 @@ import { useChatSearch } from './chat-session-panel/use-chat-search';
 import { groupChatsByDay, sortGroupKeys } from './chat-session-panel/utils';
 import { ChatMode, type ChatSession } from '@/types/api';
 import { Button } from '@/components/ui/button';
+import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
 import { Cancel01Icon, PlusSignIcon } from 'hugeicons-react';
 import { getChatModeMeta } from '../chat-mode-config';
 import { useSessionsPanelStore } from '../stores/sessions-panel-store';
@@ -68,14 +69,11 @@ export default function ChatSessionsPanel() {
   return (
     <div className='flex flex-col h-full w-67.5 shrink-0'>
       <div className='flex items-center justify-between px-4 pt-4 pb-2'>
-        <div className='flex items-center gap-2 min-w-0'>
-          <div className='flex items-center justify-center h-7 w-7 rounded-lg bg-primary/10 shrink-0'>
-            <ModeIcon className='h-4 w-4 text-primary' />
-          </div>
-          <span className='text-sm font-semibold text-foreground truncate'>
-            {config.label}
-          </span>
-        </div>
+        <ScreenTitleChip
+          label={config.label}
+          icon={ModeIcon}
+          iconClassName='bg-primary/10 text-primary'
+        />
 
         <div className='flex items-center gap-0.5'>
           <Button

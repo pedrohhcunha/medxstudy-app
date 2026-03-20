@@ -13,8 +13,45 @@ import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-st
 import { AISidebar } from '@/features/chats/components/floating-chat';
 import { cn } from '@/lib/utils';
 
-const CHAT_ROUTE_PATTERN = /\/chat\/(default|think|test|sim)/;
+const CHAT_ROUTE_PATTERN = /\/chat\/(default|think|test|sim)(?:\/|$)/;
 const NOTES_ROUTE_PATTERN = /\/student\/[^/]+\/notes(?:\/|$)/;
+const SCHEDULE_ROUTE_PATTERN = /\/student\/[^/]+\/schedule(?:\/|$)/;
+
+type HeaderScreenMeta = {
+  label: string;
+  hasSessionsPanel: boolean;
+};
+
+function getHeaderScreenMeta(pathname: string): HeaderScreenMeta | null {
+  if (CHAT_ROUTE_PATTERN.test(pathname)) {
+    return {
+      label: pathname.includes('/chat/think')
+        ? 'Think'
+        : pathname.includes('/chat/test')
+          ? 'Test'
+          : pathname.includes('/chat/sim')
+            ? 'Sim'
+            : 'DNX',
+      hasSessionsPanel: true,
+    };
+  }
+
+  if (NOTES_ROUTE_PATTERN.test(pathname)) {
+    return {
+      label: 'Resumos',
+      hasSessionsPanel: true,
+    };
+  }
+
+  if (SCHEDULE_ROUTE_PATTERN.test(pathname)) {
+    return {
+      label: 'Agenda',
+      hasSessionsPanel: false,
+    };
+  }
+
+  return null;
+}
 
 type ContentLayoutProps = {
   children: React.ReactNode;
@@ -35,29 +72,47 @@ export const ContentLayout = ({
   const { isOpen: isSessionsPanelOpen, open: openSessionsPanel } =
     useSessionsPanelStore();
   const hideAIButton = pathname.includes('chat/default');
-  const isChatRoute = CHAT_ROUTE_PATTERN.test(pathname);
-  const isNotesRoute = NOTES_ROUTE_PATTERN.test(pathname);
+  const headerScreenMeta = getHeaderScreenMeta(pathname);
+  const showBrandedTitle =
+    !!headerScreenMeta?.hasSessionsPanel && isSessionsPanelOpen;
   const showSessionsPanelButton =
-    (isChatRoute || isNotesRoute) && !isSessionsPanelOpen;
+    !!headerScreenMeta?.hasSessionsPanel && !isSessionsPanelOpen;
+  const showContextualTitle = !!headerScreenMeta && !showBrandedTitle;
 
   return (
     <div className='flex flex-col h-full'>
       <Head title={typeof title === 'string' ? title : ''} />
       <header className='flex items-center justify-between p-4 pb-2 pt-1 border-b border-border/40 shrink-0'>
-        <div className='flex items-center gap-1'>
+        <div className='flex items-center gap-1 min-w-0'>
           {showSessionsPanelButton && (
             <Button
               variant='ghost'
               size='icon'
               onClick={openSessionsPanel}
-              title={isNotesRoute ? 'Abrir resumos' : 'Abrir conversas'}
+              title={
+                NOTES_ROUTE_PATTERN.test(pathname)
+                  ? 'Abrir resumos'
+                  : 'Abrir conversas'
+              }
               className='h-8 w-8 text-muted-foreground hover:text-foreground'
             >
               <LeftToRightListBulletIcon className='h-[1.1rem] w-[1.1rem]' />
             </Button>
           )}
           <SidebarTrigger />
-          {!hideTitle && (
+          {showBrandedTitle && (
+            <div className='min-w-0 pl-1'>
+              <span className='truncate text-sm font-semibold text-foreground'>
+                MedX Study
+              </span>
+            </div>
+          )}
+          {showContextualTitle && headerScreenMeta && (
+            <span className='truncate pl-1 text-sm font-semibold text-foreground'>
+              {headerScreenMeta.label}
+            </span>
+          )}
+          {!headerScreenMeta && !hideTitle && (
             <h1 className='text-lg font-semibold truncate'>{title}</h1>
           )}
         </div>
