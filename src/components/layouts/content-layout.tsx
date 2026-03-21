@@ -18,9 +18,9 @@ const NOTES_ROUTE_PATTERN = /\/student\/[^/]+\/notes(?:\/|$)/;
 const SCHEDULE_ROUTE_PATTERN = /\/student\/[^/]+\/schedule(?:\/|$)/;
 
 function getModuleGradientColor(pathname: string): string | null {
-  if (pathname.includes('/chat/think')) return 'rgb(192 132 252 / 0.7)';
-  if (pathname.includes('/chat/test')) return 'rgb(251 191 36 / 0.7)';
-  if (pathname.includes('/chat/sim')) return 'rgb(74 222 128 / 0.7)';
+  if (pathname.includes('/chat/think')) return 'rgb(192 132 252 / 0.4)';
+  if (pathname.includes('/chat/test')) return 'rgb(251 191 36 / 0.4)';
+  if (pathname.includes('/chat/sim')) return 'rgb(74 222 128 / 0.4)';
   return null;
 }
 
