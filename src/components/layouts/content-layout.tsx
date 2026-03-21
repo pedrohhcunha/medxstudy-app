@@ -17,6 +17,13 @@ const CHAT_ROUTE_PATTERN = /\/chat\/(default|think|test|sim)(?:\/|$)/;
 const NOTES_ROUTE_PATTERN = /\/student\/[^/]+\/notes(?:\/|$)/;
 const SCHEDULE_ROUTE_PATTERN = /\/student\/[^/]+\/schedule(?:\/|$)/;
 
+function getModuleGradientColor(pathname: string): string | null {
+  if (pathname.includes('/chat/think')) return 'rgb(192 132 252 / 0.7)';
+  if (pathname.includes('/chat/test')) return 'rgb(251 191 36 / 0.7)';
+  if (pathname.includes('/chat/sim')) return 'rgb(74 222 128 / 0.7)';
+  return null;
+}
+
 type HeaderScreenMeta = {
   label: string;
   hasSessionsPanel: boolean;
@@ -74,16 +81,22 @@ export const ContentLayout = ({
   const isAdminRoute = pathname === '/app' || pathname.startsWith('/app/');
   const hideAIButton = isAdminRoute || pathname.includes('chat/default');
   const headerScreenMeta = getHeaderScreenMeta(pathname);
-  const showBrandedTitle =
-    !!headerScreenMeta?.hasSessionsPanel && isSessionsPanelOpen;
+  const moduleGradientColor = getModuleGradientColor(pathname);
   const showSessionsPanelButton =
     !!headerScreenMeta?.hasSessionsPanel && !isSessionsPanelOpen;
-  const showContextualTitle = !!headerScreenMeta && !showBrandedTitle;
 
   return (
     <div className='flex flex-col h-full'>
       <Head title={typeof title === 'string' ? title : ''} />
-      <header className='flex items-center justify-between p-4 pb-2 pt-1 border-b border-border/40 shrink-0'>
+      <header className='relative flex items-center justify-between p-4 pb-2 pt-1 border-b border-border/40 shrink-0'>
+        {moduleGradientColor && (
+          <div
+            className='absolute bottom-0 left-0 right-0 h-px'
+            style={{
+              background: `linear-gradient(to right, transparent 0%, ${moduleGradientColor} 25%, transparent 75%)`,
+            }}
+          />
+        )}
         <div className='flex items-center gap-1 min-w-0'>
           {showSessionsPanelButton && (
             <Button
@@ -101,14 +114,7 @@ export const ContentLayout = ({
             </Button>
           )}
           <SidebarTrigger />
-          {showBrandedTitle && (
-            <div className='min-w-0 pl-1'>
-              <span className='truncate text-sm font-semibold text-foreground'>
-                MedX Study
-              </span>
-            </div>
-          )}
-          {showContextualTitle && headerScreenMeta && (
+          {headerScreenMeta && (
             <span className='truncate pl-1 text-sm font-semibold text-foreground'>
               {headerScreenMeta.label}
             </span>
