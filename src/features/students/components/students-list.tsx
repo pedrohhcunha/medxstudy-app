@@ -8,14 +8,20 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { getInitials, formatDate, formatPhone } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { StudentStatusBadge } from './student-status-badge';
+import { SubscriptionStatusBadge } from './subscription-status-badge';
 
 import { useStudents } from '../api/get-students';
 import { parseStudentFilters } from '../lib/utils';
-import { StudentIcon, Search01Icon } from 'hugeicons-react';
-import { MoreVerticalIcon } from 'hugeicons-react';
+import {
+  StudentIcon,
+  Search01Icon,
+  MoreVerticalIcon,
+  CreditCardIcon,
+} from 'hugeicons-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
@@ -124,11 +130,21 @@ export const StudentsList = () => {
             },
           },
           {
-            title: 'Status',
+            title: 'Status Onboarding',
             field: 'userId',
             breakpoint: 'sm',
             Cell: ({ entry }) => {
               return <StudentStatusBadge status={entry.userId?.status} />;
+            },
+          },
+          {
+            title: 'Assinatura',
+            field: 'subscription',
+            breakpoint: 'sm',
+            Cell: ({ entry }) => {
+              return (
+                <SubscriptionStatusBadge status={entry.subscription?.status} />
+              );
             },
           },
           {
@@ -177,6 +193,16 @@ export const StudentsList = () => {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='end' className='w-64'>
+                      {entry.subscription?.stripeLink && (
+                        <DropdownMenuItem
+                          onClick={() =>
+                            window.open(entry.subscription.stripeLink, '_blank')
+                          }
+                        >
+                          <CreditCardIcon className='size-4 mr-2' />
+                          Ver assinatura no Stripe
+                        </DropdownMenuItem>
+                      )}
                       <UpdateStudentSystemPrompt
                         studentId={entry._id}
                         currentPrompt={entry.systemPrompt}
