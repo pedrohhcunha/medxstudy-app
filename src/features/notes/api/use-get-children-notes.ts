@@ -13,7 +13,7 @@ export const useGetChildrenNotes = (parentId: string | null) =>
       );
 
       if (!response.data) {
-        throw Error('Falha ao buscar anotações filhas');
+        throw Error('Falha ao buscar resumos relacionados');
       }
       return response.data;
     },

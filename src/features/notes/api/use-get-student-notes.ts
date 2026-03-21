@@ -15,11 +15,11 @@ export const useGetStudentNotes = ({ page = 1, search = '', filters = '' }) =>
             ...(search && { search }),
             ...(filters && { filters }),
           },
-        }
+        },
       );
 
       if (!response.data) {
-        throw Error('Falha ao buscar anotações');
+        throw Error('Falha ao buscar resumos');
       }
       return response;
     },

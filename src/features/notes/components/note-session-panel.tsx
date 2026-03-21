@@ -53,14 +53,14 @@ export default function NoteSessionsPanel() {
 
     try {
       const note = await createNote({
-        title: 'Nova anotação',
+        title: 'Novo resumo',
         content: '',
       });
 
       navigate(paths.student.notes.getHref(user.studentId._id, note._id));
     } catch (err: any) {
-      console.error('Falha ao criar anotação', err?.message);
-      toast.error('Erro ao criar anotação');
+      console.error('Falha ao criar resumo', err?.message);
+      toast.error('Erro ao criar resumo');
     }
   };
 
@@ -80,7 +80,7 @@ export default function NoteSessionsPanel() {
             onClick={handleNewNote}
             disabled={isCreating}
             className='h-7 w-7 text-muted-foreground hover:text-foreground'
-            title='Nova anotação'
+            title='Novo resumo'
           >
             <PlusSignIcon className='h-4 w-4' />
           </Button>
@@ -103,10 +103,19 @@ export default function NoteSessionsPanel() {
       <div className='flex-1 overflow-y-auto px-2 pb-4'>
         {isLoading && <NoteSessionsLoading />}
 
-        {isError && <EmptyState message='Erro ao carregar' variant='error' />}
+        {isError && (
+          <EmptyState
+            message='Erro ao carregar'
+            description='Tente recarregar a página'
+            variant='error'
+          />
+        )}
 
-        {!notes?.data?.length && !isLoading && (
-          <EmptyState message='Nenhuma anotação criada' />
+        {!notes?.data?.length && !isLoading && !isError && (
+          <EmptyState
+            message='Nenhum resumo'
+            description='Crie seu primeiro resumo com o botão +'
+          />
         )}
 
         {sortedGroupKeys.map((dayKey) => (

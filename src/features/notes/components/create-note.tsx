@@ -33,12 +33,12 @@ export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
     try {
       const note = await createNote({ title });
 
-      toast.success('Anotação criada');
+      toast.success('Resumo criado');
 
       navigate(paths.student.notes.getHref(user!.studentId!._id, note._id));
       onOpenChange?.(false);
     } catch (err: any) {
-      console.error('Falha ao criar anotação', err?.message);
+      console.error('Falha ao criar resumo', err?.message);
     }
     setTitle('');
   };
@@ -48,7 +48,7 @@ export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
-            Iniciar nova anotação
+            Iniciar novo resumo
           </Button>
         </PopoverTrigger>
         <PopoverContent align='start' className='w-80'>
@@ -56,7 +56,7 @@ export const CreateNote = ({ open, onOpenChange }: CreateNoteProps) => {
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder='Título da anotação'
+              placeholder='Título do resumo'
             />
             <Button size='sm' onClick={handleCreate} disabled={!title.trim()}>
               Criar

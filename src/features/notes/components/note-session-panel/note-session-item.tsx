@@ -65,17 +65,17 @@ export function NoteSessionItem({
 
     try {
       const childNote = await createNote({
-        title: 'Nova anotação',
+        title: 'Novo resumo',
         content: '',
         parentId: note._id,
       });
 
-      toast.success('Nova anotação criada com sucesso');
+      toast.success('Novo resumo criado com sucesso');
       setIsExpanded(true);
       navigate(paths.student.notes.getHref(user.studentId._id, childNote._id));
     } catch (error) {
-      console.error('Erro ao criar anotação:', error);
-      toast.error('Erro ao criar anotação');
+      console.error('Erro ao criar resumo:', error);
+      toast.error('Erro ao criar resumo');
     }
   };
 
@@ -140,8 +140,8 @@ export function NoteSessionItem({
               'w-7 h-7 flex items-center justify-center rounded',
               'hover:bg-primary/20 text-muted-foreground hover:text-primary',
             )}
-            aria-label='Adicionar anotação'
-            title='Adicionar anotação'
+            aria-label='Adicionar resumo'
+            title='Adicionar resumo'
           >
             {isCreating ? (
               <Spinner size='sm' />

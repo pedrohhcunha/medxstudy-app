@@ -19,7 +19,7 @@ export const NotesViewerModal = NiceModal.create(
     const { data: fetchedNote } = useGetNote(note._id);
     const { visible, remove } = useModal();
 
-    const title = note.title || 'Anotação';
+    const title = note.title || 'Resumo';
 
     return (
       <Dialog open={visible} onOpenChange={remove}>

@@ -19,7 +19,7 @@ export const ChildrenNotesSection = ({ noteId }: ChildrenNotesSectionProps) => {
     return (
       <div className='flex items-center gap-2 text-sm text-muted-foreground'>
         <Spinner className='w-3 h-3' />
-        <span>Carregando anotações...</span>
+        <span>Carregando resumos...</span>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export const ChildrenNotesSection = ({ noteId }: ChildrenNotesSectionProps) => {
       <div className='flex items-center gap-2 mb-3'>
         <LinkSquare02Icon className='w-3 h-3 text-muted-foreground' />
         <h3 className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-          Anotações relacionadas ({children.length})
+          Resumos relacionados ({children.length})
         </h3>
       </div>
 

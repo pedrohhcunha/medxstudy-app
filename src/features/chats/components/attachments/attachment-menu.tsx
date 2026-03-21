@@ -167,10 +167,32 @@ export const AttachmentMenu = ({
                   <Spinner className='size-5' />
                 </div>
               ) : docList.length === 0 ? (
-                <div className='flex flex-col items-center justify-center gap-2 py-10 text-center'>
-                  <File02Icon className='size-8 text-muted-foreground/40' />
-                  <p className='text-xs text-muted-foreground'>
-                    Nenhum arquivo encontrado
+                <div className='flex flex-col items-center justify-center py-8'>
+                  <div className='relative mb-4'>
+                    <div className='absolute inset-0 flex items-center justify-center'>
+                      <div
+                        className='absolute w-20 h-20 rounded-full bg-primary/5 animate-pulse'
+                        style={{ animationDuration: '3s' }}
+                      />
+                      <div
+                        className='absolute w-14 h-14 rounded-full bg-primary/10 animate-pulse'
+                        style={{
+                          animationDuration: '2.5s',
+                          animationDelay: '0.3s',
+                        }}
+                      />
+                    </div>
+                    <div className='relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-linear-to-br from-primary/20 via-primary/10 to-transparent border border-primary/15'>
+                      <File02Icon className='size-6 text-primary/60' />
+                    </div>
+                  </div>
+                  <p className='text-xs font-medium text-foreground/70'>
+                    {debouncedSearch ? 'Nenhum resultado' : 'Nenhum arquivo'}
+                  </p>
+                  <p className='text-[11px] text-muted-foreground mt-0.5'>
+                    {debouncedSearch
+                      ? 'Tente buscar por outro termo'
+                      : 'Envie seu primeiro arquivo abaixo'}
                   </p>
                 </div>
               ) : (
@@ -206,10 +228,32 @@ export const AttachmentMenu = ({
                   <Spinner className='size-5' />
                 </div>
               ) : noteList.length === 0 ? (
-                <div className='flex flex-col items-center justify-center gap-2 py-10 text-center'>
-                  <NoteIcon className='size-8 text-muted-foreground/40' />
-                  <p className='text-xs text-muted-foreground'>
-                    Nenhum resumo encontrado
+                <div className='flex flex-col items-center justify-center py-8'>
+                  <div className='relative mb-4'>
+                    <div className='absolute inset-0 flex items-center justify-center'>
+                      <div
+                        className='absolute w-20 h-20 rounded-full bg-amber-500/5 animate-pulse'
+                        style={{ animationDuration: '3s' }}
+                      />
+                      <div
+                        className='absolute w-14 h-14 rounded-full bg-amber-500/10 animate-pulse'
+                        style={{
+                          animationDuration: '2.5s',
+                          animationDelay: '0.3s',
+                        }}
+                      />
+                    </div>
+                    <div className='relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-linear-to-br from-amber-500/20 via-amber-500/10 to-transparent border border-amber-500/15'>
+                      <NoteIcon className='size-6 text-amber-500/60' />
+                    </div>
+                  </div>
+                  <p className='text-xs font-medium text-foreground/70'>
+                    {debouncedSearch ? 'Nenhum resultado' : 'Nenhum resumo'}
+                  </p>
+                  <p className='text-[11px] text-muted-foreground mt-0.5'>
+                    {debouncedSearch
+                      ? 'Tente buscar por outro termo'
+                      : 'Crie resumos para anexá-los aqui'}
                   </p>
                 </div>
               ) : (

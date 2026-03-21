@@ -21,7 +21,7 @@ export const DeleteNote = ({ id, onDelete }: DeleteNoteProps) => {
   const handleDelete = async () => {
     try {
       await mutateAsync();
-      toast.success('Anotação deletada com sucesso');
+      toast.success('Resumo deletado com sucesso');
 
       if (onDelete) {
         onDelete();
@@ -29,16 +29,16 @@ export const DeleteNote = ({ id, onDelete }: DeleteNoteProps) => {
         navigate(paths.student.notes.getHref(user.studentId._id));
       }
     } catch (err: any) {
-      console.error('Falha ao deletar anotação', err?.message);
-      toast.error('Falha ao deletar anotação');
+      console.error('Falha ao deletar resumo', err?.message);
+      toast.error('Falha ao deletar resumo');
     }
   };
 
   return (
     <ConfirmationDialog
       icon='danger'
-      title='Remover anotação'
-      body='Tem certeza que deseja remover essa anotação'
+      title='Remover resumo'
+      body='Tem certeza que deseja remover esse resumo'
       triggerButton={
         <Button
           type='button'
@@ -48,7 +48,7 @@ export const DeleteNote = ({ id, onDelete }: DeleteNoteProps) => {
           onClick={(e) => e.stopPropagation()}
         >
           <Delete01Icon className='h-4 w-4' />
-          <span className='sr-only'>Remover anotação</span>
+          <span className='sr-only'>Remover resumo</span>
         </Button>
       }
       confirmButton={
@@ -58,7 +58,7 @@ export const DeleteNote = ({ id, onDelete }: DeleteNoteProps) => {
           variant='destructive'
           onClick={handleDelete}
         >
-          Remover anotação
+          Remover resumo
         </Button>
       }
     />

@@ -124,10 +124,19 @@ export default function ChatSessionsPanel() {
       <div className='flex-1 overflow-y-auto px-2 pb-4'>
         {isLoading && <ChatSessionsLoading />}
 
-        {isError && <EmptyState message='Erro ao carregar' variant='error' />}
+        {isError && (
+          <EmptyState
+            message='Erro ao carregar'
+            description='Tente recarregar a página'
+            variant='error'
+          />
+        )}
 
-        {!sessions?.data?.length && !isLoading && (
-          <EmptyState message='Nenhum registro de chat' />
+        {!sessions?.data?.length && !isLoading && !isError && (
+          <EmptyState
+            message='Nenhum chat'
+            description='Inicie uma nova conversa com o botão +'
+          />
         )}
 
         {sortedGroupKeys.map((dayKey) => (

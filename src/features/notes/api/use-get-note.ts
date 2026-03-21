@@ -11,7 +11,7 @@ export const useGetNote = (noteId: string | undefined) =>
       );
 
       if (!response.data) {
-        throw Error('Não foi possivel buscar a anotação');
+        throw Error('Não foi possível buscar o resumo');
       }
 
       return response.data;

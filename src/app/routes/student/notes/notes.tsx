@@ -24,16 +24,56 @@ const NotesRoute = () => {
   // Se não há noteId, mostra estado vazio
   if (!noteId) {
     return (
-      <ContentLayout title='Anotações'>
+      <ContentLayout title='Resumos'>
         <div className='flex flex-col items-center justify-center h-full p-8'>
-          <File02Icon className='w-16 h-16 text-muted-foreground mb-4' />
-          <h2 className='text-2xl font-semibold mb-2'>
-            Selecione uma anotação
-          </h2>
-          <p className='text-muted-foreground text-center max-w-md'>
-            Escolha uma anotação da lista ao lado para visualizá-la e editá-la,
-            ou crie uma nova anotação clicando no botão +
-          </p>
+          {/* Gradient circles */}
+          <div className='relative mb-8'>
+            <div className='absolute inset-0 flex items-center justify-center'>
+              <div
+                className='absolute w-40 h-40 rounded-full bg-primary/5 animate-pulse'
+                style={{ animationDuration: '3s' }}
+              />
+              <div
+                className='absolute w-32 h-32 rounded-full bg-primary/10 animate-pulse'
+                style={{ animationDuration: '2.5s', animationDelay: '0.3s' }}
+              />
+              <div
+                className='absolute w-24 h-24 rounded-full bg-primary/15 animate-pulse'
+                style={{ animationDuration: '2s', animationDelay: '0.6s' }}
+              />
+            </div>
+            <div className='relative z-10 flex items-center justify-center w-28 h-28 rounded-full bg-linear-to-br from-primary/20 via-primary/10 to-transparent backdrop-blur-sm border border-primary/20 shadow-xl'>
+              <File02Icon
+                className='w-12 h-12 text-primary animate-pulse'
+                style={{ animationDuration: '2s' }}
+              />
+            </div>
+            <div
+              className='absolute -top-4 -right-4 w-3 h-3 rounded-full bg-primary/30 animate-bounce'
+              style={{ animationDuration: '3s' }}
+            />
+            <div
+              className='absolute -bottom-2 -left-6 w-2 h-2 rounded-full bg-primary/40 animate-bounce'
+              style={{ animationDuration: '2.5s', animationDelay: '0.5s' }}
+            />
+            <div
+              className='absolute top-1/2 -right-8 w-2.5 h-2.5 rounded-full bg-primary/20 animate-bounce'
+              style={{ animationDuration: '2.8s', animationDelay: '0.8s' }}
+            />
+          </div>
+
+          <div className='text-center space-y-3 max-w-md'>
+            <h2 className='text-xl font-semibold text-foreground tracking-tight'>
+              Selecione um resumo
+            </h2>
+            <p className='text-sm text-muted-foreground leading-relaxed'>
+              Escolha um resumo da lista ao lado para visualizá-lo e editá-lo,
+              ou crie um novo resumo clicando no botão{' '}
+              <span className='inline-flex items-center justify-center w-5 h-5 rounded bg-primary/15 text-primary text-xs font-bold align-middle'>
+                +
+              </span>
+            </p>
+          </div>
         </div>
       </ContentLayout>
     );
@@ -49,7 +89,7 @@ const CHAT_MODE_OPTIONS: { label: string; mode: ChatMode }[] = [
   { label: 'Test', mode: ChatMode.TEST },
 ];
 
-// Componente separado para o conteúdo da nota
+// Componente separado para o conteúdo do resumo
 const NoteContent = ({ noteId }: { noteId: string }) => {
   const { studentId } = useParams<{ studentId: string }>();
   const navigate = useNavigate();
@@ -91,7 +131,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
 
   if (isLoading) {
     return (
-      <ContentLayout title='Anotações' hideTitle>
+      <ContentLayout title='Resumos' hideTitle>
         <div className='w-full h-full flex items-center justify-center'>
           <Spinner />
         </div>
@@ -101,9 +141,9 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
 
   if (!note) {
     return (
-      <ContentLayout title='Anotações' hideTitle>
+      <ContentLayout title='Resumos' hideTitle>
         <div className='w-full h-full flex items-center justify-center'>
-          Anotação não encontrada, tente recarregar a página
+          Resumo não encontrado, tente recarregar a página
         </div>
       </ContentLayout>
     );
@@ -149,7 +189,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
             type='text'
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder='Nova anotação'
+            placeholder='Novo resumo'
             className='text-4xl font-bold w-full bg-transparent border-none outline-none focus:outline-none'
           />
         </div>
@@ -162,7 +202,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
           />
         </div>
 
-        {/* Anotações filhas */}
+        {/* Resumos relacionados */}
         <ChildrenNotesSection noteId={noteId} />
       </div>
     </ContentLayout>
