@@ -3,6 +3,7 @@ import { useChatStore } from '../../stores/chat-store';
 import { Button } from '@/components/ui/button';
 import { ArrowRight01Icon } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
+import { useDNXChatStore } from '../../stores/dnx-chat-store';
 
 type RedirectBubbleProps = {
   className?: string;
@@ -18,11 +19,19 @@ export const RedirectBubble = ({
   setSuggestiveRedirect: externalSetRedirect,
 }: RedirectBubbleProps) => {
   const navigate = useNavigate();
-  const store = useChatStore();
+  const mainStore = useChatStore();
+  const dnxStore = useDNXChatStore();
 
-  const suggestiveRedirect = externalRedirect ?? store.suggestiveRedirect;
+  const internalStore = mainStore.suggestiveRedirect
+    ? mainStore
+    : dnxStore.suggestiveRedirect
+      ? dnxStore
+      : mainStore;
+
+  const suggestiveRedirect =
+    externalRedirect ?? internalStore.suggestiveRedirect;
   const setSuggestiveRedirect =
-    externalSetRedirect ?? store.setSuggestiveRedirect;
+    externalSetRedirect ?? internalStore.setSuggestiveRedirect;
 
   if (!suggestiveRedirect) return null;
 

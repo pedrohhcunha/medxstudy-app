@@ -4,7 +4,6 @@ import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, StreamingMessage } from './message-bubble';
 import { RedirectBubble } from './redirect-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
-import { useStreamingStore } from '../../stores/streaming-store';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
@@ -26,9 +25,16 @@ export const ChatInferface = ({
 }: ChatInterfaceProps) => {
   const { data: user } = useUser();
   const navigate = useNavigate();
+  const isDNXContext = chatMode === ChatMode.DEFAULT;
   const {
     scrollViewportRef,
     messages,
+    sessionId,
+    isStreaming,
+    streamingContent,
+    hasResponseError,
+    suggestiveRedirect,
+    setSuggestiveRedirect,
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
@@ -36,8 +42,9 @@ export const ChatInferface = ({
   } = useChatStream({
     currentSessionId,
     currentMode: chatMode,
+    context: isDNXContext ? 'dnx' : 'main',
+    syncWithRouteSession: true,
   });
-  const { isStreaming, streamingContent } = useStreamingStore();
 
   if (!(messages.length > 0 || isStreaming)) {
     return (
@@ -68,8 +75,7 @@ export const ChatInferface = ({
   //   return <LoadingState />;
   // }
 
-  const showRewriteMessage =
-    messages[messages.length - 1]?.role === 'user' && !isStreaming;
+  const showRewriteMessage = hasResponseError && !isStreaming;
 
   return (
     <div className='flex flex-col h-full w-full'>
@@ -88,9 +94,18 @@ export const ChatInferface = ({
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}
-          {!isStreaming && <RedirectBubble className='mt-2' />}
+          {!isStreaming && (
+            <RedirectBubble
+              className='mt-2'
+              suggestiveRedirect={suggestiveRedirect}
+              setSuggestiveRedirect={setSuggestiveRedirect}
+            />
+          )}
           {showRewriteMessage && (
-            <RewriteMessage regenerateMessage={handleRegenerate} />
+            <RewriteMessage
+              sessionId={sessionId}
+              regenerateMessage={handleRegenerate}
+            />
           )}
         </div>
       </ScrollArea>

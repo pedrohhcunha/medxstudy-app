@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,9 +17,9 @@ import { getChatSessionsQueryOptions } from '../api/get-chat-sessions';
 import { useStreamingStore } from '../stores/streaming-store';
 import { useChatStore } from '../stores/chat-store';
 import { useMessageStore } from '../stores/message.store';
-import { useFloatingChatStore } from '../stores/floating-chat-store';
-import { useFloatingMessageStore } from '../stores/floating-message-store';
-import { useFloatingStreamingStore } from '../stores/floating-streaming-store';
+import { useDNXChatStore } from '../stores/dnx-chat-store';
+import { useDNXMessageStore } from '../stores/dnx-message-store';
+import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
 import { useMessages } from '../api/get-messages';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
@@ -28,7 +28,8 @@ type UseChatStreamProps = {
   currentSessionId?: string;
   currentMode?: ChatMode;
   shouldNavigate?: boolean;
-  floating?: boolean;
+  context?: 'main' | 'dnx';
+  syncWithRouteSession?: boolean;
 };
 
 type SendMessageInput = {
@@ -62,12 +63,15 @@ export const useChatStream = ({
   currentSessionId,
   currentMode,
   shouldNavigate = true,
-  floating = false,
+  context = 'main',
+  syncWithRouteSession = true,
 }: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const routeSessionRef = useRef<string | undefined>(undefined);
+  const [hasResponseError, setHasResponseError] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -88,26 +92,25 @@ export const useChatStream = ({
   }, []);
 
   const mainChatStore = useChatStore();
-  const floatingChatStore = useFloatingChatStore();
+  const dnxChatStore = useDNXChatStore();
   const {
     chatMode,
     sessionId,
     setSessionId,
     setChatMode,
+    suggestiveRedirect,
     setSuggestiveRedirect,
-  } = floating ? floatingChatStore : mainChatStore;
+  } = context === 'dnx' ? dnxChatStore : mainChatStore;
 
   const mainMessageStore = useMessageStore();
-  const floatingMessageStore = useFloatingMessageStore();
-  const { messages, setMessages, addMessage, updateMessageId } = floating
-    ? floatingMessageStore
-    : mainMessageStore;
+  const dnxMessageStore = useDNXMessageStore();
+  const { messages, setMessages, addMessage, updateMessageId } =
+    context === 'dnx' ? dnxMessageStore : mainMessageStore;
 
   const mainStreamingStore = useStreamingStore();
-  const floatingStreamingStore = useFloatingStreamingStore();
-  const { setStreamingContent, setIsStreaming, streamingContent } = floating
-    ? floatingStreamingStore
-    : mainStreamingStore;
+  const dnxStreamingStore = useDNXStreamingStore();
+  const { setStreamingContent, setIsStreaming, streamingContent, isStreaming } =
+    context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
 
   // QUERIES
   const { data: user } = useUser();
@@ -128,28 +131,43 @@ export const useChatStream = ({
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
+
+      if (messages.length > sorted.length) {
+        return;
+      }
+
       setMessages(sorted);
     }
-  }, [fetchedMessages?.data, sessionId]);
+  }, [fetchedMessages?.data, messages.length, sessionId]);
 
   useEffect(() => {
     setChatMode(currentMode);
   }, [currentMode, setChatMode]);
 
   useEffect(() => {
+    if (!syncWithRouteSession) return;
+
     shouldAutoScrollRef.current = true;
 
     if (!currentSessionId) {
+      routeSessionRef.current = undefined;
       setSessionId(undefined);
       setMessages([]);
       setStreamingContent('');
     } else {
+      const isSessionChanged = routeSessionRef.current !== currentSessionId;
+      routeSessionRef.current = currentSessionId;
+
       setSessionId(currentSessionId);
-      // setMessages([]);
+
+      if (isSessionChanged) {
+        setMessages([]);
+      }
+
       refetch();
       setStreamingContent('');
     }
-  }, [currentSessionId]);
+  }, [currentSessionId, syncWithRouteSession]);
 
   useEffect(() => {
     const viewport = scrollViewportRef.current;
@@ -197,6 +215,7 @@ export const useChatStream = ({
       };
       addMessage(userMessage);
       setSuggestiveRedirect(undefined);
+      setHasResponseError(false);
 
       setIsStreaming(true);
       setStreamingContent('');
@@ -273,6 +292,7 @@ export const useChatStream = ({
                   setSuggestiveRedirect(data.pageRedirect ?? undefined);
                   updateMessageId(userMessage._id, data.userMessageId);
                   setStreamingContent('');
+                  setHasResponseError(false);
 
                   queryClient.invalidateQueries({
                     queryKey: getChatSessionsQueryOptions().queryKey,
@@ -291,6 +311,7 @@ export const useChatStream = ({
         if ((error as Error).name !== 'AbortError') {
           console.error('Erro no streaming:', error);
           toast.error('Erro ao processar sua mensagem');
+          setHasResponseError(true);
         }
       } finally {
         setIsStreaming(false);
@@ -321,6 +342,7 @@ export const useChatStream = ({
 
       setIsStreaming(true);
       setStreamingContent('');
+      setHasResponseError(false);
 
       try {
         const token = tokenStorage.getToken();
@@ -368,6 +390,7 @@ export const useChatStream = ({
                 addMessage(data.assistantMessage);
                 setStreamingContent('');
                 setIsStreaming(false);
+                setHasResponseError(false);
 
                 queryClient.invalidateQueries({
                   queryKey: getChatSessionsQueryOptions().queryKey,
@@ -385,6 +408,7 @@ export const useChatStream = ({
         if ((error as Error).name !== 'AbortError') {
           console.error('Erro ao regenerar:', error);
           toast.error('Erro ao regenerar resposta');
+          setHasResponseError(true);
         }
         setIsStreaming(false);
       } finally {
@@ -439,10 +463,18 @@ export const useChatStream = ({
     abortControllerRef.current = null;
     setSessionId(undefined);
     setSuggestiveRedirect(undefined);
+    setHasResponseError(false);
   }, [setSuggestiveRedirect]);
 
   return {
+    sessionId,
     messages,
+    suggestiveRedirect,
+    setSuggestiveRedirect,
+    setSessionId,
+    isStreaming,
+    streamingContent,
+    hasResponseError,
     scrollViewportRef,
     handleSendMessage,
     handleEditMessage,

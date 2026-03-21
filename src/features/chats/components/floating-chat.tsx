@@ -27,8 +27,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import { useFloatingChatStore } from '../stores/floating-chat-store';
-import { useFloatingStreamingStore } from '../stores/floating-streaming-store';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDayLabel, groupChatsByDay } from './chat-session-panel/utils';
 import { sortGroupKeys } from '@/features/notes/components/note-session-panel/utils';
@@ -282,14 +280,22 @@ export const AISidebar = () => {
   const {
     scrollViewportRef,
     messages,
+    sessionId,
+    setSessionId,
+    isStreaming,
+    streamingContent,
+    suggestiveRedirect,
+    setSuggestiveRedirect,
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
     clearChat,
-  } = useChatStream({ shouldNavigate: false, floating: true });
-  const { sessionId, setSessionId, suggestiveRedirect, setSuggestiveRedirect } =
-    useFloatingChatStore();
-  const { isStreaming, streamingContent } = useFloatingStreamingStore();
+  } = useChatStream({
+    shouldNavigate: false,
+    context: 'dnx',
+    syncWithRouteSession: false,
+    currentMode: ChatMode.DEFAULT,
+  });
 
   const groupedChats = useMemo(() => {
     if (!sessions?.data) return {};
@@ -311,10 +317,6 @@ export const AISidebar = () => {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, close]);
-
-  useEffect(() => {
-    if (isOpen) clearChat();
-  }, [isOpen]);
 
   useEffect(() => {
     if (pathname.includes('onboarding') || pathname.includes('chat/default')) {

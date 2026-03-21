@@ -1,15 +1,16 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AlertCircleIcon, RefreshIcon } from 'hugeicons-react';
-import { useChatStore } from '../../stores/chat-store';
 
 type RewriteMessageProps = {
+  sessionId?: string;
   regenerateMessage: (regenerateSessionId: string) => void;
 };
 
-export const RewriteMessage = ({ regenerateMessage }: RewriteMessageProps) => {
-  const { sessionId } = useChatStore();
-
+export const RewriteMessage = ({
+  sessionId,
+  regenerateMessage,
+}: RewriteMessageProps) => {
   return (
     <Alert
       variant='destructive'
@@ -27,7 +28,12 @@ export const RewriteMessage = ({ regenerateMessage }: RewriteMessageProps) => {
       <Button
         variant='outline'
         size='sm'
-        onClick={() => regenerateMessage(sessionId!)}
+        onClick={() => {
+          if (sessionId) {
+            regenerateMessage(sessionId);
+          }
+        }}
+        disabled={!sessionId}
         className='shrink-0 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive'
       >
         <div className='flex items-center gap-2'>

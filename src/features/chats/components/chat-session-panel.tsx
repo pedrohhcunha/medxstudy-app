@@ -15,6 +15,9 @@ import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
 import { Cancel01Icon, PlusSignIcon } from 'hugeicons-react';
 import { getChatModeMeta } from '../chat-mode-config';
 import { useSessionsPanelStore } from '../stores/sessions-panel-store';
+import { useDNXChatStore } from '../stores/dnx-chat-store';
+import { useDNXMessageStore } from '../stores/dnx-message-store';
+import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
 
 export default function ChatSessionsPanel() {
   const { data: user } = useUser();
@@ -22,6 +25,15 @@ export default function ChatSessionsPanel() {
   const { search, setSearch, debouncedSearch } = useChatSearch();
   const { sessionId, mode } = useParams();
   const closePanel = useSessionsPanelStore((s) => s.close);
+  const dnxSetSessionId = useDNXChatStore((s) => s.setSessionId);
+  const dnxSetSuggestiveRedirect = useDNXChatStore(
+    (s) => s.setSuggestiveRedirect,
+  );
+  const dnxSetMessages = useDNXMessageStore((s) => s.setMessages);
+  const dnxSetStreamingContent = useDNXStreamingStore(
+    (s) => s.setStreamingContent,
+  );
+  const dnxSetIsStreaming = useDNXStreamingStore((s) => s.setIsStreaming);
 
   const config = getChatModeMeta(mode);
   const ModeIcon = config.icon;
@@ -47,6 +59,14 @@ export default function ChatSessionsPanel() {
   }, [groupedChats]);
 
   const handleNewChat = () => {
+    if (mode === ChatMode.DEFAULT) {
+      dnxSetMessages([]);
+      dnxSetStreamingContent('');
+      dnxSetIsStreaming(false);
+      dnxSetSessionId(undefined);
+      dnxSetSuggestiveRedirect(undefined);
+    }
+
     if (user?.role === 'STUDENT') {
       navigate(
         paths.student.chat.getHref(user!.studentId!._id, mode as ChatMode),
