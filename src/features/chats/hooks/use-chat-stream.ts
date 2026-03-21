@@ -54,6 +54,9 @@ enum EventType {
 export type PageRedirectPayload = { path: string; label: string };
 
 const AUTO_SCROLL_THRESHOLD_PX = 96;
+const TOOL_REDIRECT_PATTERN = /Tool\s+suggestPageRedirect:\s*(\{[\s\S]*?\})/;
+const TOOL_RESULTS_PREFIX_PATTERN =
+  /RESULTADOS DE FERRAMENTAS NESTA MENSAGEM:\s*/g;
 
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
@@ -64,6 +67,57 @@ type StreamEvent =
       userMessageId: string;
       pageRedirect?: PageRedirectPayload;
     };
+
+const extractRedirectFromContent = (content: string) => {
+  const redirectMatch = content.match(TOOL_REDIRECT_PATTERN);
+
+  if (!redirectMatch) {
+    return {
+      cleanContent: content,
+      redirect: undefined as PageRedirectPayload | undefined,
+    };
+  }
+
+  let redirect: PageRedirectPayload | undefined;
+
+  try {
+    const parsed = JSON.parse(redirectMatch[1]) as Record<string, unknown>;
+    if (typeof parsed.path === 'string' && typeof parsed.label === 'string') {
+      redirect = { path: parsed.path, label: parsed.label };
+    }
+  } catch {
+    redirect = undefined;
+  }
+
+  const cleanContent = content
+    .replace(redirectMatch[0], '')
+    .replace(TOOL_RESULTS_PREFIX_PATTERN, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return { cleanContent, redirect };
+};
+
+const sanitizeAssistantMessage = (
+  message: Message,
+  eventRedirect?: PageRedirectPayload,
+) => {
+  if (message.role !== MessageRole.Assistant) {
+    return message;
+  }
+
+  const { cleanContent, redirect } = extractRedirectFromContent(
+    message.content,
+  );
+
+  const pageRedirect = eventRedirect ?? message.pageRedirect ?? redirect;
+
+  return {
+    ...message,
+    content: cleanContent,
+    pageRedirect,
+  };
+};
 
 export const useChatStream = ({
   currentSessionId,
@@ -99,14 +153,8 @@ export const useChatStream = ({
 
   const mainChatStore = useChatStore();
   const dnxChatStore = useDNXChatStore();
-  const {
-    chatMode,
-    sessionId,
-    setSessionId,
-    setChatMode,
-    suggestiveRedirect,
-    setSuggestiveRedirect,
-  } = context === 'dnx' ? dnxChatStore : mainChatStore;
+  const { chatMode, sessionId, setSessionId, setChatMode } =
+    context === 'dnx' ? dnxChatStore : mainChatStore;
 
   const mainMessageStore = useMessageStore();
   const dnxMessageStore = useDNXMessageStore();
@@ -149,12 +197,16 @@ export const useChatStream = ({
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
 
-      if (messages.length > sorted.length) {
+      const sanitizedMessages = sorted.map((message) =>
+        sanitizeAssistantMessage(message),
+      );
+
+      if (messages.length > sanitizedMessages.length) {
         setIsSessionLoading(false);
         return;
       }
 
-      setMessages(sorted);
+      setMessages(sanitizedMessages);
       setIsSessionLoading(false);
       return;
     }
@@ -189,7 +241,6 @@ export const useChatStream = ({
       setIsSessionLoading(false);
       setIsStreaming(false);
       setStreamingContent('');
-      setSuggestiveRedirect(undefined);
       setHasResponseError(false);
     } else {
       const isSessionChanged = routeSessionRef.current !== currentSessionId;
@@ -201,7 +252,6 @@ export const useChatStream = ({
         abortControllerRef.current?.abort();
         abortControllerRef.current = null;
         setMessages([]);
-        setSuggestiveRedirect(undefined);
         setHasResponseError(false);
         setIsSessionLoading(true);
       }
@@ -215,7 +265,6 @@ export const useChatStream = ({
     setMessages,
     setSessionId,
     setStreamingContent,
-    setSuggestiveRedirect,
     syncWithRouteSession,
   ]);
 
@@ -257,7 +306,6 @@ export const useChatStream = ({
       requestAnimationFrame(() => {
         scrollToBottom();
       });
-      setSuggestiveRedirect(undefined);
       setHasResponseError(false);
 
       setIsStreaming(true);
@@ -331,8 +379,17 @@ export const useChatStream = ({
                   accumulatedContent += data.content;
                   setStreamingContent(accumulatedContent);
                 } else if (data.type === EventType.DONE) {
-                  addMessage(data.assistantMessage);
-                  setSuggestiveRedirect(data.pageRedirect ?? undefined);
+                  const assistantMessage = sanitizeAssistantMessage(
+                    data.assistantMessage,
+                    data.pageRedirect,
+                  );
+
+                  if (
+                    assistantMessage.content ||
+                    assistantMessage.pageRedirect
+                  ) {
+                    addMessage(assistantMessage);
+                  }
                   updateMessageId(userMessage._id, data.userMessageId);
                   setStreamingContent('');
                   setHasResponseError(false);
@@ -369,7 +426,6 @@ export const useChatStream = ({
       queryClient,
       pathname,
       chatMode,
-      setSuggestiveRedirect,
       scrollToBottom,
     ],
   );
@@ -431,7 +487,14 @@ export const useChatStream = ({
                 accumulatedContent += data.content;
                 setStreamingContent(accumulatedContent);
               } else if (data.type === EventType.DONE) {
-                addMessage(data.assistantMessage);
+                const assistantMessage = sanitizeAssistantMessage(
+                  data.assistantMessage,
+                  data.pageRedirect,
+                );
+
+                if (assistantMessage.content || assistantMessage.pageRedirect) {
+                  addMessage(assistantMessage);
+                }
                 setStreamingContent('');
                 setIsStreaming(false);
                 setHasResponseError(false);
@@ -506,15 +569,12 @@ export const useChatStream = ({
     setIsStreaming(false);
     abortControllerRef.current = null;
     setSessionId(undefined);
-    setSuggestiveRedirect(undefined);
     setHasResponseError(false);
-  }, [setSuggestiveRedirect]);
+  }, [setIsStreaming, setMessages, setSessionId, setStreamingContent]);
 
   return {
     sessionId,
     messages,
-    suggestiveRedirect,
-    setSuggestiveRedirect,
     setSessionId,
     isStreaming,
     streamingContent,

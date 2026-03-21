@@ -201,6 +201,7 @@ export type Message = {
   _id: string;
   content: string;
   role: MessageRole;
+  pageRedirect?: { path: string; label: string };
   documentIds?: Document[];
   noteIds?: Note[];
   createdAt: string;

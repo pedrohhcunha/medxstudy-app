@@ -4,7 +4,6 @@ import {
   MessageBubble,
   StreamingMessage,
 } from './chat-interface/message-bubble';
-import { RedirectBubble } from './chat-interface/redirect-bubble';
 import { useChatStream } from '../hooks/use-chat-stream';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -127,10 +126,6 @@ type SidebarInnerProps = {
   handleReloadMessage: (id: string, details: string) => void;
   isStreaming: boolean;
   streamingContent: string | undefined;
-  suggestiveRedirect?: { path: string; label: string };
-  setSuggestiveRedirect?: (
-    redirect: { path: string; label: string } | undefined,
-  ) => void;
 };
 
 const SidebarInner = ({
@@ -149,8 +144,6 @@ const SidebarInner = ({
   handleReloadMessage,
   isStreaming,
   streamingContent,
-  suggestiveRedirect,
-  setSuggestiveRedirect,
 }: SidebarInnerProps) => (
   <>
     {/* Header */}
@@ -226,7 +219,8 @@ const SidebarInner = ({
     {/* Messages */}
     <ScrollArea
       viewportRef={scrollViewportRef}
-      className='flex-1 min-h-0 overflow-y-auto overscroll-contain'
+      className='flex-1 min-h-0'
+      viewportClassName='overflow-y-auto overflow-x-hidden overscroll-contain'
     >
       <div className='p-4 space-y-3 overflow-x-hidden'>
         {messages.length === 0 && !isStreaming && (
@@ -242,13 +236,6 @@ const SidebarInner = ({
           />
         ))}
         {isStreaming && <StreamingMessage content={streamingContent} />}
-        {!isStreaming && (
-          <RedirectBubble
-            className='mt-2'
-            suggestiveRedirect={suggestiveRedirect}
-            setSuggestiveRedirect={setSuggestiveRedirect}
-          />
-        )}
       </div>
     </ScrollArea>
 
@@ -284,8 +271,6 @@ export const AISidebar = () => {
     setSessionId,
     isStreaming,
     streamingContent,
-    suggestiveRedirect,
-    setSuggestiveRedirect,
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
@@ -371,8 +356,6 @@ export const AISidebar = () => {
     handleReloadMessage,
     isStreaming,
     streamingContent,
-    suggestiveRedirect,
-    setSuggestiveRedirect,
   };
 
   return (

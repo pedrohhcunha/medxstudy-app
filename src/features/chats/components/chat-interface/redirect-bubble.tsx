@@ -42,27 +42,29 @@ export const RedirectBubble = ({
 
   return (
     <div
-      className={cn(
-        'flex items-center h-full gap-2 p-2 rounded-xl bg-muted/60 border border-border/50 text-sm',
-        className,
-      )}
-      role='status'
+      className={cn('flex justify-start', className)}
       aria-label='Sugestão de redirecionamento'
     >
-      <span className='sr-only text-xs'>
-        A IA sugeriu ir para: {suggestiveRedirect.label}
-      </span>
-      <Button
-        variant='secondary'
-        size='sm'
-        className='gap-1.5 h-8 text-xs font-medium'
-        onClick={handleRedirect}
+      <div
+        className={cn(
+          'inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm',
+        )}
       >
-        <span className='text-xs flex items-center gap-1'>
-          Ir para {suggestiveRedirect.label}
-          <ArrowRight01Icon className='h-3.5 w-3.5' />
+        <span className='sr-only text-xs'>
+          A IA sugeriu ir para: {suggestiveRedirect.label}
         </span>
-      </Button>
+        <Button
+          variant='secondary'
+          size='sm'
+          className='h-8 gap-1.5 text-xs font-medium'
+          onClick={handleRedirect}
+        >
+          <span className='flex items-center gap-1 text-xs'>
+            Ir para {suggestiveRedirect.label}
+            <ArrowRight01Icon className='h-3.5 w-3.5' />
+          </span>
+        </Button>
+      </div>
     </div>
   );
 };

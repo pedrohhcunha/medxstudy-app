@@ -2,7 +2,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser } from '@/lib/auth';
 import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, StreamingMessage } from './message-bubble';
-import { RedirectBubble } from './redirect-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
@@ -33,8 +32,6 @@ export const ChatInferface = ({
     isSessionLoading,
     streamingContent,
     hasResponseError,
-    suggestiveRedirect,
-    setSuggestiveRedirect,
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
@@ -80,7 +77,8 @@ export const ChatInferface = ({
     <div className='flex flex-col h-full w-full'>
       <ScrollArea
         viewportRef={scrollViewportRef}
-        className='flex-1 min-h-0 w-full overflow-y-auto'
+        className='flex-1 min-h-0 w-full'
+        viewportClassName='overflow-y-auto overflow-x-hidden'
       >
         <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-39'>
           {messages.map((message) => (
@@ -93,13 +91,6 @@ export const ChatInferface = ({
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}
-          {!isStreaming && (
-            <RedirectBubble
-              className='mt-2'
-              suggestiveRedirect={suggestiveRedirect}
-              setSuggestiveRedirect={setSuggestiveRedirect}
-            />
-          )}
           {showRewriteMessage && (
             <RewriteMessage
               sessionId={sessionId}
@@ -217,7 +208,10 @@ const EmptyState = ({
 
 export const LoadingState = () => (
   <div className='flex flex-col h-full w-full'>
-    <ScrollArea className='flex-1 w-full overflow-y-auto'>
+    <ScrollArea
+      className='flex-1 w-full min-h-0'
+      viewportClassName='overflow-y-auto overflow-x-hidden'
+    >
       <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-32'>
         {[1, 2, 3, 4].map((message) => {
           const isUser = message % 2 === 1;

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   Tick02Icon,
   Copy01Icon,
   Cancel01Icon,
   Edit03Icon,
+  ArrowRight01Icon,
 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
@@ -28,7 +30,9 @@ export const MessageBubble = ({
   reloadMessage,
   documentIds = [],
   noteIds = [],
+  pageRedirect,
 }: MessageBubbleProps) => {
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
@@ -60,6 +64,26 @@ export const MessageBubble = ({
             setIsEditing={setIsEditing}
             onEditMessage={onEditMessage}
           />
+          {isAssistant && pageRedirect && (
+            <div className='flex justify-start'>
+              <div className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'>
+                <span className='sr-only text-xs'>
+                  A IA sugeriu ir para: {pageRedirect.label}
+                </span>
+                <Button
+                  variant='secondary'
+                  size='sm'
+                  className='h-8 gap-1.5 text-xs font-medium'
+                  onClick={() => navigate(pageRedirect.path)}
+                >
+                  <span className='flex items-center gap-1 text-xs'>
+                    Ir para {pageRedirect.label}
+                    <ArrowRight01Icon className='h-3.5 w-3.5' />
+                  </span>
+                </Button>
+              </div>
+            </div>
+          )}
           {isAssistant && (
             <AiMessageActions
               content={content}
