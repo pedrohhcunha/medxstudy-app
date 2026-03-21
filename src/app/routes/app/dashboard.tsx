@@ -1,6 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
 import { ContentLayout } from '@/components/layouts';
-import { Spinner } from '@/components/ui/spinner';
 import {
   useDashboardStats,
   getDashboardStatsQueryOptions,
@@ -12,37 +11,20 @@ import { ChatModeChart } from '@/features/dashboard/components/chat-mode-chart';
 import { ContentStatsCards } from '@/features/dashboard/components/content-stats-cards';
 
 export const clientLoader = (queryClient: QueryClient) => async () => {
-  try {
-    const query = getDashboardStatsQueryOptions();
-    const data =
-      queryClient.getQueryData(query.queryKey) ??
-      (await queryClient.fetchQuery(query));
+  const query = getDashboardStatsQueryOptions();
+  const data = queryClient.getQueryData(query.queryKey);
 
-    if (!data) {
-      throw new Error('Failed to fetch dashboard stats');
-    }
-
-    return data;
-  } catch (error) {
-    console.error('Error in dashboard loader:', error);
-    throw error;
+  if (!data) {
+    queryClient.prefetchQuery(query);
   }
+
+  return true;
 };
 
 const DashboardRoute = () => {
   const { data, isLoading, isError } = useDashboardStats();
 
-  if (isLoading) {
-    return (
-      <ContentLayout title='Dashboard'>
-        <div className='flex items-center justify-center min-h-96'>
-          <Spinner size='lg' />
-        </div>
-      </ContentLayout>
-    );
-  }
-
-  if (isError || !data) {
+  if (isError) {
     return (
       <ContentLayout title='Dashboard'>
         <div className='flex items-center justify-center min-h-96'>
@@ -59,35 +41,66 @@ const DashboardRoute = () => {
     );
   }
 
-  const stats = data.data;
+  const stats = data?.data;
 
   return (
     <ContentLayout title='Dashboard'>
       <div className='flex flex-col gap-6 p-6 bg-linear-to-br from-background via-background to-muted/20'>
         {/* Métricas Chave */}
-        <KeyMetricsCards data={stats.keyMetrics} isLoading={isLoading} />
+        <KeyMetricsCards
+          data={
+            stats?.keyMetrics || {
+              activeSubscriptions: 0,
+              mrr: 0,
+              mrrGrowth: 0,
+              subscriptionGrowth: 0,
+              totalRevenue: 0,
+              totalUsers: 0,
+              userGrowth: 0,
+            }
+          }
+          isLoading={isLoading}
+        />
 
         {/* Grid Principal */}
         <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
           {/* Gráfico de Crescimento - 2 colunas */}
           <div className='lg:col-span-2'>
             <UsersGrowthChart
-              data={stats.usersOverTime}
+              data={stats?.usersOverTime || []}
               isLoading={isLoading}
             />
           </div>
 
           {/* Usuários Recentes - 1 coluna */}
           <div className='lg:col-span-1'>
-            <RecentUsersCard users={stats.recentUsers} isLoading={isLoading} />
+            <RecentUsersCard
+              users={stats?.recentUsers || []}
+              isLoading={isLoading}
+            />
           </div>
         </div>
 
         {/* Estatísticas de Conteúdo */}
-        <ContentStatsCards data={stats.contentStats} isLoading={isLoading} />
+        <ContentStatsCards
+          data={
+            stats?.contentStats || {
+              averageAgendaPerUser: 0,
+              averageChatsPerUser: 0,
+              averageNotesPerUser: 0,
+              totalAgendaItems: 0,
+              totalChats: 0,
+              totalNotes: 0,
+            }
+          }
+          isLoading={isLoading}
+        />
 
         {/* Gráfico de Modos de Chat */}
-        <ChatModeChart data={stats.chatModeStats} isLoading={isLoading} />
+        <ChatModeChart
+          data={stats?.chatModeStats || []}
+          isLoading={isLoading}
+        />
       </div>
     </ContentLayout>
   );
