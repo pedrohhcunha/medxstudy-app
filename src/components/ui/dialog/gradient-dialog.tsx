@@ -21,16 +21,17 @@ type GradientDialogProps = {
 };
 
 export function GradientDialog(props: GradientDialogProps) {
-  const { title, trigger, children, footer, open, onOpenChange, headerRight } = props;
+  const { title, trigger, children, footer, open, onOpenChange, headerRight } =
+    props;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        className='p-0 flex w-full flex-col justify-between sm:max-w-[640px] max-w-[840px] !overflow-hidden rounded-6xl border dark:border-border/60 dark:bg-background/95'
+        className='p-0 flex w-full flex-col justify-between sm:max-w-[640px] max-w-[840px] !overflow-hidden rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[90vh]'
         showCloseButton={false}
       >
-        <div className='flex flex-col'>
-          <DialogHeader className='relative p-6 py-4 overflow-hidden mb-0 border-b dark:border-border/40'>
+        <div className='flex flex-col min-h-0 flex-1'>
+          <DialogHeader className='relative p-6 py-4 overflow-hidden mb-0 border-b dark:border-border/40 shrink-0'>
             <div className='relative z-10 flex items-center justify-between gap-3 h-full mb-0'>
               <DialogTitle className='font-light flex items-center gap-2 min-w-0'>
                 {title}
@@ -76,7 +77,7 @@ export function GradientDialog(props: GradientDialogProps) {
 
             <div className='absolute inset-0 bg-gradient-to-r from-primary/3 via-primary-lighter/10 to-primary-darker/3 pointer-events-none rounded-lg'></div>
           </DialogHeader>
-          <div className='p-6'>{children}</div>
+          <div className='p-6 overflow-y-auto flex-1'>{children}</div>
         </div>
         {footer && (
           <DialogFooter className='p-3 border-t'>{footer}</DialogFooter>

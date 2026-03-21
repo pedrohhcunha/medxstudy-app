@@ -4,7 +4,7 @@ import { ScheduleView } from '@/features/schedule/components/schedule-view';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
-export type CalendarViewMode = 'day' | 'week' | 'month' | 'year';
+export type CalendarViewMode = 'day' | 'week' | 'month';
 
 const ScheduleRoute = () => {
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
@@ -38,14 +38,6 @@ const ScheduleRoute = () => {
               className='h-8 px-3 text-xs'
             >
               Mês
-            </Button>
-            <Button
-              variant={viewMode === 'year' ? 'primary' : 'ghost'}
-              size='sm'
-              onClick={() => setViewMode('year')}
-              className='h-8 px-3 text-xs'
-            >
-              Ano
             </Button>
           </div>
           <CreateEvent />
