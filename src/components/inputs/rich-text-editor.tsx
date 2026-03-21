@@ -5,6 +5,7 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import { Color } from '@tiptap/extension-color';
 import Link from '@tiptap/extension-link';
 import TextAlign from '@tiptap/extension-text-align';
+import Image from '@tiptap/extension-image';
 import {
   TextBoldIcon,
   TextItalicIcon,
@@ -18,11 +19,14 @@ import {
   ListViewIcon,
   TaskEdit01Icon,
   PaintBoardIcon,
+  Image01Icon,
+  Loading03Icon,
 } from 'hugeicons-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { toast } from '@/components/ui/sonner';
 import {
   Tooltip,
   TooltipContent,
@@ -34,6 +38,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { uploadApi } from '@/lib/upload';
 
 // Paleta de cores pré-definidas
 const COLOR_PALETTE = [
@@ -84,11 +89,13 @@ export const RichTextEditor = ({
   autocomplete,
 }: RichTextEditorProps) => {
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [ghostPosition, setGhostPosition] = useState<{
     top: number;
     left: number;
   } | null>(null);
   const editorWrapperRef = useRef<HTMLDivElement>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autocompleteRef = useRef(autocomplete);
   autocompleteRef.current = autocomplete;
@@ -107,6 +114,11 @@ export const RichTextEditor = ({
         openOnClick: false,
         HTMLAttributes: {
           class: 'text-primary underline cursor-pointer',
+        },
+      }),
+      Image.configure({
+        HTMLAttributes: {
+          loading: 'lazy',
         },
       }),
       TextAlign.configure({
@@ -223,6 +235,45 @@ export const RichTextEditor = ({
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   }, [editor]);
 
+  const triggerImageSelect = useCallback(() => {
+    imageInputRef.current?.click();
+  }, []);
+
+  const handleImageSelected = useCallback(
+    async (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.currentTarget.value = '';
+
+      if (!file || !editor) return;
+
+      const validation = uploadApi.validateImage(file);
+      if (!validation.isValid) {
+        toast.error('Erro!', {
+          description: validation.error,
+        });
+        return;
+      }
+
+      try {
+        setIsUploadingImage(true);
+        const uploadedUrl = await uploadApi.uploadFile({ file });
+
+        editor.chain().focus().setImage({ src: uploadedUrl }).run();
+        toast.success('Sucesso!', {
+          description: 'Imagem enviada com sucesso!',
+        });
+      } catch (error) {
+        console.error('Image upload error:', error);
+        toast.error('Erro!', {
+          description: 'Erro ao enviar imagem. Tente novamente.',
+        });
+      } finally {
+        setIsUploadingImage(false);
+      }
+    },
+    [editor],
+  );
+
   if (!editor) {
     return null;
   }
@@ -232,6 +283,14 @@ export const RichTextEditor = ({
       {/* Toolbar */}
       <TooltipProvider delayDuration={300}>
         <div className='flex items-center gap-1 p-2 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 flex-wrap'>
+          <input
+            ref={imageInputRef}
+            type='file'
+            accept='image/*'
+            className='hidden'
+            onChange={handleImageSelected}
+          />
+
           {/* Headings */}
           <div className='flex items-center gap-1'>
             <Tooltip>
@@ -575,6 +634,33 @@ export const RichTextEditor = ({
               </TooltipTrigger>
               <TooltipContent>
                 <p>Justificar</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          <Separator orientation='vertical' className='h-6' />
+
+          {/* Media */}
+          <div className='flex items-center gap-1'>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon'
+                  onClick={triggerImageSelect}
+                  disabled={isUploadingImage}
+                  className='h-8 w-8'
+                >
+                  {isUploadingImage ? (
+                    <Loading03Icon className='h-4 w-4 animate-spin' />
+                  ) : (
+                    <Image01Icon className='h-4 w-4' />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Inserir imagem</p>
               </TooltipContent>
             </Tooltip>
           </div>

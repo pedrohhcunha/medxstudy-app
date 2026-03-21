@@ -423,4 +423,12 @@
   .tiptap hr {
     @apply border-t border-border my-6;
   }
+
+  .tiptap img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1rem auto;
+    border-radius: 0.5rem;
+  }
 }

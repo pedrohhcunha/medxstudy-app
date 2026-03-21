@@ -19,6 +19,17 @@ const SIDEBAR_ICON_WIDTH = '60px';
 const SIDEBAR_NAV_WIDTH = '200px';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return Boolean(
+    target.closest('input, textarea, select, [contenteditable="true"]') ||
+      target.isContentEditable,
+  );
+}
+
 type SidebarContextProps = {
   state: 'expanded' | 'collapsed';
   open: boolean;
@@ -67,6 +78,10 @@ function SidebarProvider({
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
       ) {
+        if (isEditableTarget(event.target)) {
+          return;
+        }
+
         event.preventDefault();
         toggleSidebar();
       }
