@@ -228,6 +228,11 @@ export type Student = Entity<{
     chatInteractions: number;
     agendaItems: number;
   };
+  subscription?: {
+    status: string;
+    stripeSubscriptionId?: string;
+    stripeLink?: string;
+  };
 }>;
 
 export type ScheduleEvent = Entity<{

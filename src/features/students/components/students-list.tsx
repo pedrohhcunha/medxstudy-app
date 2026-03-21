@@ -196,7 +196,10 @@ export const StudentsList = () => {
                       {entry.subscription?.stripeLink && (
                         <DropdownMenuItem
                           onClick={() =>
-                            window.open(entry.subscription.stripeLink, '_blank')
+                            window.open(
+                              entry.subscription?.stripeLink,
+                              '_blank',
+                            )
                           }
                         >
                           <CreditCardIcon className='size-4 mr-2' />
