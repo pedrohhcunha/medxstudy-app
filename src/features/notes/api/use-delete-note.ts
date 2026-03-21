@@ -11,6 +11,9 @@ export const useDeleteNote = (noteId: string) => {
       return response.data;
     },
     onSuccess: () => {
+      queryClient.removeQueries({
+        queryKey: ['student-notes', noteId],
+      });
       queryClient.invalidateQueries({
         queryKey: ['student-notes'],
       });
