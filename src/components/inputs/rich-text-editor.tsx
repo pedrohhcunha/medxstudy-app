@@ -67,7 +67,7 @@ const COLOR_PALETTE = [
 export type NoteAutocompleteProps = {
   completion: string;
   isLoading: boolean;
-  requestCompletion: (prompt: string) => void;
+  requestCompletion: (prompt: string, cursorPosition: number) => void;
   clearCompletion: () => void;
   stopCompletion: () => void;
 };
@@ -98,6 +98,7 @@ export const RichTextEditor = ({
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autocompleteRef = useRef(autocomplete);
+  const lastCursorPosRef = useRef<number | null>(null);
   autocompleteRef.current = autocomplete;
 
   const editor = useEditor({
@@ -150,19 +151,43 @@ export const RichTextEditor = ({
     if (!editor || !autocomplete) return;
     const onUpdate = () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      lastCursorPosRef.current = editor.state.selection.from;
       debounceRef.current = setTimeout(() => {
         debounceRef.current = null;
         const api = autocompleteRef.current;
         if (!api) return;
-        const text = editor.getText().trim();
-        if (text.length >= MIN_PROMPT_LENGTH && !api.completion) {
-          api.requestCompletion(text);
+        const html = editor.getHTML();
+        const textLength = editor.getText().trim().length;
+        const cursorPosition = editor.state.selection.from;
+        if (textLength >= MIN_PROMPT_LENGTH && !api.completion) {
+          api.requestCompletion(html, cursorPosition);
         }
       }, AUTO_COMPLETE_DEBOUNCE_MS);
     };
+    const onSelectionUpdate = () => {
+      const api = autocompleteRef.current;
+      if (!api) return;
+      const currentPos = editor.state.selection.from;
+      if (
+        lastCursorPosRef.current !== null &&
+        currentPos !== lastCursorPosRef.current
+      ) {
+        if (api.completion) {
+          api.stopCompletion();
+          api.clearCompletion();
+        }
+        if (debounceRef.current) {
+          clearTimeout(debounceRef.current);
+          debounceRef.current = null;
+        }
+      }
+      lastCursorPosRef.current = currentPos;
+    };
     editor.on('update', onUpdate);
+    editor.on('selectionUpdate', onSelectionUpdate);
     return () => {
       editor.off('update', onUpdate);
+      editor.off('selectionUpdate', onSelectionUpdate);
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
@@ -719,17 +744,15 @@ export const RichTextEditor = ({
       >
         <EditorContent editor={editor} />
         {autocomplete?.completion && ghostPosition && (
-          <span
-            className='pointer-events-none absolute text-muted-foreground/70'
+          <div
+            className='pointer-events-none absolute text-muted-foreground/70 prose prose-sm max-w-none'
             style={{
               left: ghostPosition.left,
               top: ghostPosition.top,
-              whiteSpace: 'pre',
             }}
             aria-hidden
-          >
-            {autocomplete.completion}
-          </span>
+            dangerouslySetInnerHTML={{ __html: autocomplete.completion }}
+          />
         )}
         {autocomplete?.isLoading && (
           <span

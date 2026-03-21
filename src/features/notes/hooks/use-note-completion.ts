@@ -18,9 +18,11 @@ export function useNoteCompletion() {
   });
 
   const requestCompletion = useCallback(
-    (prompt: string) => {
+    (prompt: string, cursorPosition: number) => {
       if (!prompt?.trim() || prompt.length < 10) return;
-      completion.complete(prompt);
+      completion.complete(prompt, {
+        body: { cursorPosition },
+      });
     },
     [completion.complete],
   );
