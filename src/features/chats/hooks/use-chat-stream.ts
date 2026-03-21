@@ -1,4 +1,10 @@
-import { useCallback, useRef, useEffect, useState } from 'react';
+import {
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -111,40 +117,67 @@ export const useChatStream = ({
   const dnxStreamingStore = useDNXStreamingStore();
   const { setStreamingContent, setIsStreaming, streamingContent, isStreaming } =
     context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
+  const activeSessionId =
+    syncWithRouteSession && currentSessionId ? currentSessionId : sessionId;
+  const [isSessionLoading, setIsSessionLoading] = useState(
+    Boolean(currentSessionId),
+  );
 
   // QUERIES
   const { data: user } = useUser();
   const {
     data: fetchedMessages,
-    refetch,
     isLoading,
+    isFetching,
+    isFetched,
   } = useMessages({
-    sessionId,
+    sessionId: activeSessionId,
   });
-  const { mutateAsync: removeMessage } = useRemoveMessage(sessionId!);
+  const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
   // EFFECTS
   useEffect(() => {
-    if (fetchedMessages?.data?.length) {
+    if (!activeSessionId) {
+      setIsSessionLoading(false);
+      return;
+    }
+
+    if (fetchedMessages) {
       const sorted = [...fetchedMessages.data].sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
 
       if (messages.length > sorted.length) {
+        setIsSessionLoading(false);
         return;
       }
 
       setMessages(sorted);
+      setIsSessionLoading(false);
+      return;
     }
-  }, [fetchedMessages?.data, messages.length, sessionId]);
+
+    if (!isLoading && !isFetching && isFetched) {
+      setMessages([]);
+      setIsSessionLoading(false);
+    }
+  }, [
+    activeSessionId,
+    fetchedMessages,
+    isFetched,
+    isFetching,
+    isLoading,
+    messages.length,
+    setMessages,
+  ]);
 
   useEffect(() => {
     setChatMode(currentMode);
   }, [currentMode, setChatMode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!syncWithRouteSession) return;
 
     shouldAutoScrollRef.current = true;
@@ -153,7 +186,11 @@ export const useChatStream = ({
       routeSessionRef.current = undefined;
       setSessionId(undefined);
       setMessages([]);
+      setIsSessionLoading(false);
+      setIsStreaming(false);
       setStreamingContent('');
+      setSuggestiveRedirect(undefined);
+      setHasResponseError(false);
     } else {
       const isSessionChanged = routeSessionRef.current !== currentSessionId;
       routeSessionRef.current = currentSessionId;
@@ -161,13 +198,26 @@ export const useChatStream = ({
       setSessionId(currentSessionId);
 
       if (isSessionChanged) {
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
         setMessages([]);
+        setSuggestiveRedirect(undefined);
+        setHasResponseError(false);
+        setIsSessionLoading(true);
       }
 
-      refetch();
+      setIsStreaming(false);
       setStreamingContent('');
     }
-  }, [currentSessionId, syncWithRouteSession]);
+  }, [
+    currentSessionId,
+    setIsStreaming,
+    setMessages,
+    setSessionId,
+    setStreamingContent,
+    setSuggestiveRedirect,
+    syncWithRouteSession,
+  ]);
 
   useEffect(() => {
     const viewport = scrollViewportRef.current;
@@ -475,6 +525,7 @@ export const useChatStream = ({
     isStreaming,
     streamingContent,
     hasResponseError,
+    isSessionLoading,
     scrollViewportRef,
     handleSendMessage,
     handleEditMessage,

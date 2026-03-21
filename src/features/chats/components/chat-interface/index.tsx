@@ -4,7 +4,6 @@ import { ChatBar, type ChatMessageInput } from './chat-bar';
 import { MessageBubble, StreamingMessage } from './message-bubble';
 import { RedirectBubble } from './redirect-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
 import { ChatMode } from '@/types/api';
@@ -31,6 +30,7 @@ export const ChatInferface = ({
     messages,
     sessionId,
     isStreaming,
+    isSessionLoading,
     streamingContent,
     hasResponseError,
     suggestiveRedirect,
@@ -45,6 +45,10 @@ export const ChatInferface = ({
     context: isDNXContext ? 'dnx' : 'main',
     syncWithRouteSession: true,
   });
+
+  if (isSessionLoading && currentSessionId && !isStreaming) {
+    return <LoadingState />;
+  }
 
   if (!(messages.length > 0 || isStreaming)) {
     return (
@@ -69,11 +73,6 @@ export const ChatInferface = ({
       />
     );
   }
-
-  // TODO: SOMETIMES THE LOAD BLINKS
-  // if (isLoading && !!sessionId && !streamingContent) {
-  //   return <LoadingState />;
-  // }
 
   const showRewriteMessage = hasResponseError && !isStreaming;
 
@@ -230,12 +229,33 @@ export const LoadingState = () => (
                 isUser ? 'justify-end' : 'justify-start',
               )}
             >
-              <Skeleton
+              <div
                 className={cn(
-                  'w-full rounded-md max-w-[75%]',
-                  isUser ? 'h-20' : 'h-40',
+                  'w-full max-w-[75%] rounded-2xl border shadow-lg backdrop-blur-sm px-4 py-4 animate-pulse',
+                  isUser
+                    ? 'bg-muted/50 border-border/50'
+                    : 'bg-white/5 border-border/50',
                 )}
-              />
+              >
+                <div className='space-y-3'>
+                  <div
+                    className={cn(
+                      'h-3 rounded-full bg-foreground/10',
+                      isUser ? 'w-24 ml-auto' : 'w-32',
+                    )}
+                  />
+                  <div className='space-y-2'>
+                    <div className='h-3 w-full rounded-full bg-foreground/8' />
+                    <div className='h-3 w-[92%] rounded-full bg-foreground/8' />
+                    <div
+                      className={cn(
+                        'h-3 rounded-full bg-foreground/8',
+                        isUser ? 'w-[68%] ml-auto' : 'w-[74%]',
+                      )}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           );
         })}
