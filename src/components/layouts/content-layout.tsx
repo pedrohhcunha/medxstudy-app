@@ -71,7 +71,8 @@ export const ContentLayout = ({
   const { isOpen, toggle } = useAISidebarStore();
   const { isOpen: isSessionsPanelOpen, open: openSessionsPanel } =
     useSessionsPanelStore();
-  const hideAIButton = pathname.includes('chat/default');
+  const isAdminRoute = pathname === '/app' || pathname.startsWith('/app/');
+  const hideAIButton = isAdminRoute || pathname.includes('chat/default');
   const headerScreenMeta = getHeaderScreenMeta(pathname);
   const showBrandedTitle =
     !!headerScreenMeta?.hasSessionsPanel && isSessionsPanelOpen;
@@ -123,7 +124,7 @@ export const ContentLayout = ({
               variant='ghost'
               size='icon'
               onClick={toggle}
-              title='DNX AI (⌘J)'
+              title='MDX AI (⌘J)'
               className={cn(
                 'h-9 w-9 min-h-[40px] min-w-[40px] transition-all duration-200',
                 isOpen
@@ -141,7 +142,7 @@ export const ContentLayout = ({
         <div className='flex-1 min-w-0 overflow-auto flex flex-col'>
           {children}
         </div>
-        <AISidebar />
+        {!isAdminRoute && <AISidebar />}
       </div>
     </div>
   );
