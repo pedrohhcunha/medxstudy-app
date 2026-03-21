@@ -234,16 +234,6 @@ export const useChatStream = ({
     return () => viewport.removeEventListener('scroll', handleScroll);
   }, [isNearBottom, currentSessionId]);
 
-  useEffect(() => {
-    if (!shouldAutoScrollRef.current) return;
-
-    requestAnimationFrame(() => {
-      if (shouldAutoScrollRef.current) {
-        scrollToBottom();
-      }
-    });
-  }, [messages.length, streamingContent, scrollToBottom]);
-
   // HANDLERS
   const handleSendMessage = useCallback(
     async ({ message, documents, notes }: SendMessageInput) => {
@@ -264,6 +254,9 @@ export const useChatStream = ({
         noteIds: notes,
       };
       addMessage(userMessage);
+      requestAnimationFrame(() => {
+        scrollToBottom();
+      });
       setSuggestiveRedirect(undefined);
       setHasResponseError(false);
 
@@ -377,6 +370,7 @@ export const useChatStream = ({
       pathname,
       chatMode,
       setSuggestiveRedirect,
+      scrollToBottom,
     ],
   );
 
