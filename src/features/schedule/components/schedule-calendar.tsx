@@ -51,6 +51,8 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
   const { data, isError, isLoading } = useGetStudentEvents({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
+    limit: 1000,
+    yearMonth: format(currentDate, 'yyyy-MM'),
   });
 
   const goToPrevious = () => {

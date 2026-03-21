@@ -4,6 +4,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
+import { format } from 'date-fns';
 import { useSearchParams } from 'react-router';
 import { useGetStudentEvents } from '../api/use-get-student-events';
 import { EventActions } from './event-actions';
@@ -104,6 +105,8 @@ export const ScheduleList = () => {
   const { data, isError, isLoading } = useGetStudentEvents({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
+    limit: 1000,
+    yearMonth: format(new Date(), 'yyyy-MM'),
   });
 
   if (isLoading) {
