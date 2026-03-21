@@ -1,6 +1,6 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate, useParams } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { paths } from '@/config/paths';
@@ -24,6 +24,16 @@ const convert = (queryClient: QueryClient) => (m: any) => {
     action: clientAction?.(queryClient),
     Component,
   };
+};
+
+const StudentHomeRedirect = () => {
+  const { studentId } = useParams();
+
+  if (!studentId) {
+    return <Navigate to={paths.home.getHref()} replace />;
+  }
+
+  return <Navigate to={paths.student.home.getHref(studentId)} replace />;
 };
 
 export const createAppRouter = (queryClient: QueryClient) =>
@@ -89,6 +99,11 @@ export const createAppRouter = (queryClient: QueryClient) =>
         import('./routes/documents/privacy-policy').then(convert(queryClient)),
     },
     {
+      path: paths.documents.cookiePolicy.path,
+      lazy: () =>
+        import('./routes/documents/cookie-policy').then(convert(queryClient)),
+    },
+    {
       path: paths.app.root.path,
       element: (
         <ProtectedRoute>
@@ -150,8 +165,7 @@ export const createAppRouter = (queryClient: QueryClient) =>
       children: [
         {
           path: paths.student.dashboard.path,
-          lazy: () =>
-            import('./routes/student/dashboard').then(convert(queryClient)),
+          Component: StudentHomeRedirect,
         },
         {
           path: paths.student.chat.path,

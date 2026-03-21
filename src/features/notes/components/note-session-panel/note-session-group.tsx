@@ -20,12 +20,12 @@ export function NoteSessionGroup({
   const dayLabel = formatDayLabel(date);
 
   return (
-    <div className='mb-2 first:mt-0'>
-      <div className='px-2 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide h-6 flex items-center shrink-0'>
+    <div className='mb-3 first:mt-0'>
+      <div className='px-3 py-1 text-[11px] font-medium text-muted-foreground/70 uppercase tracking-wider flex items-center flex-shrink-0'>
         {dayLabel}
       </div>
-      <div className='space-y-0'>
-        {notes.map((note) => (
+      <div className='space-y-0.5'>
+        {notes.map((note, index) => (
           <NoteSessionItem
             key={note._id}
             note={note}
@@ -33,6 +33,7 @@ export function NoteSessionGroup({
             isActive={activeNoteId === note._id}
             onNoteClick={onNoteClick}
             activeNoteId={activeNoteId}
+            index={index}
           />
         ))}
       </div>

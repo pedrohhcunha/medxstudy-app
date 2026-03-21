@@ -129,7 +129,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   ].filter(Boolean) as SideNavigationItem[];
 
   return (
-    <div className='relative flex min-h-screen w-full overflow-hidden'>
+    <div className='relative flex h-screen w-full overflow-hidden'>
       <SidebarProvider defaultOpen={false}>
         <Sidebar
           collapsible='icon'
@@ -209,7 +209,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
         <SidebarInset>
           <Progress />
-          <main className='flex-1'>{children}</main>
+          <main className='flex-1 min-h-0 overflow-hidden'>{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </div>

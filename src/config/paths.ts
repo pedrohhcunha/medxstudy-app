@@ -96,6 +96,10 @@ export const paths = {
       path: '/privacy-policy',
       getHref: () => '/privacy-policy',
     },
+    cookiePolicy: {
+      path: '/cookie-policy',
+      getHref: () => '/cookie-policy',
+    },
   },
 
   student: {
@@ -103,9 +107,12 @@ export const paths = {
       path: '/student/:studentId',
       getHref: (studentId: string) => `/student/${studentId}`,
     },
+    home: {
+      getHref: (studentId: string) => `/student/${studentId}/chat/default`,
+    },
     dashboard: {
       path: '',
-      getHref: (studentId: string) => `/student/${studentId}`,
+      getHref: (studentId: string) => `/student/${studentId}/chat/default`,
     },
     chats: {
       path: 'chat-sessions',

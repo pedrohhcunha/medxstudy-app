@@ -165,7 +165,7 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (user.data.role === Role.STUDENT) {
     const studentId = getStudentIdFromUser(user.data);
     const target = studentId
-      ? paths.student.root.getHref(studentId)
+      ? paths.student.home.getHref(studentId)
       : paths.auth.login.getHref(location.pathname);
 
     return <Navigate to={target} replace />;
@@ -254,7 +254,7 @@ export const studentSignUpSchema = z.object({
       },
       {
         message: 'Telefone deve ter entre 10 e 11 dígitos',
-      }
+      },
     ),
   password: z
     .string()
@@ -263,7 +263,7 @@ export const studentSignUpSchema = z.object({
     .max(50, 'Senha deve ter no máximo 50 caracteres')
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
+      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número',
     ),
   confirmPassword: z.string().min(1, 'Campo obrigatório'),
   university: z
@@ -274,8 +274,8 @@ export const studentSignUpSchema = z.object({
   state: z.enum(
     BRAZILIAN_STATES.map((state) => state.value) as [
       BrazilianStateCode,
-      ...BrazilianStateCode[]
-    ]
+      ...BrazilianStateCode[],
+    ],
   ),
 });
 

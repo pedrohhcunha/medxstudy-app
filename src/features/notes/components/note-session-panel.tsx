@@ -6,12 +6,15 @@ import { useGetRootNotes } from '../api/use-get-root-notes';
 import { NoteSessionGroup } from './note-session-panel/note-session-group';
 import { NoteSessionsLoading } from './note-session-panel/note-sessions-loading';
 import { EmptyState } from './note-session-panel/empty-state';
-import { NewNoteButton } from './note-session-panel/new-note-button';
 import { SearchInput } from './note-session-panel/search-input';
 import { useNoteSearch } from './note-session-panel/use-note-search';
 import { groupNotesByDay, sortGroupKeys } from './note-session-panel/utils';
 import { useCreateNote } from '../api/use-create-note';
 import { toast } from '@/components/ui/sonner';
+import { Button } from '@/components/ui/button';
+import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
+import { Cancel01Icon, NotebookIcon, PlusSignIcon } from 'hugeicons-react';
+import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-store';
 
 export default function NoteSessionsPanel() {
   const { data: user } = useUser();
@@ -19,6 +22,7 @@ export default function NoteSessionsPanel() {
   const { noteId } = useParams();
   const { search, setSearch, debouncedSearch } = useNoteSearch();
   const { mutateAsync: createNote, isPending: isCreating } = useCreateNote();
+  const closePanel = useSessionsPanelStore((s) => s.close);
 
   const {
     data: notes,
@@ -61,13 +65,42 @@ export default function NoteSessionsPanel() {
   };
 
   return (
-    <div className='flex flex-col h-full border-r border-border/40 p-4 gap-4 w-67.5 shrink-0'>
-      <div className='flex gap-2'>
-        <SearchInput value={search} onChange={setSearch} />
-        <NewNoteButton onClick={handleNewNote} disabled={isCreating} />
+    <div className='flex flex-col h-full w-67.5 shrink-0'>
+      <div className='flex items-center justify-between px-4 pt-4 pb-2'>
+        <ScreenTitleChip
+          label='Resumos'
+          icon={NotebookIcon}
+          iconClassName='bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400'
+        />
+
+        <div className='flex items-center gap-0.5'>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={handleNewNote}
+            disabled={isCreating}
+            className='h-7 w-7 text-muted-foreground hover:text-foreground'
+            title='Nova anotação'
+          >
+            <PlusSignIcon className='h-4 w-4' />
+          </Button>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={closePanel}
+            className='h-7 w-7 text-muted-foreground hover:text-foreground'
+            title='Fechar painel'
+          >
+            <Cancel01Icon className='h-3.5 w-3.5' />
+          </Button>
+        </div>
       </div>
 
-      <div className='flex-1 overflow-y-auto'>
+      <div className='px-4 pb-3 pt-1'>
+        <SearchInput value={search} onChange={setSearch} />
+      </div>
+
+      <div className='flex-1 overflow-y-auto px-2 pb-4'>
         {isLoading && <NoteSessionsLoading />}
 
         {isError && <EmptyState message='Erro ao carregar' variant='error' />}

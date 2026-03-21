@@ -14,6 +14,7 @@ import { ReloadAiResponse } from './reload-ai-response';
 import { AttachmentsSlider } from '../attachments/attachments-slider';
 
 type MessageBubbleProps = Message & {
+  layout?: 'page' | 'floating';
   onEditMessage?: (id: string, content: string) => void;
   reloadMessage: (id: string, details: string) => void;
 };
@@ -22,6 +23,7 @@ export const MessageBubble = ({
   content,
   role,
   _id,
+  layout = 'page',
   onEditMessage,
   reloadMessage,
   documentIds = [],
@@ -31,14 +33,21 @@ export const MessageBubble = ({
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
   const hasAttachments = documentIds.length + noteIds.length > 0;
+  const maxWidthClass = layout === 'floating' ? 'max-w-[85%]' : 'max-w-[75%]';
 
   return (
     <div
       key={_id}
       className={`flex gap-4 ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`flex gap-3 max-w-[75%]`}>
-        <div className='flex flex-col gap-2 flex-1'>
+      <div
+        className={cn(
+          'flex gap-3 min-w-0',
+          maxWidthClass,
+          isEditing && 'w-full',
+        )}
+      >
+        <div className='flex flex-col gap-2 flex-1 min-w-0'>
           {hasAttachments && (
             <AttachmentsSlider documents={documentIds} notes={noteIds} />
           )}
@@ -109,7 +118,7 @@ const MessageContent = ({
 
   if (isEditing) {
     return (
-      <div className='rounded-2xl w-full mb-3 px-4 py-3 backdrop-blur-sm bg-muted/50 text-foreground shadow-lg border border-border/50'>
+      <div className='rounded-2xl w-full max-w-full min-w-0 mb-3 px-4 py-3 backdrop-blur-sm bg-muted/50 text-foreground shadow-lg border border-border/50'>
         <textarea
           value={editedContent}
           onChange={(e) => setEditedContent(e.target.value)}
@@ -121,7 +130,7 @@ const MessageContent = ({
             if (e.key === 'Escape') handleCancelEdit();
           }}
           className={cn(
-            'min-h-[80px] w-[400px] text-[15px] resize-none border-0 bg-transparent p-0',
+            'min-h-[80px] w-full max-w-full text-[15px] resize-none border-0 bg-transparent p-0',
             'focus:outline-none focus:ring-0',
           )}
           autoFocus

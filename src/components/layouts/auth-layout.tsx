@@ -36,7 +36,7 @@ export const AuthLayout = ({
       let targetPath = paths.app.dashboard.getHref();
 
       if (user.data.role === Role.STUDENT) {
-        targetPath = paths.student.dashboard.getHref(user.data.studentId?._id!);
+        targetPath = paths.student.home.getHref(user.data.studentId?._id!);
       }
 
       navigate(redirectTo ? redirectTo : targetPath, {

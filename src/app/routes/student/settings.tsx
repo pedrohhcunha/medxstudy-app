@@ -29,24 +29,37 @@ import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  Brain02Icon,
+  BrowserIcon,
   CreditCardIcon,
   Delete02Icon,
   DocumentValidationIcon,
+  LinkSquare02Icon,
   LockKeyIcon,
   Logout01Icon,
+  PuzzleIcon,
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
-  LinkSquare02Icon,
-  PuzzleIcon,
-  Brain02Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+
+const STUDENT_SETTINGS_TABS = [
+  'edit-user',
+  'password',
+  'appearance',
+  'memories',
+  'integrations',
+  'plan',
+] as const;
+
+type StudentSettingsTab = (typeof STUDENT_SETTINGS_TABS)[number];
 
 const StudentSettingsRoute = () => {
   const { data: user, isLoading } = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState<boolean>(false);
@@ -54,6 +67,11 @@ const StudentSettingsRoute = () => {
   const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>('');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const activeTab = STUDENT_SETTINGS_TABS.includes(
+    searchParams.get('tab') as StudentSettingsTab,
+  )
+    ? (searchParams.get('tab') as StudentSettingsTab)
+    : 'edit-user';
 
   const logout = useLogout({
     onSuccess: () => {
@@ -100,7 +118,15 @@ const StudentSettingsRoute = () => {
   return (
     <ContentLayout title='Configurações'>
       <div className='p-4'>
-        <Tabs defaultValue='edit-user' className='w-full'>
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.set('tab', value);
+            setSearchParams(nextParams, { replace: true });
+          }}
+          className='w-full'
+        >
           <div className='grid gap-6 md:grid-cols-[280px_1fr]'>
             <div className='space-y-2'>
               <TabsList variant='sidebar'>
@@ -191,6 +217,19 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <SquareLock02Icon className='size-4' />
                     Políticas de Privacidade
+                  </span>
+                  <LinkSquare02Icon className='size-4 opacity-60' />
+                </Link>
+
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
+                >
+                  <span className='flex items-center gap-2'>
+                    <BrowserIcon className='size-4' />
+                    Política de cookies
                   </span>
                   <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>

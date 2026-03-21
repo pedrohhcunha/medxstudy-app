@@ -1,4 +1,11 @@
-import { format, isToday, isYesterday, startOfDay } from 'date-fns';
+import {
+  compareDesc,
+  format,
+  isToday,
+  isYesterday,
+  parse,
+  startOfDay,
+} from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Note } from '@/types/api';
 
@@ -19,13 +26,20 @@ export function groupNotesByDay(notes: Note[]): Record<string, Note[]> {
     grouped[dayKey].push(note);
   });
 
+  Object.keys(grouped).forEach((key) => {
+    grouped[key].sort((a, b) =>
+      compareDesc(new Date(a.createdAt), new Date(b.createdAt)),
+    );
+  });
+
   return grouped;
 }
 
 export function sortGroupKeys(keys: string[]): string[] {
-  return keys.sort((a, b) => {
-    const dateA = new Date(a);
-    const dateB = new Date(b);
-    return dateB.getTime() - dateA.getTime();
-  });
+  return keys.sort((a, b) =>
+    compareDesc(
+      parse(a, 'yyyy-MM-dd', new Date()),
+      parse(b, 'yyyy-MM-dd', new Date()),
+    ),
+  );
 }

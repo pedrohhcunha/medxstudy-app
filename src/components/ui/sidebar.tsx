@@ -108,7 +108,7 @@ function SidebarProvider({
             } as React.CSSProperties
           }
           className={cn(
-            'group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full',
+            'group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex h-svh w-full',
             className,
           )}
           {...props}
@@ -138,34 +138,29 @@ function Sidebar({
 
   return (
     <div
-      className='group peer text-sidebar-foreground'
+      className='group peer text-sidebar-foreground hidden md:block'
       data-state={open ? 'expanded' : 'collapsed'}
       data-collapsible={!open ? collapsible : ''}
       data-variant={variant}
       data-side={side}
       data-slot='sidebar'
-      hidden={!open}
     >
-      {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot='sidebar-gap'
         className={cn(
-          // Use the CSS variable via Tailwind's arbitrary value syntax.
-          // Include any extra width when an additional panel is present.
           'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
           'group-data-[collapsible=offcanvas]:w-0',
           'group-data-[side=right]:rotate-180',
-          'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
+          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
         )}
       />
       <div
         data-slot='sidebar-container'
         className={cn(
-          // Make container width auto so it can fit nav + optional additional panel.
-          'fixed inset-y-0 z-10 h-svh w-auto transition-[left,right,width] duration-200 ease-linear md:flex',
-          // When in offcanvas mode, move the container off-screen by the nav width
-          // plus any extra expanded width.
+          'fixed inset-y-0 z-10 h-svh transition-[left,right,width] duration-200 ease-linear md:flex',
+          'w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))]',
           'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
+          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
           className,
         )}
         {...props}
@@ -173,14 +168,15 @@ function Sidebar({
         <div
           data-sidebar='sidebar'
           data-slot='sidebar-inner'
-          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm'
+          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm overflow-hidden'
         >
           <div className='flex h-full flex-row w-full'>
-            {/* Left navigation column: fixed width (nav width) so labels never get cut. */}
-            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)]'>
+            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)] group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] transition-[width] duration-200 ease-linear'>
               {children}
             </div>
-            {aditionalComponent && aditionalComponent}
+            <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
+              {aditionalComponent}
+            </div>
           </div>
         </div>
       </div>
@@ -218,7 +214,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<'main'>) {
     <main
       data-slot='sidebar-inset'
       className={cn(
-        'bg-background relative flex w-full flex-1 flex-col overflow-auto',
+        'bg-background relative flex w-full flex-1 flex-col overflow-hidden',
         'md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
         className,
       )}
@@ -315,7 +311,7 @@ function SidebarGroupLabel({
       data-sidebar='group-label'
       className={cn(
         'text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
-        'group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0',
+        'group-data-[collapsible=icon]:hidden',
         className,
       )}
       {...props}
@@ -376,29 +372,30 @@ function SidebarMenuItem({
   children,
   className,
   ...props
-}: React.ComponentProps<'li'> & { description: string }) {
+}: React.ComponentProps<'li'> & { description?: string }) {
+  const { isMobile, state } = useSidebar();
+  const showTooltip = description && state === 'collapsed' && !isMobile;
+
   return (
     <li
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
       className={cn(
-        // Make menu items left-aligned and take full width so icon + label layout inside children works.
         'group/menu-item relative flex items-center justify-start w-full',
         className,
       )}
       {...props}
     >
-      <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent
-          side='right'
-          align='center'
-          hidden={false}
-          className='group-data-[collapsible=icon]:hidden'
-        >
-          {description}
-        </TooltipContent>
-      </Tooltip>
+      {showTooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipContent side='right' align='center'>
+            {description}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        children
+      )}
     </li>
   );
 }

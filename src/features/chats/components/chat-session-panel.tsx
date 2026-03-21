@@ -6,17 +6,37 @@ import { useChatSessions } from '../api/get-chat-sessions';
 import { ChatSessionGroup } from './chat-session-panel/chat-session-group';
 import { ChatSessionsLoading } from './chat-session-panel/chat-sessions-loading';
 import { EmptyState } from './chat-session-panel/empty-state';
-import { NewChatButton } from './chat-session-panel/new-chat-button';
 import { SearchInput } from './chat-session-panel/search-input';
 import { useChatSearch } from './chat-session-panel/use-chat-search';
 import { groupChatsByDay, sortGroupKeys } from './chat-session-panel/utils';
-import type { ChatMode, ChatSession } from '@/types/api';
+import { ChatMode, type ChatSession } from '@/types/api';
+import { Button } from '@/components/ui/button';
+import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
+import { Cancel01Icon, PlusSignIcon } from 'hugeicons-react';
+import { getChatModeMeta } from '../chat-mode-config';
+import { useSessionsPanelStore } from '../stores/sessions-panel-store';
+import { useDNXChatStore } from '../stores/dnx-chat-store';
+import { useDNXMessageStore } from '../stores/dnx-message-store';
+import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
 
 export default function ChatSessionsPanel() {
   const { data: user } = useUser();
   const navigate = useNavigate();
   const { search, setSearch, debouncedSearch } = useChatSearch();
   const { sessionId, mode } = useParams();
+  const closePanel = useSessionsPanelStore((s) => s.close);
+  const dnxSetSessionId = useDNXChatStore((s) => s.setSessionId);
+  const dnxSetSuggestiveRedirect = useDNXChatStore(
+    (s) => s.setSuggestiveRedirect,
+  );
+  const dnxSetMessages = useDNXMessageStore((s) => s.setMessages);
+  const dnxSetStreamingContent = useDNXStreamingStore(
+    (s) => s.setStreamingContent,
+  );
+  const dnxSetIsStreaming = useDNXStreamingStore((s) => s.setIsStreaming);
+
+  const config = getChatModeMeta(mode);
+  const ModeIcon = config.icon;
 
   const {
     data: sessions,
@@ -39,6 +59,14 @@ export default function ChatSessionsPanel() {
   }, [groupedChats]);
 
   const handleNewChat = () => {
+    if (mode === ChatMode.DEFAULT) {
+      dnxSetMessages([]);
+      dnxSetStreamingContent('');
+      dnxSetIsStreaming(false);
+      dnxSetSessionId(undefined);
+      dnxSetSuggestiveRedirect(undefined);
+    }
+
     if (user?.role === 'STUDENT') {
       navigate(
         paths.student.chat.getHref(user!.studentId!._id, mode as ChatMode),
@@ -59,13 +87,41 @@ export default function ChatSessionsPanel() {
   };
 
   return (
-    <div className='flex flex-col h-full border-r border-border/40 p-4 gap-4 w-67.5 shrink-0'>
-      <div className='flex gap-2'>
-        <SearchInput value={search} onChange={setSearch} />
-        <NewChatButton onClick={handleNewChat} />
+    <div className='flex flex-col h-full w-67.5 shrink-0'>
+      <div className='flex items-center justify-between px-4 pt-4 pb-2'>
+        <ScreenTitleChip
+          label={config.label}
+          icon={ModeIcon}
+          iconClassName='bg-primary/10 text-primary'
+        />
+
+        <div className='flex items-center gap-0.5'>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={handleNewChat}
+            className='h-7 w-7 text-muted-foreground hover:text-foreground'
+            title='Novo chat'
+          >
+            <PlusSignIcon className='h-4 w-4' />
+          </Button>
+          <Button
+            variant='ghost'
+            size='icon'
+            onClick={closePanel}
+            className='h-7 w-7 text-muted-foreground hover:text-foreground'
+            title='Fechar painel'
+          >
+            <Cancel01Icon className='h-3.5 w-3.5' />
+          </Button>
+        </div>
       </div>
 
-      <div className='flex-1 overflow-y-auto'>
+      <div className='px-4 pb-3 pt-1'>
+        <SearchInput value={search} onChange={setSearch} />
+      </div>
+
+      <div className='flex-1 overflow-y-auto px-2 pb-4'>
         {isLoading && <ChatSessionsLoading />}
 
         {isError && <EmptyState message='Erro ao carregar' variant='error' />}

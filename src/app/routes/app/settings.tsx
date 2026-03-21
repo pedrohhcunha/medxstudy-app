@@ -26,6 +26,7 @@ import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  BrowserIcon,
   Delete02Icon,
   DocumentValidationIcon,
   LockKeyIcon,
@@ -153,6 +154,19 @@ const AdminSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <SquareLock02Icon className='size-4' />
                     Políticas de Privacidade
+                  </span>
+                  <LinkSquare02Icon className='size-4 opacity-60' />
+                </Link>
+
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
+                >
+                  <span className='flex items-center gap-2'>
+                    <BrowserIcon className='size-4' />
+                    Política de cookies
                   </span>
                   <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>
