@@ -61,7 +61,11 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       }
 
       if (props.onInput) {
-        props.onInput(e);
+        (
+          props.onInput as React.EventHandler<
+            React.SyntheticEvent<HTMLTextAreaElement>
+          >
+        )(e);
       }
     };
 

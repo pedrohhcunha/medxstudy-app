@@ -1,16 +1,12 @@
 import {
   addMonths,
-  addYears,
   format,
   getDaysInMonth,
   isSameDay,
   isSameMonth,
   startOfMonth,
-  startOfYear,
   subMonths,
-  subYears,
   addDays,
-  eachMonthOfInterval,
   startOfWeek,
   endOfWeek,
   eachDayOfInterval,
@@ -18,11 +14,7 @@ import {
   subWeeks,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon,
-} from 'hugeicons-react';
+import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -572,99 +564,4 @@ const MonthView = ({
   );
 };
 
-// Visualização por Ano
-const YearView = ({
-  currentDate,
-  eventsByDay,
-}: {
-  currentDate: Date;
-  eventsByDay: Record<string, ScheduleEvent[]>;
-}) => {
-  const yearStart = startOfYear(currentDate);
-  const months = eachMonthOfInterval({
-    start: yearStart,
-    end: new Date(currentDate.getFullYear(), 11, 31),
-  });
-
-  return (
-    <div className='grid grid-cols-4 gap-6'>
-      {months.map((month) => (
-        <MiniMonth
-          key={month.toString()}
-          month={month}
-          eventsByDay={eventsByDay}
-        />
-      ))}
-    </div>
-  );
-};
-
-const MiniMonth = ({
-  month,
-  eventsByDay,
-}: {
-  month: Date;
-  eventsByDay: Record<string, ScheduleEvent[]>;
-}) => {
-  const daysInMonth = getDaysInMonth(month);
-  const firstDayOfMonth = startOfMonth(month);
-  const firstDayOfWeek = firstDayOfMonth.getDay();
-  const today = new Date();
-
-  const weekDays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-  const days: (Date | null)[] = [];
-
-  for (let i = 0; i < firstDayOfWeek; i++) {
-    days.push(null);
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    days.push(new Date(month.getFullYear(), month.getMonth(), day));
-  }
-
-  return (
-    <div className='border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow'>
-      <div className='text-base font-bold mb-3 text-center capitalize border-b pb-2'>
-        {format(month, 'MMMM', { locale: ptBR })}
-      </div>
-
-      <div className='grid grid-cols-7 gap-1'>
-        {weekDays.map((day, i) => (
-          <div
-            key={i}
-            className='text-[10px] text-center text-muted-foreground font-semibold mb-1'
-          >
-            {day}
-          </div>
-        ))}
-
-        {days.map((day, index) => {
-          if (!day) {
-            return <div key={`empty-${index}`} className='h-7' />;
-          }
-
-          const dateKey = format(day, 'yyyy-MM-dd');
-          const hasEvents = eventsByDay[dateKey]?.length > 0;
-          const isToday = isSameDay(day, today);
-
-          return (
-            <div
-              key={dateKey}
-              className={cn(
-                'h-7 flex items-center justify-center text-xs rounded-lg transition-all',
-                isToday &&
-                  'bg-primary text-primary-foreground font-bold shadow-sm scale-110',
-                hasEvents &&
-                  !isToday &&
-                  'bg-primary/15 font-semibold text-primary hover:bg-primary/25',
-                !hasEvents && !isToday && 'hover:bg-muted/50',
-              )}
-            >
-              {day.getDate()}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+// fim
