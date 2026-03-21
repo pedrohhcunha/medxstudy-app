@@ -12,6 +12,8 @@ import {
   eachDayOfInterval,
   addWeeks,
   subWeeks,
+  subYears,
+  addYears,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
