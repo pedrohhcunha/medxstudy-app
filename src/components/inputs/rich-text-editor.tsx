@@ -130,7 +130,7 @@ export const RichTextEditor = ({
       attributes: {
         class: cn(
           'prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none',
-          'focus:outline-none min-h-[400px] px-14 py-10',
+          'focus:outline-none min-h-[75vh] px-14 py-10',
           className,
         ),
       },
@@ -713,7 +713,8 @@ export const RichTextEditor = ({
       {/* Editor Content */}
       <div
         ref={editorWrapperRef}
-        className='relative flex-1 overflow-y-auto'
+        className='relative min-h-[60vh] cursor-text'
+        onClick={() => editor.commands.focus()}
         onKeyDown={handleEditorKeyDown}
       >
         <EditorContent editor={editor} />

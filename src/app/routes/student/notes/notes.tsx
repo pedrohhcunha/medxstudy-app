@@ -143,7 +143,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
         </div>
       }
     >
-      <div className='flex flex-col h-[calc(100vh-50px)]'>
+      <div className='flex flex-col'>
         <div className='px-12 py-6 shrink-0'>
           <input
             type='text'
@@ -155,7 +155,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
         </div>
 
         {/* Editor de conteúdo */}
-        <div className='overflow-hidden w-full h-full'>
+        <div className='w-full'>
           <NoteInferface
             originalContent={content}
             onChange={(newContent) => setContent(newContent)}
