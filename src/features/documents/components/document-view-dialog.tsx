@@ -6,6 +6,10 @@ import {
 } from '@/components/ui/dialog';
 import { formatDate, formatFileSize } from '@/lib/utils';
 import type { Document } from '@/types/api';
+import {
+  getDocumentSubjectsLabel,
+  getDocumentTypeLabel,
+} from '../lib/constants';
 
 import { File01Icon } from 'hugeicons-react';
 
@@ -37,8 +41,22 @@ export const DocumentViewDialog = ({
           <div className='grid gap-3 text-sm'>
             <AttributeRow label='Assunto' value={document.metadata?.topic} />
             <AttributeRow
-              label='Tipo de conteúdo'
-              value={document.metadata?.contentType}
+              label='Assuntos'
+              value={getDocumentSubjectsLabel(
+                document.metadata?.subjects ??
+                  (document.metadata?.topic
+                    ? [String(document.metadata.topic)]
+                    : undefined),
+              )}
+            />
+            <AttributeRow
+              label='Tipo'
+              value={getDocumentTypeLabel(
+                document.metadata?.type ??
+                  (document.metadata?.contentType
+                    ? String(document.metadata.contentType)
+                    : undefined),
+              )}
             />
             <AttributeRow label='Tags' value={document.tags?.join(', ')} />
 
@@ -72,11 +90,11 @@ export const DocumentViewDialog = ({
   );
 };
 
-const AttributeRow = ({ label, value }: { label: string; value: string }) => {
+const AttributeRow = ({ label, value }: { label: string; value?: string }) => {
   return (
     <div className='flex justify-between'>
       <span className='text-muted-foreground'>{label}</span>
-      <span className='font-medium'>{value}</span>
+      <span className='font-medium'>{value || '-'}</span>
     </div>
   );
 };

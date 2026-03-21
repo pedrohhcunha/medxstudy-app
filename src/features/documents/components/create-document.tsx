@@ -23,43 +23,17 @@ import {
 } from '@/components/ui/form/form';
 import { Input } from '@/components/ui/form/input';
 import { Select } from '@/components/ui/form/select';
+import {
+  DOCUMENT_SUBJECT_OPTIONS,
+  DOCUMENT_TYPE_OPTIONS,
+} from '../lib/constants';
 
 export const createDocumentInputSchema = z.object({
   title: z.string().optional(),
-  contentType: z.string().optional(),
-  topic: z.string().optional(),
+  type: z.string().optional(),
+  subjects: z.array(z.string()).optional(),
   tags: z.string().optional(),
 });
-
-const TOPICS = [
-  { label: 'Medicina', value: 'Medicina' },
-  { label: 'Cardiologia', value: 'Cardiologia' },
-  { label: 'Neurologia', value: 'Neurologia' },
-  { label: 'Pediatria', value: 'Pediatria' },
-  { label: 'Ortopedia', value: 'Ortopedia' },
-  { label: 'Dermatologia', value: 'Dermatologia' },
-  { label: 'Ginecologia', value: 'Ginecologia' },
-  { label: 'Psiquiatria', value: 'Psiquiatria' },
-  { label: 'Oftalmologia', value: 'Oftalmologia' },
-  { label: 'Oncologia', value: 'Oncologia' },
-  { label: 'Endocrinologia', value: 'Endocrinologia' },
-  { label: 'Gastroenterologia', value: 'Gastroenterologia' },
-  { label: 'Nefrologia', value: 'Nefrologia' },
-  { label: 'Pneumologia', value: 'Pneumologia' },
-  { label: 'Hematologia', value: 'Hematologia' },
-  { label: 'Enfermagem', value: 'Enfermagem' },
-  { label: 'Fisiologia', value: 'Fisiologia' },
-  { label: 'Biologia', value: 'Biologia' },
-  { label: 'Outros', value: 'Outros' },
-];
-
-const CONTENT_TYPES = [
-  { label: 'Artigo', value: 'Artigo' },
-  { label: 'Simulado', value: 'Simulado' },
-  { label: 'Questões', value: 'Questões' },
-  { label: 'Apostila', value: 'Apostila' },
-  { label: 'Outro', value: 'Outro' },
-];
 
 export const CreateDocument = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -107,8 +81,8 @@ export const CreateDocument = () => {
                 await uploadMutation.mutateAsync({
                   file,
                   title: values.title,
-                  contentType: values.contentType,
-                  topic: values.topic,
+                  type: values.type,
+                  subjects: values.subjects,
                   tags: tagsArray,
                 } as any);
 
@@ -137,11 +111,11 @@ export const CreateDocument = () => {
                   </FormItem>
 
                   <FormItem>
-                    <FormLabel>Tipo de conteúdo</FormLabel>
+                    <FormLabel>Tipo</FormLabel>
                     <FormControl>
                       <Select
-                        registration={methods.register('contentType')}
-                        options={CONTENT_TYPES}
+                        registration={methods.register('type')}
+                        options={DOCUMENT_TYPE_OPTIONS as any}
                         placeholder='Selecione o tipo'
                       />
                     </FormControl>
@@ -149,12 +123,12 @@ export const CreateDocument = () => {
                   </FormItem>
 
                   <FormItem>
-                    <FormLabel>Tópico</FormLabel>
+                    <FormLabel>Assunto principal</FormLabel>
                     <FormControl>
                       <Select
-                        registration={methods.register('topic')}
-                        options={TOPICS}
-                        placeholder='Selecione o tópico'
+                        registration={methods.register('subjects.0')}
+                        options={DOCUMENT_SUBJECT_OPTIONS as any}
+                        placeholder='Selecione o assunto'
                       />
                     </FormControl>
                     <FormMessage />

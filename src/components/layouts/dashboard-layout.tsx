@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useNavigation } from 'react-router';
 
 import icon from '@/assets/images/medx.png';
-import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -16,27 +15,35 @@ import {
   SidebarProvider,
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
-import { useLogout } from '@/lib/auth';
+import { useLogout, useUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
 import {
   File01Icon,
   LayoutGridIcon,
-  Logout01Icon,
   QuestionIcon,
-  Settings02Icon,
   StudentIcon,
   UserGroupIcon,
   UserMultiple02Icon,
 } from 'hugeicons-react';
 import { Link } from '../ui/link';
+import { NavUser } from './nav-user';
 
 type SideNavigationItem = {
   name: string;
   to: string;
-  icon: (props: React.SVGProps<SVGSVGElement>) => React.ReactNode;
+  icon: React.ComponentType<{ className?: string }>;
   hidden?: boolean;
 };
+
+const NAV_ITEM_BASE =
+  'relative flex items-center group-data-[collapsible=icon]:justify-center gap-2 w-full p-1 py-1.5 group-data-[collapsible=icon]:p-1 rounded-[10px] transition-colors duration-75 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring';
+
+const NAV_ITEM_ACTIVE =
+  'bg-gradient-to-l from-primary/10 via-primary/5 to-primary/5 text-primary';
+
+const NAV_ITEM_INACTIVE =
+  'hover:text-primary dark:hover:text-sidebar-accent-foreground/80 text-muted-foreground';
 
 const Logo = () => {
   return (
@@ -90,9 +97,11 @@ const Progress = () => {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const routerLocation = useLocation();
+  const { data: user } = useUser();
   const logout = useLogout({
-    onSuccess: () => navigate(paths.auth.login.getHref(location.pathname)),
+    onSuccess: () =>
+      navigate(paths.auth.login.getHref(routerLocation.pathname)),
   });
 
   const navigation = [
@@ -128,81 +137,71 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     },
   ].filter(Boolean) as SideNavigationItem[];
 
+  const isNavigationItemActive = (item: SideNavigationItem) => {
+    if (item.to === paths.app.dashboard.getHref()) {
+      return routerLocation.pathname === item.to;
+    }
+
+    return (
+      routerLocation.pathname === item.to ||
+      routerLocation.pathname.startsWith(item.to + '/')
+    );
+  };
+
   return (
     <div className='relative flex h-screen w-full overflow-hidden'>
-      <SidebarProvider defaultOpen={false}>
+      <SidebarProvider defaultOpen={true}>
         <Sidebar
           collapsible='icon'
           variant='inset'
           className='bg-sidebar p-0 h-screen border-r border-border/40'
         >
-          <SidebarHeader className='px-2 pb-8 pt-2 py-4 flex justify-center items-start max-w-[60px]'>
+          <SidebarHeader className='px-2 pt-6 pb-4 group-data-[collapsible=icon]:pt-4 flex justify-center items-start'>
             <Logo />
           </SidebarHeader>
-          <SidebarContent className='flex flex-col justify-between max-w-[60px]'>
+          <SidebarContent className='flex flex-col justify-between'>
             <SidebarGroup className='px-2'>
               <SidebarGroupContent>
-                <SidebarMenu className='gap-3'>
-                  {navigation.map((item) => (
-                    <SidebarMenuItem
-                      description={item.name}
-                      key={item.name}
-                      className='max-w-[60px]'
-                      hidden={item.hidden}
-                    >
-                      <NavLink
-                        to={item.to}
-                        end
-                        className={({ isActive }) =>
-                          cn(
-                            'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
-                            isActive
-                              ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                              : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
-                          )
-                        }
+                <SidebarMenu className='gap-2'>
+                  {navigation.map((item) => {
+                    const isActive = isNavigationItemActive(item);
+
+                    return (
+                      <SidebarMenuItem
+                        description={item.name}
+                        key={item.name}
+                        hidden={item.hidden}
                       >
-                        <item.icon className='size-5' />
-                      </NavLink>
-                    </SidebarMenuItem>
-                  ))}
+                        <NavLink
+                          to={item.to}
+                          className={cn(
+                            NAV_ITEM_BASE,
+                            isActive ? NAV_ITEM_ACTIVE : NAV_ITEM_INACTIVE,
+                          )}
+                        >
+                          <item.icon className='size-5' />
+                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                            {item.name}
+                          </span>
+                        </NavLink>
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarFooter className='py-4 px-2 space-y-2'>
-              <SidebarMenu className='gap-1'>
-                <SidebarMenuItem
-                  description='Configurações'
-                  className='max-w-[60px]'
-                >
-                  <NavLink
-                    to={paths.app.settings.getHref()}
-                    end
-                    className={({ isActive }) =>
-                      cn(
-                        'relative flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75',
-                        isActive
-                          ? 'bg-gradient-to-l from-primary/10 via-primary/5 to-transparent text-primary'
-                          : 'hover:text-sidebar-accent-foreground/80 text-muted-foreground',
-                      )
-                    }
-                  >
-                    <Settings02Icon className='size-5' />
-                  </NavLink>
-                </SidebarMenuItem>
-                <SidebarMenuItem description='Logout' className='self-center'>
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    onClick={() => logout.mutate({})}
-                    title='Sair'
-                    className='flex items-center justify-center w-[40px] h-10 p-0 rounded-md transition-colors duration-75 hover:text-foreground hover:bg-transparent text-muted-foreground'
-                  >
-                    <Logout01Icon className='size-4' />
-                  </Button>
-                </SidebarMenuItem>
-              </SidebarMenu>
+            <SidebarFooter className='py-4 px-2'>
+              <NavUser
+                user={{
+                  fullName: user?.fullName ?? '',
+                  email: user?.email ?? '',
+                  avatar: user?.avatarUrl,
+                }}
+                onOpenSettings={() => navigate(paths.app.settings.getHref())}
+                onLogout={() => logout.mutate({})}
+                hideSupport
+              />
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>

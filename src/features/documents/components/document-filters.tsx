@@ -25,48 +25,31 @@ import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
+import {
+  DOCUMENT_SUBJECT_OPTIONS,
+  DOCUMENT_TYPE_OPTIONS,
+} from '../lib/constants';
 
-const TOPICS = [
-  'Medicina',
-  'Cardiologia',
-  'Neurologia',
-  'Pediatria',
-  'Ortopedia',
-  'Dermatologia',
-  'Ginecologia',
-  'Psiquiatria',
-  'Oftalmologia',
-  'Oncologia',
-  'Endocrinologia',
-  'Gastroenterologia',
-  'Nefrologia',
-  'Pneumologia',
-  'Hematologia',
-  'Enfermagem',
-  'Fisiologia',
-  'Biologia',
-  'Outros',
-];
-
-const CONTENT_TYPES = ['Artigo', 'Simulado', 'Questões', 'Apostila', 'Outro'];
+const SUBJECTS = DOCUMENT_SUBJECT_OPTIONS.map((option) => option.value);
+const TYPES = DOCUMENT_TYPE_OPTIONS.map((option) => option.value);
 
 const schema = z.object({
-  topic: z.array(z.string()).optional(),
-  contentType: z.array(z.string()).optional(),
+  subjects: z.array(z.string()).optional(),
+  type: z.array(z.string()).optional(),
   tags: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 const filterConfig = {
-  topic: { type: 'array', operator: '$in' },
-  contentType: { type: 'array', operator: '$in' },
+  subjects: { type: 'array', operator: '$in' },
+  type: { type: 'array', operator: '$in' },
   tags: { type: 'array', operator: '$in' },
 } as const;
 
 const defaultValues: FormValues = {
-  topic: [],
-  contentType: [],
+  subjects: [],
+  type: [],
   tags: '',
 };
 
@@ -79,8 +62,8 @@ export function DocumentFilters() {
     try {
       const filters = JSON.parse(params.filters || '{}');
       return {
-        topic: filters.topic?.in || [],
-        contentType: filters.contentType?.in || [],
+        subjects: filters.subjects?.in || [],
+        type: filters.type?.in || [],
         tags: filters.tags?.in || '',
       };
     } catch {
@@ -174,29 +157,31 @@ export function DocumentFilters() {
             <div className='p-6 space-y-6 overflow-y-auto'>
               <FormField
                 control={form.control}
-                name='contentType'
+                name='type'
                 render={({ field }) => (
                   <FormItem>
-                    <FieldWrapper label='Tipo de conteúdo'>
+                    <FieldWrapper label='Tipo'>
                       <div className='space-y-2'>
-                        {CONTENT_TYPES.map((ct) => (
-                          <div key={ct} className='flex items-center gap-3'>
+                        {TYPES.map((type) => (
+                          <div key={type} className='flex items-center gap-3'>
                             <Checkbox
-                              id={`ct-${ct}`}
-                              checked={field.value?.includes(ct)}
+                              id={`type-${type}`}
+                              checked={field.value?.includes(type)}
                               onCheckedChange={(checked) => {
                                 const current = field.value || [];
                                 const next = checked
-                                  ? [...current, ct]
-                                  : current.filter((v) => v !== ct);
+                                  ? [...current, type]
+                                  : current.filter((v) => v !== type);
                                 field.onChange(next);
                               }}
                             />
                             <Label
-                              htmlFor={`ct-${ct}`}
+                              htmlFor={`type-${type}`}
                               className='font-normal cursor-pointer text-sm'
                             >
-                              {ct}
+                              {DOCUMENT_TYPE_OPTIONS.find(
+                                (item) => item.value === type,
+                              )?.label || type}
                             </Label>
                           </div>
                         ))}
@@ -209,29 +194,34 @@ export function DocumentFilters() {
 
               <FormField
                 control={form.control}
-                name='topic'
+                name='subjects'
                 render={({ field }) => (
                   <FormItem>
-                    <FieldWrapper label='Tópicos'>
+                    <FieldWrapper label='Assuntos'>
                       <div className='grid grid-cols-2 gap-2'>
-                        {TOPICS.map((t) => (
-                          <div key={t} className='flex items-center gap-3'>
+                        {SUBJECTS.map((subject) => (
+                          <div
+                            key={subject}
+                            className='flex items-center gap-3'
+                          >
                             <Checkbox
-                              id={`topic-${t}`}
-                              checked={field.value?.includes(t)}
+                              id={`subject-${subject}`}
+                              checked={field.value?.includes(subject)}
                               onCheckedChange={(checked) => {
                                 const current = field.value || [];
                                 const next = checked
-                                  ? [...current, t]
-                                  : current.filter((v) => v !== t);
+                                  ? [...current, subject]
+                                  : current.filter((v) => v !== subject);
                                 field.onChange(next);
                               }}
                             />
                             <Label
-                              htmlFor={`topic-${t}`}
+                              htmlFor={`subject-${subject}`}
                               className='font-normal cursor-pointer text-sm'
                             >
-                              {t}
+                              {DOCUMENT_SUBJECT_OPTIONS.find(
+                                (item) => item.value === subject,
+                              )?.label || subject}
                             </Label>
                           </div>
                         ))}

@@ -30,8 +30,9 @@ type NavUserProps = {
     avatar?: string;
   };
   onOpenSettings: () => void;
-  onOpenSupport: () => void;
+  onOpenSupport?: () => void;
   onLogout: () => void;
+  hideSupport?: boolean;
 };
 
 export function NavUser({
@@ -39,6 +40,7 @@ export function NavUser({
   onOpenSettings,
   onOpenSupport,
   onLogout,
+  hideSupport = false,
 }: NavUserProps) {
   const { isMobile } = useSidebar();
 
@@ -97,13 +99,15 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem
-                onClick={onOpenSupport}
-                className='cursor-pointer'
-              >
-                <HelpSquareIcon strokeWidth={2} />
-                Suporte
-              </DropdownMenuItem>
+              {!hideSupport && onOpenSupport && (
+                <DropdownMenuItem
+                  onClick={onOpenSupport}
+                  className='cursor-pointer'
+                >
+                  <HelpSquareIcon strokeWidth={2} />
+                  Suporte
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 onClick={onOpenSettings}
                 className='cursor-pointer'

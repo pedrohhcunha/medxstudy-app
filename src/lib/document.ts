@@ -13,8 +13,8 @@ export function sanitizeFileName(fileName: string): string {
 interface UploadDocumentOptions {
   file: File;
   title?: string;
-  contentType?: string;
-  topic?: string;
+  type?: string;
+  subjects?: string[];
   tags?: string[];
   onProgress?: (progress: number) => void;
 }
@@ -23,16 +23,18 @@ export const documentApi = {
   async uploadDocument({
     file,
     title,
-    contentType,
-    topic,
+    type,
+    subjects,
     tags,
   }: UploadDocumentOptions): Promise<Document> {
     const form = new FormData();
     form.append('file', file);
 
     if (title) form.append('title', title);
-    if (contentType) form.append('contentType', contentType);
-    if (topic) form.append('topic', topic);
+    if (type) form.append('type', type);
+    if (subjects && subjects.length > 0) {
+      form.append('subjects', JSON.stringify(subjects));
+    }
     if (tags && tags.length > 0) {
       form.append('tags', JSON.stringify(tags));
     }

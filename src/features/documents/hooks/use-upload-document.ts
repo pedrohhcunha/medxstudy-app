@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 type UploadPayload = {
   file: File;
   title?: string;
-  contentType?: string;
-  topic?: string;
+  type?: string;
+  subjects?: string[];
   tags?: string[];
 };
 

@@ -8,12 +8,12 @@ import { Table } from '@/components/ui/table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getInitials, getRoleLabel, formatDate } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
+import { UserStatusBadge } from './user-status-badge';
 
 import { useUsers } from '../api/get-users';
 import { UserActions } from './user-actions';
 import { Role } from '@/types/api';
-import { parseUserFilters, getUserStatusLabel } from '../lib/utils';
-import { USER_STATUS_BADGE_VARIANTS } from '../lib/constants';
+import { parseUserFilters } from '../lib/utils';
 import { UserGroupIcon, Search01Icon } from 'hugeicons-react';
 
 export const UsersList = () => {
@@ -141,23 +141,7 @@ export const UsersList = () => {
             field: 'status',
             breakpoint: 'md',
             Cell: ({ entry: { status } }) => {
-              const badgeVariant =
-                USER_STATUS_BADGE_VARIANTS[status] || 'secondary';
-              const badgeText = getUserStatusLabel(status);
-
-              return (
-                <Badge
-                  variant={
-                    badgeVariant as
-                      | 'success'
-                      | 'destructive'
-                      | 'warning'
-                      | 'secondary'
-                  }
-                >
-                  {badgeText}
-                </Badge>
-              );
+              return <UserStatusBadge status={status} />;
             },
           },
           {

@@ -2,16 +2,15 @@ import { useSearchParams } from 'react-router';
 import { useNavigate } from 'react-router';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getInitials, formatDate, formatPhone } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
+import { StudentStatusBadge } from './student-status-badge';
 
 import { useStudents } from '../api/get-students';
-import { parseStudentFilters, getStudentStatusLabel } from '../lib/utils';
-import { STUDENT_STATUS_BADGE_VARIANTS } from '../lib/constants';
+import { parseStudentFilters } from '../lib/utils';
 import { StudentIcon, Search01Icon } from 'hugeicons-react';
 import { MoreVerticalIcon } from 'hugeicons-react';
 import {
@@ -129,24 +128,7 @@ export const StudentsList = () => {
             field: 'userId',
             breakpoint: 'sm',
             Cell: ({ entry }) => {
-              const status = entry.userId?.status;
-              const badgeVariant =
-                STUDENT_STATUS_BADGE_VARIANTS[status] || 'secondary';
-              const badgeText = getStudentStatusLabel(status);
-
-              return (
-                <Badge
-                  variant={
-                    badgeVariant as
-                      | 'success'
-                      | 'destructive'
-                      | 'warning'
-                      | 'secondary'
-                  }
-                >
-                  {badgeText}
-                </Badge>
-              );
+              return <StudentStatusBadge status={entry.userId?.status} />;
             },
           },
           {

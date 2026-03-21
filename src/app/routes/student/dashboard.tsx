@@ -1,5 +1,6 @@
 import { ContentLayout } from '@/components/layouts';
 import { useUser } from '@/lib/auth';
+import { UserStatus } from '@/types/api';
 import {
   RecentNotes,
   RecentChats,
@@ -16,7 +17,9 @@ export default function DashboardRoute() {
   return (
     <ContentLayout title='Dashboard'>
       <div className='flex flex-col gap-6 p-6 bg-linear-to-br from-background via-background to-muted/20'>
-        {user?.status === 'ONBOARDING' && <ResumeOnboardingCard user={user} />}
+        {user?.status === UserStatus.ONBOARDING_STARTED && (
+          <ResumeOnboardingCard user={user} />
+        )}
 
         <div className='grid grid-cols-1 lg:grid-cols-3 lg:auto-rows-min gap-6'>
           {/* Frase Motivacional */}

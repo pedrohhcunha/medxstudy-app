@@ -9,6 +9,10 @@ import { formatDate, formatFileSize } from '@/lib/utils';
 import { useDocuments } from '../api/get-documents';
 import { DocumentActions } from './document-actions';
 import type { BaseEntity } from '@/types/api';
+import {
+  getDocumentSubjectsLabel,
+  getDocumentTypeLabel,
+} from '../lib/constants';
 
 export const DocumentsList = () => {
   const [searchParams] = useSearchParams();
@@ -111,20 +115,28 @@ export const DocumentsList = () => {
             ),
           },
           {
-            title: 'Assunto',
-            field: 'topic' as unknown as keyof BaseEntity,
+            title: 'Assuntos',
+            field: 'subjects' as unknown as keyof BaseEntity,
             Cell: ({ entry: { metadata } }) => (
               <span className='text-sm text-muted-foreground'>
-                {metadata?.topic}
+                {getDocumentSubjectsLabel(
+                  metadata?.subjects ??
+                    (metadata?.topic ? [String(metadata.topic)] : undefined),
+                )}
               </span>
             ),
           },
           {
             title: 'Tipo',
-            field: 'contentType' as unknown as keyof BaseEntity,
+            field: 'type' as unknown as keyof BaseEntity,
             Cell: ({ entry: { metadata } }) => (
               <span className='text-sm text-muted-foreground'>
-                {metadata?.contentType}
+                {getDocumentTypeLabel(
+                  metadata?.type ??
+                    (metadata?.contentType
+                      ? String(metadata.contentType)
+                      : undefined),
+                )}
               </span>
             ),
           },

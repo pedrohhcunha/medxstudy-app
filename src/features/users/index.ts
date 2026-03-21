@@ -40,6 +40,7 @@ export { UsersList } from './components/users-list';
 export { UserFilters } from './components/user-filters';
 export { ExportUsers } from './components/export-users';
 export { UserActions } from './components/user-actions';
+export { UserStatusBadge } from './components/user-status-badge';
 export { UserViewDialog } from './components/user-view-dialog';
 export { UserView } from './components/user-view';
 export { ResendPassword } from './components/resend-password';
