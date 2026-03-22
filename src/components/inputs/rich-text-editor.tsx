@@ -1,4 +1,5 @@
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, EditorContent, type Editor } from '@tiptap/react';
+import { DOMSerializer } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import { TextStyle } from '@tiptap/extension-text-style';
@@ -82,6 +83,15 @@ type RichTextEditorProps = {
 const AUTO_COMPLETE_DEBOUNCE_MS = 1500;
 const MIN_PROMPT_LENGTH = 15;
 
+function getHtmlCursorOffset(editor: Editor): number {
+  const { from } = editor.state.selection;
+  const slicedDoc = editor.state.doc.cut(0, from);
+  const serializer = DOMSerializer.fromSchema(editor.schema);
+  const container = document.createElement('div');
+  serializer.serializeFragment(slicedDoc.content, {}, container);
+  return container.innerHTML.length;
+}
+
 export const RichTextEditor = ({
   content,
   onChange,
@@ -158,7 +168,7 @@ export const RichTextEditor = ({
         if (!api) return;
         const html = editor.getHTML();
         const textLength = editor.getText().trim().length;
-        const cursorPosition = editor.state.selection.from;
+        const cursorPosition = getHtmlCursorOffset(editor);
         if (textLength >= MIN_PROMPT_LENGTH && !api.completion) {
           api.requestCompletion(html, cursorPosition);
         }
