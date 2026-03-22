@@ -26,7 +26,10 @@ import { useMessageStore } from '../stores/message.store';
 import { useDNXChatStore } from '../stores/dnx-chat-store';
 import { useDNXMessageStore } from '../stores/dnx-message-store';
 import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
-import { useMessages } from '../api/get-messages';
+import {
+  getChatSessionsQueryOptions as getMessagesQueryOptions,
+  useMessages,
+} from '../api/get-messages';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
 
@@ -209,12 +212,37 @@ export const useChatStream = ({
         sanitizeAssistantMessage(message),
       );
 
+      const localMessagesById = new Map(
+        messages.map((message) => [message._id, message]),
+      );
+
+      const mergedMessages = sanitizedMessages.map((message) => {
+        const localMessage = localMessagesById.get(message._id);
+
+        if (
+          !localMessage ||
+          message.role !== MessageRole.Assistant ||
+          localMessage.role !== MessageRole.Assistant
+        ) {
+          return message;
+        }
+
+        return {
+          ...message,
+          pageRedirect: message.pageRedirect ?? localMessage.pageRedirect,
+          suggestedActions:
+            message.suggestedActions ?? localMessage.suggestedActions,
+          suggestedReplies:
+            message.suggestedReplies ?? localMessage.suggestedReplies,
+        };
+      });
+
       if (messages.length > sanitizedMessages.length) {
         setIsSessionLoading(false);
         return;
       }
 
-      setMessages(sanitizedMessages);
+      setMessages(mergedMessages);
       setIsSessionLoading(false);
       return;
     }
@@ -400,6 +428,15 @@ export const useChatStream = ({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
 
+                  const targetSessionId = newSessionId ?? sessionId;
+                  if (targetSessionId) {
+                    queryClient.invalidateQueries({
+                      queryKey: getMessagesQueryOptions({
+                        sessionId: targetSessionId,
+                      }).queryKey,
+                    });
+                  }
+
                   if (
                     shouldNavigate &&
                     !currentSessionId &&
@@ -527,6 +564,12 @@ export const useChatStream = ({
 
                 queryClient.invalidateQueries({
                   queryKey: getChatSessionsQueryOptions().queryKey,
+                });
+
+                queryClient.invalidateQueries({
+                  queryKey: getMessagesQueryOptions({
+                    sessionId: regenerateSessionId,
+                  }).queryKey,
                 });
               }
             } catch (error) {
