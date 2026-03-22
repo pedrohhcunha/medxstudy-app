@@ -3,9 +3,32 @@ import { Download04Icon, Cancel01Icon } from 'hugeicons-react';
 import { useState } from 'react';
 import medxIcon from '@/assets/images/medx.png';
 
+const DISMISS_STORAGE_KEY = 'pwa-install-banner-dismissed-at';
+const DISMISS_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+
 export function PwaInstallBanner() {
   const { isInstallable, isInstalled, promptInstall } = usePwaInstall();
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+
+    const dismissedAt = window.localStorage.getItem(DISMISS_STORAGE_KEY);
+    if (!dismissedAt) return false;
+
+    const dismissedAtMs = Number(dismissedAt);
+    if (Number.isNaN(dismissedAtMs)) {
+      window.localStorage.removeItem(DISMISS_STORAGE_KEY);
+      return false;
+    }
+
+    return Date.now() - dismissedAtMs < DISMISS_DURATION_MS;
+  });
+
+  const handleDismiss = () => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(DISMISS_STORAGE_KEY, Date.now().toString());
+    }
+    setDismissed(true);
+  };
 
   if (!isInstallable || isInstalled || dismissed) return null;
 
@@ -33,7 +56,7 @@ export function PwaInstallBanner() {
         </button>
         <button
           type='button'
-          onClick={() => setDismissed(true)}
+          onClick={handleDismiss}
           className='shrink-0 text-muted-foreground hover:text-foreground transition-colors'
           aria-label='Fechar'
         >
