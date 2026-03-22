@@ -113,12 +113,6 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                 </div>
                 <div className='space-y-1.5'>
                   <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-                    Estado
-                  </span>
-                  <p className='text-sm font-medium'>{student?.state || '-'}</p>
-                </div>
-                <div className='space-y-1.5'>
-                  <span className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
                     Como prefere ser chamado
                   </span>
                   <p className='text-sm font-medium'>

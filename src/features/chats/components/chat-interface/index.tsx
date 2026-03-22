@@ -100,7 +100,12 @@ export const ChatInferface = ({
         </div>
       </ScrollArea>
 
-      <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
+      <div
+        className='absolute bottom-0 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
+        }}
+      >
         <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
           <ChatBar
             handleSendMessage={handleSendMessage}
@@ -256,7 +261,10 @@ export const LoadingState = () => (
       </div>
     </ScrollArea>
 
-    <div className='absolute bottom-0 pb-5 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'>
+    <div
+      className='absolute bottom-0 left-0 right-0 pointer-events-none bg-linear-to-t from-background via-background to-background/0'
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
+    >
       <div className='max-w-4xl mx-auto px-4 pointer-events-auto'>
         <ChatBar handleSendMessage={() => {}} disabled={true} />
       </div>

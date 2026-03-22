@@ -5,13 +5,17 @@ import { z } from 'zod';
 
 import { Spinner } from '@/components/ui/spinner';
 import { paths } from '@/config/paths';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { tokenStorage } from '@/lib/token';
-import { Role, type AuthResponse, type User } from '@/types/api';
+import {
+  Role,
+  StudentSemester,
+  type AuthResponse,
+  type User,
+} from '@/types/api';
 
 import { api } from './api-client';
 
@@ -21,8 +25,26 @@ const getUser = async (): Promise<User | null> => {
     return null;
   }
 
-  const response = await api.get('/auth/authenticated-user');
-  return response.data;
+  try {
+    const response = await api.get('/auth/authenticated-user');
+    return response.data;
+  } catch (error) {
+    const status =
+      typeof error === 'object' &&
+      error !== null &&
+      'response' in error &&
+      typeof (error as { response?: { status?: unknown } }).response?.status ===
+        'number'
+        ? (error as { response: { status: number } }).response.status
+        : undefined;
+
+    if (status === 401 || status === 404) {
+      tokenStorage.removeToken();
+      return null;
+    }
+
+    throw error;
+  }
 };
 
 const logout = (): Promise<void> => {
@@ -208,8 +230,7 @@ export const StudentProtectedRoute = ({
     );
   }
 
-  const settingsPath = paths.student.settings.getHref(studentId);
-  const isOnSettingsRoute = location.pathname === settingsPath;
+  const redirectTo = `${location.pathname}${location.search}`;
 
   if (subscription.isLoading) {
     return (
@@ -219,11 +240,10 @@ export const StudentProtectedRoute = ({
     );
   }
 
-  if (!needsSubscriptionRedirect(subscription) && isOnSettingsRoute) {
-    const state = (location.state as { redirectTo?: string } | null) ?? null;
-    if (state?.redirectTo) {
-      return <Navigate to={state.redirectTo} replace />;
-    }
+  if (needsSubscriptionRedirect(subscription)) {
+    return (
+      <Navigate to={paths.subscription.paywall.getHref(redirectTo)} replace />
+    );
   }
 
   if (user.role === Role.STUDENT && studentId) {
@@ -271,12 +291,7 @@ export const studentSignUpSchema = z.object({
     .min(1, 'Campo obrigatório')
     .min(3, 'Faculdade/universidade deve ter no mínimo 3 caracteres')
     .max(150, 'Faculdade/universidade deve ter no máximo 150 caracteres'),
-  state: z.enum(
-    BRAZILIAN_STATES.map((state) => state.value) as [
-      BrazilianStateCode,
-      ...BrazilianStateCode[],
-    ],
-  ),
+  semester: z.nativeEnum(StudentSemester),
 });
 
 export type StudentSignUpInput = z.infer<typeof studentSignUpSchema>;
@@ -297,7 +312,7 @@ export const useStudentSignUp = ({
         phone: data.phone && data.phone.trim() !== '' ? data.phone : undefined,
         password: data.password,
         university: data.university,
-        state: data.state,
+        semester: data.semester,
       });
     },
     onSuccess: async (response) => {

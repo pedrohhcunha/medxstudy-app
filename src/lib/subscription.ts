@@ -40,6 +40,13 @@ export type CreateCheckoutSessionResponse = {
   };
 };
 
+export type CreateCustomerPortalSessionResponse = {
+  message: string;
+  data: {
+    url: string;
+  };
+};
+
 export type CancelSubscriptionResponse = {
   message: string;
   data: {
@@ -58,18 +65,27 @@ const getSubscriptionStatus = async (): Promise<SubscriptionStatusData> => {
     };
   }
 
-  const response =
-    (await api.get('/subscriptions/status')) as SubscriptionStatusResponse;
+  const response = (await api.get(
+    '/subscriptions/status',
+  )) as SubscriptionStatusResponse;
   return response.data;
 };
 
 const createCheckoutSession = async (): Promise<
   CreateCheckoutSessionResponse['data']
 > => {
-  const response =
-    (await api.post(
-      '/subscriptions/create-checkout-session',
-    )) as CreateCheckoutSessionResponse;
+  const response = (await api.post(
+    '/subscriptions/create-checkout-session',
+  )) as CreateCheckoutSessionResponse;
+  return response.data;
+};
+
+const createCustomerPortalSession = async (): Promise<
+  CreateCustomerPortalSessionResponse['data']
+> => {
+  const response = (await api.post(
+    '/subscriptions/customer-portal',
+  )) as CreateCustomerPortalSessionResponse;
   return response.data;
 };
 
@@ -102,6 +118,26 @@ export const useCreateCheckoutSession = ({
 } = {}) => {
   return useMutation({
     mutationFn: createCheckoutSession,
+    onSuccess: (data) => {
+      if (onRedirect) {
+        onRedirect(data.url);
+        return;
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    },
+  });
+};
+
+export const useCreateCustomerPortalSession = ({
+  onRedirect,
+}: {
+  onRedirect?: (url: string) => void;
+} = {}) => {
+  return useMutation({
+    mutationFn: createCustomerPortalSession,
     onSuccess: (data) => {
       if (onRedirect) {
         onRedirect(data.url);
@@ -194,4 +230,3 @@ export const hasActiveSubscription = (
 
   return false;
 };
-

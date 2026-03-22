@@ -15,9 +15,9 @@ import {
 
 import { useUser } from '@/lib/auth';
 import { getInitials } from '@/lib/utils';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { phoneMask } from '@/lib/masks';
 import { useQueryClient } from '@tanstack/react-query';
+import { StudentSemester } from '@/types/api';
 
 import {
   useUpdateProfile,
@@ -38,7 +38,6 @@ const combinedSchema = updateProfileInputSchema
     updateStudentInputSchema.pick({
       phone: true,
       university: true,
-      state: true,
       preferredName: true,
       birthDate: true,
       semester: true,
@@ -98,7 +97,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             fullName: data.fullName,
             phone: data.phone,
             university: data.university,
-            state: data.state,
             preferredName: data.preferredName,
             birthDate: data.birthDate,
             semester: data.semester,
@@ -118,6 +116,11 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
 
   const isLoading =
     updateProfileMutation.isPending || updateStudentMutation.isPending;
+
+  const semesterOptions = Object.values(StudentSemester).map((semester) => ({
+    label: `${semester} semestre`,
+    value: semester,
+  }));
 
   return (
     <Card className='w-full border shadow-sm'>
@@ -173,12 +176,11 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               avatarUrl: user?.avatarUrl ?? '',
               phone: student?.phone ?? '',
               university: student?.university ?? '',
-              state: student?.state as BrazilianStateCode | undefined,
               preferredName: student?.preferredName ?? '',
               birthDate: student?.birthDate
                 ? new Date(student.birthDate).toISOString().slice(0, 10)
                 : '',
-              semester: student?.semester ?? '',
+              semester: student?.semester,
               study: {
                 difficulties: student?.study?.difficulties ?? '',
                 objective: student?.study?.objective ?? '',
@@ -223,18 +225,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         error={formState.errors['university']}
                         registration={register('university')}
                       />
-                      <Select
-                        label='Estado'
-                        error={formState.errors['state']}
-                        registration={register('state')}
-                        options={
-                          BRAZILIAN_STATES as Array<{
-                            label: string;
-                            value: string;
-                          }>
-                        }
-                        placeholder='Selecione o estado'
-                      />
 
                       <Input
                         label='Como prefere ser chamado'
@@ -249,10 +239,12 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         registration={register('birthDate')}
                       />
 
-                      <Input
+                      <Select
                         label='Semestre'
                         error={formState.errors['semester']}
                         registration={register('semester')}
+                        options={semesterOptions}
+                        placeholder='Selecione o semestre'
                       />
                     </>
                   )}

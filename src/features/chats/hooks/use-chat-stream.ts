@@ -364,16 +364,6 @@ export const useChatStream = ({
                     user?.studentId?._id
                   ) {
                     setSessionId(newSessionId);
-                    if (shouldNavigate) {
-                      navigate(
-                        paths.student.chat.getHref(
-                          user.studentId._id,
-                          currentMode,
-                          newSessionId,
-                        ),
-                        { replace: true },
-                      );
-                    }
                   }
                 } else if (data.type === EventType.TEXT) {
                   accumulatedContent += data.content;
@@ -397,6 +387,23 @@ export const useChatStream = ({
                   queryClient.invalidateQueries({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
+
+                  if (
+                    shouldNavigate &&
+                    !currentSessionId &&
+                    newSessionId &&
+                    user?.studentId?._id
+                  ) {
+                    routeSessionRef.current = newSessionId;
+                    navigate(
+                      paths.student.chat.getHref(
+                        user.studentId._id,
+                        currentMode,
+                        newSessionId,
+                      ),
+                      { replace: true },
+                    );
+                  }
                 }
               } catch (error) {
                 console.error(

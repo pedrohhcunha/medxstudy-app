@@ -65,6 +65,21 @@ export enum UserStatus {
   INACTIVE = 'INACTIVE',
 }
 
+export enum StudentSemester {
+  FIRST = '1º',
+  SECOND = '2º',
+  THIRD = '3º',
+  FOURTH = '4º',
+  FIFTH = '5º',
+  SIXTH = '6º',
+  SEVENTH = '7º',
+  EIGHTH = '8º',
+  NINTH = '9º',
+  TENTH = '10º',
+  ELEVENTH = '11º',
+  TWELFTH = '12º',
+}
+
 export enum DocumentType {
   PROVA = 'Prova',
   LIVRO = 'Livro',
@@ -215,7 +230,7 @@ export type Student = Entity<{
   fullName: string;
   preferredName?: string;
   birthDate?: string;
-  semester?: string;
+  semester?: StudentSemester;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
   study?: {

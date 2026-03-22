@@ -73,7 +73,11 @@ const createEventSchema = z
     },
   );
 
-export const CreateEvent = () => {
+type CreateEventProps = {
+  compactTrigger?: boolean;
+};
+
+export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
   const { show } = useModal(GoogleCalendarAuthDialog);
 
   const { data: connectionStatus } = useQuery({
@@ -163,21 +167,34 @@ export const CreateEvent = () => {
     <Authorization allowedRoles={[ROLES.STUDENT]}>
       {!isConnected && (
         <Button
-          size='sm'
+          size={compactTrigger ? 'icon' : 'sm'}
           leftIcon={<GoogleIcon className='size-4' />}
           variant='secondary'
           onClick={() => show()}
           className='mr-2'
+          title='Conectar Google Calendar'
+          aria-label='Conectar Google Calendar'
         >
-          Conectar Google Calendar
+          {!compactTrigger && 'Conectar Google Calendar'}
         </Button>
       )}
       <FormDialog
         isDone={createEventMutation.isSuccess}
         triggerButton={
-          <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
-            Criar evento
-          </Button>
+          compactTrigger ? (
+            <Button
+              size='icon'
+              title='Criar evento'
+              aria-label='Criar evento'
+              className='shrink-0'
+            >
+              <PlusSignIcon className='size-4' />
+            </Button>
+          ) : (
+            <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
+              Criar evento
+            </Button>
+          )
         }
         title='Criar evento'
         submitButton={

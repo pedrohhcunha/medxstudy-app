@@ -17,14 +17,14 @@ import {
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
 import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
-import { SubscriptionActivationReminder } from '@/features/subscriptions/components';
 import { useLogout, useUser } from '@/lib/auth';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
-import { ChatMode, Role } from '@/types/api';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { ChatMode } from '@/types/api';
 import {
   Calendar01Icon,
   DashboardBrowsingIcon,
@@ -126,8 +126,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   });
 
   const { activeModule, setActiveModule } = useModuleStore();
-  const { isOpen: isSessionsPanelOpen, open: openSessionsPanel } =
-    useSessionsPanelStore();
+  const isMobile = useIsMobile();
+  const {
+    isOpen: isSessionsPanelOpen,
+    open: openSessionsPanel,
+    close: closeSessionsPanel,
+  } = useSessionsPanelStore();
 
   useEffect(() => {
     setActiveModule(detectModuleFromPath(routerLocation.pathname));
@@ -138,25 +142,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     : undefined;
 
   const needRedirect = needsSubscriptionRedirect(subscription);
-
-  const shouldShowActivationReminder =
-    user?.role === Role.STUDENT &&
-    settingsPath !== undefined &&
-    !subscription.isLoading &&
-    needRedirect &&
-    routerLocation.pathname !== settingsPath;
-
-  const handleGoToSubscription = () => {
-    if (!settingsPath) {
-      return;
-    }
-
-    navigate(settingsPath, {
-      state: {
-        redirectTo: `${routerLocation.pathname}${routerLocation.search}`,
-      },
-    });
-  };
 
   const navigation: SideNavigationItem[] = [
     {
@@ -217,8 +202,24 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   const hasAdditional = !!aditionalComponent;
 
   useEffect(() => {
-    if (hasAdditional) openSessionsPanel();
-  }, [routerLocation.pathname, hasAdditional, openSessionsPanel]);
+    if (isMobile) {
+      closeSessionsPanel();
+      return;
+    }
+
+    if (hasAdditional) {
+      openSessionsPanel();
+      return;
+    }
+
+    closeSessionsPanel();
+  }, [
+    routerLocation.pathname,
+    hasAdditional,
+    openSessionsPanel,
+    closeSessionsPanel,
+    isMobile,
+  ]);
 
   const showAdditional = hasAdditional && isSessionsPanelOpen;
 
@@ -234,12 +235,21 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       className='relative flex h-screen w-full overflow-hidden'
       data-module={activeModule ?? undefined}
     >
-      <SidebarProvider defaultOpen={true} expandedWidth={showAdditional}>
+      <SidebarProvider defaultOpen={!isMobile} expandedWidth={showAdditional}>
         <Sidebar
           collapsible='icon'
           variant='inset'
           className='bg-sidebar p-0 h-screen'
           aditionalComponent={aditionalComponent}
+          secondaryOpen={isSessionsPanelOpen}
+          onSecondaryOpenChange={(open) => {
+            if (open) {
+              openSessionsPanel();
+              return;
+            }
+
+            closeSessionsPanel();
+          }}
         >
           <SidebarHeader className='px-2 pt-6 pb-4 group-data-[collapsible=icon]:pt-4 flex justify-center items-start'>
             <Logo studentId={studentIdParam ?? undefined} />
@@ -341,18 +351,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
         <SidebarInset>
           <Progress />
-          <main className='flex-1 min-h-0 overflow-hidden'>
-            {shouldShowActivationReminder ? (
-              <div className='flex h-full min-h-[420px] items-center justify-center bg-background p-4'>
-                <SubscriptionActivationReminder
-                  className='w-full max-w-lg'
-                  onActivate={handleGoToSubscription}
-                />
-              </div>
-            ) : (
-              children
-            )}
-          </main>
+          <main className='flex-1 min-h-0 overflow-hidden'>{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </div>
