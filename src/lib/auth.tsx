@@ -3,7 +3,7 @@ import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
-import { Spinner } from '@/components/ui/spinner';
+import { AppLoading } from '@/components/layouts/app-loading';
 import { paths } from '@/config/paths';
 import {
   needsSubscriptionRedirect,
@@ -206,11 +206,7 @@ export const StudentProtectedRoute = ({
   const subscription = useSubscriptionStatus(user ?? undefined);
 
   if (isLoading) {
-    return (
-      <div className='flex min-h-[300px] items-center justify-center'>
-        <Spinner size='lg' />
-      </div>
-    );
+    return <AppLoading />;
   }
 
   if (!user) {
@@ -233,11 +229,7 @@ export const StudentProtectedRoute = ({
   const redirectTo = `${location.pathname}${location.search}`;
 
   if (subscription.isLoading) {
-    return (
-      <div className='flex min-h-[300px] items-center justify-center'>
-        <Spinner size='lg' />
-      </div>
-    );
+    return <AppLoading />;
   }
 
   if (needsSubscriptionRedirect(subscription)) {
