@@ -31,6 +31,8 @@ type HeaderScreenMeta = {
 
 function getHeaderScreenMeta(pathname: string): HeaderScreenMeta | null {
   if (CHAT_ROUTE_PATTERN.test(pathname)) {
+    const isDefaultChat = pathname.includes('/chat/default');
+
     return {
       label: pathname.includes('/chat/think')
         ? 'Think'
@@ -39,7 +41,7 @@ function getHeaderScreenMeta(pathname: string): HeaderScreenMeta | null {
           : pathname.includes('/chat/sim')
             ? 'Sim'
             : 'DNX',
-      hasSessionsPanel: true,
+      hasSessionsPanel: !isDefaultChat,
     };
   }
 

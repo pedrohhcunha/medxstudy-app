@@ -23,6 +23,7 @@ import {
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { ChatMode } from '@/types/api';
 import {
   Calendar01Icon,
@@ -125,8 +126,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   });
 
   const { activeModule, setActiveModule } = useModuleStore();
-  const { isOpen: isSessionsPanelOpen, open: openSessionsPanel } =
-    useSessionsPanelStore();
+  const isMobile = useIsMobile();
+  const {
+    isOpen: isSessionsPanelOpen,
+    open: openSessionsPanel,
+    close: closeSessionsPanel,
+  } = useSessionsPanelStore();
 
   useEffect(() => {
     setActiveModule(detectModuleFromPath(routerLocation.pathname));
@@ -197,8 +202,24 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   const hasAdditional = !!aditionalComponent;
 
   useEffect(() => {
-    if (hasAdditional) openSessionsPanel();
-  }, [routerLocation.pathname, hasAdditional, openSessionsPanel]);
+    if (isMobile) {
+      closeSessionsPanel();
+      return;
+    }
+
+    if (hasAdditional) {
+      openSessionsPanel();
+      return;
+    }
+
+    closeSessionsPanel();
+  }, [
+    routerLocation.pathname,
+    hasAdditional,
+    openSessionsPanel,
+    closeSessionsPanel,
+    isMobile,
+  ]);
 
   const showAdditional = hasAdditional && isSessionsPanelOpen;
 
@@ -214,12 +235,21 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       className='relative flex h-screen w-full overflow-hidden'
       data-module={activeModule ?? undefined}
     >
-      <SidebarProvider defaultOpen={true} expandedWidth={showAdditional}>
+      <SidebarProvider defaultOpen={!isMobile} expandedWidth={showAdditional}>
         <Sidebar
           collapsible='icon'
           variant='inset'
           className='bg-sidebar p-0 h-screen'
           aditionalComponent={aditionalComponent}
+          secondaryOpen={isSessionsPanelOpen}
+          onSecondaryOpenChange={(open) => {
+            if (open) {
+              openSessionsPanel();
+              return;
+            }
+
+            closeSessionsPanel();
+          }}
         >
           <SidebarHeader className='px-2 pt-6 pb-4 group-data-[collapsible=icon]:pt-4 flex justify-center items-start'>
             <Logo studentId={studentIdParam ?? undefined} />

@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
 import { useGetNote } from '@/features/notes/api/use-get-note';
 import { type Document, type Note } from '@/types/api';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -31,6 +32,7 @@ export const ChatBar = ({
   placeholder = 'Pergunte alguma coisa ou envie uma mensagem...',
   initialNoteId,
 }: ChatBarProps) => {
+  const isMobile = useIsMobile();
   const {
     recording,
     transcribing,
@@ -110,11 +112,15 @@ export const ChatBar = ({
             {/* Textarea sempre visível */}
             <Textarea
               registration={register('message')}
-              placeholder={placeholder}
+              placeholder={
+                isMobile
+                  ? 'Pergunte algo ou envie uma mensagem...'
+                  : placeholder
+              }
               disabled={recording || transcribing || disabled}
-              rows={1}
-              autoResize
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              rows={isMobile ? 3 : 1}
+              autoResize={!isMobile}
+              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-[5.25rem] sm:min-h-0 max-h-[38vh] sm:max-h-32 overflow-y-auto leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 

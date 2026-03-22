@@ -14,6 +14,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
+import { Sheet, SheetContent } from './sheet';
 
 const SIDEBAR_ICON_WIDTH = '60px';
 const SIDEBAR_NAV_WIDTH = '200px';
@@ -142,60 +143,96 @@ function Sidebar({
   className,
   children,
   aditionalComponent,
+  secondaryOpen,
+  onSecondaryOpenChange,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
   aditionalComponent?: React.ReactNode;
+  secondaryOpen?: boolean;
+  onSecondaryOpenChange?: (open: boolean) => void;
 }) {
-  const { open } = useSidebar();
+  const { open, setOpen, isMobile } = useSidebar();
+  const hasMobileSecondaryPanel =
+    !!aditionalComponent &&
+    !!onSecondaryOpenChange &&
+    secondaryOpen !== undefined;
 
   return (
-    <div
-      className='group peer text-sidebar-foreground hidden md:block'
-      data-state={open ? 'expanded' : 'collapsed'}
-      data-collapsible={!open ? collapsible : ''}
-      data-variant={variant}
-      data-side={side}
-      data-slot='sidebar'
-    >
+    <>
       <div
-        data-slot='sidebar-gap'
-        className={cn(
-          'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
-          'group-data-[collapsible=offcanvas]:w-0',
-          'group-data-[side=right]:rotate-180',
-          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
-        )}
-      />
-      <div
-        data-slot='sidebar-container'
-        className={cn(
-          'fixed inset-y-0 z-10 h-svh transition-[left,right,width] duration-200 ease-linear md:flex',
-          'w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))]',
-          'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
-          'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
-          className,
-        )}
-        {...props}
+        className='group peer text-sidebar-foreground hidden md:block'
+        data-state={open ? 'expanded' : 'collapsed'}
+        data-collapsible={!open ? collapsible : ''}
+        data-variant={variant}
+        data-side={side}
+        data-slot='sidebar'
       >
         <div
-          data-sidebar='sidebar'
-          data-slot='sidebar-inner'
-          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm overflow-hidden'
+          data-slot='sidebar-gap'
+          className={cn(
+            'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
+            'group-data-[collapsible=offcanvas]:w-0',
+            'group-data-[side=right]:rotate-180',
+            'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
+          )}
+        ></div>
+        <div
+          data-slot='sidebar-container'
+          className={cn(
+            'fixed inset-y-0 z-10 h-svh transition-[left,right,width] duration-200 ease-linear md:flex',
+            'w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))]',
+            'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
+            'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
+            className,
+          )}
+          {...props}
         >
-          <div className='flex h-full flex-row w-full'>
-            <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)] group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] transition-[width] duration-200 ease-linear'>
-              {children}
-            </div>
-            <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
-              {aditionalComponent}
+          <div
+            data-sidebar='sidebar'
+            data-slot='sidebar-inner'
+            className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm overflow-hidden'
+          >
+            <div className='flex h-full flex-row w-full'>
+              <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)] group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] transition-[width] duration-200 ease-linear'>
+                {children}
+              </div>
+              <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
+                {aditionalComponent}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {isMobile && (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side={side}
+            className='bg-sidebar border-sidebar-border w-[var(--sidebar-width-nav)] max-w-[85vw] p-0 md:hidden'
+            hideCloseButton
+          >
+            <div className='flex h-full flex-col overflow-hidden'>
+              {children}
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      {isMobile && hasMobileSecondaryPanel && (
+        <Sheet open={secondaryOpen} onOpenChange={onSecondaryOpenChange}>
+          <SheetContent
+            side='left'
+            className='w-[270px] max-w-[90vw] p-0 md:hidden'
+            hideCloseButton
+          >
+            <div className='h-full overflow-hidden'>{aditionalComponent}</div>
+          </SheetContent>
+        </Sheet>
+      )}
+    </>
   );
 }
 
