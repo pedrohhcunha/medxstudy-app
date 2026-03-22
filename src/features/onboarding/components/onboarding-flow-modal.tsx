@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
+import { paths } from '@/config/paths';
 import { getAuthUrl } from '@/features/schedule/api/get-auth-url';
 import { useUser } from '@/lib/auth';
 import { uploadApi } from '@/lib/upload';
@@ -128,7 +129,7 @@ export const OnboardingFlowModal = ({
   return (
     <Dialog open={open} onOpenChange={() => undefined}>
       <DialogContent
-        className='w-[95vw] max-w-[660px] overflow-hidden rounded-3xl border border-border/70 bg-[#020912] p-0 text-white shadow-2xl'
+        className='w-[95vw] max-w-[660px] overflow-hidden rounded-3xl border border-border/70 bg-background p-0 text-foreground shadow-2xl dark:bg-[#020912] dark:text-white'
         showCloseButton={false}
         overlayClassName='backdrop-blur-md bg-black/65'
         onEscapeKeyDown={(e) => e.preventDefault()}
@@ -381,14 +382,14 @@ export const OnboardingFlowModal = ({
 
             return (
               <>
-                <div className='h-1 w-full bg-white/10'>
+                <div className='h-1 w-full bg-muted dark:bg-white/10'>
                   <div
                     className='h-full bg-primary transition-all duration-300'
                     style={{ width: `${progress}%` }}
                   />
                 </div>
 
-                <DialogHeader className='border-b border-white/10 px-5 py-3'>
+                <DialogHeader className='border-b border-border px-5 py-3 dark:border-white/10'>
                   <DialogTitle className='flex items-center gap-2 text-lg font-medium text-muted-foreground'>
                     <span className='flex size-9 items-center justify-center rounded-xl bg-primary/15'>
                       <SparklesIcon className='size-4 text-primary' />
@@ -482,22 +483,40 @@ export const OnboardingFlowModal = ({
                   )}
                 </div>
 
-                <div className='flex items-center justify-between border-t border-white/10 px-5 py-3'>
-                  <Button
-                    variant='ghost'
-                    size='sm'
-                    onClick={goBack}
-                    disabled={
-                      step === 1 ||
-                      submitMutation.isPending ||
-                      isUploadingMatrix
-                    }
-                    leftIcon={<ArrowLeft01Icon className='size-4' />}
-                    className='text-muted-foreground'
-                    type='button'
-                  >
-                    Voltar
-                  </Button>
+                <div className='flex items-center justify-between border-t border-border px-5 py-3 dark:border-white/10'>
+                  <div className='flex items-center gap-2'>
+                    <Button
+                      variant='ghost'
+                      size='sm'
+                      onClick={goBack}
+                      disabled={
+                        step === 1 ||
+                        submitMutation.isPending ||
+                        isUploadingMatrix
+                      }
+                      leftIcon={<ArrowLeft01Icon className='size-4' />}
+                      className='text-muted-foreground'
+                      type='button'
+                    >
+                      Voltar
+                    </Button>
+                    {studentId && (
+                      <Button
+                        variant='outline'
+                        size='sm'
+                        className='border-border text-muted-foreground hover:bg-muted dark:border-white/20 dark:hover:bg-white/10 dark:hover:text-white'
+                        type='button'
+                        onClick={() =>
+                          navigate(
+                            `${paths.student.settings.getHref(studentId)}?onboardingSettings=1`,
+                          )
+                        }
+                        disabled={submitMutation.isPending || isUploadingMatrix}
+                      >
+                        Ir para configurações
+                      </Button>
+                    )}
+                  </div>
 
                   <Button
                     size='sm'

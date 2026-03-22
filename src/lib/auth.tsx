@@ -13,6 +13,7 @@ import { tokenStorage } from '@/lib/token';
 import {
   Role,
   StudentSemester,
+  UserStatus,
   type AuthResponse,
   type User,
 } from '@/types/api';
@@ -227,6 +228,30 @@ export const StudentProtectedRoute = ({
   }
 
   const redirectTo = `${location.pathname}${location.search}`;
+
+  const isOnboardingUser = user.status === UserStatus.ONBOARDING_STARTED;
+  if (isOnboardingUser) {
+    const rootPath = paths.student.root.getHref(studentId);
+    const settingsPath = paths.student.settings.getHref(studentId);
+    const homePath = paths.student.home.getHref(studentId);
+    const onboardingPath = paths.student.onboarding.getHref(studentId);
+    const isOnboardingSettingsIntent = location.search.includes(
+      'onboardingSettings=1',
+    );
+    const isAllowedOnboardingPath =
+      location.pathname === rootPath ||
+      ((location.pathname === settingsPath ||
+        location.pathname.startsWith(`${settingsPath}/`)) &&
+        isOnboardingSettingsIntent) ||
+      location.pathname === homePath ||
+      location.pathname.startsWith(`${homePath}/`) ||
+      location.pathname === onboardingPath ||
+      location.pathname.startsWith(`${onboardingPath}/`);
+
+    if (!isAllowedOnboardingPath) {
+      return <Navigate to={homePath} replace />;
+    }
+  }
 
   if (subscription.isLoading) {
     return <AppLoading />;

@@ -4,15 +4,21 @@ import { Form, Input } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router';
 import { paths } from '@/config/paths';
+import { tokenStorage } from '@/lib/token';
+import { useQueryClient } from '@tanstack/react-query';
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { resetPassword } = useResetPassword({
-    onSuccess: () => {
+    onSuccess: async () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
+      queryClient.clear();
       toast.success('Sucesso!', {
         description: 'Senha redefinida com sucesso',
       });
-      navigate(paths.auth.login.path, { replace: true });
+      navigate(paths.auth.login.getHref(), { replace: true });
     },
     onError: () => {
       toast.error('Erro!', {

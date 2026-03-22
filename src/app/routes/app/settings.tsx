@@ -24,6 +24,7 @@ import {
 import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
@@ -54,8 +55,10 @@ const AdminSettingsRoute = () => {
 
   const logout = useLogout({
     onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
       queryClient.clear();
-      navigate(paths.auth.login.getHref());
+      navigate(paths.auth.login.getHref(), { replace: true });
     },
   });
 

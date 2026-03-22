@@ -15,17 +15,20 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
 import { paths } from '@/config/paths';
 import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { ChatMode } from '@/types/api';
+import { ChatMode, UserStatus } from '@/types/api';
 import {
+  ArrowLeft01Icon,
   Calendar01Icon,
   DashboardBrowsingIcon,
   NotebookIcon,
@@ -39,6 +42,7 @@ import NoteSessionsPanel from '@/features/notes/components/note-session-panel';
 import { NavUser } from './nav-user';
 import { useModuleStore, detectModuleFromPath } from '@/stores/module-store';
 import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-store';
+import { useQueryClient } from '@tanstack/react-query';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -119,10 +123,17 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   const { data: user } = useUser();
   const subscription = useSubscriptionStatus(user ?? undefined);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { studentId: studentIdParam } = useParams();
   const logout = useLogout({
-    onSuccess: () =>
-      navigate(paths.auth.login.getHref(routerLocation.pathname)),
+    onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
+      queryClient.clear();
+      navigate(paths.auth.login.getHref(routerLocation.pathname), {
+        replace: true,
+      });
+    },
   });
 
   const { activeModule, setActiveModule } = useModuleStore();
@@ -137,8 +148,15 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     setActiveModule(detectModuleFromPath(routerLocation.pathname));
   }, [routerLocation.pathname, setActiveModule]);
 
+  const isOnboardingUser = user?.status === UserStatus.ONBOARDING_STARTED;
+
   const settingsPath = studentIdParam
-    ? paths.student.settings.getHref(studentIdParam)
+    ? `${paths.student.settings.getHref(studentIdParam)}${
+        isOnboardingUser ? '?onboardingSettings=1' : ''
+      }`
+    : undefined;
+  const onboardingPath = studentIdParam
+    ? paths.student.home.getHref(studentIdParam)
     : undefined;
 
   const needRedirect = needsSubscriptionRedirect(subscription);
@@ -149,20 +167,20 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
       to: paths.student.home.getHref(studentIdParam as string),
       icon: DashboardBrowsingIcon,
       aditionalConponent: <ChatSessionsPanel />,
-      hidden: needRedirect,
+      hidden: needRedirect || isOnboardingUser,
     },
     {
       name: 'Resumos',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: NotebookIcon,
       aditionalConponent: <NoteSessionsPanel />,
-      hidden: needRedirect,
+      hidden: needRedirect || isOnboardingUser,
     },
     {
       name: 'Agenda',
       to: paths.student.schedule.getHref(studentIdParam as string),
       icon: Calendar01Icon,
-      hidden: needRedirect,
+      hidden: needRedirect || isOnboardingUser,
     },
   ];
 
@@ -287,7 +305,29 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                 </SidebarGroupContent>
               </SidebarGroup>
 
-              {!needRedirect && (
+              {isOnboardingUser && onboardingPath && (
+                <SidebarGroup className='px-2'>
+                  <SidebarGroupContent>
+                    <SidebarMenu className='gap-2'>
+                      <SidebarMenuItem description='Voltar ao onboarding'>
+                        <Button
+                          type='button'
+                          size='sm'
+                          className='w-full cursor-pointer justify-start group-data-[collapsible=icon]:justify-center'
+                          onClick={() => navigate(onboardingPath)}
+                          leftIcon={<ArrowLeft01Icon className='size-5' />}
+                        >
+                          <span className='group-data-[collapsible=icon]:hidden text-sm'>
+                            Voltar ao onboarding
+                          </span>
+                        </Button>
+                      </SidebarMenuItem>
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              )}
+
+              {!needRedirect && !isOnboardingUser && (
                 <SidebarGroup className='px-2'>
                   <SidebarGroupLabel>Estudo</SidebarGroupLabel>
                   <SidebarGroupContent>
@@ -344,6 +384,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
                   }
                 }}
                 onLogout={() => logout.mutate({})}
+                hideSupport={isOnboardingUser}
               />
             </SidebarFooter>
           </SidebarContent>

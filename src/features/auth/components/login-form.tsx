@@ -15,13 +15,17 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
     onSuccess: (user: User | null | undefined) => {
       if (!user) return;
 
-      let targetPath = paths.app.dashboard.getHref();
-
       if (user.role === Role.STUDENT) {
-        targetPath = paths.student.home.getHref(user.studentId?._id!);
+        navigate(paths.student.home.getHref(user.studentId?._id!), {
+          replace: true,
+        });
+        return;
       }
 
-      navigate(redirectTo ?? targetPath, { replace: true });
+      const safeRedirectTo = redirectTo?.startsWith('/') ? redirectTo : null;
+      navigate(safeRedirectTo ?? paths.app.dashboard.getHref(), {
+        replace: true,
+      });
     },
   });
 

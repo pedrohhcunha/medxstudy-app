@@ -27,9 +27,11 @@ import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  ArrowLeft01Icon,
   // Brain02Icon,
   BrowserIcon,
   CreditCardIcon,
@@ -45,8 +47,9 @@ import {
   SmartPhone01Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+import { UserStatus } from '@/types/api';
 
 const STUDENT_SETTINGS_TABS = [
   'edit-user',
@@ -68,18 +71,30 @@ const StudentSettingsRoute = () => {
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState<boolean>(false);
   const [deleteEmailInput, setDeleteEmailInput] = useState<string>('');
   const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>('');
+  const { studentId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const isOnboardingUser = user?.status === UserStatus.ONBOARDING_STARTED;
+  const availableTabs: StudentSettingsTab[] = isOnboardingUser
+    ? ['password', 'appearance', 'plan']
+    : [...STUDENT_SETTINGS_TABS];
+  const requestedTab = searchParams.get('tab');
   const activeTab = STUDENT_SETTINGS_TABS.includes(
-    searchParams.get('tab') as StudentSettingsTab,
+    requestedTab as StudentSettingsTab,
   )
-    ? (searchParams.get('tab') as StudentSettingsTab)
-    : 'edit-user';
+    ? (requestedTab as StudentSettingsTab)
+    : availableTabs[0];
+
+  const normalizedActiveTab = availableTabs.includes(activeTab)
+    ? activeTab
+    : availableTabs[0];
 
   const logout = useLogout({
     onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
       queryClient.clear();
-      navigate(paths.auth.login.getHref());
+      navigate(paths.auth.login.getHref(), { replace: true });
     },
   });
 
@@ -119,10 +134,29 @@ const StudentSettingsRoute = () => {
   }
 
   return (
-    <ContentLayout title='Configurações'>
+    <ContentLayout
+      title='Configurações'
+      rightContent={
+        isOnboardingUser && studentId ? (
+          <div className='flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-2 py-1.5'>
+            <span className='hidden text-xs font-medium text-primary/90 sm:inline'>
+              Continue seu cadastro
+            </span>
+            <Button
+              variant='primary'
+              size='sm'
+              leftIcon={<ArrowLeft01Icon className='size-4' />}
+              onClick={() => navigate(paths.student.home.getHref(studentId))}
+            >
+              Voltar ao onboarding
+            </Button>
+          </div>
+        ) : undefined
+      }
+    >
       <div className='p-4'>
         <Tabs
-          value={activeTab}
+          value={normalizedActiveTab}
           onValueChange={(value) => {
             const nextParams = new URLSearchParams(searchParams);
             nextParams.set('tab', value);
@@ -133,16 +167,18 @@ const StudentSettingsRoute = () => {
           <div className='grid gap-6 md:grid-cols-[280px_1fr]'>
             <div className='space-y-2'>
               <TabsList variant='sidebar'>
-                <TabsTrigger
-                  value='edit-user'
-                  variant='sidebar'
-                  className='cursor-pointer'
-                >
-                  <span className='flex items-center gap-2'>
-                    <UserIcon className='size-4' />
-                    Perfil
-                  </span>
-                </TabsTrigger>
+                {!isOnboardingUser && (
+                  <TabsTrigger
+                    value='edit-user'
+                    variant='sidebar'
+                    className='cursor-pointer'
+                  >
+                    <span className='flex items-center gap-2'>
+                      <UserIcon className='size-4' />
+                      Perfil
+                    </span>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger
                   value='password'
@@ -176,16 +212,18 @@ const StudentSettingsRoute = () => {
                   </span>
                 </TabsTrigger> */}
 
-                <TabsTrigger
-                  value='integrations'
-                  variant='sidebar'
-                  className='cursor-pointer'
-                >
-                  <span className='flex items-center gap-2'>
-                    <PuzzleIcon className='size-4' />
-                    Integrações
-                  </span>
-                </TabsTrigger>
+                {!isOnboardingUser && (
+                  <TabsTrigger
+                    value='integrations'
+                    variant='sidebar'
+                    className='cursor-pointer'
+                  >
+                    <span className='flex items-center gap-2'>
+                      <PuzzleIcon className='size-4' />
+                      Integrações
+                    </span>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger
                   value='plan'
@@ -311,14 +349,16 @@ const StudentSettingsRoute = () => {
             </div>
 
             <div>
-              <TabsContent value='edit-user' className='mt-0'>
-                {!isEditingProfile && (
-                  <ProfileData setIsEditing={setIsEditingProfile} />
-                )}
-                {isEditingProfile && (
-                  <ProfileEdit setIsEditing={setIsEditingProfile} />
-                )}
-              </TabsContent>
+              {!isOnboardingUser && (
+                <TabsContent value='edit-user' className='mt-0'>
+                  {!isEditingProfile && (
+                    <ProfileData setIsEditing={setIsEditingProfile} />
+                  )}
+                  {isEditingProfile && (
+                    <ProfileEdit setIsEditing={setIsEditingProfile} />
+                  )}
+                </TabsContent>
+              )}
 
               <TabsContent value='password' className='mt-0'>
                 <div className='flex flex-col items-center gap-6'>
@@ -380,28 +420,30 @@ const StudentSettingsRoute = () => {
                 </Card>
               </TabsContent> */}
 
-              <TabsContent value='integrations' className='mt-0'>
-                <Card className='border shadow-none dark:shadow-sm'>
-                  <CardHeader className='pb-6'>
-                    <div className='flex items-center gap-3'>
-                      <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
-                        <PuzzleIcon className='w-5 h-5 text-primary' />
+              {!isOnboardingUser && (
+                <TabsContent value='integrations' className='mt-0'>
+                  <Card className='border shadow-none dark:shadow-sm'>
+                    <CardHeader className='pb-6'>
+                      <div className='flex items-center gap-3'>
+                        <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
+                          <PuzzleIcon className='w-5 h-5 text-primary' />
+                        </div>
+                        <div>
+                          <CardTitle className='text-lg font-semibold'>
+                            Integrações
+                          </CardTitle>
+                          <p className='text-sm text-muted-foreground mt-0.5'>
+                            Gerencie suas integrações com serviços externos
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <CardTitle className='text-lg font-semibold'>
-                          Integrações
-                        </CardTitle>
-                        <p className='text-sm text-muted-foreground mt-0.5'>
-                          Gerencie suas integrações com serviços externos
-                        </p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <GoogleCalendarIntegration studentId={user?._id} />
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                    </CardHeader>
+                    <CardContent>
+                      <GoogleCalendarIntegration studentId={user?._id} />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              )}
 
               <TabsContent value='plan' className='mt-0'>
                 <SubscriptionManagement user={user} />

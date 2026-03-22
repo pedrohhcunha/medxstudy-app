@@ -41,9 +41,14 @@ api.interceptors.response.use(
       error.config?.url?.includes('/register') ||
       error.config?.url?.includes('/login') ||
       error.config?.url?.includes('/forgot-password') ||
-      error.config?.url?.includes('/reset-password');
+      error.config?.url?.includes('/reset-password') ||
+      error.config?.url?.includes('/auth/authenticated-user');
 
-    if (!isGoogleCalendarAuthError && !hasManualErrorHandling) {
+    if (
+      !isGoogleCalendarAuthError &&
+      !hasManualErrorHandling &&
+      error.response?.status !== 401
+    ) {
       toast.error('Erro!', {
         description: message,
       });
