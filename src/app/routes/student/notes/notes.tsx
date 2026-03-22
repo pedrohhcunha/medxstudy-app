@@ -108,14 +108,14 @@ const NotesRoute = () => {
               Nenhum resumo selecionado
             </h2>
             <p className='text-sm text-muted-foreground leading-relaxed'>
-              Escolha um resumo na lista ao lado ou crie o seu primeiro agora.
+              Escolha um resumo na lista ao lado ou crie um novo agora.
             </p>
             <Button
               leftIcon={<PlusSignIcon className='size-4' />}
               onClick={handleAutoCreate}
               isLoading={isCreating}
             >
-              Criar meu primeiro resumo
+              Criar um novo resumo
             </Button>
           </div>
         </div>

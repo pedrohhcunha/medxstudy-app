@@ -32,6 +32,7 @@ export default defineConfig([
   },
   globalIgnores([
     'node_modules/*',
+    'dev-dist/**',
     'public/mockServiceWorker.js',
     'generators/*',
   ]),

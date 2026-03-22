@@ -111,7 +111,7 @@ export default function NoteSessionsPanel() {
           />
         )}
 
-        {!notes?.data?.length && !isLoading && !isError && (
+        {!sortedGroupKeys.length && !isLoading && !isError && (
           <EmptyState
             message='Nenhum resumo'
             description='Crie seu primeiro resumo com o botão +'
