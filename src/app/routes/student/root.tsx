@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 import { useRouteError } from 'react-router';
 
@@ -30,12 +31,25 @@ const AppRoot = () => {
   const { data: user } = useUser();
   const shouldOpenOnboardingModal =
     user?.status === UserStatus.ONBOARDING_STARTED;
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+
+  useEffect(() => {
+    if (shouldOpenOnboardingModal) {
+      setIsOnboardingOpen(true);
+      return;
+    }
+
+    setIsOnboardingOpen(false);
+  }, [shouldOpenOnboardingModal]);
 
   return (
     <SidebarProvider>
       <StudentLayout>
-        {shouldOpenOnboardingModal && (
-          <OnboardingFlowModal open={true} onCompleted={() => undefined} />
+        {isOnboardingOpen && (
+          <OnboardingFlowModal
+            open={isOnboardingOpen}
+            onCompleted={() => setIsOnboardingOpen(false)}
+          />
         )}
         <Outlet />
       </StudentLayout>
