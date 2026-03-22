@@ -327,13 +327,15 @@ const SidebarInner = ({
         {messages.length === 0 && !isStreaming && (
           <EmptyChat handleSendMessage={handleSendMessage} />
         )}
-        {messages.map((m) => (
+        {messages.map((m, index) => (
           <MessageBubble
             key={m._id}
             {...m}
             layout='floating'
             onEditMessage={handleEditMessage}
             reloadMessage={handleReloadMessage}
+            sendMessage={handleSendMessage}
+            isLast={index === messages.length - 1}
           />
         ))}
         {isStreaming && <StreamingMessage content={streamingContent} />}
