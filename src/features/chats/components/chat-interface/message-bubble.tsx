@@ -19,6 +19,12 @@ type MessageBubbleProps = Message & {
   layout?: 'page' | 'floating';
   onEditMessage?: (id: string, content: string) => void;
   reloadMessage: (id: string, details: string) => void;
+  sendMessage?: (input: {
+    message: string;
+    notes: any[];
+    documents: any[];
+  }) => void;
+  isLast?: boolean;
 };
 
 export const MessageBubble = ({
@@ -28,9 +34,13 @@ export const MessageBubble = ({
   layout = 'page',
   onEditMessage,
   reloadMessage,
+  sendMessage,
+  isLast,
   documentIds = [],
   noteIds = [],
   pageRedirect,
+  suggestedActions = [],
+  suggestedReplies = [],
 }: MessageBubbleProps) => {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
@@ -82,6 +92,45 @@ export const MessageBubble = ({
                   </span>
                 </Button>
               </div>
+            </div>
+          )}
+          {isAssistant && suggestedActions?.length > 0 && (
+            <div className='flex flex-col gap-2 justify-start mt-1'>
+              {suggestedActions.map((action, idx) => (
+                <div
+                  key={idx}
+                  className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'
+                >
+                  <Button
+                    variant='secondary'
+                    size='sm'
+                    className='h-8 gap-1.5 text-xs font-medium'
+                    onClick={() => navigate(action.path)}
+                  >
+                    <span className='flex items-center gap-1 text-xs'>
+                      {action.label}
+                      <ArrowRight01Icon className='h-3.5 w-3.5' />
+                    </span>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          {isAssistant && isLast && suggestedReplies?.length > 0 && (
+            <div className='flex flex-wrap gap-2 justify-start mt-2'>
+              {suggestedReplies.map((reply, idx) => (
+                <Button
+                  key={idx}
+                  variant='outline'
+                  size='sm'
+                  className='text-xs rounded-full px-4 h-8 bg-background border-border/50 hover:bg-muted font-normal'
+                  onClick={() =>
+                    sendMessage?.({ message: reply, notes: [], documents: [] })
+                  }
+                >
+                  {reply}
+                </Button>
+              ))}
             </div>
           )}
           {isAssistant && (

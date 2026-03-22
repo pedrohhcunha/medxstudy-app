@@ -66,6 +66,8 @@ type StreamEvent =
       assistantMessage: Message;
       userMessageId: string;
       pageRedirect?: PageRedirectPayload;
+      suggestedActions?: PageRedirectPayload[];
+      suggestedReplies?: string[];
     };
 
 const extractRedirectFromContent = (content: string) => {
@@ -101,6 +103,8 @@ const extractRedirectFromContent = (content: string) => {
 const sanitizeAssistantMessage = (
   message: Message,
   eventRedirect?: PageRedirectPayload,
+  suggestedActions?: PageRedirectPayload[],
+  suggestedReplies?: string[],
 ) => {
   if (message.role !== MessageRole.Assistant) {
     return message;
@@ -111,11 +115,15 @@ const sanitizeAssistantMessage = (
   );
 
   const pageRedirect = eventRedirect ?? message.pageRedirect ?? redirect;
+  const actions = suggestedActions ?? message.suggestedActions;
+  const replies = suggestedReplies ?? message.suggestedReplies;
 
   return {
     ...message,
     content: cleanContent,
     pageRedirect,
+    suggestedActions: actions,
+    suggestedReplies: replies,
   };
 };
 
@@ -372,11 +380,15 @@ export const useChatStream = ({
                   const assistantMessage = sanitizeAssistantMessage(
                     data.assistantMessage,
                     data.pageRedirect,
+                    data.suggestedActions,
+                    data.suggestedReplies,
                   );
 
                   if (
                     assistantMessage.content ||
-                    assistantMessage.pageRedirect
+                    assistantMessage.pageRedirect ||
+                    assistantMessage.suggestedActions?.length ||
+                    assistantMessage.suggestedReplies?.length
                   ) {
                     addMessage(assistantMessage);
                   }
@@ -497,9 +509,16 @@ export const useChatStream = ({
                 const assistantMessage = sanitizeAssistantMessage(
                   data.assistantMessage,
                   data.pageRedirect,
+                  data.suggestedActions,
+                  data.suggestedReplies,
                 );
 
-                if (assistantMessage.content || assistantMessage.pageRedirect) {
+                if (
+                  assistantMessage.content ||
+                  assistantMessage.pageRedirect ||
+                  assistantMessage.suggestedActions?.length ||
+                  assistantMessage.suggestedReplies?.length
+                ) {
                   addMessage(assistantMessage);
                 }
                 setStreamingContent('');

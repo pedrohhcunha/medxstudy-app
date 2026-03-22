@@ -217,6 +217,8 @@ export type Message = {
   content: string;
   role: MessageRole;
   pageRedirect?: { path: string; label: string };
+  suggestedActions?: { path: string; label: string }[];
+  suggestedReplies?: string[];
   documentIds?: Document[];
   noteIds?: Note[];
   createdAt: string;

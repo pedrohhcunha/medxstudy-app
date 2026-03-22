@@ -81,13 +81,15 @@ export const ChatInferface = ({
         viewportClassName='overflow-y-auto overflow-x-hidden'
       >
         <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-39'>
-          {messages.map((message) => (
+          {messages.map((message, index) => (
             <MessageBubble
               key={message._id}
               {...message}
               layout='page'
               onEditMessage={handleEditMessage}
               reloadMessage={handleReloadMessage}
+              sendMessage={handleSendMessage}
+              isLast={index === messages.length - 1}
             />
           ))}
           {isStreaming && <StreamingMessage content={streamingContent} />}
