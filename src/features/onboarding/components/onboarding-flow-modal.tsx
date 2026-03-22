@@ -164,6 +164,9 @@ export const OnboardingFlowModal = ({
             reset,
           }) => {
             const watchedValues = watch();
+            const isGoogleConnected = Boolean(
+              (user?.studentId as any)?.googleCalendarRefreshToken,
+            );
 
             useEffect(() => {
               if (!studentId || draftRestored) return;
@@ -234,6 +237,10 @@ export const OnboardingFlowModal = ({
               const draft = loadOnboardingDraft(studentId);
               if (!draft?.pendingGoogleConnect) return;
 
+              queryClient.invalidateQueries({
+                queryKey: ['authenticated-user'],
+              });
+
               saveOnboardingDraft(studentId, {
                 ...draft,
                 pendingGoogleConnect: false,
@@ -242,7 +249,30 @@ export const OnboardingFlowModal = ({
               });
               setStep(7);
               toast.success('Google Calendar conectado com sucesso!');
-            }, [draftRestored, location.search, studentId]);
+            }, [draftRestored, location.search, queryClient, studentId]);
+
+            useEffect(() => {
+              if (
+                !studentId ||
+                !draftRestored ||
+                !isGoogleConnected ||
+                step !== 7
+              ) {
+                return;
+              }
+
+              const draft = loadOnboardingDraft(studentId);
+              if (!draft?.pendingGoogleConnect) {
+                return;
+              }
+
+              saveOnboardingDraft(studentId, {
+                ...draft,
+                pendingGoogleConnect: false,
+                step: 7,
+                updatedAt: Date.now(),
+              });
+            }, [draftRestored, isGoogleConnected, step, studentId]);
 
             const finishOnboarding = async () => {
               const values = getValues();
@@ -408,6 +438,7 @@ export const OnboardingFlowModal = ({
                   )}
                   {step === 7 && (
                     <IntegrationsStep
+                      isGoogleConnected={isGoogleConnected}
                       onConnect={async () => {
                         try {
                           if (studentId) {

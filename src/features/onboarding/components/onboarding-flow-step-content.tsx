@@ -2,6 +2,7 @@ import {
   BookOpen01Icon,
   Brain02Icon,
   Calendar03Icon,
+  CheckmarkCircle02Icon,
   SparklesIcon,
   UserCircleIcon,
   UserIcon,
@@ -316,8 +317,10 @@ export const MatrixStep = ({
 
 export const IntegrationsStep = ({
   onConnect,
+  isGoogleConnected,
 }: {
   onConnect: () => Promise<void>;
+  isGoogleConnected: boolean;
 }) => {
   return (
     <div className='space-y-4'>
@@ -331,15 +334,30 @@ export const IntegrationsStep = ({
       </div>
 
       <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
-        <p className='text-sm text-muted-foreground'>
-          Você poderá conectar ou desconectar integrações depois em
-          Configurações.
-        </p>
-        <div className='mt-3 flex flex-wrap gap-2'>
-          <Button variant='outline' size='sm' onClick={onConnect}>
-            Conectar Google Calendar
-          </Button>
-        </div>
+        {isGoogleConnected ? (
+          <div className='rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3'>
+            <p className='flex items-center gap-2 text-sm font-medium text-emerald-300'>
+              <CheckmarkCircle02Icon className='size-4' />
+              Google Calendar conectado
+            </p>
+            <p className='mt-1 text-xs text-emerald-300/80'>
+              Perfeito! Sua integração já está ativa e você pode ajustar isso
+              depois em Configurações.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className='text-sm text-muted-foreground'>
+              Você poderá conectar ou desconectar integrações depois em
+              Configurações.
+            </p>
+            <div className='mt-3 flex flex-wrap gap-2'>
+              <Button variant='outline' size='sm' onClick={onConnect}>
+                Conectar Google Calendar
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
