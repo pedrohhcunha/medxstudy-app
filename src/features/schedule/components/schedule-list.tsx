@@ -1,13 +1,16 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
 import { format } from 'date-fns';
+import { Calendar01Icon } from 'hugeicons-react';
 import { useSearchParams } from 'react-router';
 import { useGetStudentEvents } from '../api/use-get-student-events';
 import { EventActions } from './event-actions';
+import { CreateEvent } from './create-event';
 
 const formatTime = (dateString: string) => {
   const date = new Date(dateString);
@@ -133,9 +136,12 @@ export const ScheduleList = () => {
 
   if (events.length === 0) {
     return (
-      <div className='flex justify-center items-center h-32'>
-        <div className='text-muted-foreground'>Nenhum evento encontrado</div>
-      </div>
+      <EmptyState
+        icon={<Calendar01Icon className='w-12 h-12' />}
+        title='Nenhum evento encontrado'
+        description='Sua agenda está vazia. Adicione um compromisso para começar a organizar seus estudos.'
+        action={<CreateEvent />}
+      />
     );
   }
 

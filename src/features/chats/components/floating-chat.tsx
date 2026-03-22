@@ -357,7 +357,8 @@ const SidebarInner = ({
 export const AISidebar = () => {
   const { data: user } = useUser();
   const { pathname } = useLocation();
-  const { isOpen, close } = useAISidebarStore();
+  const { isOpen, close, pendingPrompt, clearPendingPrompt } =
+    useAISidebarStore();
   const touchStartX = useRef<number | null>(null);
 
   const { data: sessions, isLoading } = useChatSessions({
@@ -412,6 +413,16 @@ export const AISidebar = () => {
       close();
     }
   }, [pathname, close]);
+
+  useEffect(() => {
+    if (isOpen && pendingPrompt) {
+      const timer = setTimeout(() => {
+        handleSendMessage({ message: pendingPrompt, notes: [], documents: [] });
+        clearPendingPrompt();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, pendingPrompt, handleSendMessage, clearPendingPrompt]);
 
   useEffect(() => {
     const isMobile = window.innerWidth < 768;

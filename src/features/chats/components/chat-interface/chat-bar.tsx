@@ -120,7 +120,7 @@ export const ChatBar = ({
               disabled={recording || transcribing || disabled}
               rows={isMobile ? 3 : 1}
               autoResize={!isMobile}
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-[5.25rem] sm:min-h-0 max-h-[38vh] sm:max-h-32 overflow-y-auto leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              className='border-0 shadow-none bg-transparent dark:bg-transparent dark:border-0 dark:shadow-none dark:backdrop-blur-none resize-none backdrop-blur-none min-h-[5.25rem] sm:min-h-0 max-h-[38vh] sm:max-h-32 overflow-y-auto leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 dark:hover:bg-transparent dark:hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none dark:focus:bg-transparent dark:focus:border-0 dark:focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 

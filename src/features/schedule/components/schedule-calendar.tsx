@@ -32,6 +32,7 @@ import type { ScheduleEvent } from '@/types/api';
 import { useSearchParams } from 'react-router';
 import { useGetStudentEvents } from '../api/use-get-student-events';
 import { EventViewDialog } from './event-view-dialog';
+import { CreateEvent } from './create-event';
 import type { CalendarViewMode } from '@/app/routes/student/schedule/schedule-page';
 
 type ScheduleCalendarProps = {
@@ -426,9 +427,12 @@ const DayEventsDialog = ({
           <DialogTitle className='capitalize'>{title}</DialogTitle>
         </DialogHeader>
         {events.length === 0 ? (
-          <p className='text-sm text-muted-foreground py-4 text-center'>
-            Nenhum evento neste dia.
-          </p>
+          <div className='flex flex-col items-center gap-3 py-4'>
+            <p className='text-sm text-muted-foreground text-center'>
+              Nenhum evento neste dia.
+            </p>
+            <CreateEvent compactTrigger />
+          </div>
         ) : (
           <div className='space-y-2 max-h-[60vh] overflow-y-auto pr-1'>
             {events.map((event) => (

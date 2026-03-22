@@ -1,25 +1,66 @@
 import { ContentLayout } from '@/components/layouts';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, Link, useNavigate } from 'react-router';
 import { useGetNote } from '@/features/notes/api/use-get-note';
+import { useCreateNote } from '@/features/notes/api/use-create-note';
 import { NoteInferface } from '@/features/notes/components/note-interface';
 import { useUpdateNote } from '@/features/notes/api/use-update-note';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { paths } from '@/config/paths';
-import { ChatMode } from '@/types/api';
-import { File02Icon, Message01Icon } from 'hugeicons-react';
-import { useState, useEffect } from 'react';
+  ArrowRight01Icon,
+  File02Icon,
+  PlusSignIcon,
+  Tick01Icon,
+} from 'hugeicons-react';
+import { useState, useEffect, useRef } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { ChildrenNotesSection } from '@/features/notes/components/children-notes-section';
+import { cn } from '@/lib/utils';
+import { paths } from '@/config/paths';
+
+const BreadcrumbAncestors = ({
+  noteId,
+  studentId,
+}: {
+  noteId: string;
+  studentId: string;
+}) => {
+  const { data: note } = useGetNote(noteId);
+
+  if (!note) return <span className='opacity-40'>...</span>;
+
+  return (
+    <>
+      {note.parentId && (
+        <>
+          <BreadcrumbAncestors noteId={note.parentId} studentId={studentId} />
+          <ArrowRight01Icon className='size-3 shrink-0' />
+        </>
+      )}
+      <Link
+        to={paths.student.notes.getHref(studentId, noteId)}
+        className='hover:text-foreground transition-colors truncate max-w-40'
+      >
+        {note.title || 'Sem título'}
+      </Link>
+    </>
+  );
+};
 
 const NotesRoute = () => {
-  const { noteId } = useParams<{ noteId?: string }>();
+  const { noteId, studentId } = useParams<{
+    noteId?: string;
+    studentId: string;
+  }>();
+  const navigate = useNavigate();
+  const { mutateAsync: createNote, isPending: isCreating } = useCreateNote();
+
+  const handleAutoCreate = async () => {
+    try {
+      const note = await createNote({ title: 'Novo resumo' });
+      navigate(paths.student.notes.getHref(studentId!, note._id));
+    } catch {}
+  };
 
   // Se não há noteId, mostra estado vazio
   if (!noteId) {
@@ -62,17 +103,20 @@ const NotesRoute = () => {
             />
           </div>
 
-          <div className='text-center space-y-3 max-w-md'>
+          <div className='text-center space-y-4 max-w-sm'>
             <h2 className='text-xl font-semibold text-foreground tracking-tight'>
-              Selecione um resumo
+              Nenhum resumo selecionado
             </h2>
             <p className='text-sm text-muted-foreground leading-relaxed'>
-              Escolha um resumo da lista ao lado para visualizá-lo e editá-lo,
-              ou crie um novo resumo clicando no botão{' '}
-              <span className='inline-flex items-center justify-center w-5 h-5 rounded bg-primary/15 text-primary text-xs font-bold align-middle'>
-                +
-              </span>
+              Escolha um resumo na lista ao lado ou crie o seu primeiro agora.
             </p>
+            <Button
+              leftIcon={<PlusSignIcon className='size-4' />}
+              onClick={handleAutoCreate}
+              isLoading={isCreating}
+            >
+              Criar meu primeiro resumo
+            </Button>
           </div>
         </div>
       </ContentLayout>
@@ -82,27 +126,16 @@ const NotesRoute = () => {
   return <NoteContent noteId={noteId} />;
 };
 
-const CHAT_MODE_OPTIONS: { label: string; mode: ChatMode }[] = [
-  { label: 'DNX', mode: ChatMode.DEFAULT },
-  { label: 'Sim', mode: ChatMode.SIM },
-  { label: 'Think', mode: ChatMode.THINK },
-  { label: 'Test', mode: ChatMode.TEST },
-];
-
 // Componente separado para o conteúdo do resumo
 const NoteContent = ({ noteId }: { noteId: string }) => {
   const { studentId } = useParams<{ studentId: string }>();
-  const navigate = useNavigate();
   const { data: note, isLoading } = useGetNote(noteId);
   const { mutateAsync: updateNote, isPending } = useUpdateNote(noteId);
-
-  const handleStartConversation = (mode: ChatMode) => {
-    if (!studentId) return;
-    navigate(paths.student.chat.getHref(studentId, mode, undefined, noteId));
-  };
-
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [saved, setSaved] = useState(false);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasPendingRef = useRef(false);
 
   const debouncedTitle = useDebounce(title, 1000);
   const debouncedContent = useDebounce(content, 2000);
@@ -115,17 +148,25 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
     }
   }, [note?._id]);
 
+  // Detecta transição isPending true → false para mostrar "Salvo"
+  useEffect(() => {
+    if (wasPendingRef.current && !isPending) {
+      setSaved(true);
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+      savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
+    }
+    wasPendingRef.current = isPending;
+  }, [isPending]);
+
   // Auto-save do título
   useEffect(() => {
     if (!note || !title || title === note.title) return;
-
     updateNote({ title });
   }, [debouncedTitle]);
 
   // Auto-save do conteúdo
   useEffect(() => {
     if (!note || content === note.content) return;
-
     updateNote({ content });
   }, [debouncedContent]);
 
@@ -154,30 +195,20 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
       title={title || 'Sem título'}
       rightContent={
         <div className='flex items-center gap-2'>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant='outline' size='sm' className='gap-2'>
-                <span className='text-sm flex items-center gap-2'>
-                  <Message01Icon className='size-4' />
-                  Conversar
-                </span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end'>
-              {CHAT_MODE_OPTIONS.map(({ label, mode }) => (
-                <DropdownMenuItem
-                  key={mode}
-                  onClick={() => handleStartConversation(mode)}
-                >
-                  {label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
           {isPending && (
-            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-              <Spinner className='w-4 h-4' />
+            <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
+              <Spinner className='w-3 h-3' />
               <span>Salvando...</span>
+            </div>
+          )}
+          {!isPending && saved && (
+            <div
+              className={cn(
+                'flex items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-500',
+              )}
+            >
+              <Tick01Icon className='w-3.5 h-3.5 text-green-500' />
+              <span>Salvo</span>
             </div>
           )}
         </div>
@@ -185,6 +216,19 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
     >
       <div className='flex flex-col'>
         <div className='px-12 py-6 shrink-0'>
+          {/* Breadcrumb */}
+          {note.parentId && (
+            <div className='flex items-center gap-1 text-xs text-muted-foreground mb-3 flex-wrap'>
+              <BreadcrumbAncestors
+                noteId={note.parentId}
+                studentId={studentId!}
+              />
+              <ArrowRight01Icon className='size-3 shrink-0' />
+              <span className='text-foreground/70 truncate max-w-40'>
+                {title || 'Sem título'}
+              </span>
+            </div>
+          )}
           <input
             type='text'
             value={title}
