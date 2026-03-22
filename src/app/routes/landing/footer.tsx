@@ -94,28 +94,6 @@ export const Footer = ({ handleScroll }: FooterProps) => {
           </div>
 
           <div>
-            <h4 className='font-bold text-white mb-4'>Plataforma</h4>
-            <ul className='space-y-3'>
-              <li>
-                <Link
-                  to='/auth/register'
-                  className='text-sm text-muted-foreground hover:text-primary transition'
-                >
-                  Criar conta
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to='/auth/login'
-                  className='text-sm text-muted-foreground hover:text-primary transition'
-                >
-                  Entrar
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
             <h4 className='font-bold text-white mb-4'>Legal</h4>
             <ul className='space-y-3'>
               <li>

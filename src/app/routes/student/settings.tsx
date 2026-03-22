@@ -24,6 +24,7 @@ import {
 import { GoogleCalendarIntegration } from '@/features/schedule/components/google-calendar-integration';
 // import { MemoriesList } from '@/features/student/components/memories-list';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
+import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,6 +42,7 @@ import {
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
+  SmartPhone01Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -53,6 +55,7 @@ const STUDENT_SETTINGS_TABS = [
   'memories',
   'integrations',
   'plan',
+  'app',
 ] as const;
 
 type StudentSettingsTab = (typeof STUDENT_SETTINGS_TABS)[number];
@@ -192,6 +195,17 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <CreditCardIcon className='size-4' />
                     Gerenciar assinatura
+                  </span>
+                </TabsTrigger>
+
+                <TabsTrigger
+                  value='app'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <SmartPhone01Icon className='size-4' />
+                    Instalar App
                   </span>
                 </TabsTrigger>
 
@@ -391,6 +405,10 @@ const StudentSettingsRoute = () => {
 
               <TabsContent value='plan' className='mt-0'>
                 <SubscriptionManagement user={user} />
+              </TabsContent>
+
+              <TabsContent value='app' className='mt-0'>
+                <PwaSettingsTab />
               </TabsContent>
             </div>
           </div>

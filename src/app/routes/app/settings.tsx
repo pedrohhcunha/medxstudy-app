@@ -21,6 +21,7 @@ import {
   ProfileData,
   ProfileEdit,
 } from '@/features/profile';
+import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,6 +32,7 @@ import {
   DocumentValidationIcon,
   LockKeyIcon,
   Logout01Icon,
+  SmartPhone01Icon,
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
@@ -129,6 +131,17 @@ const AdminSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <ViewIcon className='size-4' />
                     Aparência
+                  </span>
+                </TabsTrigger>
+
+                <TabsTrigger
+                  value='app'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <SmartPhone01Icon className='size-4' />
+                    Instalar App
                   </span>
                 </TabsTrigger>
 
@@ -278,6 +291,10 @@ const AdminSettingsRoute = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value='app' className='mt-0'>
+                <PwaSettingsTab />
               </TabsContent>
             </div>
           </div>

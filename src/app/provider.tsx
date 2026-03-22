@@ -8,6 +8,7 @@ import { AuthLoader } from '@/lib/auth';
 import { Toaster } from '@/components/ui/sonner';
 import ProviderError from '@/components/errors/provider-error';
 import { AppLoading } from '@/components/layouts/app-loading';
+import { PwaInstallBanner } from '@/components/layouts/pwa-install-banner';
 
 type AppProviderProps = {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
             <Toaster />
+            <PwaInstallBanner />
             <AuthLoader
               renderLoading={() => <AppLoading />}
               renderError={(error) => <ProviderError error={error} />}
