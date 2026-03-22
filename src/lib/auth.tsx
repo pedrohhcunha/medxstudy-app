@@ -25,8 +25,26 @@ const getUser = async (): Promise<User | null> => {
     return null;
   }
 
-  const response = await api.get('/auth/authenticated-user');
-  return response.data;
+  try {
+    const response = await api.get('/auth/authenticated-user');
+    return response.data;
+  } catch (error) {
+    const status =
+      typeof error === 'object' &&
+      error !== null &&
+      'response' in error &&
+      typeof (error as { response?: { status?: unknown } }).response?.status ===
+        'number'
+        ? (error as { response: { status: number } }).response.status
+        : undefined;
+
+    if (status === 401 || status === 404) {
+      tokenStorage.removeToken();
+      return null;
+    }
+
+    throw error;
+  }
 };
 
 const logout = (): Promise<void> => {
