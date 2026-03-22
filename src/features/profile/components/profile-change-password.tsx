@@ -36,7 +36,7 @@ export const ProfileChangePassword = () => {
   });
 
   return (
-    <Card className='w-full border shadow-sm'>
+    <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
         <div className='flex items-center gap-3'>
           <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>

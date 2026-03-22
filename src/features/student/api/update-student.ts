@@ -25,7 +25,6 @@ export const updateStudentInputSchema = z.object({
     .object({
       difficulties: z.string().optional(),
       objective: z.string().optional(),
-      routine: z.string().optional(),
     })
     .optional(),
   phone: z

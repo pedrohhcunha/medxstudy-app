@@ -22,14 +22,14 @@ import {
   ProfileEdit,
 } from '@/features/profile';
 import { GoogleCalendarIntegration } from '@/features/schedule/components/google-calendar-integration';
-import { MemoriesList } from '@/features/student/components/memories-list';
+// import { MemoriesList } from '@/features/student/components/memories-list';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
-  Brain02Icon,
+  // Brain02Icon,
   BrowserIcon,
   CreditCardIcon,
   Delete02Icon,
@@ -162,7 +162,7 @@ const StudentSettingsRoute = () => {
                     Aparência
                   </span>
                 </TabsTrigger>
-                <TabsTrigger
+                {/* <TabsTrigger
                   value='memories'
                   variant='sidebar'
                   className='cursor-pointer'
@@ -171,7 +171,7 @@ const StudentSettingsRoute = () => {
                     <Brain02Icon className='size-4' />
                     Memórias
                   </span>
-                </TabsTrigger>
+                </TabsTrigger> */}
 
                 <TabsTrigger
                   value='integrations'
@@ -313,7 +313,7 @@ const StudentSettingsRoute = () => {
               </TabsContent>
 
               <TabsContent value='appearance' className='mt-0'>
-                <Card className='border shadow-sm'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
@@ -343,8 +343,8 @@ const StudentSettingsRoute = () => {
                 </Card>
               </TabsContent>
 
-              <TabsContent value='memories' className='mt-0'>
-                <Card className='border shadow-sm'>
+              {/* <TabsContent value='memories' className='mt-0'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
@@ -364,10 +364,10 @@ const StudentSettingsRoute = () => {
                     <MemoriesList />
                   </CardContent>
                 </Card>
-              </TabsContent>
+              </TabsContent> */}
 
               <TabsContent value='integrations' className='mt-0'>
-                <Card className='border shadow-sm'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>

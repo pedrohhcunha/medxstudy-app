@@ -250,7 +250,7 @@ const AdminSettingsRoute = () => {
               </TabsContent>
 
               <TabsContent value='appearance' className='mt-0'>
-                <Card className='border shadow-sm'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>

@@ -17,17 +17,17 @@ export const onboardingSteps: Record<
     start:
       'Para comecar seu onboarding, como voce gostaria de ser chamado e qual sua data de nascimento?',
     reply:
-      'Perfeito — registrado seu nome e data de nascimento. Vamos para a próxima etapa, em qual semestre da faculdade voce esta, qual a faculdade, qual suas dificuldades de estudo, qual seu objetivo de estudo, qual sua rotina de estudo.?',
+      'Perfeito — registrado seu nome e data de nascimento. Vamos para a próxima etapa, em qual semestre da faculdade voce esta, qual a faculdade, qual suas dificuldades de estudo e qual seu objetivo de estudo?',
     placeholder: 'Digite seu nome ou data (YYYY-MM-DD)...',
   },
   [OnboardStep.AcademicInfo]: {
     title: 'Acadêmico e Matriz',
     start:
-      'Para comecar seu onboarding, qual semestre voce esta, qual a faculdade, qual suas dificuldades de estudo, qual seu objetivo de estudo, qual sua rotina de estudo?',
+      'Para comecar seu onboarding, qual semestre voce esta, qual a faculdade, qual suas dificuldades de estudo e qual seu objetivo de estudo?',
     reply:
       'Recebi suas informações acadêmicas. Próxima etapa: matriz curricular.',
     placeholder:
-      'Envie seu semestre, faculdade, dificuldades de estudo, objetivo de estudo, rotina de estudo...',
+      'Envie seu semestre, faculdade, dificuldades de estudo e objetivo de estudo...',
   },
   [OnboardStep.StudyMatrix]: {
     title: 'Matriz Curricular',

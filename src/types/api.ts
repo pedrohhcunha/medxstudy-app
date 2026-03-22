@@ -236,7 +236,6 @@ export type Student = Entity<{
   study?: {
     difficulties?: string;
     objective?: string;
-    routine?: string;
   };
   systemPrompt?: string;
   stats?: {
@@ -274,7 +273,6 @@ export enum MemoryTopic {
   STUDY_DIFFICULTIES = 'study_difficulties',
   STUDY_PREFERENCES = 'study_preferences',
   STUDY_METHODS = 'study_methods',
-  STUDY_ROUTINE = 'study_routine',
   STRONG_AREAS = 'strong_areas',
   WEAK_AREAS = 'weak_areas',
 }
