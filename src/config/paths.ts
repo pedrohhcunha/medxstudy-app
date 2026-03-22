@@ -11,6 +11,17 @@ export const paths = {
       path: '/auth/register',
       getHref: () => '/auth/register',
     },
+    askEmailConfirmation: {
+      path: '/auth/ask-email-confirmation',
+      getHref: (email?: string | null | undefined) =>
+        `/auth/ask-email-confirmation${
+          email ? `?email=${encodeURIComponent(email)}` : ''
+        }`,
+    },
+    emailConfirmed: {
+      path: '/auth/email-confirmed',
+      getHref: () => '/auth/email-confirmed',
+    },
     login: {
       path: '/auth/login',
       getHref: (redirectTo?: string | null | undefined) =>
@@ -80,6 +91,17 @@ export const paths = {
   },
 
   subscription: {
+    paywall: {
+      path: '/subscription/paywall',
+      getHref: (redirectTo?: string | null | undefined) =>
+        `/subscription/paywall${
+          redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
+        }`,
+    },
+    cancel: {
+      path: '/subscription/cancel',
+      getHref: () => '/subscription/cancel',
+    },
     success: {
       path: '/subscription/success',
       getHref: (sessionId?: string) =>

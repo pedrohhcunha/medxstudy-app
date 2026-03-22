@@ -18,7 +18,7 @@ import {
 } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
 import { useChatSessions } from '../api/get-chat-sessions';
-import { ChatMode, type Message } from '@/types/api';
+import { ChatMode, UserStatus, type Message } from '@/types/api';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -333,7 +333,10 @@ export const AISidebar = () => {
     [close],
   );
 
-  const shouldHide = pathname.includes('onboarding') || needRedirect;
+  const shouldHide =
+    pathname.includes('onboarding') ||
+    needRedirect ||
+    user?.status === UserStatus.ONBOARDING_STARTED;
 
   if (shouldHide) return null;
 

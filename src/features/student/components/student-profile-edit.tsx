@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Form, Input, Select } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { StudentSemester } from '@/types/api';
 import { Tick02Icon } from 'hugeicons-react';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -36,6 +36,11 @@ export const StudentProfileEdit = ({
       },
     },
   });
+
+  const semesterOptions = Object.values(StudentSemester).map((semester) => ({
+    label: `${semester} semestre`,
+    value: semester,
+  }));
 
   return (
     <Card className='w-full p-4'>
@@ -87,7 +92,7 @@ export const StudentProfileEdit = ({
               fullName: user?.fullName ?? '',
               phone: student?.phone ?? '',
               university: student?.university ?? '',
-              state: student?.state as BrazilianStateCode | undefined,
+              semester: student?.semester,
             },
           }}
           schema={updateStudentInputSchema}
@@ -111,13 +116,11 @@ export const StudentProfileEdit = ({
                 registration={register('university')}
               />
               <Select
-                label='Estado'
-                error={formState.errors['state']}
-                registration={register('state')}
-                options={
-                  BRAZILIAN_STATES as Array<{ label: string; value: string }>
-                }
-                placeholder='Selecione o estado'
+                label='Semestre'
+                error={formState.errors['semester']}
+                registration={register('semester')}
+                options={semesterOptions}
+                placeholder='Selecione o semestre'
                 className='sm:col-span-2 lg:col-span-1'
               />
             </div>

@@ -89,6 +89,18 @@ export const createAppRouter = (queryClient: QueryClient) =>
       lazy: () => import('./routes/auth/register').then(convert(queryClient)),
     },
     {
+      path: paths.auth.askEmailConfirmation.path,
+      lazy: () =>
+        import('./routes/auth/ask-email-confirmation').then(
+          convert(queryClient),
+        ),
+    },
+    {
+      path: paths.auth.emailConfirmed.path,
+      lazy: () =>
+        import('./routes/auth/email-confirmed').then(convert(queryClient)),
+    },
+    {
       path: paths.documents.termsOfUse.path,
       lazy: () =>
         import('./routes/documents/terms-of-use').then(convert(queryClient)),
@@ -202,6 +214,16 @@ export const createAppRouter = (queryClient: QueryClient) =>
       ],
     },
 
+    {
+      path: paths.subscription.paywall.path,
+      lazy: () =>
+        import('./routes/subscription/paywall').then(convert(queryClient)),
+    },
+    {
+      path: paths.subscription.cancel.path,
+      lazy: () =>
+        import('./routes/subscription/cancel').then(convert(queryClient)),
+    },
     {
       path: paths.subscription.success.path,
       lazy: () =>

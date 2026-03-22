@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/card';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
-import type { User } from '@/types/api';
+import { Role, type User } from '@/types/api';
 
 const resolveStudentId = (user?: User | null): string | undefined => {
   const studentField = user?.studentId as unknown;
@@ -62,13 +62,18 @@ const SubscriptionSuccessRoute = () => {
     });
   }, [queryClient, user?._id]);
 
-  const goToPlan = () => {
-    if (studentId) {
-      navigate(paths.student.settings.getHref(studentId), { replace: true });
+  const goToPlatform = () => {
+    if (user?.role === Role.STUDENT && studentId) {
+      navigate(paths.student.home.getHref(studentId), { replace: true });
       return;
     }
 
-    navigate(paths.home.getHref(), { replace: true });
+    if (user?.role === Role.ADMINISTRATOR) {
+      navigate(paths.app.dashboard.getHref(), { replace: true });
+      return;
+    }
+
+    navigate(paths.auth.login.getHref(), { replace: true });
   };
 
   return (
@@ -97,11 +102,11 @@ const SubscriptionSuccessRoute = () => {
           </CardHeader>
           <CardContent className='flex flex-col gap-3'>
             <Button
-              onClick={goToPlan}
+              onClick={goToPlatform}
               className='w-full'
               rightIcon={<ArrowRight01Icon className='size-4' />}
             >
-              Ver meu plano
+              Ir para a plataforma
             </Button>
             <Button
               variant='secondary'

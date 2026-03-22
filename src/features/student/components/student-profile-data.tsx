@@ -63,12 +63,6 @@ export const StudentProfileData = ({
           </div>
           <div className='space-y-1.5'>
             <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-              Estado
-            </div>
-            <div className='text-sm font-medium'>{student?.state || '-'}</div>
-          </div>
-          <div className='space-y-1.5'>
-            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
               Como prefere ser chamado
             </div>
             <div className='text-sm font-medium'>

@@ -17,14 +17,13 @@ import {
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
 import ChatSessionsPanel from '@/features/chats/components/chat-session-panel';
-import { SubscriptionActivationReminder } from '@/features/subscriptions/components';
 import { useLogout, useUser } from '@/lib/auth';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { cn } from '@/lib/utils';
-import { ChatMode, Role } from '@/types/api';
+import { ChatMode } from '@/types/api';
 import {
   Calendar01Icon,
   DashboardBrowsingIcon,
@@ -138,25 +137,6 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     : undefined;
 
   const needRedirect = needsSubscriptionRedirect(subscription);
-
-  const shouldShowActivationReminder =
-    user?.role === Role.STUDENT &&
-    settingsPath !== undefined &&
-    !subscription.isLoading &&
-    needRedirect &&
-    routerLocation.pathname !== settingsPath;
-
-  const handleGoToSubscription = () => {
-    if (!settingsPath) {
-      return;
-    }
-
-    navigate(settingsPath, {
-      state: {
-        redirectTo: `${routerLocation.pathname}${routerLocation.search}`,
-      },
-    });
-  };
 
   const navigation: SideNavigationItem[] = [
     {
@@ -341,18 +321,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
 
         <SidebarInset>
           <Progress />
-          <main className='flex-1 min-h-0 overflow-hidden'>
-            {shouldShowActivationReminder ? (
-              <div className='flex h-full min-h-[420px] items-center justify-center bg-background p-4'>
-                <SubscriptionActivationReminder
-                  className='w-full max-w-lg'
-                  onActivate={handleGoToSubscription}
-                />
-              </div>
-            ) : (
-              children
-            )}
-          </main>
+          <main className='flex-1 min-h-0 overflow-hidden'>{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </div>

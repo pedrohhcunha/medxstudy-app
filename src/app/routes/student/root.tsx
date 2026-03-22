@@ -3,6 +3,9 @@ import { useRouteError } from 'react-router';
 
 import { StudentLayout } from '@/components/layouts/student-layout';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { useUser } from '@/lib/auth';
+import { UserStatus } from '@/types/api';
+import { OnboardingFlowModal } from '@/features/onboarding/components/onboarding-flow-modal';
 
 export const ErrorBoundary = () => {
   const error = useRouteError();
@@ -24,9 +27,16 @@ export const ErrorBoundary = () => {
 };
 
 const AppRoot = () => {
+  const { data: user } = useUser();
+  const shouldOpenOnboardingModal =
+    user?.status === UserStatus.ONBOARDING_STARTED;
+
   return (
     <SidebarProvider>
       <StudentLayout>
+        {shouldOpenOnboardingModal && (
+          <OnboardingFlowModal open={true} onCompleted={() => undefined} />
+        )}
         <Outlet />
       </StudentLayout>
     </SidebarProvider>
