@@ -21,6 +21,9 @@ function getModuleGradientColor(pathname: string): string | null {
   if (pathname.includes('/chat/think')) return 'rgb(192 132 252 / 0.4)';
   if (pathname.includes('/chat/test')) return 'rgb(251 191 36 / 0.4)';
   if (pathname.includes('/chat/sim')) return 'rgb(74 222 128 / 0.4)';
+  if (pathname.includes('/chat/default')) return 'rgb(96 165 250 / 0.4)';
+  if (NOTES_ROUTE_PATTERN.test(pathname)) return 'rgb(96 165 250 / 0.4)';
+  if (SCHEDULE_ROUTE_PATTERN.test(pathname)) return 'rgb(96 165 250 / 0.4)';
   return null;
 }
 
