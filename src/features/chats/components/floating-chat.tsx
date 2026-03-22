@@ -13,8 +13,9 @@ import {
   SparklesIcon,
   Calendar01Icon,
   Cancel01Icon,
-  InformationCircleIcon,
   PlusSignIcon,
+  Activity01Icon,
+  HelpSquareIcon,
 } from 'hugeicons-react';
 import { cn } from '@/lib/utils';
 import { useChatSessions } from '../api/get-chat-sessions';
@@ -35,25 +36,125 @@ import {
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { useUser } from '@/lib/auth';
-import { useLocation } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useAISidebarStore } from '../stores/ai-sidebar-store';
+import { useGetNote } from '@/features/notes/api/use-get-note';
 
 const SUGGESTIONS = [
   {
     id: 's1',
-    icon: Calendar01Icon,
-    label: 'Listar agenda',
-    description: 'Veja seus compromissos da semana',
-    prompt: 'Quais meus compromissos esta semana',
+    icon: Activity01Icon,
+    label: 'Check-up de evolução',
+    description: 'Veja sua evolução recente e o que revisar',
+    prompt: 'Faça um check-up da minha evolução no estudo.',
   },
   {
     id: 's2',
-    icon: InformationCircleIcon,
-    label: 'Sobre esta página',
-    description: 'Informações do contexto atual',
-    prompt: 'Quais são as informações sobre a página atual?',
+    icon: SparklesIcon,
+    label: 'Próximo passo',
+    description: 'O que o DNX recomenda estudar agora',
+    prompt: 'Com base no meu progresso, qual é o próximo passo de estudo?',
+  },
+  {
+    id: 's3',
+    icon: Calendar01Icon,
+    label: 'Minha agenda',
+    description: 'Veja seus compromissos da semana',
+    prompt: 'Quais meus compromissos esta semana?',
+  },
+  {
+    id: 's4',
+    icon: HelpSquareIcon,
+    label: 'Ajuda com a plataforma',
+    description: 'Tire dúvidas sobre o MedXStudy',
+    prompt: 'Tenho uma dúvida sobre como usar a plataforma.',
   },
 ];
+
+type PageContext = {
+  label: string;
+  colorClass: string;
+};
+
+const ContextBanner = () => {
+  const { pathname } = useLocation();
+  const { noteId, sessionId: urlSessionId } = useParams<{
+    noteId?: string;
+    sessionId?: string;
+    mode?: string;
+    studentId?: string;
+  }>();
+
+  const pageContext = useMemo((): PageContext | null => {
+    if (pathname.includes('/chat/think'))
+      return { label: 'Think', colorClass: 'bg-purple-500/15 text-purple-400' };
+    if (pathname.includes('/chat/test'))
+      return { label: 'Test', colorClass: 'bg-amber-500/15 text-amber-400' };
+    if (pathname.includes('/chat/sim'))
+      return { label: 'Sim', colorClass: 'bg-green-500/15 text-green-400' };
+    if (pathname.includes('/notes'))
+      return { label: 'Resumos', colorClass: 'bg-primary/10 text-primary' };
+    if (pathname.includes('/schedule'))
+      return { label: 'Agenda', colorClass: 'bg-primary/10 text-primary' };
+    if (pathname.includes('/support'))
+      return {
+        label: 'Suporte',
+        colorClass: 'bg-muted/60 text-muted-foreground',
+      };
+    if (pathname.includes('/settings'))
+      return {
+        label: 'Configurações',
+        colorClass: 'bg-muted/60 text-muted-foreground',
+      };
+    return null;
+  }, [pathname]);
+
+  const studyChatMode = useMemo(() => {
+    if (pathname.includes('/chat/think')) return ChatMode.THINK;
+    if (pathname.includes('/chat/test')) return ChatMode.TEST;
+    if (pathname.includes('/chat/sim')) return ChatMode.SIM;
+    return null;
+  }, [pathname]);
+
+  const { data: note } = useGetNote(noteId);
+
+  const { data: studySessions } = useChatSessions({
+    mode: studyChatMode ?? ChatMode.DEFAULT,
+    page: 1,
+    limit: 50,
+    queryConfig: { enabled: !!studyChatMode && !!urlSessionId },
+  });
+
+  const activeStudySessionTitle = useMemo(() => {
+    if (!studySessions?.data || !urlSessionId) return null;
+    return (
+      studySessions.data.find((s) => s._id === urlSessionId)?.title ?? null
+    );
+  }, [studySessions?.data, urlSessionId]);
+
+  if (!pageContext) return null;
+
+  const itemLabel = note?.title ?? activeStudySessionTitle;
+
+  return (
+    <div className='px-3 pt-2 pb-1.5 flex items-center overflow-hidden shrink-0'>
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium max-w-full overflow-hidden',
+          pageContext.colorClass,
+        )}
+      >
+        <span className='shrink-0'>{pageContext.label}</span>
+        {itemLabel && (
+          <>
+            <span className='opacity-50 shrink-0'>›</span>
+            <span className='truncate min-w-0'>{itemLabel}</span>
+          </>
+        )}
+      </span>
+    </div>
+  );
+};
 
 const EmptyChat = ({
   handleSendMessage,
@@ -239,13 +340,16 @@ const SidebarInner = ({
       </div>
     </ScrollArea>
 
-    {/* Input bar */}
-    <div className='border-t border-border/40 p-3 pb-safe shrink-0'>
-      <ChatBar
-        placeholder='Pergunte algo...'
-        handleSendMessage={handleSendMessage}
-        disabled={isStreaming}
-      />
+    {/* Context banner + Input bar */}
+    <div className='border-t border-border/40 shrink-0'>
+      <ContextBanner />
+      <div className='px-3 pt-2 pb-safe'>
+        <ChatBar
+          placeholder='Pergunte algo...'
+          handleSendMessage={handleSendMessage}
+          disabled={isStreaming}
+        />
+      </div>
     </div>
   </>
 );
