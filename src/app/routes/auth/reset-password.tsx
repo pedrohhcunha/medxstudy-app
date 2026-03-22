@@ -10,6 +10,7 @@ export default function ResetPasswordPage() {
       title='Redefinir senha'
       pageTitle='Nova senha'
       pageSubtitle='Digite sua nova senha para acessar sua conta'
+      disableAuthenticatedRedirect
     >
       {token ? (
         <ResetPasswordForm token={token} />

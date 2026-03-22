@@ -16,7 +16,9 @@ import {
 } from '@/components/ui/sidebar';
 import { paths } from '@/config/paths';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import { cn } from '@/lib/utils';
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
   File01Icon,
@@ -98,10 +100,17 @@ const Progress = () => {
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const routerLocation = useLocation();
+  const queryClient = useQueryClient();
   const { data: user } = useUser();
   const logout = useLogout({
-    onSuccess: () =>
-      navigate(paths.auth.login.getHref(routerLocation.pathname)),
+    onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
+      queryClient.clear();
+      navigate(paths.auth.login.getHref(routerLocation.pathname), {
+        replace: true,
+      });
+    },
   });
 
   const navigation = [

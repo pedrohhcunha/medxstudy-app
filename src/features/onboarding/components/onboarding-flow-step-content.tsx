@@ -38,37 +38,37 @@ const featureCards = [
     description:
       'Seu tutor pessoal que acompanha sua jornada e responde dúvidas.',
     icon: SparklesIcon,
-    tone: 'border-blue-500/30 bg-blue-500/10 text-blue-300',
+    tone: 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300',
   },
   {
     title: 'Modos de Estudo',
     description: 'THINK, TEST e SIM para diferentes formas de aprender.',
     icon: Brain02Icon,
-    tone: 'border-violet-500/30 bg-violet-500/10 text-violet-300',
+    tone: 'border-violet-500/40 bg-violet-500/10 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300',
   },
   {
     title: 'Notes com IA',
     description: 'Editor inteligente que ajuda a organizar seu conteúdo.',
     icon: BookOpen01Icon,
-    tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+    tone: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
   },
   {
     title: 'Agenda Inteligente',
     description: 'Planejamento automático baseado no seu tempo.',
     icon: Calendar03Icon,
-    tone: 'border-orange-500/30 bg-orange-500/10 text-orange-300',
+    tone: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300',
   },
   {
     title: 'Genome',
     description: 'Visualize seu histórico e padrões de aprendizado.',
     icon: UserIcon,
-    tone: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
+    tone: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300',
   },
   {
     title: 'Alta Performance',
     description: 'Recursos avançados para maximizar retenção.',
     icon: ZapIcon,
-    tone: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+    tone: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
   },
 ];
 
@@ -95,7 +95,7 @@ export const WelcomeStep = () => {
         </p>
       </div>
 
-      <div className='mx-auto max-w-sm rounded-xl border border-white/10 bg-white/5 p-4 text-left'>
+      <div className='mx-auto max-w-sm rounded-xl border border-border bg-muted/30 p-4 text-left dark:border-white/10 dark:bg-white/5'>
         <p className='mb-3 text-sm font-medium text-foreground'>
           Leva menos de 3 minutos
         </p>
@@ -136,7 +136,7 @@ export const FeaturesStep = () => {
             key={feature.title}
             className={`group relative overflow-hidden rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_24px_rgba(0,0,0,0.25)] ${feature.tone}`}
           >
-            <span className='pointer-events-none absolute left-0 top-0 h-px w-1/3 bg-gradient-to-r from-transparent via-white/90 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[feature-border-scan_1.25s_linear_infinite]' />
+            <span className='pointer-events-none absolute left-0 top-0 h-px w-1/3 bg-gradient-to-r from-transparent via-foreground/90 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-[feature-border-scan_1.25s_linear_infinite]' />
             <feature.icon className='mb-2 size-5 transition-transform duration-300 group-hover:scale-105' />
             <h3 className='text-base font-semibold text-foreground'>
               {feature.title}
@@ -295,13 +295,13 @@ export const MatrixStep = ({
       </label>
 
       {selectedFile && (
-        <div className='rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-300'>
+        <div className='rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-300'>
           Arquivo selecionado: {selectedFile.name}
         </div>
       )}
 
       {!selectedFile && uploadedFileName && (
-        <div className='rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-300'>
+        <div className='rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-300'>
           Matriz já enviada: {uploadedFileName}
         </div>
       )}
@@ -333,14 +333,14 @@ export const IntegrationsStep = ({
         </p>
       </div>
 
-      <div className='rounded-xl border border-white/10 bg-white/5 p-4'>
+      <div className='rounded-xl border border-border bg-muted/30 p-4 dark:border-white/10 dark:bg-white/5'>
         {isGoogleConnected ? (
-          <div className='rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3'>
-            <p className='flex items-center gap-2 text-sm font-medium text-emerald-300'>
+          <div className='rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 dark:border-emerald-500/20'>
+            <p className='flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300'>
               <CheckmarkCircle02Icon className='size-4' />
               Google Calendar conectado
             </p>
-            <p className='mt-1 text-xs text-emerald-300/80'>
+            <p className='mt-1 text-xs text-emerald-700/80 dark:text-emerald-300/80'>
               Perfeito! Sua integração já está ativa e você pode ajustar isso
               depois em Configurações.
             </p>

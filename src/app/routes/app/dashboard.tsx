@@ -4,6 +4,7 @@ import {
   useDashboardStats,
   getDashboardStatsQueryOptions,
 } from '@/features/dashboard/api/get-dashboard-stats';
+import { Role, type User } from '@/types/api';
 import { KeyMetricsCards } from '@/features/dashboard/components/key-metrics-cards';
 import { RecentUsersCard } from '@/features/dashboard/components/recent-users-card';
 import { UsersGrowthChart } from '@/features/dashboard/components/users-growth-chart';
@@ -11,6 +12,14 @@ import { ChatModeChart } from '@/features/dashboard/components/chat-mode-chart';
 import { ContentStatsCards } from '@/features/dashboard/components/content-stats-cards';
 
 export const clientLoader = (queryClient: QueryClient) => async () => {
+  const authenticatedUser = queryClient.getQueryData<User | null>([
+    'authenticated-user',
+  ]);
+
+  if (authenticatedUser?.role !== Role.ADMINISTRATOR) {
+    return true;
+  }
+
   const query = getDashboardStatsQueryOptions();
   const data = queryClient.getQueryData(query.queryKey);
 

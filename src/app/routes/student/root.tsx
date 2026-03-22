@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { useRouteError } from 'react-router';
 
 import { StudentLayout } from '@/components/layouts/student-layout';
@@ -29,8 +29,13 @@ export const ErrorBoundary = () => {
 
 const AppRoot = () => {
   const { data: user } = useUser();
+  const location = useLocation();
   const shouldOpenOnboardingModal =
     user?.status === UserStatus.ONBOARDING_STARTED;
+  const isSettingsRoute = location.pathname.includes('/settings');
+  const isOnboardingSettingsIntent = location.search.includes(
+    'onboardingSettings=1',
+  );
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
 
   useEffect(() => {
@@ -45,12 +50,13 @@ const AppRoot = () => {
   return (
     <SidebarProvider>
       <StudentLayout>
-        {isOnboardingOpen && (
-          <OnboardingFlowModal
-            open={isOnboardingOpen}
-            onCompleted={() => setIsOnboardingOpen(false)}
-          />
-        )}
+        {isOnboardingOpen &&
+          !(isSettingsRoute && isOnboardingSettingsIntent) && (
+            <OnboardingFlowModal
+              open={isOnboardingOpen}
+              onCompleted={() => setIsOnboardingOpen(false)}
+            />
+          )}
         <Outlet />
       </StudentLayout>
     </SidebarProvider>
