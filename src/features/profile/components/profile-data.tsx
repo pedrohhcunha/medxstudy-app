@@ -26,7 +26,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
     : '-';
 
   return (
-    <Card className='w-full border shadow-sm'>
+    <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-3'>
@@ -137,7 +137,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
 
               <div className='mt-6'>
                 <h4 className='text-sm font-medium'>Informações de estudo</h4>
-                <div className='mt-3 grid grid-cols-1 md:grid-cols-3 gap-4'>
+                <div className='mt-3 grid grid-cols-1 md:grid-cols-2 gap-4'>
                   <div>
                     <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
                       Objetivo / Contexto
@@ -152,14 +152,6 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                     </div>
                     <div className='text-sm font-medium'>
                       {student?.study?.difficulties || '-'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-                      Rotina
-                    </div>
-                    <div className='text-sm font-medium'>
-                      {student?.study?.routine || '-'}
                     </div>
                   </div>
                 </div>

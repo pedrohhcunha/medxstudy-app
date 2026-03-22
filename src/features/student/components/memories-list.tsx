@@ -128,7 +128,6 @@ function getTopicLabel(topic: string): string {
     study_difficulties: 'Dificuldades de Estudo',
     study_preferences: 'Preferências de Estudo',
     study_methods: 'Métodos de Estudo',
-    study_routine: 'Rotina de Estudo',
     strong_areas: 'Áreas Fortes',
     weak_areas: 'Áreas Fracas',
   };

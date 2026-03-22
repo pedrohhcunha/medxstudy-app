@@ -49,7 +49,6 @@ const combinedSchema = updateProfileInputSchema
         .object({
           difficulties: z.string().optional(),
           objective: z.string().optional(),
-          routine: z.string().optional(),
         })
         .optional(),
     }),
@@ -123,7 +122,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   }));
 
   return (
-    <Card className='w-full border shadow-sm'>
+    <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-3'>
@@ -184,7 +183,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               study: {
                 difficulties: student?.study?.difficulties ?? '',
                 objective: student?.study?.objective ?? '',
-                routine: student?.study?.routine ?? '',
               },
             },
           }}
@@ -266,12 +264,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         label='Dificuldades'
                         error={formState.errors.study?.difficulties}
                         registration={register('study.difficulties')}
-                        autoResize
-                      />
-                      <Textarea
-                        label='Rotina'
-                        error={formState.errors.study?.routine}
-                        registration={register('study.routine')}
                         autoResize
                       />
                     </div>
