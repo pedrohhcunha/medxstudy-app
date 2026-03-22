@@ -13,8 +13,6 @@ const supportFormSchema = z.object({
     .min(10, 'Descreva sua dúvida com pelo menos 10 caracteres'),
 });
 
-type SupportFormValues = z.infer<typeof supportFormSchema>;
-
 export const SupportForm = () => {
   const resetRef = useRef<(() => void) | null>(null);
 
@@ -37,7 +35,7 @@ export const SupportForm = () => {
   });
 
   return (
-    <Form<SupportFormValues>
+    <Form<typeof supportFormSchema>
       onSubmit={(values) => {
         createSupportMessageMutation.mutate({
           message: `Assunto: ${values.subject}\n\n${values.description}`,
@@ -59,13 +57,13 @@ export const SupportForm = () => {
             <Input
               label='Assunto'
               placeholder='Ex: Problema ao acessar os resumos...'
-              error={formState.errors['subject']}
+              error={formState.errors.subject}
               registration={register('subject')}
             />
             <Textarea
               label='Descrição'
               placeholder='Descreva sua dúvida, problema ou sugestão com mais detalhes...'
-              error={formState.errors['description']}
+              error={formState.errors.description}
               registration={register('description')}
               rows={5}
               className='resize-none'
