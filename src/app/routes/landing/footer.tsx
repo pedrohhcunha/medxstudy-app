@@ -90,13 +90,27 @@ export const Footer = ({ handleScroll }: FooterProps) => {
                   Genome AI
                 </button>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className='font-bold text-white mb-4'>Plataforma</h4>
+            <ul className='space-y-3'>
               <li>
-                <button
-                  onClick={() => handleNavigation('waitlist')}
+                <Link
+                  to='/auth/register'
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
-                  Lista de Espera
-                </button>
+                  Criar conta
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to='/auth/login'
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Entrar
+                </Link>
               </li>
             </ul>
           </div>
@@ -174,7 +188,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
 
         <div className='pt-8 border-t border-secondary/30'>
           <div className='flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground'>
-            <div>© 2025 MedXStudy. Todos os direitos reservados.</div>
+            <div>© 2026 MedXStudy. Todos os direitos reservados.</div>
             <div className='flex items-center gap-2'>
               Desenvolvido por{' '}
               <a

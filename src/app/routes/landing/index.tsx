@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router';
+import { Head } from '@/components/seo';
 import { Header } from './header';
 import { HeroSection } from './hero-section';
 import { ProblemSection } from './problem-section';
 import { EcosystemSection } from './ecosystem-section';
 import { GenomeSection } from './genome-section';
-import { WaitlistSection } from './waitlist-section';
+import { CTASection } from './cta-section';
 import { Footer } from './footer';
 import { AnimatedBackground } from './animated-background';
+
+const META_DESCRIPTION =
+  'Organize seus resumos, treine o raciocínio clínico e estude com IA personalizada. O Ecossistema Cognitivo que transforma a forma como estudantes de medicina aprendem.';
 
 const MedXLanding = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -15,57 +19,82 @@ const MedXLanding = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    // Quando a página carregar com um hash (#section), faz scroll para a seção
     const hash = location.hash.replace('#', '');
     if (hash) {
-      // Pequeno delay para garantir que os elementos foram renderizados
       setTimeout(() => {
-        const element = document.getElementById(hash);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
     }
   }, [location.hash]);
 
   const handleScroll = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     setIsMenuOpen(false);
   };
 
   return (
-    <div className='dark min-h-screen text-foreground font-sans selection:bg-primary selection:text-white overflow-x-hidden relative'>
-      <AnimatedBackground />
+    <>
+      <Head
+        title='Ecossistema Cognitivo para Medicina'
+        description={META_DESCRIPTION}
+      >
+        {/* Open Graph */}
+        <meta property='og:type' content='website' />
+        <meta
+          property='og:title'
+          content='MedX Study — Ecossistema Cognitivo para Medicina'
+        />
+        <meta property='og:description' content={META_DESCRIPTION} />
+        <meta property='og:image' content='/medx.png' />
+        <meta property='og:site_name' content='MedX Study' />
+        <meta property='og:locale' content='pt_BR' />
+        {/* Twitter */}
+        <meta name='twitter:card' content='summary_large_image' />
+        <meta
+          name='twitter:title'
+          content='MedX Study — Ecossistema Cognitivo para Medicina'
+        />
+        <meta name='twitter:description' content={META_DESCRIPTION} />
+        <meta name='twitter:image' content='/medx.png' />
+        {/* SEO */}
+        <meta
+          name='keywords'
+          content='medicina, estudo médico, residência médica, raciocínio clínico, IA medicina, resumos medicina, plataforma estudos'
+        />
+        <meta name='robots' content='index, follow' />
+        <link rel='canonical' href='https://medxstudy.com.br/' />
+      </Head>
 
-      <Header
-        isScrolled={isScrolled}
-        isMenuOpen={isMenuOpen}
-        setIsMenuOpen={setIsMenuOpen}
-        handleScroll={handleScroll}
-      />
+      <div
+        className='dark min-h-screen text-foreground font-sans selection:bg-primary selection:text-white overflow-x-hidden relative'
+        lang='pt-BR'
+      >
+        <AnimatedBackground />
 
-      <HeroSection handleScroll={handleScroll} />
+        <Header
+          isScrolled={isScrolled}
+          isMenuOpen={isMenuOpen}
+          setIsMenuOpen={setIsMenuOpen}
+          handleScroll={handleScroll}
+        />
 
-      <ProblemSection />
+        <main id='main-content'>
+          <HeroSection handleScroll={handleScroll} />
+          <ProblemSection />
+          <EcosystemSection />
+          <GenomeSection />
+          <CTASection />
+        </main>
 
-      <EcosystemSection />
-
-      <GenomeSection />
-
-      <WaitlistSection />
-
-      <Footer handleScroll={handleScroll} />
-    </div>
+        <Footer handleScroll={handleScroll} />
+      </div>
+    </>
   );
 };
 

@@ -1,13 +1,18 @@
 import { Helmet, HelmetData } from 'react-helmet-async';
 
 type HeadProps = {
-  title?: React.ReactNode;
+  title?: string;
   description?: string;
+  children?: React.ReactNode;
 };
 
 const helmetData = new HelmetData({});
 
-export const Head = ({ title = '', description = '' }: HeadProps = {}) => {
+export const Head = ({
+  title = '',
+  description = '',
+  children,
+}: HeadProps = {}) => {
   return (
     <Helmet
       helmetData={helmetData}
@@ -15,6 +20,7 @@ export const Head = ({ title = '', description = '' }: HeadProps = {}) => {
       defaultTitle='MedX Study'
     >
       <meta name='description' content={description} />
+      {children}
     </Helmet>
   );
 };
