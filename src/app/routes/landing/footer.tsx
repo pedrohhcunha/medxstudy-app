@@ -7,6 +7,7 @@ import {
 } from 'hugeicons-react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import { paths } from '@/config/paths';
 
 interface FooterProps {
   handleScroll?: (id: string) => void;
@@ -114,7 +115,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <Link
-                  to='/terms'
+                  to={paths.documents.termsOfUse.getHref()}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Termos de Uso
@@ -122,10 +123,18 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <Link
-                  to='/privacy'
+                  to={paths.documents.privacyPolicy.getHref()}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Política de Privacidade
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Política de Cookies
                 </Link>
               </li>
             </ul>

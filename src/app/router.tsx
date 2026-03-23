@@ -1,5 +1,5 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createBrowserRouter, Navigate, useParams } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
@@ -58,17 +58,19 @@ export const createAppRouter = (queryClient: QueryClient) =>
     },
     {
       path: '/terms',
-      lazy: () =>
-        import('./routes/landing/legals/terms').then((m) => ({
-          Component: m.TermsPage,
-        })),
+      element: <Navigate to={paths.documents.termsOfUse.getHref()} replace />,
     },
     {
       path: '/privacy',
-      lazy: () =>
-        import('./routes/landing/legals/privacy').then((m) => ({
-          Component: m.PrivacyPage,
-        })),
+      element: (
+        <Navigate to={paths.documents.privacyPolicy.getHref()} replace />
+      ),
+    },
+    {
+      path: '/policy',
+      element: (
+        <Navigate to={paths.documents.privacyPolicy.getHref()} replace />
+      ),
     },
     {
       path: paths.auth.login.path,
@@ -239,6 +241,27 @@ export const AppRouter = () => {
   const queryClient = useQueryClient();
 
   const router = useMemo(() => createAppRouter(queryClient), [queryClient]);
+
+  useEffect(() => {
+    let previousLocationKey = `${router.state.location.pathname}${router.state.location.search}${router.state.location.hash}`;
+
+    return router.subscribe((state) => {
+      const { pathname, search, hash } = state.location;
+      const currentLocationKey = `${pathname}${search}${hash}`;
+
+      if (currentLocationKey === previousLocationKey) {
+        return;
+      }
+
+      previousLocationKey = currentLocationKey;
+
+      if (hash) {
+        return;
+      }
+
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    });
+  }, [router]);
 
   return <RouterProvider router={router} />;
 };

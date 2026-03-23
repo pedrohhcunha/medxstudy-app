@@ -87,7 +87,7 @@ define(['./workbox-5119daf5'], function (workbox) {
       },
       {
         url: 'index.html',
-        revision: '0.od7blkjtqcg',
+        revision: '0.sp2t1q6igd',
       },
     ],
     {},
