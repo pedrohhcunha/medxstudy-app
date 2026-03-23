@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
-import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
+import { ArrowRight01Icon, Cancel01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
 import { useState, useEffect } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
@@ -20,8 +20,12 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
 };
 
 type ChatBarProps = {
-  handleSendMessage: (values: ChatMessageInput) => void;
+  handleSendMessage: (
+    values: ChatMessageInput,
+  ) => Promise<'completed' | 'aborted' | 'error'> | void;
   disabled?: boolean;
+  isStreaming?: boolean;
+  onStopGeneration?: () => void;
   placeholder?: string;
   initialNoteId?: string;
 };
@@ -29,6 +33,8 @@ type ChatBarProps = {
 export const ChatBar = ({
   handleSendMessage,
   disabled,
+  isStreaming = false,
+  onStopGeneration,
   placeholder = 'Pergunte alguma coisa ou envie uma mensagem...',
   initialNoteId,
 }: ChatBarProps) => {
@@ -90,12 +96,15 @@ export const ChatBar = ({
         const messageValue = watch('message');
 
         const onSubmit = async (values: ChatMessageInput) => {
-          reset(); // Limpa imediatamente
-          await handleSendMessage({
+          const result = await handleSendMessage({
             message: values.message,
             notes: selectedNotes,
             documents: selectedDocuments,
           });
+
+          if (result === 'completed') {
+            reset();
+          }
         };
 
         const handleKeyPress = (
@@ -103,6 +112,9 @@ export const ChatBar = ({
         ) => {
           if (e.key === 'Enter' && !e.shiftKey && messageValue.trim()) {
             e.preventDefault();
+            if (isStreaming) {
+              return;
+            }
             handleSubmit(onSubmit)();
           }
         };
@@ -117,7 +129,7 @@ export const ChatBar = ({
                   ? 'Pergunte algo ou envie uma mensagem...'
                   : placeholder
               }
-              disabled={recording || transcribing || disabled}
+              disabled={recording || transcribing || disabled || isStreaming}
               rows={isMobile ? 3 : 1}
               autoResize={!isMobile}
               className='border-0 shadow-none bg-transparent dark:bg-transparent dark:border-0 dark:shadow-none dark:backdrop-blur-none resize-none backdrop-blur-none min-h-[5.25rem] sm:min-h-0 max-h-[38vh] sm:max-h-32 overflow-y-auto leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 dark:hover:bg-transparent dark:hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none dark:focus:bg-transparent dark:focus:border-0 dark:focus:shadow-none'
@@ -198,16 +210,29 @@ export const ChatBar = ({
                         onSelectNotes={handleSelectNotes}
                       />
 
-                      {messageValue?.trim() && (
+                      {isStreaming ? (
                         <Button
                           type='button'
                           size='icon'
-                          onClick={() => handleSubmit(onSubmit)()}
-                          className='h-9 w-9 rounded-lg bg-blue-500 hover:bg-blue-600 border-0 transition-colors shadow-lg shadow-blue-500/20'
+                          onClick={onStopGeneration}
+                          className='h-9 w-9 rounded-lg bg-red-500 hover:bg-red-600 border-0 transition-colors shadow-lg shadow-red-500/20'
                         >
-                          <ArrowRight01Icon className='size-5 text-white' />
+                          <Cancel01Icon className='size-5 text-white' />
                         </Button>
+                      ) : (
+                        messageValue?.trim() && (
+                          <Button
+                            type='button'
+                            size='icon'
+                            onClick={() => handleSubmit(onSubmit)()}
+                            className='h-9 w-9 rounded-lg bg-blue-500 hover:bg-blue-600 border-0 transition-colors shadow-lg shadow-blue-500/20'
+                          >
+                            <ArrowRight01Icon className='size-5 text-white' />
+                          </Button>
+                        )
                       )}
+
+                      {!isStreaming && !messageValue?.trim() && null}
                     </>
                   )}
                 </div>

@@ -47,6 +47,8 @@ type SendMessageInput = {
   notes?: Note[];
 };
 
+type SendMessageResult = 'completed' | 'aborted' | 'error';
+
 enum EventType {
   SESSION = 'session',
   TEXT = 'text',
@@ -55,6 +57,8 @@ enum EventType {
 }
 
 export type PageRedirectPayload = { path: string; label: string };
+
+const TEMP_USER_ID_PREFIX = 'temp-user-';
 
 const AUTO_SCROLL_THRESHOLD_PX = 96;
 const TOOL_REDIRECT_PATTERN = /Tool\s+suggestPageRedirect:\s*(\{[\s\S]*?\})/;
@@ -143,6 +147,7 @@ export const useChatStream = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const routeSessionRef = useRef<string | undefined>(undefined);
   const [hasResponseError, setHasResponseError] = useState(false);
+  const isMutatingHistoryRef = useRef(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -195,6 +200,25 @@ export const useChatStream = ({
   const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
+  const syncMessagesFromServer = useCallback(
+    async (targetSessionId?: string) => {
+      if (!targetSessionId) return;
+
+      await queryClient.invalidateQueries({
+        queryKey: getMessagesQueryOptions({
+          sessionId: targetSessionId,
+        }).queryKey,
+      });
+
+      await queryClient.fetchQuery(
+        getMessagesQueryOptions({
+          sessionId: targetSessionId,
+        }),
+      );
+    },
+    [queryClient],
+  );
+
   // EFFECTS
   useEffect(() => {
     if (!activeSessionId) {
@@ -238,6 +262,14 @@ export const useChatStream = ({
       });
 
       if (messages.length > sanitizedMessages.length) {
+        setIsSessionLoading(false);
+        return;
+      }
+
+      if (
+        isMutatingHistoryRef.current &&
+        sanitizedMessages.length > messages.length
+      ) {
         setIsSessionLoading(false);
         return;
       }
@@ -347,6 +379,9 @@ export const useChatStream = ({
       setIsStreaming(true);
       setStreamingContent('');
 
+      let streamSessionId: string | undefined = sessionId;
+      let didReceiveDone = false;
+
       try {
         const token = tokenStorage.getToken();
         const response = await fetch(`${env.API_URL}/messages/stream`, {
@@ -393,6 +428,7 @@ export const useChatStream = ({
 
                 if (data.type === EventType.SESSION) {
                   newSessionId = data.chatSessionId;
+                  streamSessionId = data.chatSessionId;
 
                   if (
                     !currentSessionId &&
@@ -405,6 +441,7 @@ export const useChatStream = ({
                   accumulatedContent += data.content;
                   setStreamingContent(accumulatedContent);
                 } else if (data.type === EventType.DONE) {
+                  didReceiveDone = true;
                   const assistantMessage = sanitizeAssistantMessage(
                     data.assistantMessage,
                     data.pageRedirect,
@@ -453,6 +490,8 @@ export const useChatStream = ({
                       { replace: true },
                     );
                   }
+
+                  return 'completed' as SendMessageResult;
                 }
               } catch (error) {
                 console.error(
@@ -463,16 +502,27 @@ export const useChatStream = ({
             }
           }
         }
+        if (!didReceiveDone) {
+          await syncMessagesFromServer(streamSessionId);
+          return 'aborted' as SendMessageResult;
+        }
       } catch (error) {
         if ((error as Error).name !== 'AbortError') {
           console.error('Erro no streaming:', error);
           toast.error('Erro ao processar sua mensagem');
           setHasResponseError(true);
+          return 'error' as SendMessageResult;
         }
+
+        await syncMessagesFromServer(streamSessionId);
+
+        return 'aborted' as SendMessageResult;
       } finally {
         setIsStreaming(false);
         abortControllerRef.current = null;
       }
+
+      return 'completed' as SendMessageResult;
     },
     [
       sessionId,
@@ -483,6 +533,7 @@ export const useChatStream = ({
       pathname,
       chatMode,
       scrollToBottom,
+      syncMessagesFromServer,
     ],
   );
 
@@ -600,19 +651,106 @@ export const useChatStream = ({
       return;
     }
     try {
+      let editableMessageId = messageId;
+
+      if (messageId.startsWith(TEMP_USER_ID_PREFIX)) {
+        const localMessage = messages.find((m) => m._id === messageId);
+
+        await syncMessagesFromServer(sessionId);
+
+        const latestMessages = await queryClient.fetchQuery(
+          getMessagesQueryOptions({
+            sessionId,
+          }),
+        );
+
+        const sortedServerMessages = [...latestMessages.data].sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        );
+
+        const matchingCandidates = sortedServerMessages.filter(
+          (message) =>
+            message.role === MessageRole.User &&
+            message.content === localMessage?.content,
+        );
+
+        if (matchingCandidates.length > 0) {
+          if (matchingCandidates.length === 1 || !localMessage?.createdAt) {
+            editableMessageId = matchingCandidates[0]._id;
+          } else {
+            const localTimestamp = new Date(localMessage.createdAt).getTime();
+            const nearestMessage = matchingCandidates.reduce(
+              (nearest, current) => {
+                const nearestDistance = Math.abs(
+                  new Date(nearest.createdAt).getTime() - localTimestamp,
+                );
+                const currentDistance = Math.abs(
+                  new Date(current.createdAt).getTime() - localTimestamp,
+                );
+
+                return currentDistance < nearestDistance ? current : nearest;
+              },
+            );
+
+            editableMessageId = nearestMessage._id;
+          }
+
+          updateMessageId(messageId, editableMessageId);
+        }
+      }
+
+      if (editableMessageId.startsWith(TEMP_USER_ID_PREFIX)) {
+        toast.error('A mensagem ainda está sincronizando. Tente novamente.');
+        return;
+      }
+
       await editMessage({
         chatSessionId: sessionId,
-        messageId,
+        messageId: editableMessageId,
         content: newContent,
       });
-      const editedIndex = messages.findIndex((m) => m._id === messageId);
+
+      const editedIndex = messages.findIndex(
+        (m) => m._id === editableMessageId || m._id === messageId,
+      );
       if (editedIndex === -1) return;
+
+      isMutatingHistoryRef.current = true;
+
       const messagesUpToEdited = messages
         .slice(0, editedIndex + 1)
-        .map((m) => (m._id === messageId ? { ...m, content: newContent } : m));
+        .map((m) =>
+          m._id === editableMessageId || m._id === messageId
+            ? { ...m, _id: editableMessageId, content: newContent }
+            : m,
+        );
+
+      queryClient.setQueryData(
+        getMessagesQueryOptions({
+          sessionId,
+        }).queryKey,
+        (previous: any) => {
+          if (!previous) {
+            return previous;
+          }
+
+          return {
+            ...previous,
+            data: messagesUpToEdited,
+          };
+        },
+      );
+
       setMessages(messagesUpToEdited);
-      await handleRegenerate(sessionId);
+
+      try {
+        await handleRegenerate(sessionId);
+      } finally {
+        isMutatingHistoryRef.current = false;
+      }
     } catch {
+      isMutatingHistoryRef.current = false;
       toast.error('Erro ao editar mensagem');
     }
   };
@@ -622,13 +760,38 @@ export const useChatStream = ({
       const editedIndex = messages.findIndex((m) => m._id === messageId);
 
       if (editedIndex === -1) return;
+
+      isMutatingHistoryRef.current = true;
+
       await removeMessage({ messageId });
 
       const previousMessages = messages.slice(0, editedIndex);
+
+      queryClient.setQueryData(
+        getMessagesQueryOptions({
+          sessionId,
+        }).queryKey,
+        (previous: any) => {
+          if (!previous) {
+            return previous;
+          }
+
+          return {
+            ...previous,
+            data: previousMessages,
+          };
+        },
+      );
+
       setMessages(previousMessages);
-      await handleRegenerate(sessionId!, details);
+
+      try {
+        await handleRegenerate(sessionId!, details);
+      } finally {
+        isMutatingHistoryRef.current = false;
+      }
     },
-    [sessionId, messages.length],
+    [sessionId, messages, removeMessage, queryClient, handleRegenerate],
   );
 
   const clearChat = useCallback(() => {
@@ -640,6 +803,15 @@ export const useChatStream = ({
     setSessionId(undefined);
     setHasResponseError(false);
   }, [setIsStreaming, setMessages, setSessionId, setStreamingContent]);
+
+  const handleStopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setIsStreaming(false);
+      setStreamingContent('');
+    }
+  }, [setIsStreaming, setStreamingContent]);
 
   return {
     sessionId,
@@ -654,6 +826,7 @@ export const useChatStream = ({
     handleEditMessage,
     handleReloadMessage,
     handleRegenerate,
+    handleStopGeneration,
     isLoading,
     clearChat,
   };

@@ -36,6 +36,7 @@ export const ChatInferface = ({
     handleEditMessage,
     handleReloadMessage,
     handleRegenerate,
+    handleStopGeneration,
   } = useChatStream({
     currentSessionId,
     currentMode: chatMode,
@@ -112,6 +113,8 @@ export const ChatInferface = ({
           <ChatBar
             handleSendMessage={handleSendMessage}
             disabled={isStreaming}
+            isStreaming={isStreaming}
+            onStopGeneration={handleStopGeneration}
             initialNoteId={initialNoteId}
           />
         </div>

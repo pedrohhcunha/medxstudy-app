@@ -223,6 +223,7 @@ type SidebarInnerProps = {
   scrollViewportRef: React.RefObject<HTMLDivElement | null>;
   messages: Message[];
   handleSendMessage: (values: ChatMessageInput) => void;
+  handleStopGeneration: () => void;
   handleEditMessage: (id: string, content: string) => void;
   handleReloadMessage: (id: string, details: string) => void;
   isStreaming: boolean;
@@ -241,6 +242,7 @@ const SidebarInner = ({
   scrollViewportRef,
   messages,
   handleSendMessage,
+  handleStopGeneration,
   handleEditMessage,
   handleReloadMessage,
   isStreaming,
@@ -350,6 +352,8 @@ const SidebarInner = ({
           placeholder='Pergunte algo...'
           handleSendMessage={handleSendMessage}
           disabled={isStreaming}
+          isStreaming={isStreaming}
+          onStopGeneration={handleStopGeneration}
         />
       </div>
     </div>
@@ -379,6 +383,7 @@ export const AISidebar = () => {
     isStreaming,
     streamingContent,
     handleSendMessage,
+    handleStopGeneration,
     handleEditMessage,
     handleReloadMessage,
     clearChat,
@@ -472,6 +477,7 @@ export const AISidebar = () => {
     scrollViewportRef,
     messages,
     handleSendMessage,
+    handleStopGeneration,
     handleEditMessage,
     handleReloadMessage,
     isStreaming,
