@@ -1,5 +1,5 @@
 import { ContentLayout } from '@/components/layouts';
-import { useParams, Link, useNavigate } from 'react-router';
+import { useParams, Link, useNavigate, useBlocker } from 'react-router';
 import { useGetNote } from '@/features/notes/api/use-get-note';
 import { useCreateNote } from '@/features/notes/api/use-create-note';
 import { NoteInferface } from '@/features/notes/components/note-interface';
@@ -11,12 +11,14 @@ import {
   File02Icon,
   PlusSignIcon,
   Tick01Icon,
+  Alert02Icon,
 } from 'hugeicons-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 import { ChildrenNotesSection } from '@/features/notes/components/children-notes-section';
 import { cn } from '@/lib/utils';
 import { paths } from '@/config/paths';
+import { useNoteEditorStore } from '@/features/notes/stores/note-editor-store';
 
 const BreadcrumbAncestors = ({
   noteId,
@@ -123,52 +125,215 @@ const NotesRoute = () => {
     );
   }
 
-  return <NoteContent noteId={noteId} />;
+  return <NoteContent key={noteId} noteId={noteId} />;
 };
 
 // Componente separado para o conteúdo do resumo
 const NoteContent = ({ noteId }: { noteId: string }) => {
   const { studentId } = useParams<{ studentId: string }>();
   const { data: note, isLoading } = useGetNote(noteId);
-  const { mutateAsync: updateNote, isPending } = useUpdateNote(noteId);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const { mutateAsync: updateNote } = useUpdateNote(noteId);
+  const draft = useNoteEditorStore((state) => state.notes[noteId]);
+  const hydrateNote = useNoteEditorStore((state) => state.hydrateNote);
+  const setDraftTitle = useNoteEditorStore((state) => state.setDraftTitle);
+  const setDraftContent = useNoteEditorStore((state) => state.setDraftContent);
+  const commitServerPatch = useNoteEditorStore(
+    (state) => state.commitServerPatch,
+  );
+  const setSaving = useNoteEditorStore((state) => state.setSaving);
+  const setError = useNoteEditorStore((state) => state.setError);
+
+  const title = draft?.title ?? '';
+  const content = draft?.content ?? '';
+  const serverTitle = draft?.serverTitle ?? '';
+  const serverContent = draft?.serverContent ?? '';
+  const isHydrated = draft?.isHydrated ?? false;
+  const isSaving = draft?.isSaving ?? false;
+  const isDirty = draft?.dirty ?? false;
+  const saveError = draft?.error;
+
   const [saved, setSaved] = useState(false);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wasPendingRef = useRef(false);
+  const saveRequestSeqRef = useRef(0);
+  const isHandlingBlockedNavigationRef = useRef(false);
+  const titleDebounceReadyRef = useRef(false);
+  const contentDebounceReadyRef = useRef(false);
 
   const debouncedTitle = useDebounce(title, 1000);
   const debouncedContent = useDebounce(content, 2000);
 
-  // Sincronizar com dados da nota
   useEffect(() => {
-    if (note) {
-      setTitle(note.title);
-      setContent(note.content);
-    }
-  }, [note?._id]);
+    titleDebounceReadyRef.current = false;
+    contentDebounceReadyRef.current = false;
+  }, [noteId]);
 
-  // Detecta transição isPending true → false para mostrar "Salvo"
   useEffect(() => {
-    if (wasPendingRef.current && !isPending) {
-      setSaved(true);
-      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
-      savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
+    if (!isHydrated) return;
+    if (debouncedTitle === title) {
+      titleDebounceReadyRef.current = true;
     }
-    wasPendingRef.current = isPending;
-  }, [isPending]);
+  }, [debouncedTitle, title, isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (debouncedContent === content) {
+      contentDebounceReadyRef.current = true;
+    }
+  }, [debouncedContent, content, isHydrated]);
+
+  const savePatch = useCallback(
+    async (patch: { title?: string; content?: string }) => {
+      const current = useNoteEditorStore.getState().notes[noteId];
+      if (!current?.isHydrated) return true;
+
+      const payload: { title?: string; content?: string } = {};
+      if (patch.title !== undefined && patch.title !== current.serverTitle) {
+        payload.title = patch.title;
+      }
+      if (
+        patch.content !== undefined &&
+        patch.content !== current.serverContent
+      ) {
+        payload.content = patch.content;
+      }
+
+      if (Object.keys(payload).length === 0) return true;
+
+      const requestSeq = ++saveRequestSeqRef.current;
+      setSaving(noteId, true);
+      setError(noteId, null);
+
+      try {
+        await updateNote(payload);
+
+        if (requestSeq !== saveRequestSeqRef.current) {
+          return true;
+        }
+
+        commitServerPatch(noteId, payload);
+        setSaving(noteId, false);
+        setSaved(true);
+
+        if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+        savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
+
+        return true;
+      } catch {
+        if (requestSeq === saveRequestSeqRef.current) {
+          setSaving(noteId, false);
+          setError(noteId, 'Falha ao salvar. Tente novamente.');
+        }
+
+        return false;
+      }
+    },
+    [noteId, updateNote, setSaving, setError, commitServerPatch],
+  );
+
+  const flushDraft = useCallback(async () => {
+    const current = useNoteEditorStore.getState().notes[noteId];
+    if (!current?.isHydrated) return true;
+
+    return savePatch({
+      title: current.title,
+      content: current.content,
+    });
+  }, [noteId, savePatch]);
+
+  const shouldBlockNavigation = isDirty || isSaving;
+  const blocker = useBlocker(shouldBlockNavigation);
+
+  // Sincroniza snapshot inicial da nota no store
+  useEffect(() => {
+    if (!note) return;
+
+    if (!draft?.isHydrated) {
+      hydrateNote(noteId, note.title, note.content);
+    }
+  }, [
+    noteId,
+    note?._id,
+    note?.title,
+    note?.content,
+    hydrateNote,
+    draft?.isHydrated,
+  ]);
+
+  // Limpa timer local
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) {
+        clearTimeout(savedTimerRef.current);
+      }
+    };
+  }, []);
 
   // Auto-save do título
   useEffect(() => {
-    if (!note || !title || title === note.title) return;
-    updateNote({ title });
-  }, [debouncedTitle]);
+    if (!isHydrated || !note) return;
+    if (!titleDebounceReadyRef.current) return;
+    if (debouncedTitle !== title) return;
+    if (debouncedTitle === serverTitle) return;
+    void savePatch({ title: debouncedTitle });
+  }, [debouncedTitle, title, serverTitle, isHydrated, note, savePatch]);
 
   // Auto-save do conteúdo
   useEffect(() => {
-    if (!note || content === note.content) return;
-    updateNote({ content });
-  }, [debouncedContent]);
+    if (!isHydrated || !note) return;
+    if (!contentDebounceReadyRef.current) return;
+    if (debouncedContent !== content) return;
+    if (debouncedContent === serverContent) return;
+    void savePatch({ content: debouncedContent });
+  }, [debouncedContent, content, serverContent, isHydrated, note, savePatch]);
+
+  // Salva ao sair da tela
+  useEffect(() => {
+    return () => {
+      void flushDraft();
+    };
+  }, [flushDraft]);
+
+  // Bloqueia navegação com alterações pendentes e salva antes de liberar
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    if (isHandlingBlockedNavigationRef.current) return;
+
+    isHandlingBlockedNavigationRef.current = true;
+
+    const run = async () => {
+      const savedSuccessfully = await flushDraft();
+
+      if (savedSuccessfully) {
+        blocker.proceed();
+      } else {
+        window.alert(
+          'Não foi possível salvar suas alterações. Corrija a conexão e tente novamente.',
+        );
+        blocker.reset();
+      }
+
+      isHandlingBlockedNavigationRef.current = false;
+    };
+
+    void run();
+  }, [blocker, flushDraft]);
+
+  // Bloqueia fechar/recarregar com alterações pendentes
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!shouldBlockNavigation) return;
+
+      void flushDraft();
+
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [shouldBlockNavigation, flushDraft]);
 
   if (isLoading) {
     return (
@@ -195,13 +360,19 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
       title={title || 'Sem título'}
       rightContent={
         <div className='flex items-center gap-2'>
-          {isPending && (
+          {isSaving && (
             <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
               <Spinner className='w-3 h-3' />
               <span>Salvando...</span>
             </div>
           )}
-          {!isPending && saved && (
+          {!isSaving && !!saveError && (
+            <div className='flex items-center gap-1.5 text-xs text-destructive'>
+              <Alert02Icon className='w-3.5 h-3.5' />
+              <span>{saveError}</span>
+            </div>
+          )}
+          {!isSaving && !saveError && saved && (
             <div
               className={cn(
                 'flex items-center gap-1.5 text-xs text-muted-foreground transition-opacity duration-500',
@@ -232,7 +403,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
           <input
             type='text'
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => setDraftTitle(noteId, e.target.value)}
             placeholder='Novo resumo'
             className='text-4xl font-bold w-full bg-transparent border-none outline-none focus:outline-none'
           />
@@ -242,7 +413,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
         <div className='w-full'>
           <NoteInferface
             originalContent={content}
-            onChange={(newContent) => setContent(newContent)}
+            onChange={(newContent) => setDraftContent(noteId, newContent)}
           />
         </div>
 
