@@ -9,6 +9,7 @@ import { ChatMode } from '@/types/api';
 import { useNavigate } from 'react-router';
 import { paths } from '@/config/paths';
 import { ChatHomeActions } from './chat-home-actions';
+import { getChatModePlaceholder } from '../../chat-mode-config';
 
 type ChatInterfaceProps = {
   currentSessionId?: string;
@@ -24,6 +25,7 @@ export const ChatInferface = ({
   const { data: user } = useUser();
   const navigate = useNavigate();
   const isDNXContext = chatMode === ChatMode.DEFAULT;
+  const chatPlaceholder = getChatModePlaceholder(chatMode);
   const {
     scrollViewportRef,
     messages,
@@ -53,6 +55,7 @@ export const ChatInferface = ({
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
         onSendMessage={handleSendMessage}
+        chatPlaceholder={chatPlaceholder}
         initialNoteId={initialNoteId}
         showSuggestions={chatMode === ChatMode.DEFAULT}
         studentId={user?.studentId?._id}
@@ -81,7 +84,7 @@ export const ChatInferface = ({
         className='flex-1 min-h-0 w-full'
         viewportClassName='overflow-y-auto overflow-x-hidden'
       >
-        <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-39'>
+        <div className='max-w-4xl mx-auto px-4 py-6 space-y-6 pb-44 sm:pb-39'>
           {messages.map((message, index) => (
             <MessageBubble
               key={message._id}
@@ -116,6 +119,7 @@ export const ChatInferface = ({
             isStreaming={isStreaming}
             onStopGeneration={handleStopGeneration}
             initialNoteId={initialNoteId}
+            placeholder={chatPlaceholder}
           />
         </div>
       </div>
@@ -126,6 +130,7 @@ export const ChatInferface = ({
 type EmptyStateProps = {
   userName: string;
   onSendMessage: (values: ChatMessageInput) => void;
+  chatPlaceholder: string;
   initialNoteId?: string;
   showSuggestions: boolean;
   studentId?: string;
@@ -138,6 +143,7 @@ type EmptyStateProps = {
 const EmptyState = ({
   userName,
   onSendMessage,
+  chatPlaceholder,
   initialNoteId,
   showSuggestions,
   studentId,
@@ -166,6 +172,7 @@ const EmptyState = ({
           <ChatBar
             handleSendMessage={onSendMessage}
             initialNoteId={initialNoteId}
+            placeholder={chatPlaceholder}
           />
         </div>
 

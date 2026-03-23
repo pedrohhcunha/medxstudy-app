@@ -124,15 +124,11 @@ export const ChatBar = ({
             {/* Textarea sempre visível */}
             <Textarea
               registration={register('message')}
-              placeholder={
-                isMobile
-                  ? 'Pergunte algo ou envie uma mensagem...'
-                  : placeholder
-              }
+              placeholder={placeholder}
               disabled={recording || transcribing || disabled || isStreaming}
-              rows={isMobile ? 3 : 1}
-              autoResize={!isMobile}
-              className='border-0 shadow-none bg-transparent dark:bg-transparent dark:border-0 dark:shadow-none dark:backdrop-blur-none resize-none backdrop-blur-none min-h-[5.25rem] sm:min-h-0 max-h-[38vh] sm:max-h-32 overflow-y-auto leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 dark:hover:bg-transparent dark:hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none dark:focus:bg-transparent dark:focus:border-0 dark:focus:shadow-none'
+              rows={isMobile ? 3 : 2}
+              autoResize={false}
+              className='border-0 shadow-none bg-transparent dark:bg-transparent dark:border-0 dark:shadow-none dark:backdrop-blur-none resize-none backdrop-blur-none min-h-[6rem] sm:min-h-[5.5rem] max-h-[38vh] overflow-y-auto text-[13px] leading-5 sm:text-base sm:leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 dark:hover:bg-transparent dark:hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none dark:focus:bg-transparent dark:focus:border-0 dark:focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 
