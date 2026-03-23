@@ -85,11 +85,13 @@ export const AttachmentMenu = ({
 
   const { data: notes, isLoading: notesIsLoading } = useGetStudentNotes({
     page: 1,
+    limit: 50,
     search: debouncedSearch,
   });
 
   const { data: documents, isLoading: documentsIsLoading } = useGetDocuments({
     page: 1,
+    limit: 50,
     filters: debouncedSearch,
   });
 
@@ -294,9 +296,14 @@ export const AttachmentMenu = ({
                 onClick={() =>
                   uploadFileDialog.show({
                     onUploadComplete: (uploadedDocuments: Document[]) => {
-                      uploadedDocuments.forEach((document) =>
-                        onSelectDocuments(document),
-                      );
+                      uploadedDocuments.forEach((document) => {
+                        const isAlreadySelected = selectedDocuments.some(
+                          (d) => d._id === document._id,
+                        );
+                        if (!isAlreadySelected) {
+                          onSelectDocuments(document);
+                        }
+                      });
                     },
                   })
                 }

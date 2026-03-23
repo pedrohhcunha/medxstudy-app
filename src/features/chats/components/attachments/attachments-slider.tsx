@@ -27,8 +27,21 @@ export const AttachmentsSlider = ({
 
   return (
     <>
-      <div className={cn('w-full overflow-x-auto', className)}>
-        <div className='flex gap-2 pb-2 -mb-2 min-w-0'>
+      <div
+        className={cn(
+          'w-full scrollbar-none outline-none',
+          attachments.length > 3
+            ? 'overflow-x-auto select-none'
+            : 'flex flex-wrap',
+          className,
+        )}
+      >
+        <div
+          className={cn(
+            'flex gap-2 min-w-min flex-nowrap',
+            attachments.length > 3 ? 'pb-1' : 'flex-wrap',
+          )}
+        >
           {attachments.map((item) => {
             const label = item?.fileName || item.title || 'Anexo';
             const truncatedLabel =
@@ -44,9 +57,9 @@ export const AttachmentsSlider = ({
                     : notesModal.show(item as Note)
                 }
                 className={cn(
-                  'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
+                  'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium w-fit',
                   'bg-muted/80 hover:bg-muted text-muted-foreground hover:text-foreground',
-                  'transition-colors cursor-pointer border border-border/50',
+                  'transition-colors cursor-pointer border border-border/50 whitespace-nowrap',
                 )}
                 title={label}
               >
