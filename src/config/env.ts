@@ -3,6 +3,10 @@ import * as z from 'zod';
 const createEnv = () => {
   const EnvSchema = z.object({
     API_URL: z.string(),
+    ENABLE_GOOGLE_CALENDAR: z
+      .string()
+      .transform((val) => val === 'true')
+      .default('true'),
   });
 
   const envVars = Object.entries(import.meta.env).reduce<
@@ -24,7 +28,7 @@ The following variables are missing or invalid:
 ${Object.entries(parsedEnv.error.flatten().fieldErrors)
   .map(([k, v]) => `- ${k}: ${v}`)
   .join('\n')}
-`
+`,
     );
   }
 

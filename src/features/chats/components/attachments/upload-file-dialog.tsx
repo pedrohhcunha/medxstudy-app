@@ -63,20 +63,55 @@ export const UploadFileDialog = NiceModal.create(
 
     const { mutateAsync: uploadDocument } = useUploadDocument();
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-      const newFiles: FileWithProgress[] = acceptedFiles.map((file) => ({
-        file,
-        status: 'pending',
-      }));
-      setFiles((prev) => [...prev, ...newFiles]);
-    }, []);
+    const onDrop = useCallback(
+      (acceptedFiles: File[], rejectedFiles: any[]) => {
+        const MAX_SIZE = 50 * 1024 * 1024; // 50MB
+
+        if (rejectedFiles.length > 0) {
+          rejectedFiles.forEach((rejection) => {
+            const isTooLarge = rejection.errors.some(
+              (e: any) => e.code === 'file-too-large',
+            );
+            const isInvalidType = rejection.errors.some(
+              (e: any) => e.code === 'file-invalid-type',
+            );
+
+            if (isTooLarge) {
+              toast.error('Arquivo muito grande!', {
+                description: `${rejection.file.name} excede o limite permitido.`,
+              });
+            } else if (isInvalidType) {
+              toast.error('Tipo de arquivo não permitido!', {
+                description: `${rejection.file.name} não é um formato suportado.`,
+              });
+            }
+          });
+        }
+
+        const validFiles = acceptedFiles.filter(
+          (file) => file.size <= MAX_SIZE,
+        );
+
+        const newFiles: FileWithProgress[] = validFiles.map((file) => ({
+          file,
+          status: 'pending',
+        }));
+        setFiles((prev) => [...prev, ...newFiles]);
+      },
+      [],
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
       onDrop,
       disabled: isUploading,
       multiple: true,
+      maxSize: 50 * 1024 * 1024, // 50MB
       accept: {
         'application/pdf': ['.pdf'],
+        'text/plain': ['.txt'],
+        'text/csv': ['.csv'],
+        'text/markdown': ['.md', '.markdown'],
+        'text/x-markdown': ['.md', '.markdown'],
         'audio/mpeg': ['.mp3'],
         'audio/wav': ['.wav'],
         'audio/x-wav': ['.wav'],
@@ -118,9 +153,6 @@ export const UploadFileDialog = NiceModal.create(
               error: 'Erro ao enviar arquivo',
             }),
           );
-          toast.error('Erro!', {
-            description: `Erro ao enviar ${fileItem.file.name}`,
-          });
         }
       }
 
@@ -181,7 +213,8 @@ export const UploadFileDialog = NiceModal.create(
                       ou arraste e solte
                     </p>
                     <p className='text-xs text-muted-foreground'>
-                      PDF e áudio (MP3, WAV, WebM, M4A, OGG, FLAC)
+                      PDF, TXT, CSV, MD, até 50MB e arquivos de áudio (MP3, WAV,
+                      OGG, FLAC) até 25MB
                     </p>
                   </div>
                 )}

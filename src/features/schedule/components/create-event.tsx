@@ -73,6 +73,8 @@ const createEventSchema = z
     },
   );
 
+import { env } from '@/config/env';
+
 type CreateEventProps = {
   compactTrigger?: boolean;
 };
@@ -165,7 +167,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
 
   return (
     <Authorization allowedRoles={[ROLES.STUDENT]}>
-      {!isConnected && (
+      {!isConnected && env.ENABLE_GOOGLE_CALENDAR && (
         <Button
           size={compactTrigger ? 'icon' : 'sm'}
           leftIcon={<GoogleIcon className='size-4' />}

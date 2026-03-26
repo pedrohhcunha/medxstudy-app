@@ -64,19 +64,23 @@ export const ChatBar = ({
   }, [initialNote, initialNoteId]);
 
   const handleSelectNotes = (note: Note) => {
-    if (selectedNotes.includes(note)) {
-      setSelectedNotes((prev) => prev.filter((p) => p != note));
-    } else {
-      setSelectedNotes((prev) => [...prev, note]);
-    }
+    setSelectedNotes((prev) => {
+      const exists = prev.some((n) => n._id === note._id);
+      if (exists) {
+        return prev.filter((n) => n._id !== note._id);
+      }
+      return [...prev, note];
+    });
   };
 
   const handleSelectDocuments = (document: Document) => {
-    if (selectedDocuments.includes(document)) {
-      setSelectedDocuments((prev) => prev.filter((p) => p != document));
-    } else {
-      setSelectedDocuments((prev) => [...prev, document]);
-    }
+    setSelectedDocuments((prev) => {
+      const exists = prev.some((d) => d._id === document._id);
+      if (exists) {
+        return prev.filter((d) => d._id !== document._id);
+      }
+      return [...prev, document];
+    });
   };
 
   return (
