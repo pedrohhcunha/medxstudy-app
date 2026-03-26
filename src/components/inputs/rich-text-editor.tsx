@@ -141,7 +141,7 @@ export const RichTextEditor = ({
       attributes: {
         class: cn(
           'prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none',
-          'focus:outline-none min-h-[75vh] px-14 py-10',
+          'focus:outline-none min-h-[55vh] sm:min-h-[60vh] px-4 py-5 sm:px-8 sm:py-8 lg:px-14 lg:py-10',
           className,
         ),
       },
@@ -314,433 +314,437 @@ export const RichTextEditor = ({
   }
 
   return (
-    <div className='flex flex-col h-full w-full border-t'>
+    <div className='flex h-full min-h-0 w-full flex-col border-t'>
       {/* Toolbar */}
       <TooltipProvider delayDuration={300}>
-        <div className='flex items-center gap-1 p-2 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 flex-wrap'>
-          <input
-            ref={imageInputRef}
-            type='file'
-            accept='image/*'
-            className='hidden'
-            onChange={handleImageSelected}
-          />
+        <div className='relative z-20 shrink-0 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60'>
+          <div className='flex items-center gap-1 overflow-x-auto px-2 py-2 touch-pan-x [&>*]:shrink-0'>
+            <input
+              ref={imageInputRef}
+              type='file'
+              accept='image/*'
+              className='hidden'
+              onChange={handleImageSelected}
+            />
 
-          {/* Headings */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='sm'
-                  onClick={() => editor.chain().focus().setParagraph().run()}
-                  className={cn(
-                    'h-8 px-2',
-                    editor.isActive('paragraph') && 'bg-muted',
-                  )}
-                >
-                  Normal
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Texto normal</p>
-              </TooltipContent>
-            </Tooltip>
-
-            {[
-              { level: 1, label: 'Título 1' },
-              { level: 2, label: 'Título 2' },
-              { level: 3, label: 'Título 3' },
-              { level: 4, label: 'Título 4' },
-            ].map(({ level, label }) => (
-              <Tooltip key={level}>
+            {/* Headings */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     type='button'
                     variant='ghost'
                     size='sm'
-                    onClick={() =>
-                      editor
-                        .chain()
-                        .focus()
-                        .toggleHeading({
-                          level: level as 1 | 2 | 3 | 4 | 5 | 6,
-                        })
-                        .run()
-                    }
+                    onClick={() => editor.chain().focus().setParagraph().run()}
                     className={cn(
                       'h-8 px-2',
-                      editor.isActive('heading', { level }) && 'bg-muted',
+                      editor.isActive('paragraph') && 'bg-muted',
                     )}
                   >
-                    H{level}
+                    Normal
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{label}</p>
+                  <p>Texto normal</p>
                 </TooltipContent>
               </Tooltip>
-            ))}
-          </div>
 
-          <Separator orientation='vertical' className='h-6' />
-
-          {/* Text Formatting */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() => editor.chain().focus().toggleBold().run()}
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('bold') && 'bg-muted',
-                  )}
-                >
-                  <TextBoldIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Negrito (Ctrl+B)</p>
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() => editor.chain().focus().toggleItalic().run()}
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('italic') && 'bg-muted',
-                  )}
-                >
-                  <TextItalicIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Itálico (Ctrl+I)</p>
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() => editor.chain().focus().toggleUnderline().run()}
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('underline') && 'bg-muted',
-                  )}
-                >
-                  <TextUnderlineIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Sublinhado (Ctrl+U)</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-
-          <Separator orientation='vertical' className='h-6' />
-
-          {/* Colors */}
-          <div className='flex items-center gap-1'>
-            <Popover open={colorPickerOpen} onOpenChange={setColorPickerOpen}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <PopoverTrigger asChild>
+              {[
+                { level: 1, label: 'Título 1' },
+                { level: 2, label: 'Título 2' },
+                { level: 3, label: 'Título 3' },
+                { level: 4, label: 'Título 4' },
+              ].map(({ level, label }) => (
+                <Tooltip key={level}>
+                  <TooltipTrigger asChild>
                     <Button
                       type='button'
                       variant='ghost'
-                      size='icon'
-                      className='h-8 w-8 relative'
-                    >
-                      <PaintBoardIcon className='h-4 w-4' />
-                      {editor.getAttributes('textStyle').color && (
-                        <div
-                          className='absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full'
-                          style={{
-                            backgroundColor:
-                              editor.getAttributes('textStyle').color,
-                          }}
-                        />
+                      size='sm'
+                      onClick={() =>
+                        editor
+                          .chain()
+                          .focus()
+                          .toggleHeading({
+                            level: level as 1 | 2 | 3 | 4 | 5 | 6,
+                          })
+                          .run()
+                      }
+                      className={cn(
+                        'h-8 px-2',
+                        editor.isActive('heading', { level }) && 'bg-muted',
                       )}
+                    >
+                      H{level}
                     </Button>
-                  </PopoverTrigger>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Cor do texto</p>
-                </TooltipContent>
-              </Tooltip>
-              <PopoverContent className='w-64 p-3' align='start'>
-                <div className='space-y-2'>
-                  <p className='text-sm font-medium mb-2'>Escolha uma cor</p>
-                  <div className='grid grid-cols-5 gap-2'>
-                    {COLOR_PALETTE.map((color) => (
-                      <Tooltip key={color.value}>
-                        <TooltipTrigger asChild>
-                          <button
-                            type='button'
-                            onClick={() => {
-                              editor
-                                .chain()
-                                .focus()
-                                .setColor(color.value)
-                                .run();
-                              setColorPickerOpen(false);
-                            }}
-                            className={cn(
-                              'w-10 h-10 rounded-md border-2 transition-all hover:scale-110',
-                              editor.getAttributes('textStyle').color ===
-                                color.value
-                                ? 'border-foreground ring-2 ring-offset-2 ring-foreground'
-                                : 'border-border hover:border-foreground',
-                            )}
-                            style={{ backgroundColor: color.value }}
-                            aria-label={color.name}
-                          />
-                        </TooltipTrigger>
-                        <TooltipContent side='top'>
-                          <p>{color.name}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    ))}
-                  </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{label}</p>
+                  </TooltipContent>
+                </Tooltip>
+              ))}
+            </div>
+
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
+
+            {/* Text Formatting */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
                   <Button
                     type='button'
-                    variant='outline'
-                    size='sm'
-                    onClick={() => {
-                      editor.chain().focus().unsetColor().run();
-                      setColorPickerOpen(false);
-                    }}
-                    className='w-full mt-2'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() => editor.chain().focus().toggleBold().run()}
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('bold') && 'bg-muted',
+                    )}
                   >
-                    Remover cor
+                    <TextBoldIcon className='h-4 w-4' />
                   </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Negrito (Ctrl+B)</p>
+                </TooltipContent>
+              </Tooltip>
 
-          <Separator orientation='vertical' className='h-6' />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() => editor.chain().focus().toggleItalic().run()}
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('italic') && 'bg-muted',
+                    )}
+                  >
+                    <TextItalicIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Itálico (Ctrl+I)</p>
+                </TooltipContent>
+              </Tooltip>
 
-          {/* Lists */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().toggleBulletList().run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('bulletList') && 'bg-muted',
-                  )}
-                >
-                  <ListViewIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Lista com marcadores</p>
-              </TooltipContent>
-            </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().toggleUnderline().run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('underline') && 'bg-muted',
+                    )}
+                  >
+                    <TextUnderlineIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Sublinhado (Ctrl+U)</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().toggleOrderedList().run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('orderedList') && 'bg-muted',
-                  )}
-                >
-                  <TaskEdit01Icon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Lista numerada</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
 
-          <Separator orientation='vertical' className='h-6' />
+            {/* Colors */}
+            <div className='flex items-center gap-1'>
+              <Popover open={colorPickerOpen} onOpenChange={setColorPickerOpen}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon'
+                        className='h-8 w-8 relative'
+                      >
+                        <PaintBoardIcon className='h-4 w-4' />
+                        {editor.getAttributes('textStyle').color && (
+                          <div
+                            className='absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-1 rounded-full'
+                            style={{
+                              backgroundColor:
+                                editor.getAttributes('textStyle').color,
+                            }}
+                          />
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Cor do texto</p>
+                  </TooltipContent>
+                </Tooltip>
+                <PopoverContent className='w-64 p-3' align='start'>
+                  <div className='space-y-2'>
+                    <p className='text-sm font-medium mb-2'>Escolha uma cor</p>
+                    <div className='grid grid-cols-5 gap-2'>
+                      {COLOR_PALETTE.map((color) => (
+                        <Tooltip key={color.value}>
+                          <TooltipTrigger asChild>
+                            <button
+                              type='button'
+                              onClick={() => {
+                                editor
+                                  .chain()
+                                  .focus()
+                                  .setColor(color.value)
+                                  .run();
+                                setColorPickerOpen(false);
+                              }}
+                              className={cn(
+                                'w-10 h-10 rounded-md border-2 transition-all hover:scale-110',
+                                editor.getAttributes('textStyle').color ===
+                                  color.value
+                                  ? 'border-foreground ring-2 ring-offset-2 ring-foreground'
+                                  : 'border-border hover:border-foreground',
+                              )}
+                              style={{ backgroundColor: color.value }}
+                              aria-label={color.name}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent side='top'>
+                            <p>{color.name}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      ))}
+                    </div>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
+                      onClick={() => {
+                        editor.chain().focus().unsetColor().run();
+                        setColorPickerOpen(false);
+                      }}
+                      className='w-full mt-2'
+                    >
+                      Remover cor
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
 
-          {/* Alignment */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().setTextAlign('left').run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive({ textAlign: 'left' }) && 'bg-muted',
-                  )}
-                >
-                  <TextAlignLeftIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Alinhar à esquerda</p>
-              </TooltipContent>
-            </Tooltip>
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().setTextAlign('center').run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive({ textAlign: 'center' }) && 'bg-muted',
-                  )}
-                >
-                  <TextAlignCenterIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Centralizar</p>
-              </TooltipContent>
-            </Tooltip>
+            {/* Lists */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().toggleBulletList().run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('bulletList') && 'bg-muted',
+                    )}
+                  >
+                    <ListViewIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Lista com marcadores</p>
+                </TooltipContent>
+              </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().setTextAlign('right').run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive({ textAlign: 'right' }) && 'bg-muted',
-                  )}
-                >
-                  <TextAlignRightIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Alinhar à direita</p>
-              </TooltipContent>
-            </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().toggleOrderedList().run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('orderedList') && 'bg-muted',
+                    )}
+                  >
+                    <TaskEdit01Icon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Lista numerada</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() =>
-                    editor.chain().focus().setTextAlign('justify').run()
-                  }
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive({ textAlign: 'justify' }) && 'bg-muted',
-                  )}
-                >
-                  <TextAlignJustifyLeftIcon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Justificar</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
 
-          <Separator orientation='vertical' className='h-6' />
+            {/* Alignment */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().setTextAlign('left').run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive({ textAlign: 'left' }) && 'bg-muted',
+                    )}
+                  >
+                    <TextAlignLeftIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Alinhar à esquerda</p>
+                </TooltipContent>
+              </Tooltip>
 
-          {/* Media */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={triggerImageSelect}
-                  disabled={isUploadingImage}
-                  className='h-8 w-8'
-                >
-                  {isUploadingImage ? (
-                    <Loading03Icon className='h-4 w-4 animate-spin' />
-                  ) : (
-                    <Image01Icon className='h-4 w-4' />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Inserir imagem</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().setTextAlign('center').run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive({ textAlign: 'center' }) && 'bg-muted',
+                    )}
+                  >
+                    <TextAlignCenterIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Centralizar</p>
+                </TooltipContent>
+              </Tooltip>
 
-          <Separator orientation='vertical' className='h-6' />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().setTextAlign('right').run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive({ textAlign: 'right' }) && 'bg-muted',
+                    )}
+                  >
+                    <TextAlignRightIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Alinhar à direita</p>
+                </TooltipContent>
+              </Tooltip>
 
-          {/* Links */}
-          <div className='flex items-center gap-1'>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={setLink}
-                  className={cn(
-                    'h-8 w-8',
-                    editor.isActive('link') && 'bg-muted',
-                  )}
-                >
-                  <Link01Icon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Adicionar link</p>
-              </TooltipContent>
-            </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() =>
+                      editor.chain().focus().setTextAlign('justify').run()
+                    }
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive({ textAlign: 'justify' }) && 'bg-muted',
+                    )}
+                  >
+                    <TextAlignJustifyLeftIcon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Justificar</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  onClick={() => editor.chain().focus().unsetLink().run()}
-                  disabled={!editor.isActive('link')}
-                  className='h-8 w-8'
-                >
-                  <Delete02Icon className='h-4 w-4' />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Remover link</p>
-              </TooltipContent>
-            </Tooltip>
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
+
+            {/* Media */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={triggerImageSelect}
+                    disabled={isUploadingImage}
+                    className='h-8 w-8'
+                  >
+                    {isUploadingImage ? (
+                      <Loading03Icon className='h-4 w-4 animate-spin' />
+                    ) : (
+                      <Image01Icon className='h-4 w-4' />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Inserir imagem</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+
+            <Separator orientation='vertical' className='hidden h-6 sm:block' />
+
+            {/* Links */}
+            <div className='flex items-center gap-1'>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={setLink}
+                    className={cn(
+                      'h-8 w-8',
+                      editor.isActive('link') && 'bg-muted',
+                    )}
+                  >
+                    <Link01Icon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Adicionar link</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    onClick={() => editor.chain().focus().unsetLink().run()}
+                    disabled={!editor.isActive('link')}
+                    className='h-8 w-8'
+                  >
+                    <Delete02Icon className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Remover link</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </div>
         </div>
       </TooltipProvider>
@@ -748,11 +752,11 @@ export const RichTextEditor = ({
       {/* Editor Content */}
       <div
         ref={editorWrapperRef}
-        className='relative min-h-[60vh] cursor-text'
+        className='relative flex-1 min-h-0 cursor-text overflow-y-auto overscroll-contain'
         onClick={() => editor.commands.focus()}
         onKeyDown={handleEditorKeyDown}
       >
-        <EditorContent editor={editor} />
+        <EditorContent editor={editor} className='h-full' />
         {autocomplete?.completion && ghostPosition && (
           <div
             className='pointer-events-none absolute text-muted-foreground/70 prose prose-sm max-w-none'

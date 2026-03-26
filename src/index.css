@@ -338,6 +338,14 @@
     outline: none;
   }
 
+  .tiptap.ProseMirror {
+    width: 100%;
+  }
+
+  .tiptap.ProseMirror:focus {
+    outline: none;
+  }
+
   .tiptap p {
     margin: 0.5rem 0;
   }

@@ -385,8 +385,8 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
         </div>
       }
     >
-      <div className='flex flex-col'>
-        <div className='px-12 py-6 shrink-0'>
+      <div className='flex h-full min-h-0 flex-col'>
+        <div className='shrink-0 px-4 py-4 sm:px-12 sm:py-6'>
           {/* Breadcrumb */}
           {note.parentId && (
             <div className='flex items-center gap-1 text-xs text-muted-foreground mb-3 flex-wrap'>
@@ -405,12 +405,12 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
             value={title}
             onChange={(e) => setDraftTitle(noteId, e.target.value)}
             placeholder='Novo resumo'
-            className='text-4xl font-bold w-full bg-transparent border-none outline-none focus:outline-none'
+            className='w-full border-none bg-transparent text-3xl font-bold outline-none focus:outline-none sm:text-4xl'
           />
         </div>
 
         {/* Editor de conteúdo */}
-        <div className='w-full'>
+        <div className='w-full flex-1 min-h-0'>
           <NoteInferface
             originalContent={content}
             onChange={(newContent) => setDraftContent(noteId, newContent)}
