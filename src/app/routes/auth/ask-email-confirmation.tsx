@@ -1,5 +1,10 @@
 import { Link, useSearchParams } from 'react-router';
-import { ArrowLeft01Icon, Mail01Icon, RefreshIcon } from 'hugeicons-react';
+import {
+  ArrowLeft01Icon,
+  CheckmarkCircle02Icon,
+  Mail01Icon,
+  RefreshIcon,
+} from 'hugeicons-react';
 
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/sonner';
@@ -71,6 +76,19 @@ export default function AskEmailConfirmationPage() {
         </div>
 
         <div className='mt-8 w-full space-y-4'>
+          <Link
+            to={paths.auth.emailConfirmed.getHref()}
+            className='block w-full'
+          >
+            <Button
+              type='button'
+              className='h-12 w-full text-base font-semibold'
+              leftIcon={<CheckmarkCircle02Icon className='size-4' />}
+            >
+              Já confirmei
+            </Button>
+          </Link>
+
           <Button
             type='button'
             variant='outline'
