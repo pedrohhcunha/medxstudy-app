@@ -323,9 +323,9 @@ const SidebarInner = ({
     <ScrollArea
       viewportRef={scrollViewportRef}
       className='flex-1 min-h-0'
-      viewportClassName='overflow-y-auto overflow-x-hidden overscroll-contain'
+      viewportClassName='overflow-y-auto overscroll-contain [&>div]:!block [&>div]:!w-full [&>div]:!min-w-0'
     >
-      <div className='p-4 space-y-3 overflow-x-hidden'>
+      <div className='w-full min-w-0 p-4 space-y-3'>
         {messages.length === 0 && !isStreaming && (
           <EmptyChat handleSendMessage={handleSendMessage} />
         )}

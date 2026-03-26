@@ -47,12 +47,17 @@ export const MessageBubble = ({
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
   const hasAttachments = documentIds.length + noteIds.length > 0;
-  const maxWidthClass = layout === 'floating' ? 'max-w-[85%]' : 'max-w-[75%]';
+  const maxWidthClass =
+    layout === 'floating'
+      ? 'max-w-full sm:max-w-[85%]'
+      : 'max-w-full sm:max-w-[75%]';
+  const rowClass =
+    layout === 'floating' ? 'w-full min-w-0' : 'w-full min-w-0 max-w-full';
 
   return (
     <div
       key={_id}
-      className={`flex gap-4 ${isUser ? 'justify-end' : 'justify-start'}`}
+      className={`flex gap-4 ${rowClass} ${isUser ? 'justify-end' : 'justify-start'}`}
     >
       <div
         className={cn(
@@ -241,7 +246,7 @@ const MessageContent = ({
         isUser
           ? 'bg-muted/50 text-foreground shadow-lg border border-border/50'
           : 'bg-white/5 text-foreground shadow-lg border border-border/50'
-      }`}
+      } max-w-full min-w-0 overflow-hidden`}
     >
       {isAssistant ? (
         <MarkdownRenderer content={content} className='text-[15px]' />
@@ -327,9 +332,9 @@ type StreamingMessageProps = {
 };
 
 export const StreamingMessage = ({ content }: StreamingMessageProps) => (
-  <div className='flex gap-4 justify-start'>
-    <div className='flex gap-3 max-w-[75%]'>
-      <div className='flex flex-col gap-2 flex-1'>
+  <div className='flex w-full min-w-0 max-w-full gap-4 justify-start'>
+    <div className='flex min-w-0 max-w-full gap-3 sm:max-w-[75%]'>
+      <div className='flex min-w-0 flex-1 flex-col gap-2'>
         <div className='rounded-2xl mb-5 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
           {content ? (
             <MarkdownRenderer content={content} className='text-[15px]' />
