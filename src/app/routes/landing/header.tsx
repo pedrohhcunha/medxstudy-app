@@ -57,12 +57,12 @@ export const Header = ({
                 e.preventDefault();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              aria-label='MedX Study — Ir para o início'
+              aria-label='MedXStudy — Ir para o início'
               className='flex items-center'
             >
               <img
                 src={medxLogo}
-                alt='MedX Study'
+                alt='MedXStudy'
                 className='h-6 w-auto'
                 width={120}
                 height={24}

@@ -37,11 +37,11 @@ export function PwaInstallBanner() {
       <div className='flex items-center gap-3 rounded-2xl border bg-background/95 backdrop-blur shadow-lg px-4 py-3'>
         <img
           src={medxIcon}
-          alt='MedX Study'
+          alt='MedXStudy'
           className='h-7 w-auto shrink-0 object-contain max-w-[80px]'
         />
         <div className='flex-1 min-w-0'>
-          <p className='text-sm font-semibold leading-tight'>MedX Study</p>
+          <p className='text-sm font-semibold leading-tight'>MedXStudy</p>
           <p className='text-xs text-muted-foreground truncate'>
             Adicione à tela inicial para acesso rápido
           </p>

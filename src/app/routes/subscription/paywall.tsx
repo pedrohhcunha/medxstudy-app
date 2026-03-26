@@ -153,7 +153,7 @@ const SubscriptionPaywallRoute = () => {
             <div className='mx-auto mb-5 flex size-16 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 p-3 shadow-sm'>
               <img
                 src={icon}
-                alt='MedX'
+                alt='MedXStudy'
                 className='h-full w-full object-contain'
               />
             </div>

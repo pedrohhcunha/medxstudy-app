@@ -53,7 +53,7 @@ const Logo = () => {
       className='flex items-center justify-center w-full'
       to={paths.app.dashboard.getHref()}
     >
-      <img className='h-8 w-auto object-contain ' src={icon} alt='MedX' />
+      <img className='h-8 w-auto object-contain ' src={icon} alt='MedXStudy' />
     </Link>
   );
 };

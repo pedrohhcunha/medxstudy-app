@@ -73,7 +73,7 @@ export function PwaSettingsTab() {
               Instalar o App
             </CardTitle>
             <p className='text-sm text-muted-foreground mt-0.5'>
-              Adicione o MedX Study à tela inicial do seu dispositivo
+              Adicione o MedXStudy à tela inicial do seu dispositivo
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export function PwaSettingsTab() {
                 App já instalado
               </p>
               <p className='text-xs text-green-700/70 dark:text-green-400/70'>
-                O MedX Study está na sua tela inicial.
+                O MedXStudy está na sua tela inicial.
               </p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export function PwaSettingsTab() {
               subtitle='Safari — iOS 16.4+'
               accentClass='bg-gray-100 dark:bg-gray-800'
               steps={[
-                { label: 'Abra o MedX Study no Safari.' },
+                { label: 'Abra o MedXStudy no Safari.' },
                 {
                   label:
                     'Toque no ícone de Compartilhar (retângulo com seta para cima) na barra inferior.',
@@ -147,7 +147,7 @@ export function PwaSettingsTab() {
               subtitle='Chrome ou Samsung Internet'
               accentClass='bg-green-50 dark:bg-green-900/20'
               steps={[
-                { label: 'Abra o MedX Study no Chrome.' },
+                { label: 'Abra o MedXStudy no Chrome.' },
                 {
                   label:
                     'Toque no menu (⋮ três pontos) no canto superior direito.',
@@ -172,7 +172,7 @@ export function PwaSettingsTab() {
                 },
                 {
                   label:
-                    'Ou clique no menu (⋮) e selecione "Instalar MedX Study".',
+                    'Ou clique no menu (⋮) e selecione "Instalar MedXStudy".',
                 },
                 { label: 'Clique em "Instalar" na janela de confirmação.' },
                 {

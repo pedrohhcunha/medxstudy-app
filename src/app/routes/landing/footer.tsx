@@ -34,11 +34,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               className='flex items-center cursor-pointer'
               onClick={() => window.scrollTo(0, 0)}
             >
-              <img
-                src={medxLogo}
-                alt='MedX Study Logo'
-                className='h-6 w-auto'
-              />
+              <img src={medxLogo} alt='MedXStudy Logo' className='h-6 w-auto' />
             </div>
             <p className='text-sm text-muted-foreground leading-relaxed'>
               O primeiro Ecossistema Cognitivo para estudantes de medicina.

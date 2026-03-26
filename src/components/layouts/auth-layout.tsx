@@ -89,12 +89,12 @@ export const AuthLayout = ({
             <Link to={paths.home.path} className='flex justify-center mb-8'>
               <img
                 src={medxLogo}
-                alt='MedX Study Logo'
+                alt='MedXStudy Logo'
                 className='h-10 w-auto dark:hidden'
               />
               <img
                 src={medxLogoWhite}
-                alt='MedX Study Logo'
+                alt='MedXStudy Logo'
                 className='h-10 w-auto hidden dark:block'
               />
             </Link>

@@ -14,8 +14,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['medx.png'],
       manifest: {
-        name: 'MedX Study',
-        short_name: 'MedX',
+        name: 'MedXStudy',
+        short_name: 'MedXStudy',
         description:
           'Plataforma inteligente de estudos para medicina. Organize sua rotina, revise conteúdos e acompanhe seu progresso.',
         theme_color: '#5249c8',

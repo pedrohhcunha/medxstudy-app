@@ -48,17 +48,17 @@ const MedXLanding = () => {
         <meta property='og:type' content='website' />
         <meta
           property='og:title'
-          content='MedX Study — Ecossistema Cognitivo para Medicina'
+          content='MedXStudy — Ecossistema Cognitivo para Medicina'
         />
         <meta property='og:description' content={META_DESCRIPTION} />
         <meta property='og:image' content='/medx.png' />
-        <meta property='og:site_name' content='MedX Study' />
+        <meta property='og:site_name' content='MedXStudy' />
         <meta property='og:locale' content='pt_BR' />
         {/* Twitter */}
         <meta name='twitter:card' content='summary_large_image' />
         <meta
           name='twitter:title'
-          content='MedX Study — Ecossistema Cognitivo para Medicina'
+          content='MedXStudy — Ecossistema Cognitivo para Medicina'
         />
         <meta name='twitter:description' content={META_DESCRIPTION} />
         <meta name='twitter:image' content='/medx.png' />

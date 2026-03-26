@@ -40,7 +40,7 @@ export const onboardingSteps: Record<
   },
   [OnboardStep.GoogleCalendar]: {
     title: 'Integrações',
-    start: 'Você deseja integrar sua agenda do Google com o Medx?',
+    start: 'Você deseja integrar sua agenda do Google com o MedXStudy?',
     reply:
       'Recebi suas informações de integrações. Próxima etapa: contexto. Me conte mais sobre voce',
     customComponent: GoogleCalendarConnectorCard,
@@ -55,8 +55,8 @@ export const onboardingSteps: Record<
   },
   [OnboardStep.Finalize]: {
     title: 'Finalizar',
-    start: 'Onboarding finalizado. Seja bem vindo ao Medx e bons estudos.',
-    reply: 'Onboarding finalizado. Seja bem vindo ao Medx e bons estudos.',
-    placeholder: 'Seja bem vindo ao Medx e bons estudos.',
+    start: 'Onboarding finalizado. Seja bem vindo ao MedXStudy e bons estudos.',
+    reply: 'Onboarding finalizado. Seja bem vindo ao MedXStudy e bons estudos.',
+    placeholder: 'Seja bem vindo ao MedXStudy e bons estudos.',
   },
 };

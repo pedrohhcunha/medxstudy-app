@@ -6,7 +6,7 @@ export const AppLoading = () => {
       <div className='flex flex-col items-center gap-6'>
         <img
           src={medxIcon}
-          alt='MedX'
+          alt='MedXStudy'
           className='h-12 w-auto opacity-90'
           draggable={false}
         />

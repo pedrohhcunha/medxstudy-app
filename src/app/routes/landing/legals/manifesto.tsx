@@ -16,7 +16,7 @@ export const ManifestoPage = () => {
             <ArrowLeft className='w-5 h-5' />
             <span className='text-sm font-medium'>Voltar</span>
           </Link>
-          <img src={medxLogo} alt='MedX Study' className='h-5 w-auto' />
+          <img src={medxLogo} alt='MedXStudy' className='h-5 w-auto' />
         </div>
       </header>
 

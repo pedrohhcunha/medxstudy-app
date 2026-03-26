@@ -41,7 +41,7 @@ export const CTASection = () => {
           <Link
             to='/auth/register'
             className='group relative w-full sm:w-auto px-10 py-5 bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white text-lg font-bold rounded-xl transition-all shadow-[0_0_40px_rgba(27,100,211,0.4)] hover:shadow-[0_0_60px_rgba(27,100,211,0.7)] hover:scale-105 flex items-center justify-center gap-3'
-            aria-label='Criar conta gratuita no MedX Study'
+            aria-label='Criar conta gratuita no MedXStudy'
           >
             <UserAdd01Icon className='w-5 h-5' aria-hidden='true' />
             <span>Criar conta grátis</span>
@@ -54,7 +54,7 @@ export const CTASection = () => {
           <Link
             to='/auth/login'
             className='w-full sm:w-auto px-10 py-5 bg-background/50 backdrop-blur-sm border-2 border-secondary hover:border-primary text-foreground rounded-xl transition-all font-semibold hover:bg-secondary/10 text-lg flex items-center justify-center gap-2'
-            aria-label='Entrar na minha conta MedX Study'
+            aria-label='Entrar na minha conta MedXStudy'
           >
             <Login01Icon className='w-5 h-5' aria-hidden='true' />
             Já tenho conta

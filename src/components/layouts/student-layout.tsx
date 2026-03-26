@@ -65,7 +65,7 @@ const Logo = ({ studentId }: { studentId?: string }) => {
     : paths.home.getHref();
   return (
     <Link className='flex items-center justify-center w-full' to={href}>
-      <img className='h-8 w-auto object-contain' src={icon} alt='MedX' />
+      <img className='h-8 w-auto object-contain' src={icon} alt='MedXStudy' />
     </Link>
   );
 };
