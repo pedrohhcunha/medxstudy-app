@@ -31,10 +31,10 @@ type SubmitOnboardingPayload = {
   objective: string;
   difficulties: string;
   googleCalendarRefreshToken?: string;
-  studyMatrixFileUrl: string;
-  studyMatrixFileName: string;
-  studyMatrixFileType: string;
-  studyMatrixFileSize: number;
+  studyMatrixFileUrl?: string;
+  studyMatrixFileName?: string;
+  studyMatrixFileType?: string;
+  studyMatrixFileSize?: number;
 };
 
 export const submitOnboarding = async (
@@ -53,19 +53,17 @@ export const submitOnboarding = async (
     !studyMatrixFileType ||
     !studyMatrixFileSize
   ) {
-    if (!parsed.studyMatrixFile) {
-      throw new Error('Arquivo da matriz curricular é obrigatório');
+    if (parsed.studyMatrixFile) {
+      const fileUrl = await uploadApi.uploadFile({
+        file: parsed.studyMatrixFile,
+      });
+
+      studyMatrixFileUrl = fileUrl;
+      studyMatrixFileName = parsed.studyMatrixFile.name;
+      studyMatrixFileType =
+        parsed.studyMatrixFile.type || 'application/octet-stream';
+      studyMatrixFileSize = parsed.studyMatrixFile.size;
     }
-
-    const fileUrl = await uploadApi.uploadFile({
-      file: parsed.studyMatrixFile,
-    });
-
-    studyMatrixFileUrl = fileUrl;
-    studyMatrixFileName = parsed.studyMatrixFile.name;
-    studyMatrixFileType =
-      parsed.studyMatrixFile.type || 'application/octet-stream';
-    studyMatrixFileSize = parsed.studyMatrixFile.size;
   }
 
   const payload: SubmitOnboardingPayload = {

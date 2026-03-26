@@ -263,7 +263,7 @@ export const MatrixStep = ({
           Matriz curricular
         </h2>
         <p className='mt-1 text-sm text-muted-foreground'>
-          Envie sua matriz curricular em PDF.
+          Envie sua matriz curricular em PDF (opcional).
         </p>
       </div>
 

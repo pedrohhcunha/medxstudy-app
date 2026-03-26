@@ -139,7 +139,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                     shouldValidate: true,
                   });
                 }}
-                className='mt-0.5'
+                className='mt-0.5 border border-border bg-background shadow-none hover:bg-muted/40 focus:shadow-none dark:border-white/30 dark:bg-white/5 dark:hover:bg-white/10 data-[state=checked]:border-primary data-[state=checked]:shadow-none'
                 aria-invalid={
                   formState.errors['acceptTerms'] ? 'true' : 'false'
                 }

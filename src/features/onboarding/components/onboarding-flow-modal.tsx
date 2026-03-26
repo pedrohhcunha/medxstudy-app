@@ -70,7 +70,7 @@ const stepFieldMap: Record<number, Array<keyof OnboardingFormValues>> = {
   3: ['preferredName', 'birthDate'],
   4: ['objective'],
   5: ['difficulties'],
-  6: ['studyMatrixFile'],
+  6: [],
   7: [],
 };
 
@@ -320,11 +320,11 @@ export const OnboardingFlowModal = ({
               if (step === 6) {
                 const existingFileUrl = getValues('studyMatrixFileUrl');
                 if (!existingFileUrl) {
-                  const validFile = await trigger(['studyMatrixFile'] as any);
-                  if (!validFile) return;
-
                   const file = getValues('studyMatrixFile');
-                  if (!file) return;
+                  if (!file) {
+                    goNext();
+                    return;
+                  }
 
                   try {
                     setIsUploadingMatrix(true);
