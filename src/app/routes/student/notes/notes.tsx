@@ -67,7 +67,7 @@ const NotesRoute = () => {
   // Se não há noteId, mostra estado vazio
   if (!noteId) {
     return (
-      <ContentLayout title='Resumos'>
+      <ContentLayout title='Notes'>
         <div className='flex flex-col items-center justify-center h-full p-8'>
           {/* Gradient circles */}
           <div className='relative mb-8'>
@@ -337,7 +337,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
 
   if (isLoading) {
     return (
-      <ContentLayout title='Resumos' hideTitle>
+      <ContentLayout title='Notes' hideTitle>
         <div className='w-full h-full flex items-center justify-center'>
           <Spinner />
         </div>
@@ -347,7 +347,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
 
   if (!note) {
     return (
-      <ContentLayout title='Resumos' hideTitle>
+      <ContentLayout title='Notes' hideTitle>
         <div className='w-full h-full flex items-center justify-center'>
           Resumo não encontrado, tente recarregar a página
         </div>
@@ -417,7 +417,7 @@ const NoteContent = ({ noteId }: { noteId: string }) => {
           />
         </div>
 
-        {/* Resumos relacionados */}
+        {/* Notas relacionadas */}
         <ChildrenNotesSection noteId={noteId} />
       </div>
     </ContentLayout>

@@ -20,7 +20,7 @@ export function RecentNotes() {
       <CardHeader className='flex-shrink-0'>
         <CardTitle className='text-lg font-semibold flex items-center gap-2'>
           <File02Icon className='h-5 w-5' />
-          Últimos Resumos
+          Últimas Notas
         </CardTitle>
       </CardHeader>
       <CardContent className='flex-1 flex flex-col min-h-0'>
@@ -39,7 +39,7 @@ export function RecentNotes() {
           </div>
         ) : isError ? (
           <div className='text-center py-6 text-muted-foreground'>
-            <p className='text-sm'>Erro ao carregar resumos</p>
+            <p className='text-sm'>Erro ao carregar notas</p>
           </div>
         ) : notes.length === 0 ? (
           <div className='flex-1 flex items-center justify-center text-center text-muted-foreground'>

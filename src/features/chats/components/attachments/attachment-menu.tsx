@@ -151,7 +151,7 @@ export const AttachmentMenu = ({
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/50',
             )}
           >
-            Resumos
+            Notas
           </button>
         </div>
 
@@ -255,7 +255,7 @@ export const AttachmentMenu = ({
                   <p className='text-[11px] text-muted-foreground mt-0.5'>
                     {debouncedSearch
                       ? 'Tente buscar por outro termo'
-                      : 'Crie resumos para anexá-los aqui'}
+                      : 'Crie notas para anexá-las aqui'}
                   </p>
                 </div>
               ) : (
@@ -312,7 +312,7 @@ export const AttachmentMenu = ({
               </Button>
             ) : (
               <p className='flex-1 text-xs text-muted-foreground'>
-                Resumos criados por você
+                Notas criados por você
               </p>
             )}
             {attachments > 0 && (

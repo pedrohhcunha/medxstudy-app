@@ -1,4 +1,4 @@
-import { Alert01Icon, NotebookIcon } from 'hugeicons-react';
+import { Alert01Icon, Dna01Icon } from 'hugeicons-react';
 
 type EmptyStateProps = {
   message: string;
@@ -11,7 +11,7 @@ export function EmptyState({
   description,
   variant = 'default',
 }: EmptyStateProps) {
-  const Icon = variant === 'error' ? Alert01Icon : NotebookIcon;
+  const Icon = variant === 'error' ? Alert01Icon : Dna01Icon;
   const color = variant === 'error' ? 'red' : 'primary';
 
   return (

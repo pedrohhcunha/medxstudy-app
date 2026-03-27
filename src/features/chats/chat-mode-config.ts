@@ -6,6 +6,7 @@ import {
   Message01Icon,
   TestTube01Icon,
   TextCheckIcon,
+  Dna01Icon,
 } from 'hugeicons-react';
 
 export type ChatModeMeta = {
@@ -39,7 +40,7 @@ export const CHAT_MODE_CONFIG: Record<ChatMode, ChatModeMeta> = {
   },
   [ChatMode.DEFAULT]: {
     label: 'DNX',
-    icon: Message01Icon,
+    icon: Dna01Icon,
     colorClassName: 'text-foreground',
     placeholder:
       'Descreva sua dúvida, objetivo ou dificuldade de estudo... Posso te orientar, organizar seu plano ou indicar o próximo passo ideal.',

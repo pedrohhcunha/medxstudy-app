@@ -11,7 +11,7 @@ import { Footer } from './footer';
 import { AnimatedBackground } from './animated-background';
 
 const META_DESCRIPTION =
-  'Organize seus resumos, treine o raciocínio clínico e estude com IA personalizada. O Ecossistema Cognitivo que transforma a forma como estudantes de medicina aprendem.';
+  'Organize suas notas, treine o raciocínio clínico e estude com IA personalizada. O Ecossistema Cognitivo que transforma a forma como estudantes de medicina aprendem.';
 
 const MedXLanding = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -65,7 +65,7 @@ const MedXLanding = () => {
         {/* SEO */}
         <meta
           name='keywords'
-          content='medicina, estudo médico, residência médica, raciocínio clínico, IA medicina, resumos medicina, plataforma estudos'
+          content='medicina, estudo médico, residência médica, raciocínio clínico, IA medicina, notas, plataforma estudos'
         />
         <meta name='robots' content='index, follow' />
         <link rel='canonical' href='https://medxstudy.com.br/' />

@@ -93,7 +93,7 @@ const ContextBanner = () => {
     if (pathname.includes('/chat/sim'))
       return { label: 'Sim', colorClass: 'bg-green-500/15 text-green-400' };
     if (pathname.includes('/notes'))
-      return { label: 'Resumos', colorClass: 'bg-primary/10 text-primary' };
+      return { label: 'Notes', colorClass: 'bg-primary/10 text-primary' };
     if (pathname.includes('/schedule'))
       return { label: 'Agenda', colorClass: 'bg-primary/10 text-primary' };
     if (pathname.includes('/support'))

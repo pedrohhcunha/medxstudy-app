@@ -69,7 +69,7 @@ const StudentSupportRoute = () => {
                 </li>
                 <li className='flex items-start gap-2'>
                   <span className='mt-0.5 size-1.5 rounded-full bg-primary shrink-0' />
-                  Conteúdo dos seus resumos
+                  Conteúdo das suas notas
                 </li>
                 <li className='flex items-start gap-2'>
                   <span className='mt-0.5 size-1.5 rounded-full bg-primary shrink-0' />

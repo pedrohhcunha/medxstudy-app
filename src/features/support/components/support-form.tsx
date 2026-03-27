@@ -56,7 +56,7 @@ export const SupportForm = () => {
           <div className='space-y-3'>
             <Input
               label='Assunto'
-              placeholder='Ex: Problema ao acessar os resumos...'
+              placeholder='Ex: Problema ao acessar as notas...'
               error={formState.errors.subject}
               registration={register('subject')}
             />

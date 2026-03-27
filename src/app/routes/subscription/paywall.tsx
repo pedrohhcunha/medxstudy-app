@@ -57,7 +57,7 @@ const paywallFeatures = [
     icon: BrainIcon,
   },
   {
-    label: 'Resumos e notas com IA integrada',
+    label: 'Notas com IA integrada',
     icon: NotebookIcon,
   },
   {

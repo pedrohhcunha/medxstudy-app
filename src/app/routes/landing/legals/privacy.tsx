@@ -94,7 +94,7 @@ export const PrivacyPage = () => {
                 <p className='font-semibold text-white mb-1'>
                   Conteúdo inserido:
                 </p>
-                <p>textos, resumos, respostas e interações.</p>
+                <p>textos, notas, respostas e interações.</p>
               </div>
               <div>
                 <p className='font-semibold text-white mb-1'>

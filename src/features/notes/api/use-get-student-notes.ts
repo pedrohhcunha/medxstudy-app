@@ -24,7 +24,7 @@ export const useGetStudentNotes = ({
       );
 
       if (!response.data) {
-        throw Error('Falha ao buscar resumos');
+        throw Error('Falha ao buscar notas');
       }
       return response;
     },

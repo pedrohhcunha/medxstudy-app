@@ -48,7 +48,7 @@ function getHeaderScreenMeta(pathname: string): HeaderScreenMeta | null {
 
   if (NOTES_ROUTE_PATTERN.test(pathname)) {
     return {
-      label: 'Resumos',
+      label: 'Notes',
       hasSessionsPanel: true,
     };
   }
@@ -108,7 +108,7 @@ export const ContentLayout = ({
               onClick={openSessionsPanel}
               title={
                 NOTES_ROUTE_PATTERN.test(pathname)
-                  ? 'Abrir resumos'
+                  ? 'Abrir notas'
                   : 'Abrir conversas'
               }
               className='h-8 w-8 text-muted-foreground hover:text-foreground'

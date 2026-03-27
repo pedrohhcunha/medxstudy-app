@@ -30,11 +30,11 @@ import { ChatMode, UserStatus } from '@/types/api';
 import {
   ArrowLeft01Icon,
   Calendar01Icon,
-  DashboardBrowsingIcon,
   NotebookIcon,
   BrainIcon,
   TextCheckIcon,
   TestTube01Icon,
+  Dna01Icon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
@@ -165,12 +165,12 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     {
       name: 'DNX',
       to: paths.student.home.getHref(studentIdParam as string),
-      icon: DashboardBrowsingIcon,
+      icon: Dna01Icon,
       aditionalConponent: <ChatSessionsPanel />,
       hidden: needRedirect || isOnboardingUser,
     },
     {
-      name: 'Resumos',
+      name: 'Notes',
       to: paths.student.notes.getHref(studentIdParam as string),
       icon: NotebookIcon,
       aditionalConponent: <NoteSessionsPanel />,

@@ -13,7 +13,7 @@ import {
   Brain02Icon,
   Calendar01Icon,
   HelpSquareIcon,
-  NotebookIcon,
+  Dna01Icon,
   SparklesIcon,
 } from 'hugeicons-react';
 
@@ -147,9 +147,9 @@ export const ChatHomeActions = ({
   const utilityActions: UtilityAction[] = [
     {
       id: 'notes',
-      title: 'Resumos',
-      description: 'Abrir seus resumos e continuar de onde parou.',
-      icon: NotebookIcon,
+      title: 'Notes',
+      description: 'Abrir suas notas e continuar de onde parou.',
+      icon: Dna01Icon,
       onClick: onOpenNotes,
     },
     {
