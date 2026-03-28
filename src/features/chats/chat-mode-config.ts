@@ -3,7 +3,6 @@ import type { ComponentType } from 'react';
 import { ChatMode } from '@/types/api';
 import {
   BrainIcon,
-  Message01Icon,
   TestTube01Icon,
   TextCheckIcon,
   Dna01Icon,
