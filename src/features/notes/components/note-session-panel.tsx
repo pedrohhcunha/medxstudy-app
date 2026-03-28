@@ -13,7 +13,7 @@ import { useCreateNote } from '../api/use-create-note';
 import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { ScreenTitleChip } from '@/components/layouts/screen-title-chip';
-import { Cancel01Icon, Dna01Icon, PlusSignIcon } from 'hugeicons-react';
+import { Cancel01Icon, NotebookIcon, PlusSignIcon } from 'hugeicons-react';
 import { useSessionsPanelStore } from '@/features/chats/stores/sessions-panel-store';
 
 export default function NoteSessionsPanel() {
@@ -69,7 +69,7 @@ export default function NoteSessionsPanel() {
       <div className='flex items-center justify-between px-4 pt-4 pb-2'>
         <ScreenTitleChip
           label='Notes'
-          icon={Dna01Icon}
+          icon={NotebookIcon}
           iconClassName='bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400'
         />
 
