@@ -168,7 +168,7 @@ export const ChatBar = ({
                         size='sm'
                         variant='ghost'
                         onClick={cancelRecording}
-                        className='h-8 px-3 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors'
+                        className='h-8 px-3 hover:bg-red-500/20 text-red-400 hover:text-red-600 transition-colors'
                       >
                         Cancelar
                       </Button>
@@ -176,7 +176,7 @@ export const ChatBar = ({
                         type='button'
                         size='sm'
                         onClick={() => stopRecording(setValue)}
-                        className='h-8 px-3 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border-0 transition-colors'
+                        className='h-8 px-3 bg-blue-500/20 hover:bg-blue-500/30 text-blue-600 border-0 transition-colors'
                       >
                         Finalizar
                       </Button>
