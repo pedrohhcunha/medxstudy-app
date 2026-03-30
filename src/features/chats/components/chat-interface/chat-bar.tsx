@@ -108,6 +108,8 @@ export const ChatBar = ({
 
           if (result === 'completed') {
             reset();
+            setSelectedNotes([]);
+            setSelectedDocuments([]);
           }
         };
 

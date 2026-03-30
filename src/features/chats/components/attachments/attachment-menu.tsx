@@ -293,8 +293,10 @@ export const AttachmentMenu = ({
                 variant='outline'
                 leftIcon={<FileUploadIcon className='size-3.5' />}
                 className='flex-1 h-8 text-xs flex-row'
+                disabled={isAtLimit}
                 onClick={() =>
                   uploadFileDialog.show({
+                    currentAttachmentsCount: attachments,
                     onUploadComplete: (uploadedDocuments: Document[]) => {
                       uploadedDocuments.forEach((document) => {
                         const isAlreadySelected = selectedDocuments.some(
