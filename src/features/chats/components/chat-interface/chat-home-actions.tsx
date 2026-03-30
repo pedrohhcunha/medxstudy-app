@@ -127,7 +127,7 @@ export const ChatHomeActions = ({
       id: 'checkup',
       title: 'Check-up',
       description:
-        'Receba uma leitura objetiva da sua evolucao recente e do que revisar primeiro.',
+        'Receba uma leitura objetiva da sua evolução recente e do que revisar primeiro.',
       icon: Activity01Icon,
       accentClassName:
         'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
@@ -137,7 +137,7 @@ export const ChatHomeActions = ({
       id: 'plan-day',
       title: 'Plano do Dia',
       description:
-        'Peca ao DNX um plano rapido com foco, tempo disponivel e prioridades do dia.',
+        'Peça ao DNX um plano rápido com foco, tempo disponível e prioridades do dia.',
       icon: SparklesIcon,
       accentClassName: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
       onClick: onPlanOfDay,
@@ -162,7 +162,7 @@ export const ChatHomeActions = ({
     {
       id: 'genome',
       title: 'Genome',
-      description: 'Visualizar memorias e padroes de aprendizado.',
+      description: 'Visualizar memórias e padrões de aprendizado.',
       icon: Brain02Icon,
       onClick: onOpenGenome,
     },
