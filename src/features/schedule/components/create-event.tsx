@@ -74,6 +74,7 @@ const createEventSchema = z
   );
 
 import { env } from '@/config/env';
+import { toast } from '@/components/ui/sonner';
 
 type CreateEventProps = {
   compactTrigger?: boolean;
@@ -150,6 +151,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
       eventsToCreate.forEach((event) => {
         createEventMutation.mutate(event);
       });
+      toast.success('Eventos criados com sucesso.');
     } else {
       createEventMutation.mutate({
         title: baseValues.title,
@@ -160,6 +162,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
         attendees,
         createMeetLink: baseValues.createMeetLink,
       });
+      toast.success('Evento criado com sucesso.');
     }
   };
 

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Form, Input } from '@/components/ui/form';
+import { toast } from '@/components/ui/sonner';
 import { paths } from '@/config/paths';
 import { useLogin, loginInputSchema } from '@/lib/auth';
 import { Role, type User } from '@/types/api';
@@ -25,6 +26,14 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       const safeRedirectTo = redirectTo?.startsWith('/') ? redirectTo : null;
       navigate(safeRedirectTo ?? paths.app.dashboard.getHref(), {
         replace: true,
+      });
+    },
+    onError: (error: any) => {
+      toast.error('Erro!', {
+        description:
+          error.response?.data?.message ||
+          error.message ||
+          'Email ou senha incorretos.',
       });
     },
   });
