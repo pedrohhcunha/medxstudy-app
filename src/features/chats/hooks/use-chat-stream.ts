@@ -181,8 +181,7 @@ export const useChatStream = ({
   const dnxStreamingStore = useDNXStreamingStore();
   const { setStreamingContent, setIsStreaming, streamingContent, isStreaming } =
     context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
-  const activeSessionId =
-    syncWithRouteSession && currentSessionId ? currentSessionId : sessionId;
+  const activeSessionId = syncWithRouteSession ? currentSessionId : sessionId;
   const [isSessionLoading, setIsSessionLoading] = useState(
     Boolean(currentSessionId),
   );
