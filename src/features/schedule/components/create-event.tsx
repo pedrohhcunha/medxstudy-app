@@ -46,6 +46,22 @@ const createEventSchema = z
   })
   .refine(
     (data) => {
+      if (data.startDate && data.startTime) {
+        const startDateTime = new Date(`${data.startDate}T${data.startTime}`);
+        const now = new Date();
+        now.setSeconds(0, 0);
+        return startDateTime >= now;
+      }
+      return true;
+    },
+    {
+      message:
+        'A data e hora de início não podem ser anteriores à data e hora atual',
+      path: ['startDate'],
+    },
+  )
+  .refine(
+    (data) => {
       if (data.startDate && data.startTime && data.endDate && data.endTime) {
         const startDateTime = new Date(`${data.startDate}T${data.startTime}`);
         const endDateTime = new Date(`${data.endDate}T${data.endTime}`);
