@@ -94,11 +94,14 @@ export const EventViewDialog = ({
       footer={
         <div className='flex justify-end gap-2 w-full'>
           <UpdateEvent eventId={event._id} event={event} />
-          <DeleteEvent id={event._id} />
+          <DeleteEvent id={event._id} onDelete={() => onOpenChange(false)} />
         </div>
       }
       headerRight={
-        <Badge variant={status.color} className={cn(status.className, "shrink-0")}>
+        <Badge
+          variant={status.color}
+          className={cn(status.className, 'shrink-0')}
+        >
           {status.label}
         </Badge>
       }
