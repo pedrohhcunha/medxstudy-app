@@ -10,10 +10,10 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import {
   SubscriptionStatusEnum,
-  useCreateCheckoutSession,
   useCreateCustomerPortalSession,
   useSubscriptionStatus,
 } from '@/lib/subscription';
+import { paths } from '@/config/paths';
 import type { User } from '@/types/api';
 import { Role } from '@/types/api';
 import {
@@ -50,8 +50,6 @@ export const SubscriptionManagement = ({
 }: SubscriptionManagementProps) => {
   const subscriptionQuery = useSubscriptionStatus(user ?? undefined);
 
-  const { mutate: createCheckout, isPending: isCreatingCheckout } =
-    useCreateCheckoutSession();
   const { mutate: createCustomerPortal, isPending: isCreatingCustomerPortal } =
     useCreateCustomerPortalSession();
 
@@ -252,14 +250,15 @@ export const SubscriptionManagement = ({
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start'>
           {canStartCheckout && (
             <Button
-              onClick={() => createCheckout()}
-              disabled={isCreatingCheckout}
+              onClick={() =>
+                (window.location.href = paths.subscription.paywall.getHref())
+              }
               className='w-full'
               size='lg'
             >
               <span className='flex items-center justify-center gap-2'>
                 <CreditCardIcon className='w-4 h-4' />
-                {isCreatingCheckout ? 'Redirecionando...' : 'Ativar assinatura'}
+                Ativar assinatura
               </span>
             </Button>
           )}
