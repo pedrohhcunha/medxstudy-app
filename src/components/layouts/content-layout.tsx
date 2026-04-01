@@ -1,9 +1,6 @@
 import * as React from 'react';
 import { useLocation } from 'react-router';
-import {
-  BubbleChatSpark01Icon,
-  LeftToRightListBulletIcon,
-} from 'hugeicons-react';
+import { LeftToRightListBulletIcon } from 'hugeicons-react';
 
 import { Head } from '../seo';
 import { SidebarTrigger } from '../ui/sidebar';
@@ -144,20 +141,36 @@ export const ContentLayout = ({
         <div className='flex gap-2 items-center'>
           {rightContent}
           {!hideAIButton && (
-            <Button
-              variant='ghost'
-              size='icon'
+            <button
               onClick={toggle}
-              title='MDX AI (⌘J)'
+              title='DNX AI (⌘J)'
               className={cn(
-                'h-9 w-9 min-h-[40px] min-w-[40px] transition-all duration-200',
+                'relative flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-black tracking-[0.14em] transition-all duration-300 outline-none select-none',
                 isOpen
-                  ? 'bg-primary/15 text-primary ring-1 ring-primary/40 shadow-[0_0_8px_0_hsl(var(--color-primary)/0.2)]'
-                  : 'text-muted-foreground hover:text-foreground',
+                  ? 'bg-primary text-primary-foreground scale-[1.04] shadow-[0_0_18px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)]'
+                  : 'bg-primary/10 text-primary hover:bg-primary/15 hover:scale-[1.03] dnx-glow-pulse',
               )}
             >
-              <BubbleChatSpark01Icon className='h-5 w-5' />
-            </Button>
+              <span
+                className={cn(
+                  'size-4 shrink-0 transition-colors duration-300',
+                  isOpen ? 'bg-primary-foreground' : 'bg-primary',
+                )}
+                style={{
+                  maskImage:
+                    'url(/medxstudy-dnx-icons/DNX%20ICON_Science%20Blue.svg)',
+                  maskSize: 'contain',
+                  maskRepeat: 'no-repeat',
+                  maskPosition: 'center',
+                  WebkitMaskImage:
+                    'url(/medxstudy-dnx-icons/DNX%20ICON_Science%20Blue.svg)',
+                  WebkitMaskSize: 'contain',
+                  WebkitMaskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'center',
+                }}
+              />
+              DNX
+            </button>
           )}
         </div>
       </header>

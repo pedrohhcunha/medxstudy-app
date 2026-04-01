@@ -1,12 +1,8 @@
 import type { ComponentType } from 'react';
 
 import { ChatMode } from '@/types/api';
-import {
-  BrainIcon,
-  TestTube01Icon,
-  TextCheckIcon,
-  Dna01Icon,
-} from 'hugeicons-react';
+import { BrainIcon, TestTube01Icon, TextCheckIcon } from 'hugeicons-react';
+import { DnxIcon } from '@/components/ui/dnx-icon';
 
 export type ChatModeMeta = {
   label: string;
@@ -39,7 +35,7 @@ export const CHAT_MODE_CONFIG: Record<ChatMode, ChatModeMeta> = {
   },
   [ChatMode.DEFAULT]: {
     label: 'DNX',
-    icon: Dna01Icon,
+    icon: DnxIcon,
     colorClassName: 'text-foreground',
     placeholder:
       'Descreva sua dúvida, objetivo ou dificuldade de estudo... Posso te orientar, organizar seu plano ou indicar o próximo passo ideal.',

@@ -25,7 +25,6 @@ import { GoogleCalendarIntegration } from '@/features/schedule/components/google
 // import { MemoriesList } from '@/features/student/components/memories-list';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
 import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
-import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
 import { tokenStorage } from '@/lib/token';
 import { useQueryClient } from '@tanstack/react-query';
@@ -48,8 +47,9 @@ import {
 } from 'hugeicons-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { toast } from 'sonner';
 import { UserStatus } from '@/types/api';
+import { useAccountClosureStudent } from '@/features/student/api/close-account-student';
+import { toast } from '@/components/ui/sonner';
 
 const STUDENT_SETTINGS_TABS = [
   'edit-user',
@@ -98,26 +98,25 @@ const StudentSettingsRoute = () => {
     },
   });
 
-  const deleteUserMutation = useDeleteUser({
+  const accountClosureStudentMutation = useAccountClosureStudent({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Conta excluída com sucesso');
+        toast.success('Sucesso!', {
+          description: 'Solicitação de exclusão enviada com sucesso.',
+        });
         setIsDeleteDialogOpen(false);
         logout.mutate({});
       },
-      onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : 'Erro ao excluir conta. Tente novamente.',
-        );
+      onError: () => {
+        toast.error('Erro!', {
+          description: 'Não foi possível enviar a solicitação de exclusão.',
+        });
       },
     },
   });
 
-  const handleDeleteUser = () => {
-    if (!user?._id) return;
-    deleteUserMutation.mutate({ userId: user._id });
+  const handleAccountClosureStudent = () => {
+    accountClosureStudentMutation.mutate(undefined);
   };
 
   const handleLogout = () => {
@@ -521,20 +520,20 @@ const StudentSettingsRoute = () => {
                   setDeleteEmailInput('');
                   setDeleteConfirmInput('');
                 }}
-                disabled={deleteUserMutation.isPending}
+                disabled={accountClosureStudentMutation.isPending}
               >
                 Cancelar
               </Button>
               <Button
                 variant='destructive'
-                onClick={handleDeleteUser}
+                onClick={handleAccountClosureStudent}
                 disabled={
-                  deleteUserMutation.isPending ||
+                  accountClosureStudentMutation.isPending ||
                   deleteEmailInput !== user?.email ||
                   deleteConfirmInput !== 'delete my account'
                 }
               >
-                {deleteUserMutation.isPending
+                {accountClosureStudentMutation.isPending
                   ? 'Excluindo...'
                   : 'Excluir conta'}
               </Button>
