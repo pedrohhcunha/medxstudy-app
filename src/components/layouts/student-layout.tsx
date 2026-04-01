@@ -34,7 +34,6 @@ import {
   BrainIcon,
   TextCheckIcon,
   TestTube01Icon,
-  Dna01Icon,
 } from 'hugeicons-react';
 import { useParams } from 'react-router';
 import { Link } from '../ui/link';
@@ -58,6 +57,15 @@ type StudyNavigationItem = SideNavigationItem & {
   mode: ChatMode;
   iconColor?: string;
 };
+
+const DnxNavIcon = ({ className }: { className?: string }) => (
+  <img
+    src='/medxstudy-dnx-icons/DNX ICON_Science Blue.svg'
+    alt='DNX'
+    className={className}
+    draggable={false}
+  />
+);
 
 const Logo = ({ studentId }: { studentId?: string }) => {
   const href = studentId
@@ -165,7 +173,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
     {
       name: 'DNX',
       to: paths.student.home.getHref(studentIdParam as string),
-      icon: Dna01Icon,
+      icon: DnxNavIcon,
       aditionalConponent: <ChatSessionsPanel />,
       hidden: needRedirect || isOnboardingUser,
     },

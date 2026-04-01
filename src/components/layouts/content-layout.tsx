@@ -101,21 +101,36 @@ export const ContentLayout = ({
           />
         )}
         <div className='flex items-center gap-1 min-w-0'>
-          {showSessionsPanelButton && (
-            <Button
-              variant='ghost'
-              size='icon'
-              onClick={openSessionsPanel}
-              title={
-                NOTES_ROUTE_PATTERN.test(pathname)
-                  ? 'Abrir notas'
-                  : 'Abrir conversas'
-              }
-              className='h-8 w-8 text-muted-foreground hover:text-foreground'
-            >
-              <LeftToRightListBulletIcon className='h-[1.1rem] w-[1.1rem]' />
-            </Button>
-          )}
+          {showSessionsPanelButton &&
+            (CHAT_ROUTE_PATTERN.test(pathname) ? (
+              <Button
+                variant='ghost'
+                size='sm'
+                onClick={openSessionsPanel}
+                title='Abrir conversas DNX'
+                className='h-8 px-3 gap-1.5 rounded-full bg-primary/10 border border-primary/20 hover:bg-primary/15 hover:border-primary/35 text-primary shadow-sm hover:shadow-md hover:shadow-primary/20 transition-all duration-200'
+              >
+                <img
+                  src='/medxstudy-dnx-icons/DNX ICON_Science Blue.svg'
+                  alt='DNX'
+                  className='size-4'
+                  draggable={false}
+                />
+                <span className='text-[11px] font-black tracking-[0.14em]'>
+                  DNX
+                </span>
+              </Button>
+            ) : (
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={openSessionsPanel}
+                title='Abrir notas'
+                className='h-8 w-8 text-muted-foreground hover:text-foreground'
+              >
+                <LeftToRightListBulletIcon className='h-[1.1rem] w-[1.1rem]' />
+              </Button>
+            ))}
           <SidebarTrigger />
           {headerScreenMeta && (
             <span className='truncate pl-1 text-sm font-semibold text-foreground'>
