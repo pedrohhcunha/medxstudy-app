@@ -335,7 +335,7 @@ export const StreamingMessage = ({ content }: StreamingMessageProps) => (
   <div className='flex w-full min-w-0 max-w-full gap-4 justify-start'>
     <div className='flex min-w-0 max-w-full gap-3 sm:max-w-[75%]'>
       <div className='flex min-w-0 flex-1 flex-col gap-2'>
-        <div className='rounded-2xl mb-5 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
+        <div className='rounded-2xl px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
           {content ? (
             <MarkdownRenderer content={content} className='text-[15px]' />
           ) : (
@@ -357,6 +357,22 @@ export const StreamingMessage = ({ content }: StreamingMessageProps) => (
             </div>
           )}
         </div>
+        {content && (
+          <div className='flex items-center gap-1 px-1 mb-3'>
+            <span
+              className='w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse'
+              style={{ animationDelay: '0ms' }}
+            />
+            <span
+              className='w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse'
+              style={{ animationDelay: '300ms' }}
+            />
+            <span
+              className='w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse'
+              style={{ animationDelay: '600ms' }}
+            />
+          </div>
+        )}
       </div>
     </div>
   </div>
