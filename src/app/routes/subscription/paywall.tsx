@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import {
   ArrowRight01Icon,
@@ -20,6 +21,7 @@ import {
   hasActiveSubscription,
   useCreateCheckoutSession,
   useSubscriptionStatus,
+  useAvailablePlans,
 } from '@/lib/subscription';
 import { Role, type User } from '@/types/api';
 
@@ -81,8 +83,13 @@ const SubscriptionPaywallRoute = () => {
   const studentId = resolveStudentId(user);
 
   const subscription = useSubscriptionStatus(user ?? undefined);
+  const { data: plans, isLoading: isLoadingPlans } = useAvailablePlans();
   const { mutate: createCheckout, isPending: isCreatingCheckout } =
     useCreateCheckoutSession();
+
+  const [selectedPlanInterval, setSelectedPlanInterval] = useState<
+    'year' | 'month'
+  >('month');
 
   if (isLoadingUser) {
     return (
@@ -114,7 +121,7 @@ const SubscriptionPaywallRoute = () => {
     );
   }
 
-  if (subscription.isLoading) {
+  if (subscription.isLoading || isLoadingPlans) {
     return (
       <div className='flex min-h-screen items-center justify-center bg-background'>
         <div className='size-10 animate-spin rounded-full border-2 border-primary/20 border-t-primary' />
@@ -136,6 +143,22 @@ const SubscriptionPaywallRoute = () => {
     subscription.data.trialDaysRemaining > 0
       ? subscription.data.trialDaysRemaining
       : 7;
+
+  const availablePlans = plans ?? [];
+  const selectedPlan =
+    availablePlans.find((p) => p.interval === selectedPlanInterval) ||
+    availablePlans[0];
+
+  const handleCheckout = () => {
+    if (selectedPlan?.id) {
+      createCheckout(selectedPlan.id);
+    }
+  };
+
+  const formatPrice = (amount: number) => {
+    const formatted = (amount / 100).toFixed(2).replace('.', ',');
+    return formatted.split(',');
+  };
 
   return (
     <div className='relative min-h-screen overflow-hidden bg-background px-4 py-8 md:py-12'>
@@ -167,20 +190,67 @@ const SubscriptionPaywallRoute = () => {
           </CardHeader>
 
           <CardContent className='space-y-6 p-6 md:space-y-8 md:p-8'>
+            {availablePlans.length > 0 && (
+              <div className='flex gap-2 p-1.5 mx-auto bg-muted/50 border border-border/40 rounded-2xl w-fit items-center shadow-inner'>
+                {availablePlans.map((plan) => (
+                  <button
+                    key={plan.id}
+                    onClick={() =>
+                      setSelectedPlanInterval(plan.interval as 'month' | 'year')
+                    }
+                    className={`px-8 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
+                      selectedPlan?.id === plan.id
+                        ? 'bg-background shadow-md text-primary ring-1 ring-border/10'
+                        : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                    }`}
+                  >
+                    {plan.nickname}
+                    {plan.interval === 'year' && (
+                      <span className='inline-flex items-center rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 ring-1 ring-inset ring-emerald-500/20'>
+                        ECONOMIZE
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className='rounded-2xl border border-border/70 bg-background/70 p-5 text-center md:p-6'>
-              <p className='text-muted-foreground'>
-                <span className='align-middle text-lg'>R$</span>{' '}
-                <span className='text-5xl font-bold text-foreground md:text-6xl'>
-                  49
-                </span>
-                <span className='align-baseline text-2xl font-semibold text-foreground'>
-                  ,90
-                </span>
-                <span className='ml-1 text-lg'>/mês</span>
-              </p>
-              <p className='mt-1 text-sm text-muted-foreground md:text-base'>
-                Acesso completo a todas as funcionalidades
-              </p>
+              {selectedPlan ? (
+                <>
+                  {selectedPlan.metadata?.original_price && (
+                    <p className='text-sm line-through text-muted-foreground mb-1'>
+                      De{' '}
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                      }).format(
+                        Number(selectedPlan.metadata.original_price) / 100,
+                      )}{' '}
+                      por:
+                    </p>
+                  )}
+                  <p className='text-muted-foreground transition-all'>
+                    <span className='align-middle text-lg'>R$</span>{' '}
+                    <span className='text-5xl font-bold text-foreground md:text-6xl'>
+                      {formatPrice(selectedPlan.unit_amount)[0]}
+                    </span>
+                    <span className='align-baseline text-2xl font-semibold text-foreground'>
+                      ,{formatPrice(selectedPlan.unit_amount)[1]}
+                    </span>
+                    <span className='ml-1 text-lg'>
+                      /{selectedPlan.interval === 'year' ? 'ano' : 'mês'}
+                    </span>
+                  </p>
+                  <p className='mt-1 text-sm text-muted-foreground md:text-base'>
+                    Acesso completo a todas as funcionalidades
+                  </p>
+                </>
+              ) : (
+                <p className='text-muted-foreground py-4'>
+                  Carregando planos...
+                </p>
+              )}
             </div>
 
             <ul className='space-y-3'>
@@ -203,7 +273,8 @@ const SubscriptionPaywallRoute = () => {
             <Button
               size='lg'
               className='h-12 w-full text-base font-semibold md:h-14 md:text-lg'
-              onClick={() => createCheckout()}
+              onClick={handleCheckout}
+              disabled={!selectedPlan}
               isLoading={isCreatingCheckout}
               leftIcon={<CreditCardIcon className='size-4' />}
               rightIcon={<ArrowRight01Icon className='size-5' />}

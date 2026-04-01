@@ -3,6 +3,7 @@ import Axios, { type InternalAxiosRequestConfig } from 'axios';
 import { toast } from '@/components/ui/sonner';
 import { env } from '@/config/env';
 import { tokenStorage } from './token';
+import { useMaintenanceStore } from '@/stores/maintenance-store';
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {
   if (config.headers) {
@@ -28,6 +29,13 @@ api.interceptors.response.use(
   },
   (error) => {
     const message = error.response?.data?.message || error.message;
+
+    if (error.response?.status === 503) {
+      useMaintenanceStore.getState().setMaintenance(true);
+      return Promise.reject(error);
+    } else {
+      useMaintenanceStore.getState().setMaintenance(false);
+    }
 
     // Não mostrar toast para erros de autenticação do Google Calendar
     const isGoogleCalendarAuthError =

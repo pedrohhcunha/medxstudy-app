@@ -40,6 +40,20 @@ export type CreateCheckoutSessionResponse = {
   };
 };
 
+export type SubscriptionPlanData = {
+  id: string;
+  currency: string;
+  unit_amount: number;
+  interval?: 'month' | 'year' | string;
+  nickname: string;
+  metadata?: Record<string, string>;
+};
+
+export type AvailablePlansResponse = {
+  message: string;
+  data: SubscriptionPlanData[];
+};
+
 export type CreateCustomerPortalSessionResponse = {
   message: string;
   data: {
@@ -71,12 +85,19 @@ const getSubscriptionStatus = async (): Promise<SubscriptionStatusData> => {
   return response.data;
 };
 
-const createCheckoutSession = async (): Promise<
-  CreateCheckoutSessionResponse['data']
-> => {
-  const response = (await api.post(
-    '/subscriptions/create-checkout-session',
-  )) as CreateCheckoutSessionResponse;
+const createCheckoutSession = async (
+  priceId: string,
+): Promise<CreateCheckoutSessionResponse['data']> => {
+  const response = (await api.post('/subscriptions/create-checkout-session', {
+    priceId,
+  })) as CreateCheckoutSessionResponse;
+  return response.data;
+};
+
+const getAvailablePlans = async (): Promise<SubscriptionPlanData[]> => {
+  const response = (await api.get(
+    '/subscriptions/plans',
+  )) as AvailablePlansResponse;
   return response.data;
 };
 
@@ -111,13 +132,26 @@ export const useSubscriptionStatus = (user?: User | null) => {
   });
 };
 
+export const useAvailablePlans = () => {
+  const token = tokenStorage.getToken();
+
+  return useQuery({
+    queryKey: ['available-plans'],
+    queryFn: getAvailablePlans,
+    staleTime: 60 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: 1,
+    enabled: !!token,
+  });
+};
+
 export const useCreateCheckoutSession = ({
   onRedirect,
 }: {
   onRedirect?: (url: string) => void;
 } = {}) => {
   return useMutation({
-    mutationFn: createCheckoutSession,
+    mutationFn: (priceId: string) => createCheckoutSession(priceId),
     onSuccess: (data) => {
       if (onRedirect) {
         onRedirect(data.url);
