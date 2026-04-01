@@ -11,8 +11,7 @@ export const App = () => {
   const isMaintenance = useMaintenanceStore((state) => state.isMaintenance);
 
   useEffect(() => {
-    // Força chamada na API ao iniciar para checar manutenção (sujeito ao interceptor 503)
-    api.get('/health').catch(() => {});
+    api.get('/').catch(() => {});
   }, []);
 
   if (isMaintenance) {
