@@ -18,6 +18,7 @@ import {
   SecurityCheckIcon as Shield,
 } from 'hugeicons-react';
 import { useRef } from 'react';
+import { paths } from '@/config/paths';
 
 const PERIOD_OPTIONS = [
   { label: '1º Semestre', value: '1º Semestre' },
@@ -213,7 +214,7 @@ export const WaitlistSection = () => {
                             >
                               Eu li e aceito os{' '}
                               <a
-                                href='/terms'
+                                href={paths.documents.termsOfUse.getHref()}
                                 target='_blank'
                                 rel='noopener noreferrer'
                                 className='text-primary hover:text-primary/80 underline transition-colors'
@@ -222,7 +223,7 @@ export const WaitlistSection = () => {
                               </a>{' '}
                               e a{' '}
                               <a
-                                href='/policy'
+                                href={paths.documents.privacyPolicy.getHref()}
                                 target='_blank'
                                 rel='noopener noreferrer'
                                 className='text-primary hover:text-primary/80 underline transition-colors'

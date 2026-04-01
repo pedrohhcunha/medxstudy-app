@@ -16,6 +16,8 @@ import { getAuthUrl } from '../api/get-auth-url';
 import { useConnectionStatus } from '../api/use-connection-status';
 import { useDisconnectGoogleCalendar } from '../api/disconnect-google-calendar';
 
+import { env } from '@/config/env';
+
 type GoogleCalendarIntegrationProps = {
   studentId?: string;
 };
@@ -28,6 +30,8 @@ export const GoogleCalendarIntegration = ({
   const { data: connectionStatus, isLoading } = useConnectionStatus({
     studentId,
   });
+
+  if (!env.ENABLE_GOOGLE_CALENDAR) return null;
 
   const disconnectMutation = useDisconnectGoogleCalendar({
     mutationConfig: {

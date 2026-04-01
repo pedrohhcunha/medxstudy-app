@@ -73,12 +73,18 @@ export function getRoleLabel(role: Role) {
 
 export function getStatusLabel(status: UserStatus) {
   switch (status) {
-    case UserStatus.ONBOARDING:
-      return 'Em onboarding';
+    case UserStatus.ACCOUNT_CREATED:
+      return 'Conta criada';
+    case UserStatus.EMAIL_VALIDATED:
+      return 'E-mail validado';
+    case UserStatus.ONBOARDING_STARTED:
+      return 'Onboarding iniciado';
     case UserStatus.ACTIVE:
       return 'Ativo';
     case UserStatus.INACTIVE:
       return 'Inativo';
+    default:
+      return 'Desconhecido';
   }
 }
 

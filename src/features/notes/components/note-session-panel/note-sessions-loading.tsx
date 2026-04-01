@@ -2,13 +2,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function NoteSessionsLoading() {
   return (
-    <div className='space-y-2'>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className='flex items-center gap-2 px-2 py-1.5'>
-          <Skeleton className='w-7 h-7 rounded-md' />
-          <Skeleton className='flex-1 h-4' />
-        </div>
-      ))}
+    <div className='space-y-4'>
+      <div className='space-y-2'>
+        <Skeleton className='h-6 w-20 px-2' />
+        {[1, 2, 3].map((i) => (
+          <div key={i} className='flex items-center px-2 py-1.5'>
+            <Skeleton className='h-4 flex-1' />
+          </div>
+        ))}
+      </div>
+      <div className='space-y-2'>
+        <Skeleton className='h-6 w-24 px-2' />
+        {[1, 2].map((i) => (
+          <div key={i} className='flex items-center px-2 py-1.5'>
+            <Skeleton className='h-4 flex-1' />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export const useGetRootNotes = ({ page = 1, search = '', filters = '' }) =>
       );
 
       if (!response.data) {
-        throw Error('Falha ao buscar anotações raiz');
+        throw Error('Falha ao buscar notas');
       }
       return response;
     },

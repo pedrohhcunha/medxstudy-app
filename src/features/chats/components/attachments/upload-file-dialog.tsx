@@ -25,6 +25,7 @@ import type { Document } from '@/types/api';
 
 interface UploadFileDialogProps {
   onUploadComplete?: (documents: Document[]) => void;
+  currentAttachmentsCount?: number;
 }
 
 interface FileWithProgress {
@@ -55,26 +56,90 @@ const updateFile = (
   updates: Partial<FileWithProgress>,
 ) => files.map((f, idx) => (idx === index ? { ...f, ...updates } : f));
 
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
+const MAX_FILES = 5;
+
 export const UploadFileDialog = NiceModal.create(
-  ({ onUploadComplete }: UploadFileDialogProps) => {
+  ({
+    onUploadComplete,
+    currentAttachmentsCount = 0,
+  }: UploadFileDialogProps) => {
     const { remove, visible } = useModal();
     const [files, setFiles] = useState<FileWithProgress[]>([]);
     const [isUploading, setIsUploading] = useState(false);
 
     const { mutateAsync: uploadDocument } = useUploadDocument();
 
-    const onDrop = useCallback((acceptedFiles: File[]) => {
-      const newFiles: FileWithProgress[] = acceptedFiles.map((file) => ({
-        file,
-        status: 'pending',
-      }));
-      setFiles((prev) => [...prev, ...newFiles]);
-    }, []);
+    const onDrop = useCallback(
+      (acceptedFiles: File[], rejectedFiles: any[]) => {
+        if (rejectedFiles.length > 0) {
+          rejectedFiles.forEach((rejection) => {
+            const isTooLarge = rejection.errors.some(
+              (e: any) => e.code === 'file-too-large',
+            );
+            const isInvalidType = rejection.errors.some(
+              (e: any) => e.code === 'file-invalid-type',
+            );
+
+            if (isTooLarge) {
+              toast.error('Arquivo muito grande!', {
+                description: `${rejection.file.name} excede o limite permitido de 25MB.`,
+              });
+            } else if (isInvalidType) {
+              toast.error('Tipo de arquivo não permitido!', {
+                description: `${rejection.file.name} não é um formato suportado.`,
+              });
+            }
+          });
+        }
+
+        const totalSelected =
+          currentAttachmentsCount + files.length + acceptedFiles.length;
+
+        if (totalSelected > MAX_FILES) {
+          toast.error('Limite de arquivos excedido!', {
+            description: `Você pode anexar no máximo ${MAX_FILES} arquivos por interação.`,
+          });
+          return;
+        }
+
+        const validFiles = acceptedFiles.filter(
+          (file) => file.size <= MAX_FILE_SIZE,
+        );
+
+        const newFiles: FileWithProgress[] = validFiles.map((file) => ({
+          file,
+          status: 'pending',
+        }));
+        setFiles((prev) => [...prev, ...newFiles]);
+      },
+      [currentAttachmentsCount, files.length],
+    );
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
       onDrop,
       disabled: isUploading,
       multiple: true,
+      maxSize: MAX_FILE_SIZE,
+      accept: {
+        'application/pdf': ['.pdf'],
+        'text/plain': ['.txt'],
+        'text/csv': ['.csv'],
+        'text/markdown': ['.md', '.markdown'],
+        'text/x-markdown': ['.md', '.markdown'],
+        'audio/mpeg': ['.mp3'],
+        'audio/wav': ['.wav'],
+        'audio/x-wav': ['.wav'],
+        'audio/webm': ['.webm'],
+        'audio/mp4': ['.m4a', '.mp4'],
+        'audio/ogg': ['.ogg'],
+        'audio/flac': ['.flac'],
+        'image/jpeg': ['.jpg', '.jpeg'],
+        'image/png': ['.png'],
+        'image/webp': ['.webp'],
+        'image/gif': ['.gif'],
+        'image/svg+xml': ['.svg'],
+      },
     });
 
     const removeFile = (index: number) => {
@@ -94,7 +159,7 @@ export const UploadFileDialog = NiceModal.create(
         try {
           setFiles((prev) => updateFile(prev, i, { status: 'uploading' }));
 
-          const document = await uploadDocument(fileItem.file);
+          const document = await uploadDocument({ file: fileItem.file });
 
           setFiles((prev) =>
             updateFile(prev, i, { status: 'completed', id: document._id }),
@@ -108,9 +173,6 @@ export const UploadFileDialog = NiceModal.create(
               error: 'Erro ao enviar arquivo',
             }),
           );
-          toast.error('Erro!', {
-            description: `Erro ao enviar ${fileItem.file.name}`,
-          });
         }
       }
 
@@ -171,7 +233,8 @@ export const UploadFileDialog = NiceModal.create(
                       ou arraste e solte
                     </p>
                     <p className='text-xs text-muted-foreground'>
-                      Suporta múltiplos arquivos
+                      PDF, TXT, CSV, MD, Imagens e Áudios até 25MB
+                      (Limite de 5 arquivos por interação)
                     </p>
                   </div>
                 )}

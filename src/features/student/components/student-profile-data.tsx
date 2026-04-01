@@ -12,9 +12,18 @@ export const StudentProfileData = ({
 }: StudentProfileDataProps) => {
   const { data: user } = useUser();
   const student = user?.studentId;
+  const birthDateFormatted = student?.birthDate
+    ? (() => {
+        try {
+          return new Date(student.birthDate).toLocaleDateString();
+        } catch {
+          return student.birthDate;
+        }
+      })()
+    : '-';
 
   return (
-    <Card className='w-full border shadow-sm'>
+    <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
         <div className='flex items-center justify-between'>
           <div>
@@ -54,9 +63,47 @@ export const StudentProfileData = ({
           </div>
           <div className='space-y-1.5'>
             <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
-              Estado
+              Como prefere ser chamado
             </div>
-            <div className='text-sm font-medium'>{student?.state || '-'}</div>
+            <div className='text-sm font-medium'>
+              {student?.preferredName || '-'}
+            </div>
+          </div>
+          <div className='space-y-1.5'>
+            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+              Data de nascimento
+            </div>
+            <div className='text-sm font-medium'>{birthDateFormatted}</div>
+          </div>
+          <div className='space-y-1.5'>
+            <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+              Semestre
+            </div>
+            <div className='text-sm font-medium'>
+              {student?.semester || '-'}
+            </div>
+          </div>
+        </div>
+
+        <div className='mt-6'>
+          <h4 className='text-sm font-medium'>Informações de estudo</h4>
+          <div className='mt-3 grid grid-cols-1 md:grid-cols-2 gap-4'>
+            <div>
+              <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                Objetivo / Contexto
+              </div>
+              <div className='text-sm font-medium'>
+                {student?.study?.objective || '-'}
+              </div>
+            </div>
+            <div>
+              <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                Dificuldades
+              </div>
+              <div className='text-sm font-medium'>
+                {student?.study?.difficulties || '-'}
+              </div>
+            </div>
           </div>
         </div>
       </CardContent>

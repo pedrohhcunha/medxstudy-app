@@ -54,7 +54,7 @@ export const ProblemSection = () => {
           <ProblemCard
             icon={<Layers className='w-8 h-8 text-orange-500' />}
             title='Cemitério de PDFs'
-            desc='Ferramentas fragmentadas criam um caos digital. Seus resumos viram arquivos mortos impossíveis de revisar.'
+            desc='Ferramentas fragmentadas criam um caos digital. Suas notas viram arquivos mortos impossíveis de revisar.'
           />
           <ProblemCard
             icon={<Activity className='w-8 h-8 text-yellow-500' />}

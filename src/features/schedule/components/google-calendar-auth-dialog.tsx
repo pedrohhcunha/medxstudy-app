@@ -12,24 +12,18 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/sonner';
 import { getAuthUrl } from '../api/get-auth-url';
+import NiceModal, { useModal } from '@ebay/nice-modal-react';
+import { useUser } from '@/lib/auth';
 
-type GoogleCalendarAuthDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  studentId?: string;
-};
-
-export const GoogleCalendarAuthDialog = ({
-  open,
-  onOpenChange,
-  studentId,
-}: GoogleCalendarAuthDialogProps) => {
+export const GoogleCalendarAuthDialog = NiceModal.create(() => {
   const [isLoading, setIsLoading] = useState(false);
+  const { remove, visible } = useModal();
+  const { data: user } = useUser();
 
   const handleAuthenticate = async () => {
     try {
       setIsLoading(true);
-      const { url } = await getAuthUrl(studentId);
+      const { url } = await getAuthUrl(user!.studentId?._id);
       // Redirecionar para a URL de autenticação do Google
       window.location.href = url;
     } catch (error) {
@@ -42,7 +36,7 @@ export const GoogleCalendarAuthDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={visible} onOpenChange={remove}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Conectar Google Calendar</DialogTitle>
@@ -54,7 +48,7 @@ export const GoogleCalendarAuthDialog = ({
         <DialogFooter>
           <Button
             variant='secondary'
-            onClick={() => onOpenChange(false)}
+            onClick={() => remove()}
             disabled={isLoading}
           >
             Cancelar
@@ -70,4 +64,4 @@ export const GoogleCalendarAuthDialog = ({
       </DialogContent>
     </Dialog>
   );
-};
+});

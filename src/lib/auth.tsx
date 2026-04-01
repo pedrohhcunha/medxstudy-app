@@ -3,15 +3,20 @@ import { configureAuth } from 'react-query-auth';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 
-import { Spinner } from '@/components/ui/spinner';
+import { AppLoading } from '@/components/layouts/app-loading';
 import { paths } from '@/config/paths';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import {
   needsSubscriptionRedirect,
   useSubscriptionStatus,
 } from '@/lib/subscription';
 import { tokenStorage } from '@/lib/token';
-import { Role, type AuthResponse, type User } from '@/types/api';
+import {
+  Role,
+  StudentSemester,
+  UserStatus,
+  type AuthResponse,
+  type User,
+} from '@/types/api';
 
 import { api } from './api-client';
 
@@ -21,8 +26,26 @@ const getUser = async (): Promise<User | null> => {
     return null;
   }
 
-  const response = await api.get('/auth/authenticated-user');
-  return response.data;
+  try {
+    const response = await api.get('/auth/authenticated-user');
+    return response.data;
+  } catch (error) {
+    const status =
+      typeof error === 'object' &&
+      error !== null &&
+      'response' in error &&
+      typeof (error as { response?: { status?: unknown } }).response?.status ===
+        'number'
+        ? (error as { response: { status: number } }).response.status
+        : undefined;
+
+    if (status === 401 || status === 404) {
+      tokenStorage.removeToken();
+      return null;
+    }
+
+    throw error;
+  }
 };
 
 const logout = (): Promise<void> => {
@@ -165,7 +188,7 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (user.data.role === Role.STUDENT) {
     const studentId = getStudentIdFromUser(user.data);
     const target = studentId
-      ? paths.student.root.getHref(studentId)
+      ? paths.student.home.getHref(studentId)
       : paths.auth.login.getHref(location.pathname);
 
     return <Navigate to={target} replace />;
@@ -184,11 +207,7 @@ export const StudentProtectedRoute = ({
   const subscription = useSubscriptionStatus(user ?? undefined);
 
   if (isLoading) {
-    return (
-      <div className='flex min-h-[300px] items-center justify-center'>
-        <Spinner size='lg' />
-      </div>
-    );
+    return <AppLoading />;
   }
 
   if (!user) {
@@ -208,22 +227,40 @@ export const StudentProtectedRoute = ({
     );
   }
 
-  const settingsPath = paths.student.settings.getHref(studentId);
-  const isOnSettingsRoute = location.pathname === settingsPath;
+  const redirectTo = `${location.pathname}${location.search}`;
 
-  if (subscription.isLoading) {
-    return (
-      <div className='flex min-h-[300px] items-center justify-center'>
-        <Spinner size='lg' />
-      </div>
+  const isOnboardingUser = user.status === UserStatus.ONBOARDING_STARTED;
+  if (isOnboardingUser) {
+    const rootPath = paths.student.root.getHref(studentId);
+    const settingsPath = paths.student.settings.getHref(studentId);
+    const homePath = paths.student.home.getHref(studentId);
+    const onboardingPath = paths.student.onboarding.getHref(studentId);
+    const isOnboardingSettingsIntent = location.search.includes(
+      'onboardingSettings=1',
     );
+    const isAllowedOnboardingPath =
+      location.pathname === rootPath ||
+      ((location.pathname === settingsPath ||
+        location.pathname.startsWith(`${settingsPath}/`)) &&
+        isOnboardingSettingsIntent) ||
+      location.pathname === homePath ||
+      location.pathname.startsWith(`${homePath}/`) ||
+      location.pathname === onboardingPath ||
+      location.pathname.startsWith(`${onboardingPath}/`);
+
+    if (!isAllowedOnboardingPath) {
+      return <Navigate to={homePath} replace />;
+    }
   }
 
-  if (!needsSubscriptionRedirect(subscription) && isOnSettingsRoute) {
-    const state = (location.state as { redirectTo?: string } | null) ?? null;
-    if (state?.redirectTo) {
-      return <Navigate to={state.redirectTo} replace />;
-    }
+  if (subscription.isLoading) {
+    return <AppLoading />;
+  }
+
+  if (needsSubscriptionRedirect(subscription)) {
+    return (
+      <Navigate to={paths.subscription.paywall.getHref(redirectTo)} replace />
+    );
   }
 
   if (user.role === Role.STUDENT && studentId) {
@@ -254,7 +291,7 @@ export const studentSignUpSchema = z.object({
       },
       {
         message: 'Telefone deve ter entre 10 e 11 dígitos',
-      }
+      },
     ),
   password: z
     .string()
@@ -263,7 +300,7 @@ export const studentSignUpSchema = z.object({
     .max(50, 'Senha deve ter no máximo 50 caracteres')
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número'
+      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número',
     ),
   confirmPassword: z.string().min(1, 'Campo obrigatório'),
   university: z
@@ -271,12 +308,7 @@ export const studentSignUpSchema = z.object({
     .min(1, 'Campo obrigatório')
     .min(3, 'Faculdade/universidade deve ter no mínimo 3 caracteres')
     .max(150, 'Faculdade/universidade deve ter no máximo 150 caracteres'),
-  state: z.enum(
-    BRAZILIAN_STATES.map((state) => state.value) as [
-      BrazilianStateCode,
-      ...BrazilianStateCode[]
-    ]
-  ),
+  semester: z.nativeEnum(StudentSemester),
 });
 
 export type StudentSignUpInput = z.infer<typeof studentSignUpSchema>;
@@ -297,7 +329,7 @@ export const useStudentSignUp = ({
         phone: data.phone && data.phone.trim() !== '' ? data.phone : undefined,
         password: data.password,
         university: data.university,
-        state: data.state,
+        semester: data.semester,
       });
     },
     onSuccess: async (response) => {

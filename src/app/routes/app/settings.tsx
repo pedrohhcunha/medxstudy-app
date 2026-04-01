@@ -21,15 +21,19 @@ import {
   ProfileData,
   ProfileEdit,
 } from '@/features/profile';
+import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  BrowserIcon,
   Delete02Icon,
   DocumentValidationIcon,
   LockKeyIcon,
   Logout01Icon,
+  SmartPhone01Icon,
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
@@ -51,8 +55,10 @@ const AdminSettingsRoute = () => {
 
   const logout = useLogout({
     onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
       queryClient.clear();
-      navigate(paths.auth.login.getHref());
+      navigate(paths.auth.login.getHref(), { replace: true });
     },
   });
 
@@ -131,6 +137,17 @@ const AdminSettingsRoute = () => {
                   </span>
                 </TabsTrigger>
 
+                <TabsTrigger
+                  value='app'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <SmartPhone01Icon className='size-4' />
+                    Instalar App
+                  </span>
+                </TabsTrigger>
+
                 <Link
                   to={paths.documents.termsOfUse.getHref()}
                   target='_blank'
@@ -153,6 +170,19 @@ const AdminSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <SquareLock02Icon className='size-4' />
                     Políticas de Privacidade
+                  </span>
+                  <LinkSquare02Icon className='size-4 opacity-60' />
+                </Link>
+
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
+                >
+                  <span className='flex items-center gap-2'>
+                    <BrowserIcon className='size-4' />
+                    Política de cookies
                   </span>
                   <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>
@@ -236,7 +266,7 @@ const AdminSettingsRoute = () => {
               </TabsContent>
 
               <TabsContent value='appearance' className='mt-0'>
-                <Card className='border shadow-sm'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
@@ -264,6 +294,10 @@ const AdminSettingsRoute = () => {
                     </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value='app' className='mt-0'>
+                <PwaSettingsTab />
               </TabsContent>
             </div>
           </div>

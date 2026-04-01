@@ -30,7 +30,7 @@ export const useCreateEvent = ({
     mutationFn: async (data: CreateEventData) => {
       const response = await api.post<any, DefaultApiResponse<ScheduleEvent>>(
         '/schedule/events',
-        data
+        data,
       );
 
       return response.data;
@@ -39,7 +39,6 @@ export const useCreateEvent = ({
       queryClient.invalidateQueries({
         queryKey: ['student-events'],
       });
-      toast.success('Evento criado com sucesso');
       onSuccess?.();
     },
     onError: (err: any) => {

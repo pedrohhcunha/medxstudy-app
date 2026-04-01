@@ -1,8 +1,12 @@
-import { Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
 import { useRouteError } from 'react-router';
 
 import { StudentLayout } from '@/components/layouts/student-layout';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { useUser } from '@/lib/auth';
+import { UserStatus } from '@/types/api';
+import { OnboardingFlowModal } from '@/features/onboarding/components/onboarding-flow-modal';
 
 export const ErrorBoundary = () => {
   const error = useRouteError();
@@ -24,9 +28,35 @@ export const ErrorBoundary = () => {
 };
 
 const AppRoot = () => {
+  const { data: user } = useUser();
+  const location = useLocation();
+  const shouldOpenOnboardingModal =
+    user?.status === UserStatus.ONBOARDING_STARTED;
+  const isSettingsRoute = location.pathname.includes('/settings');
+  const isOnboardingSettingsIntent = location.search.includes(
+    'onboardingSettings=1',
+  );
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+
+  useEffect(() => {
+    if (shouldOpenOnboardingModal) {
+      setIsOnboardingOpen(true);
+      return;
+    }
+
+    setIsOnboardingOpen(false);
+  }, [shouldOpenOnboardingModal]);
+
   return (
     <SidebarProvider>
       <StudentLayout>
+        {isOnboardingOpen &&
+          !(isSettingsRoute && isOnboardingSettingsIntent) && (
+            <OnboardingFlowModal
+              open={isOnboardingOpen}
+              onCompleted={() => setIsOnboardingOpen(false)}
+            />
+          )}
         <Outlet />
       </StudentLayout>
     </SidebarProvider>

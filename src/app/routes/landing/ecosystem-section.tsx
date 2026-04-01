@@ -89,7 +89,7 @@ export const EcosystemSection = () => {
               </h3>
               <p className='text-lg text-muted-foreground leading-relaxed'>
                 Transforme informação solta em entendimento claro. Você cola
-                slides, anotações ou insights. O sistema ajuda a estruturar o
+                slides, notas ou insights. O sistema ajuda a estruturar o
                 essencial e mostra o que ainda falta para compreender o tema.
               </p>
               <p className='text-muted-foreground'>
@@ -108,7 +108,7 @@ export const EcosystemSection = () => {
                 <li className='flex items-center gap-3'>
                   <CheckCircle2 className='w-5 h-5 text-emerald-500 shrink-0' />
                   <span className='text-foreground'>
-                    Estruturação inteligente das anotações
+                    Estruturação inteligente dos notes
                   </span>
                 </li>
                 <li className='flex items-center gap-3'>

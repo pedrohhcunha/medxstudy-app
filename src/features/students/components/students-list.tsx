@@ -2,17 +2,30 @@ import { useSearchParams } from 'react-router';
 import { useNavigate } from 'react-router';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getInitials, formatDate, formatPhone } from '@/lib/utils';
 import { useFilterParams } from '@/hooks/use-filter-params';
+import { StudentStatusBadge } from './student-status-badge';
+import { SubscriptionStatusBadge } from './subscription-status-badge';
 
 import { useStudents } from '../api/get-students';
-import { parseStudentFilters, getStudentStatusLabel } from '../lib/utils';
-import { STUDENT_STATUS_BADGE_VARIANTS } from '../lib/constants';
-import { StudentIcon, Search01Icon } from 'hugeicons-react';
+import { parseStudentFilters } from '../lib/utils';
+import {
+  StudentIcon,
+  Search01Icon,
+  MoreVerticalIcon,
+  CreditCardIcon,
+} from 'hugeicons-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { UpdateStudentSystemPrompt } from './update-student-system-prompt';
 
 export const StudentsList = () => {
   const [searchParams] = useSearchParams();
@@ -117,27 +130,20 @@ export const StudentsList = () => {
             },
           },
           {
-            title: 'Status',
+            title: 'Status Onboarding',
             field: 'userId',
             breakpoint: 'sm',
             Cell: ({ entry }) => {
-              const status = entry.userId?.status;
-              const badgeVariant =
-                STUDENT_STATUS_BADGE_VARIANTS[status] || 'secondary';
-              const badgeText = getStudentStatusLabel(status);
-
+              return <StudentStatusBadge status={entry.userId?.status} />;
+            },
+          },
+          {
+            title: 'Assinatura',
+            field: 'subscription',
+            breakpoint: 'sm',
+            Cell: ({ entry }) => {
               return (
-                <Badge
-                  variant={
-                    badgeVariant as
-                      | 'success'
-                      | 'destructive'
-                      | 'warning'
-                      | 'secondary'
-                  }
-                >
-                  {badgeText}
-                </Badge>
+                <SubscriptionStatusBadge status={entry.subscription?.status} />
               );
             },
           },
@@ -170,6 +176,43 @@ export const StudentsList = () => {
                 <span className='text-sm text-muted-foreground'>
                   {formatDate(createdAt)}
                 </span>
+              );
+            },
+          },
+          {
+            title: 'Ações',
+            field: '_id',
+            Cell: ({ entry }) => {
+              return (
+                <div className='flex items-center justify-end'>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' size='icon-sm'>
+                        <MoreVerticalIcon className='size-4' />
+                        <span className='sr-only'>Abrir menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end' className='w-64'>
+                      {entry.subscription?.stripeLink && (
+                        <DropdownMenuItem
+                          onClick={() =>
+                            window.open(
+                              entry.subscription?.stripeLink,
+                              '_blank',
+                            )
+                          }
+                        >
+                          <CreditCardIcon className='size-4 mr-2' />
+                          Ver assinatura no Stripe
+                        </DropdownMenuItem>
+                      )}
+                      <UpdateStudentSystemPrompt
+                        studentId={entry._id}
+                        currentPrompt={entry.systemPrompt}
+                      />
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               );
             },
           },

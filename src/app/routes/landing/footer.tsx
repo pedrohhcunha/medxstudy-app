@@ -7,6 +7,7 @@ import {
 } from 'hugeicons-react';
 import { Link, useNavigate, useLocation } from 'react-router';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import { paths } from '@/config/paths';
 
 interface FooterProps {
   handleScroll?: (id: string) => void;
@@ -33,11 +34,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               className='flex items-center cursor-pointer'
               onClick={() => window.scrollTo(0, 0)}
             >
-              <img
-                src={medxLogo}
-                alt='MedX Study Logo'
-                className='h-6 w-auto'
-              />
+              <img src={medxLogo} alt='MedXStudy Logo' className='h-6 w-auto' />
             </div>
             <p className='text-sm text-muted-foreground leading-relaxed'>
               O primeiro Ecossistema Cognitivo para estudantes de medicina.
@@ -90,14 +87,6 @@ export const Footer = ({ handleScroll }: FooterProps) => {
                   Genome AI
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => handleNavigation('waitlist')}
-                  className='text-sm text-muted-foreground hover:text-primary transition'
-                >
-                  Lista de Espera
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -122,7 +111,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <Link
-                  to='/terms'
+                  to={paths.documents.termsOfUse.getHref()}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Termos de Uso
@@ -130,10 +119,18 @@ export const Footer = ({ handleScroll }: FooterProps) => {
               </li>
               <li>
                 <Link
-                  to='/privacy'
+                  to={paths.documents.privacyPolicy.getHref()}
                   className='text-sm text-muted-foreground hover:text-primary transition'
                 >
                   Política de Privacidade
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  className='text-sm text-muted-foreground hover:text-primary transition'
+                >
+                  Política de Cookies
                 </Link>
               </li>
             </ul>
@@ -174,7 +171,7 @@ export const Footer = ({ handleScroll }: FooterProps) => {
 
         <div className='pt-8 border-t border-secondary/30'>
           <div className='flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground'>
-            <div>© 2025 MedXStudy. Todos os direitos reservados.</div>
+            <div>© 2026 MedXStudy. Todos os direitos reservados.</div>
             <div className='flex items-center gap-2'>
               Desenvolvido por{' '}
               <a

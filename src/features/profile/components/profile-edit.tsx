@@ -10,13 +10,14 @@ import {
   ImageInput,
   Select,
   MaskedInput,
+  Textarea,
 } from '@/components/ui/form';
 
 import { useUser } from '@/lib/auth';
 import { getInitials } from '@/lib/utils';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
 import { phoneMask } from '@/lib/masks';
 import { useQueryClient } from '@tanstack/react-query';
+import { StudentSemester } from '@/types/api';
 
 import {
   useUpdateProfile,
@@ -32,13 +33,26 @@ interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
 }
 
-const combinedSchema = updateProfileInputSchema.merge(
-  updateStudentInputSchema.pick({
-    phone: true,
-    university: true,
-    state: true,
-  }),
-);
+const combinedSchema = updateProfileInputSchema
+  .merge(
+    updateStudentInputSchema.pick({
+      phone: true,
+      university: true,
+      preferredName: true,
+      birthDate: true,
+      semester: true,
+    }),
+  )
+  .merge(
+    z.object({
+      study: z
+        .object({
+          difficulties: z.string().optional(),
+          objective: z.string().optional(),
+        })
+        .optional(),
+    }),
+  );
 
 export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { data: user } = useUser();
@@ -82,7 +96,10 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             fullName: data.fullName,
             phone: data.phone,
             university: data.university,
-            state: data.state,
+            preferredName: data.preferredName,
+            birthDate: data.birthDate,
+            semester: data.semester,
+            study: data.study,
           },
         });
       }
@@ -99,8 +116,13 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const isLoading =
     updateProfileMutation.isPending || updateStudentMutation.isPending;
 
+  const semesterOptions = Object.values(StudentSemester).map((semester) => ({
+    label: `${semester} semestre`,
+    value: semester,
+  }));
+
   return (
-    <Card className='w-full border shadow-sm'>
+    <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
         <div className='flex items-center justify-between'>
           <div className='flex items-center gap-3'>
@@ -153,7 +175,15 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
               avatarUrl: user?.avatarUrl ?? '',
               phone: student?.phone ?? '',
               university: student?.university ?? '',
-              state: student?.state as BrazilianStateCode | undefined,
+              preferredName: student?.preferredName ?? '',
+              birthDate: student?.birthDate
+                ? new Date(student.birthDate).toISOString().slice(0, 10)
+                : '',
+              semester: student?.semester,
+              study: {
+                difficulties: student?.study?.difficulties ?? '',
+                objective: student?.study?.objective ?? '',
+              },
             },
           }}
           schema={combinedSchema}
@@ -193,21 +223,52 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         error={formState.errors['university']}
                         registration={register('university')}
                       />
+
+                      <Input
+                        label='Como prefere ser chamado'
+                        error={formState.errors['preferredName']}
+                        registration={register('preferredName')}
+                      />
+
+                      <Input
+                        label='Data de nascimento'
+                        type='date'
+                        error={formState.errors['birthDate']}
+                        registration={register('birthDate')}
+                      />
+
                       <Select
-                        label='Estado'
-                        error={formState.errors['state']}
-                        registration={register('state')}
-                        options={
-                          BRAZILIAN_STATES as Array<{
-                            label: string;
-                            value: string;
-                          }>
-                        }
-                        placeholder='Selecione o estado'
+                        label='Semestre'
+                        error={formState.errors['semester']}
+                        registration={register('semester')}
+                        options={semesterOptions}
+                        placeholder='Selecione o semestre'
                       />
                     </>
                   )}
                 </div>
+
+                {student && (
+                  <div className='mt-4 space-y-3'>
+                    <h4 className='text-sm font-medium'>
+                      Informações de estudo
+                    </h4>
+                    <div className='grid grid-cols-1 gap-4'>
+                      <Textarea
+                        label='Objetivo acadêmico'
+                        error={formState.errors.study?.objective}
+                        registration={register('study.objective')}
+                        autoResize
+                      />
+                      <Textarea
+                        label='Dificuldades'
+                        error={formState.errors.study?.difficulties}
+                        registration={register('study.difficulties')}
+                        autoResize
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             );
           }}

@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api-client';
 import type { QueryConfig } from '@/lib/react-query';
-import type { ChatSession, Meta } from '@/types/api';
+import type { ChatMode, ChatSession, Meta } from '@/types/api';
 
 type PaginationResponse = { data: ChatSession[]; metadata: Meta };
 
@@ -11,11 +11,13 @@ export const getChatSessions = ({
   search,
   filters,
   limit,
+  mode,
 }: {
   page?: number;
   search?: string;
   filters?: string;
   limit?: number;
+  mode?: ChatMode;
 }): Promise<PaginationResponse> => {
   const response = api.get<any, PaginationResponse>(`/chat-sessions`, {
     params: {
@@ -23,6 +25,7 @@ export const getChatSessions = ({
       limit: limit ?? 10,
       search,
       filters,
+      mode,
     },
   });
 
@@ -34,8 +37,9 @@ export const getChatSessionsQueryOptions = (options?: {
   search?: string;
   filters?: string;
   limit?: number;
+  mode?: ChatMode;
 }) => {
-  const { page, search, filters, limit } = options || {};
+  const { page, search, filters, limit, mode } = options || {};
   return queryOptions({
     queryKey: [
       'chat-sessions',
@@ -44,9 +48,10 @@ export const getChatSessionsQueryOptions = (options?: {
         ...(search && { search }),
         ...(filters && { filters }),
         ...(limit && { limit }),
+        ...(mode && { mode }),
       },
     ],
-    queryFn: () => getChatSessions({ page, search, filters, limit }),
+    queryFn: () => getChatSessions({ page, search, filters, limit, mode }),
   });
 };
 
@@ -56,6 +61,7 @@ type UseChatSessionsOptions = {
   search?: string;
   filters?: string;
   limit?: number;
+  mode?: ChatMode;
 };
 
 export const useChatSessions = ({
@@ -64,9 +70,10 @@ export const useChatSessions = ({
   search,
   filters,
   limit,
+  mode,
 }: UseChatSessionsOptions = {}) => {
   return useQuery({
-    ...getChatSessionsQueryOptions({ page, search, filters, limit }),
+    ...getChatSessionsQueryOptions({ page, search, filters, limit, mode }),
     ...queryConfig,
   });
 };

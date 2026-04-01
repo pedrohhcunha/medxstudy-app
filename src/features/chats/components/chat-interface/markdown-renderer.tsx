@@ -51,17 +51,29 @@ export const MarkdownRenderer = ({
     ),
     // Paragraphs
     p: ({ node, ...props }: any) => (
-      <p className='text-sm leading-relaxed mb-2 last:mb-0' {...props} />
+      <p
+        className='min-w-0 max-w-full text-sm leading-relaxed mb-2 last:mb-0 break-words'
+        {...props}
+      />
     ),
     // Lists
     ul: ({ node, ...props }: any) => (
-      <ul className='list-disc list-inside mb-2 space-y-1 ml-2' {...props} />
+      <ul
+        className='min-w-0 max-w-full list-disc list-inside mb-2 space-y-1 ml-2 break-words'
+        {...props}
+      />
     ),
     ol: ({ node, ...props }: any) => (
-      <ol className='list-decimal list-inside mb-2 space-y-1 ml-2' {...props} />
+      <ol
+        className='min-w-0 max-w-full list-decimal list-inside mb-2 space-y-1 ml-2 break-words'
+        {...props}
+      />
     ),
     li: ({ node, ...props }: any) => (
-      <li className='text-sm leading-relaxed' {...props} />
+      <li
+        className='min-w-0 max-w-full text-sm leading-relaxed break-words'
+        {...props}
+      />
     ),
     // Links
     a: ({ node, ...props }: any) => (
@@ -104,11 +116,8 @@ export const MarkdownRenderer = ({
     ),
     // Tables
     table: ({ node, ...props }: any) => (
-      <div className='overflow-x-auto my-3 -mx-2 sm:mx-0'>
-        <table
-          className='min-w-full border-collapse border border-border rounded-md text-sm'
-          {...props}
-        />
+      <div className='markdown-table my-3 w-full max-w-full overflow-x-auto overscroll-x-contain rounded-md border border-border'>
+        <table className='min-w-max border-collapse text-sm' {...props} />
       </div>
     ),
     thead: ({ node, ...props }: any) => (
@@ -123,13 +132,13 @@ export const MarkdownRenderer = ({
     ),
     th: ({ node, ...props }: any) => (
       <th
-        className='px-3 py-2 text-left text-xs font-semibold text-foreground border-r border-border last:border-r-0 whitespace-nowrap'
+        className='px-3 py-2 text-left text-xs font-semibold text-foreground border-r border-border last:border-r-0 whitespace-normal break-words align-top'
         {...props}
       />
     ),
     td: ({ node, ...props }: any) => (
       <td
-        className='px-3 py-2 text-sm border-r border-border last:border-r-0 break-words'
+        className='px-3 py-2 text-sm border-r border-border last:border-r-0 whitespace-normal break-words align-top'
         {...props}
       />
     ),
@@ -145,7 +154,9 @@ export const MarkdownRenderer = ({
   } as any;
 
   return (
-    <div className={`markdown-content prose prose-sm max-w-none ${className}`}>
+    <div
+      className={`markdown-content prose prose-sm min-w-0 max-w-full overflow-x-hidden ${className}`}
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
@@ -173,6 +184,10 @@ export const MarkdownRenderer = ({
         }
         .dark .markdown-content .hljs {
           background: transparent;
+        }
+        .markdown-content .markdown-table {
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
         }
       `}</style>
     </div>

@@ -1,17 +1,18 @@
+import { useState } from 'react';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import {
   Attachment01Icon,
-  DocumentAttachmentIcon,
   CheckmarkCircle01Icon,
   FileUploadIcon,
+  NoteIcon,
+  File02Icon,
+  Mic01Icon,
+  Image01Icon,
+  Pdf01Icon,
 } from 'hugeicons-react';
 import { Button } from '@/components/ui/button';
 import { useGetStudentNotes } from '@/features/notes/api/use-get-student-notes';
@@ -32,6 +33,44 @@ type AttachmentMenuProps = {
   onSelectNotes: (note: Note) => void;
 };
 
+type ActiveTab = 'files' | 'notes';
+
+function getFileAppearance(fileName: string): {
+  Icon: React.ElementType;
+  bg: string;
+  text: string;
+  label: string;
+} {
+  const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+  if (ext === 'pdf')
+    return {
+      Icon: Pdf01Icon,
+      bg: 'bg-red-500/15',
+      text: 'text-red-400',
+      label: 'PDF',
+    };
+  if (['mp3', 'wav', 'webm', 'm4a', 'ogg', 'flac'].includes(ext))
+    return {
+      Icon: Mic01Icon,
+      bg: 'bg-blue-500/15',
+      text: 'text-blue-400',
+      label: 'Áudio',
+    };
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext))
+    return {
+      Icon: Image01Icon,
+      bg: 'bg-violet-500/15',
+      text: 'text-violet-400',
+      label: 'Imagem',
+    };
+  return {
+    Icon: File02Icon,
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    label: ext.toUpperCase() || 'Arquivo',
+  };
+}
+
 export const AttachmentMenu = ({
   children,
   selectedNotes,
@@ -39,143 +78,313 @@ export const AttachmentMenu = ({
   onSelectDocuments,
   onSelectNotes,
 }: AttachmentMenuProps) => {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('files');
+  const [open, setOpen] = useState(false);
   const { search, setSearch, debouncedSearch } = useNoteSearch();
   const uploadFileDialog = useModal(UploadFileDialog);
 
   const { data: notes, isLoading: notesIsLoading } = useGetStudentNotes({
     page: 1,
+    limit: 50,
     search: debouncedSearch,
   });
 
   const { data: documents, isLoading: documentsIsLoading } = useGetDocuments({
     page: 1,
+    limit: 50,
     filters: debouncedSearch,
   });
 
   const attachments = selectedNotes?.length + selectedDocuments?.length;
+  const isAtLimit = attachments >= 5;
+
+  const docList = documents?.data ?? [];
+  const noteList = notes?.data ?? [];
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
         {children || (
           <Button
             type='button'
             size='icon'
             variant='ghost'
-            className='h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors'
+            className='relative h-9 w-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors'
           >
             <Attachment01Icon className='size-5' />
-            {attachments > 0 ? (
-              <span className='absolute top-0 right-0 text-xs'>
+            {attachments > 0 && (
+              <span className='absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground leading-none'>
                 {attachments}
               </span>
-            ) : null}
+            )}
           </Button>
         )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-66'>
-        <DropdownMenuLabel>Anexar arquivo</DropdownMenuLabel>
-        <SearchInput value={search} onChange={setSearch} />
+      </PopoverTrigger>
 
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Documentos</DropdownMenuLabel>
-
-          <DropdownMenuItem
-            onClick={() =>
-              uploadFileDialog.show({
-                onUploadComplete: (uploadedDocuments: Document[]) => {
-                  uploadedDocuments.forEach((document) =>
-                    onSelectDocuments(document),
-                  );
-                },
-              })
-            }
+      <PopoverContent
+        align='end'
+        side='top'
+        sideOffset={8}
+        className='w-80 p-0 rounded-xl border border-border/60 shadow-xl overflow-hidden'
+      >
+        {/* Header */}
+        <div className='flex items-center gap-1 p-3 border-b border-border/50 bg-muted/30'>
+          <button
+            type='button'
+            onClick={() => setActiveTab('files')}
+            className={cn(
+              'flex-1 py-1.5 px-3 rounded-lg text-sm font-medium transition-all duration-150',
+              activeTab === 'files'
+                ? 'bg-background text-foreground shadow-sm border border-border/50'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/50',
+            )}
           >
-            <FileUploadIcon className='size-4' />
-            <span>Adicionar arquivo</span>
-          </DropdownMenuItem>
-          {(documents?.data || []).map((d) => {
-            const isSelected = selectedDocuments.some(
-              (document) => document._id === d._id,
-            );
-            return (
-              <AttachItem
-                id={d._id}
-                title={d.fileName}
-                isSelected={isSelected}
-                onSelect={() => onSelectDocuments(d)}
-              />
-            );
-          })}
-        </DropdownMenuGroup>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Anotações</DropdownMenuLabel>
-          {(notes?.data || []).map((n) => {
-            const isSelected = selectedNotes.some((note) => note._id === n._id);
-            return (
-              <AttachItem
-                id={n._id}
-                title={n.title}
-                isSelected={isSelected}
-                onSelect={() => onSelectNotes(n)}
-              />
-            );
-          })}
-        </DropdownMenuGroup>
-        {notesIsLoading ||
-          (documentsIsLoading && (
-            <DropdownMenuItem>
-              <Spinner className='size-4 animate-spin' />
-              <span>Carregando...</span>
-            </DropdownMenuItem>
-          ))}
-        {(notes?.data || []).length === 0 && !notesIsLoading && (
-          <DropdownMenuItem>
-            <span>Nenhuma anotação encontrada</span>
-          </DropdownMenuItem>
-        )}
-        {/* <DropdownMenuItem onClick={onSelectImage}>
-          <Image01Icon className='size-4' />
-          <span>Imagem</span>
-        </DropdownMenuItem> */}
-        {/* <DropdownMenuItem onClick={onSelectFile}>
-          <File01Icon className='size-4' />
-          <span>Arquivo</span>
-        </DropdownMenuItem> */}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            Arquivos
+          </button>
+          <button
+            type='button'
+            onClick={() => setActiveTab('notes')}
+            className={cn(
+              'flex-1 py-1.5 px-3 rounded-lg text-sm font-medium transition-all duration-150',
+              activeTab === 'notes'
+                ? 'bg-background text-foreground shadow-sm border border-border/50'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/50',
+            )}
+          >
+            Notas
+          </button>
+        </div>
+
+        {/* Search */}
+        <div className='px-3 pt-3 pb-2'>
+          <SearchInput value={search} onChange={setSearch} />
+        </div>
+
+        {/* Content */}
+        <div className='px-3 pb-2 min-h-45 max-h-70 overflow-y-auto'>
+          {activeTab === 'files' && (
+            <>
+              {documentsIsLoading ? (
+                <div className='flex items-center justify-center py-10'>
+                  <Spinner className='size-5' />
+                </div>
+              ) : docList.length === 0 ? (
+                <div className='flex flex-col items-center justify-center py-8'>
+                  <div className='relative mb-4'>
+                    <div className='absolute inset-0 flex items-center justify-center'>
+                      <div
+                        className='absolute w-20 h-20 rounded-full bg-primary/5 animate-pulse'
+                        style={{ animationDuration: '3s' }}
+                      />
+                      <div
+                        className='absolute w-14 h-14 rounded-full bg-primary/10 animate-pulse'
+                        style={{
+                          animationDuration: '2.5s',
+                          animationDelay: '0.3s',
+                        }}
+                      />
+                    </div>
+                    <div className='relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-linear-to-br from-primary/20 via-primary/10 to-transparent border border-primary/15'>
+                      <File02Icon className='size-6 text-primary/60' />
+                    </div>
+                  </div>
+                  <p className='text-xs font-medium text-foreground/70'>
+                    {debouncedSearch ? 'Nenhum resultado' : 'Nenhum arquivo'}
+                  </p>
+                  <p className='text-[11px] text-muted-foreground mt-0.5'>
+                    {debouncedSearch
+                      ? 'Tente buscar por outro termo'
+                      : 'Envie seu primeiro arquivo abaixo'}
+                  </p>
+                </div>
+              ) : (
+                <div className='grid grid-cols-3 gap-2 pt-1'>
+                  {docList.map((doc) => {
+                    const isSelected = selectedDocuments.some(
+                      (d) => d._id === doc._id,
+                    );
+                    const { Icon, bg, text } = getFileAppearance(doc.fileName);
+                    const name = doc.fileName.replace(/\.[^/.]+$/, '');
+                    return (
+                      <FileCard
+                        key={doc._id}
+                        name={name}
+                        isSelected={isSelected}
+                        disabled={isAtLimit && !isSelected}
+                        bg={bg}
+                        text={text}
+                        Icon={Icon}
+                        onSelect={() => onSelectDocuments(doc)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {activeTab === 'notes' && (
+            <>
+              {notesIsLoading ? (
+                <div className='flex items-center justify-center py-10'>
+                  <Spinner className='size-5' />
+                </div>
+              ) : noteList.length === 0 ? (
+                <div className='flex flex-col items-center justify-center py-8'>
+                  <div className='relative mb-4'>
+                    <div className='absolute inset-0 flex items-center justify-center'>
+                      <div
+                        className='absolute w-20 h-20 rounded-full bg-amber-500/5 animate-pulse'
+                        style={{ animationDuration: '3s' }}
+                      />
+                      <div
+                        className='absolute w-14 h-14 rounded-full bg-amber-500/10 animate-pulse'
+                        style={{
+                          animationDuration: '2.5s',
+                          animationDelay: '0.3s',
+                        }}
+                      />
+                    </div>
+                    <div className='relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-linear-to-br from-amber-500/20 via-amber-500/10 to-transparent border border-amber-500/15'>
+                      <NoteIcon className='size-6 text-amber-500/60' />
+                    </div>
+                  </div>
+                  <p className='text-xs font-medium text-foreground/70'>
+                    {debouncedSearch ? 'Nenhum resultado' : 'Nenhum resumo'}
+                  </p>
+                  <p className='text-[11px] text-muted-foreground mt-0.5'>
+                    {debouncedSearch
+                      ? 'Tente buscar por outro termo'
+                      : 'Crie notas para anexá-las aqui'}
+                  </p>
+                </div>
+              ) : (
+                <div className='grid grid-cols-3 gap-2 pt-1'>
+                  {noteList.map((note) => {
+                    const isSelected = selectedNotes.some(
+                      (n) => n._id === note._id,
+                    );
+                    return (
+                      <FileCard
+                        key={note._id}
+                        name={note.title}
+                        isSelected={isSelected}
+                        disabled={isAtLimit && !isSelected}
+                        bg='bg-amber-500/15'
+                        text='text-amber-400'
+                        Icon={NoteIcon}
+                        onSelect={() => onSelectNotes(note)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className='px-3 py-2.5 border-t border-border/50 bg-muted/20 flex flex-col gap-2'>
+          <div className='flex items-center gap-2'>
+            {activeTab === 'files' ? (
+              <Button
+                type='button'
+                size='sm'
+                variant='outline'
+                leftIcon={<FileUploadIcon className='size-3.5' />}
+                className='flex-1 h-8 text-xs flex-row'
+                disabled={isAtLimit}
+                onClick={() =>
+                  uploadFileDialog.show({
+                    currentAttachmentsCount: attachments,
+                    onUploadComplete: (uploadedDocuments: Document[]) => {
+                      uploadedDocuments.forEach((document) => {
+                        const isAlreadySelected = selectedDocuments.some(
+                          (d) => d._id === document._id,
+                        );
+                        if (!isAlreadySelected) {
+                          onSelectDocuments(document);
+                        }
+                      });
+                    },
+                  })
+                }
+              >
+                Enviar arquivo
+              </Button>
+            ) : (
+              <p className='flex-1 text-xs text-muted-foreground'>
+                Notas criados por você
+              </p>
+            )}
+            {attachments > 0 && (
+              <span className='shrink-0 text-xs text-muted-foreground'>
+                {attachments}/5
+              </span>
+            )}
+          </div>
+          {isAtLimit && (
+            <p className='text-[11px] text-amber-500/80 leading-tight'>
+              Limite de 5 anexos atingido
+            </p>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 };
 
-const AttachItem = ({
-  id,
-  title,
+const FileCard = ({
+  name,
   isSelected,
+  disabled,
+  bg,
+  text,
+  Icon,
   onSelect,
 }: {
-  id: string;
-  title: string;
+  name: string;
   isSelected: boolean;
+  disabled?: boolean;
+  bg: string;
+  text: string;
+  Icon: React.ElementType;
   onSelect: () => void;
 }) => {
   return (
-    <DropdownMenuItem
-      key={id}
+    <button
+      type='button'
+      disabled={disabled}
       onClick={(e) => {
         e.preventDefault();
         onSelect();
       }}
-      className={cn('w-full', isSelected && 'bg-accent')}
-    >
-      {isSelected ? (
-        <CheckmarkCircle01Icon className='size-4' />
-      ) : (
-        <DocumentAttachmentIcon className='size-4' />
+      className={cn(
+        'group relative flex flex-col items-center gap-1.5 rounded-lg p-1.5 transition-all duration-150',
+        'hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        isSelected &&
+          'ring-2 ring-primary ring-offset-1 ring-offset-background',
+        disabled && 'opacity-35 pointer-events-none',
       )}
-      <span className='whitespace-nowrap overflow-hidden text-ellipsis'>
-        {title}
+    >
+      {/* Thumbnail */}
+      <div
+        className={cn(
+          'relative w-full aspect-square rounded-md flex items-center justify-center',
+          bg,
+        )}
+      >
+        <Icon className={cn('size-6', text)} />
+        {isSelected && (
+          <div className='absolute inset-0 rounded-md bg-primary/20 flex items-center justify-center'>
+            <CheckmarkCircle01Icon className='size-5 text-primary' />
+          </div>
+        )}
+      </div>
+      {/* Name */}
+      <span className='w-full text-center text-[10px] leading-tight text-muted-foreground group-hover:text-foreground line-clamp-2 break-all transition-colors'>
+        {name}
       </span>
-    </DropdownMenuItem>
+    </button>
   );
 };

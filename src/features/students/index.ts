@@ -24,6 +24,7 @@ export {
 // Component Exports
 // ============================================================================
 export { StudentsList } from './components/students-list';
+export { StudentStatusBadge } from './components/student-status-badge';
 export { StudentFilters } from './components/student-filters';
 export { ExportStudents } from './components/export-students';
 

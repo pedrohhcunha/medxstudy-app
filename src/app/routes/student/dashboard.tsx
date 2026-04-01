@@ -12,7 +12,6 @@ export default function DashboardRoute() {
   return (
     <ContentLayout title='Dashboard'>
       <div className='flex flex-col gap-6 p-6 bg-linear-to-br from-background via-background to-muted/20'>
-        
         <div className='grid grid-cols-1 lg:grid-cols-3 lg:auto-rows-min gap-6'>
           {/* Frase Motivacional */}
           <div className='lg:col-span-2'>
@@ -46,7 +45,6 @@ export default function DashboardRoute() {
             <ChatModeChart />
           </div>
         </div>
-
       </div>
     </ContentLayout>
   );

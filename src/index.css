@@ -63,16 +63,16 @@
   --shadow-color: hsl(0 0% 0%);
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
-  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.18);
-  --shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.18);
-  --shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 2px 4px -1px hsl(0 0% 0% / 0.18);
-  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 4px 6px -1px hsl(0 0% 0% / 0.18);
-  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --shadow-xl:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 8px 10px -1px hsl(0 0% 0% / 0.18);
   --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -138,17 +138,69 @@
   --shadow-color: hsl(0 0% 0%);
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
-  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.18);
-  --shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.18);
-  --shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 2px 4px -1px hsl(0 0% 0% / 0.18);
-  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 4px 6px -1px hsl(0 0% 0% / 0.18);
-  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.18),
-    0px 8px 10px -1px hsl(0 0% 0% / 0.18);
+  --shadow-sm:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 1px 2px -1px hsl(0 0% 0% / 0.18);
+  --shadow-md:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.18);
+  --shadow-lg:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 4px 6px -1px hsl(0 0% 0% / 0.18);
+  --shadow-xl:
+    0px 1px 2px 0px hsl(0 0% 0% / 0.18), 0px 8px 10px -1px hsl(0 0% 0% / 0.18);
   --shadow-2xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.45);
+}
+
+/* Module-scoped primary color overrides */
+[data-module='think'] {
+  --primary: oklch(0.5859 0.2114 277.12);
+  --primary-foreground: oklch(1 0 0);
+  --primary-lighter: #a78bfa;
+  --primary-subtle: #f3f0ff;
+  --primary-darker: #6d28d9;
+}
+
+[data-module='test'] {
+  --primary: oklch(0.7686 0.1698 70.08);
+  --primary-foreground: oklch(0 0 0);
+  --primary-lighter: #fbbf24;
+  --primary-subtle: #fffbeb;
+  --primary-darker: #d97706;
+}
+
+[data-module='sim'] {
+  --primary: oklch(0.7226 0.1945 142.5);
+  --primary-foreground: oklch(0 0 0);
+  --primary-lighter: #4ade80;
+  --primary-subtle: #f0fdf4;
+  --primary-darker: #16a34a;
+}
+
+.dark [data-module='think'],
+[data-module='think'].dark {
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+  --primary-lighter: #a78bfa;
+  --primary-subtle: #4c1d95;
+  --primary-darker: #7c3aed;
+}
+
+.dark [data-module='test'],
+[data-module='test'].dark {
+  --primary: #f59e0b;
+  --primary-foreground: #000000;
+  --primary-lighter: #fbbf24;
+  --primary-subtle: #451a03;
+  --primary-darker: #d97706;
+}
+
+.dark [data-module='sim'],
+[data-module='sim'].dark {
+  --primary: #22c55e;
+  --primary-foreground: #000000;
+  --primary-lighter: #4ade80;
+  --primary-subtle: #14532d;
+  --primary-darker: #16a34a;
 }
 
 @theme inline {
@@ -263,11 +315,16 @@
     letter-spacing: var(--tracking-normal);
   }
 
-  /* Smooth scrolling */
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   html {
     scroll-behavior: smooth;
   }
-  
+
   .chat-logo-filter {
     filter: brightness(0.3) saturate(0.2);
   }
@@ -278,6 +335,14 @@
 
   /* TipTap Editor Styles */
   .tiptap {
+    outline: none;
+  }
+
+  .tiptap.ProseMirror {
+    width: 100%;
+  }
+
+  .tiptap.ProseMirror:focus {
     outline: none;
   }
 
@@ -365,5 +430,13 @@
 
   .tiptap hr {
     @apply border-t border-border my-6;
+  }
+
+  .tiptap img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1rem auto;
+    border-radius: 0.5rem;
   }
 }

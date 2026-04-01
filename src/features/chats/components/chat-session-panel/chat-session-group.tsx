@@ -6,7 +6,7 @@ import { formatDayLabel } from './utils';
 type ChatSessionGroupProps = {
   dayKey: string;
   sessions: ChatSession[];
-  onSessionClick: (sessionId: string) => void;
+  onSessionClick: (session: ChatSession) => void;
   activeSessionId?: string;
 };
 
@@ -20,16 +20,16 @@ export function ChatSessionGroup({
   const dayLabel = formatDayLabel(date);
 
   return (
-    <div className='mb-2 first:mt-0'>
-      <div className='px-2 py-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide h-6 flex items-center flex-shrink-0'>
+    <div className='mb-3 first:mt-0'>
+      <div className='px-3 py-1 text-[11px] font-medium text-muted-foreground/70 uppercase tracking-wider flex items-center flex-shrink-0'>
         {dayLabel}
       </div>
-      <div className='space-y-0'>
+      <div className='space-y-0.5'>
         {sessions.map((session, index) => (
           <ChatSessionItem
             key={session._id}
             session={session}
-            onClick={() => onSessionClick(session._id)}
+            onClick={onSessionClick}
             isActive={activeSessionId === session._id}
             index={index}
           />

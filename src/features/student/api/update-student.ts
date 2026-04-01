@@ -3,8 +3,7 @@ import { z } from 'zod';
 
 import { api } from '@/lib/api-client';
 import { type MutationConfig } from '@/lib/react-query';
-import { type Student } from '@/types/api';
-import { type BrazilianStateCode } from '@/lib/states';
+import { StudentSemester, type Student } from '@/types/api';
 
 import { getStudentsQueryOptions } from '@/features/students/api/get-students';
 
@@ -19,41 +18,19 @@ export const updateStudentInputSchema = z.object({
     .min(2, { message: 'Universidade deve ter no mínimo 2 caracteres' })
     .max(100, { message: 'Universidade deve ter no máximo 100 caracteres' })
     .optional(),
+  preferredName: z.string().min(1).max(100).optional(),
+  birthDate: z.string().optional(),
+  semester: z.nativeEnum(StudentSemester).optional(),
+  study: z
+    .object({
+      difficulties: z.string().optional(),
+      objective: z.string().optional(),
+    })
+    .optional(),
   phone: z
     .string()
     .min(1, { message: 'Telefone deve ter no mínimo 1 caractere' })
     .max(20, { message: 'Telefone deve ter no máximo 20 caracteres' })
-    .optional(),
-  state: z
-    .enum([
-      'AC',
-      'AL',
-      'AP',
-      'AM',
-      'BA',
-      'CE',
-      'DF',
-      'ES',
-      'GO',
-      'MA',
-      'MT',
-      'MS',
-      'MG',
-      'PA',
-      'PB',
-      'PR',
-      'PE',
-      'PI',
-      'RJ',
-      'RN',
-      'RS',
-      'RO',
-      'RR',
-      'SC',
-      'SP',
-      'SE',
-      'TO',
-    ] as [BrazilianStateCode, ...BrazilianStateCode[]])
     .optional(),
 });
 

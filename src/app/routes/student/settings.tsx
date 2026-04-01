@@ -22,43 +22,79 @@ import {
   ProfileEdit,
 } from '@/features/profile';
 import { GoogleCalendarIntegration } from '@/features/schedule/components/google-calendar-integration';
-import { MemoriesList } from '@/features/student/components/memories-list';
+// import { MemoriesList } from '@/features/student/components/memories-list';
 import { SubscriptionManagement } from '@/features/subscriptions/components';
+import { PwaSettingsTab } from '@/features/profile/components/pwa-settings-tab';
 import { useDeleteUser } from '@/features/users/api/delete-user';
 import { useLogout, useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
+  ArrowLeft01Icon,
+  // Brain02Icon,
+  BrowserIcon,
   CreditCardIcon,
   Delete02Icon,
   DocumentValidationIcon,
+  LinkSquare02Icon,
   LockKeyIcon,
   Logout01Icon,
+  PuzzleIcon,
   SquareLock02Icon,
   UserIcon,
   ViewIcon,
-  LinkSquare02Icon,
-  PuzzleIcon,
-  Brain02Icon,
+  SmartPhone01Icon,
 } from 'hugeicons-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
+import { UserStatus } from '@/types/api';
+
+const STUDENT_SETTINGS_TABS = [
+  'edit-user',
+  'password',
+  'appearance',
+  'memories',
+  'integrations',
+  'plan',
+  'app',
+] as const;
+
+type StudentSettingsTab = (typeof STUDENT_SETTINGS_TABS)[number];
 
 const StudentSettingsRoute = () => {
   const { data: user, isLoading } = useUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState<boolean>(false);
   const [deleteEmailInput, setDeleteEmailInput] = useState<string>('');
   const [deleteConfirmInput, setDeleteConfirmInput] = useState<string>('');
+  const { studentId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const isOnboardingUser = user?.status === UserStatus.ONBOARDING_STARTED;
+  const availableTabs: StudentSettingsTab[] = isOnboardingUser
+    ? ['password', 'appearance', 'plan']
+    : [...STUDENT_SETTINGS_TABS];
+  const requestedTab = searchParams.get('tab');
+  const activeTab = STUDENT_SETTINGS_TABS.includes(
+    requestedTab as StudentSettingsTab,
+  )
+    ? (requestedTab as StudentSettingsTab)
+    : availableTabs[0];
+
+  const normalizedActiveTab = availableTabs.includes(activeTab)
+    ? activeTab
+    : availableTabs[0];
 
   const logout = useLogout({
     onSuccess: () => {
+      tokenStorage.removeToken();
+      queryClient.setQueryData(['authenticated-user'], null);
       queryClient.clear();
-      navigate(paths.auth.login.getHref());
+      navigate(paths.auth.login.getHref(), { replace: true });
     },
   });
 
@@ -98,22 +134,51 @@ const StudentSettingsRoute = () => {
   }
 
   return (
-    <ContentLayout title='Configurações'>
+    <ContentLayout
+      title='Configurações'
+      rightContent={
+        isOnboardingUser && studentId ? (
+          <div className='flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-2 py-1.5'>
+            <span className='hidden text-xs font-medium text-primary/90 sm:inline'>
+              Continue seu cadastro
+            </span>
+            <Button
+              variant='primary'
+              size='sm'
+              leftIcon={<ArrowLeft01Icon className='size-4' />}
+              onClick={() => navigate(paths.student.home.getHref(studentId))}
+            >
+              Voltar ao onboarding
+            </Button>
+          </div>
+        ) : undefined
+      }
+    >
       <div className='p-4'>
-        <Tabs defaultValue='edit-user' className='w-full'>
+        <Tabs
+          value={normalizedActiveTab}
+          onValueChange={(value) => {
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.set('tab', value);
+            setSearchParams(nextParams, { replace: true });
+          }}
+          className='w-full'
+        >
           <div className='grid gap-6 md:grid-cols-[280px_1fr]'>
             <div className='space-y-2'>
               <TabsList variant='sidebar'>
-                <TabsTrigger
-                  value='edit-user'
-                  variant='sidebar'
-                  className='cursor-pointer'
-                >
-                  <span className='flex items-center gap-2'>
-                    <UserIcon className='size-4' />
-                    Perfil
-                  </span>
-                </TabsTrigger>
+                {!isOnboardingUser && (
+                  <TabsTrigger
+                    value='edit-user'
+                    variant='sidebar'
+                    className='cursor-pointer'
+                  >
+                    <span className='flex items-center gap-2'>
+                      <UserIcon className='size-4' />
+                      Perfil
+                    </span>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger
                   value='password'
@@ -136,7 +201,7 @@ const StudentSettingsRoute = () => {
                     Aparência
                   </span>
                 </TabsTrigger>
-                <TabsTrigger
+                {/* <TabsTrigger
                   value='memories'
                   variant='sidebar'
                   className='cursor-pointer'
@@ -145,18 +210,20 @@ const StudentSettingsRoute = () => {
                     <Brain02Icon className='size-4' />
                     Memórias
                   </span>
-                </TabsTrigger>
+                </TabsTrigger> */}
 
-                <TabsTrigger
-                  value='integrations'
-                  variant='sidebar'
-                  className='cursor-pointer'
-                >
-                  <span className='flex items-center gap-2'>
-                    <PuzzleIcon className='size-4' />
-                    Integrações
-                  </span>
-                </TabsTrigger>
+                {!isOnboardingUser && (
+                  <TabsTrigger
+                    value='integrations'
+                    variant='sidebar'
+                    className='cursor-pointer'
+                  >
+                    <span className='flex items-center gap-2'>
+                      <PuzzleIcon className='size-4' />
+                      Integrações
+                    </span>
+                  </TabsTrigger>
+                )}
 
                 <TabsTrigger
                   value='plan'
@@ -166,6 +233,17 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <CreditCardIcon className='size-4' />
                     Gerenciar assinatura
+                  </span>
+                </TabsTrigger>
+
+                <TabsTrigger
+                  value='app'
+                  variant='sidebar'
+                  className='cursor-pointer'
+                >
+                  <span className='flex items-center gap-2'>
+                    <SmartPhone01Icon className='size-4' />
+                    Instalar App
                   </span>
                 </TabsTrigger>
 
@@ -191,6 +269,19 @@ const StudentSettingsRoute = () => {
                   <span className='flex items-center gap-2'>
                     <SquareLock02Icon className='size-4' />
                     Políticas de Privacidade
+                  </span>
+                  <LinkSquare02Icon className='size-4 opacity-60' />
+                </Link>
+
+                <Link
+                  to={paths.documents.cookiePolicy.getHref()}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='text-foreground/80 hover:bg-muted inline-flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 cursor-pointer w-full [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-4'
+                >
+                  <span className='flex items-center gap-2'>
+                    <BrowserIcon className='size-4' />
+                    Política de cookies
                   </span>
                   <LinkSquare02Icon className='size-4 opacity-60' />
                 </Link>
@@ -258,14 +349,16 @@ const StudentSettingsRoute = () => {
             </div>
 
             <div>
-              <TabsContent value='edit-user' className='mt-0'>
-                {!isEditingProfile && (
-                  <ProfileData setIsEditing={setIsEditingProfile} />
-                )}
-                {isEditingProfile && (
-                  <ProfileEdit setIsEditing={setIsEditingProfile} />
-                )}
-              </TabsContent>
+              {!isOnboardingUser && (
+                <TabsContent value='edit-user' className='mt-0'>
+                  {!isEditingProfile && (
+                    <ProfileData setIsEditing={setIsEditingProfile} />
+                  )}
+                  {isEditingProfile && (
+                    <ProfileEdit setIsEditing={setIsEditingProfile} />
+                  )}
+                </TabsContent>
+              )}
 
               <TabsContent value='password' className='mt-0'>
                 <div className='flex flex-col items-center gap-6'>
@@ -274,7 +367,7 @@ const StudentSettingsRoute = () => {
               </TabsContent>
 
               <TabsContent value='appearance' className='mt-0'>
-                <Card className='border shadow-sm'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
@@ -304,8 +397,8 @@ const StudentSettingsRoute = () => {
                 </Card>
               </TabsContent>
 
-              <TabsContent value='memories' className='mt-0'>
-                <Card className='border shadow-sm'>
+              {/* <TabsContent value='memories' className='mt-0'>
+                <Card className='border shadow-none dark:shadow-sm'>
                   <CardHeader className='pb-6'>
                     <div className='flex items-center gap-3'>
                       <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
@@ -325,33 +418,39 @@ const StudentSettingsRoute = () => {
                     <MemoriesList />
                   </CardContent>
                 </Card>
-              </TabsContent>
+              </TabsContent> */}
 
-              <TabsContent value='integrations' className='mt-0'>
-                <Card className='border shadow-sm'>
-                  <CardHeader className='pb-6'>
-                    <div className='flex items-center gap-3'>
-                      <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
-                        <PuzzleIcon className='w-5 h-5 text-primary' />
+              {!isOnboardingUser && (
+                <TabsContent value='integrations' className='mt-0'>
+                  <Card className='border shadow-none dark:shadow-sm'>
+                    <CardHeader className='pb-6'>
+                      <div className='flex items-center gap-3'>
+                        <div className='w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0'>
+                          <PuzzleIcon className='w-5 h-5 text-primary' />
+                        </div>
+                        <div>
+                          <CardTitle className='text-lg font-semibold'>
+                            Integrações
+                          </CardTitle>
+                          <p className='text-sm text-muted-foreground mt-0.5'>
+                            Gerencie suas integrações com serviços externos
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <CardTitle className='text-lg font-semibold'>
-                          Integrações
-                        </CardTitle>
-                        <p className='text-sm text-muted-foreground mt-0.5'>
-                          Gerencie suas integrações com serviços externos
-                        </p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <GoogleCalendarIntegration studentId={user?._id} />
-                  </CardContent>
-                </Card>
-              </TabsContent>
+                    </CardHeader>
+                    <CardContent>
+                      <GoogleCalendarIntegration studentId={user?._id} />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              )}
 
               <TabsContent value='plan' className='mt-0'>
                 <SubscriptionManagement user={user} />
+              </TabsContent>
+
+              <TabsContent value='app' className='mt-0'>
+                <PwaSettingsTab />
               </TabsContent>
             </div>
           </div>

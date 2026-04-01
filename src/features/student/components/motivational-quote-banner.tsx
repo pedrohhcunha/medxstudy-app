@@ -41,7 +41,7 @@ export function MotivationalQuoteBanner() {
                 </p>
 
                 <p className='text-sm text-muted-foreground mt-2'>
-                  — Sua equipe MedX
+                  — Sua equipe MedXStudy
                 </p>
               </>
             )}

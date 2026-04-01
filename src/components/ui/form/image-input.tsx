@@ -104,11 +104,11 @@ export const ImageInput = ({
         {...getRootProps()}
         className={cn(
           'relative flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border p-6 text-center transition-all duration-200',
-          'bg-white/5 backdrop-blur-[20px]',
-          'border-white/10',
-          'shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
-          'hover:border-white/20 hover:bg-white/10',
-          'focus-within:border-primary/50 focus-within:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
+          'bg-transparent dark:bg-white/5 dark:backdrop-blur-[20px]',
+          'border-input dark:border-white/10',
+          'shadow-none dark:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
+          'hover:border-border dark:hover:border-white/20 hover:bg-transparent dark:hover:bg-white/10',
+          'focus-within:border-primary/50 focus-within:shadow-none dark:focus-within:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
           isDragActive && 'border-primary/50 bg-primary/5',
           error && 'border-destructive/50 bg-destructive/5',
           (disabled || isUploading) && 'cursor-not-allowed opacity-60',

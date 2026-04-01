@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Form, Input } from '@/components/ui/form';
+import { toast } from '@/components/ui/sonner';
 import { paths } from '@/config/paths';
 import { useLogin, loginInputSchema } from '@/lib/auth';
 import { Role, type User } from '@/types/api';
@@ -15,13 +16,25 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
     onSuccess: (user: User | null | undefined) => {
       if (!user) return;
 
-      let targetPath = paths.app.dashboard.getHref();
-
       if (user.role === Role.STUDENT) {
-        targetPath = paths.student.dashboard.getHref(user.studentId?._id!);
+        navigate(paths.student.home.getHref(user.studentId?._id!), {
+          replace: true,
+        });
+        return;
       }
 
-      navigate(redirectTo ?? targetPath, { replace: true });
+      const safeRedirectTo = redirectTo?.startsWith('/') ? redirectTo : null;
+      navigate(safeRedirectTo ?? paths.app.dashboard.getHref(), {
+        replace: true,
+      });
+    },
+    onError: (error: any) => {
+      toast.error('Erro!', {
+        description:
+          error.response?.data?.message ||
+          error.message ||
+          'Email ou senha incorretos.',
+      });
     },
   });
 
@@ -82,7 +95,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       <Link to={paths.auth.register.getHref()}>
         <Button
           variant='outline'
-          className='w-full h-12 bg-white hover:bg-white/90 text-foreground font-semibold rounded-xl transition-all border-border shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'
+          className='w-full h-12 bg-white hover:bg-white/90 text-black hover:text-black font-semibold rounded-xl transition-all border-border shadow-sm hover:shadow-md text-base flex items-center justify-center gap-2 group'
         >
           Crie uma conta
         </Button>

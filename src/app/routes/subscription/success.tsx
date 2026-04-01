@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
   ArrowRight01Icon,
@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/card';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
-import type { User } from '@/types/api';
+import { Role, type User } from '@/types/api';
 
 const resolveStudentId = (user?: User | null): string | undefined => {
   const studentField = user?.studentId as unknown;
@@ -49,26 +49,68 @@ const SubscriptionSuccessRoute = () => {
   const navigate = useNavigate();
   const { data: user } = useUser();
   const queryClient = useQueryClient();
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const hasAutoRedirected = useRef(false);
 
   const studentId = useMemo(() => resolveStudentId(user), [user]);
 
   useEffect(() => {
-    if (!user?._id) {
+    if (!user?._id || hasAutoRedirected.current) {
       return;
     }
 
-    queryClient.invalidateQueries({
-      queryKey: ['subscription-status', user._id],
-    });
-  }, [queryClient, user?._id]);
+    let isCancelled = false;
 
-  const goToPlan = () => {
-    if (studentId) {
-      navigate(paths.student.settings.getHref(studentId), { replace: true });
+    const autoRedirect = async () => {
+      setIsRedirecting(true);
+
+      await queryClient.invalidateQueries({
+        queryKey: ['subscription-status', user._id],
+      });
+
+      await queryClient.refetchQueries({
+        queryKey: ['subscription-status', user._id],
+        exact: true,
+      });
+
+      if (isCancelled) {
+        return;
+      }
+
+      hasAutoRedirected.current = true;
+
+      if (user.role === Role.STUDENT && studentId) {
+        navigate(paths.student.home.getHref(studentId), { replace: true });
+        return;
+      }
+
+      if (user.role === Role.ADMINISTRATOR) {
+        navigate(paths.app.dashboard.getHref(), { replace: true });
+        return;
+      }
+
+      navigate(paths.auth.login.getHref(), { replace: true });
+    };
+
+    autoRedirect();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [navigate, queryClient, studentId, user?._id, user?.role]);
+
+  const goToPlatform = () => {
+    if (user?.role === Role.STUDENT && studentId) {
+      navigate(paths.student.home.getHref(studentId), { replace: true });
       return;
     }
 
-    navigate(paths.home.getHref(), { replace: true });
+    if (user?.role === Role.ADMINISTRATOR) {
+      navigate(paths.app.dashboard.getHref(), { replace: true });
+      return;
+    }
+
+    navigate(paths.auth.login.getHref(), { replace: true });
   };
 
   return (
@@ -97,17 +139,19 @@ const SubscriptionSuccessRoute = () => {
           </CardHeader>
           <CardContent className='flex flex-col gap-3'>
             <Button
-              onClick={goToPlan}
+              onClick={goToPlatform}
               className='w-full'
               rightIcon={<ArrowRight01Icon className='size-4' />}
+              disabled={isRedirecting}
             >
-              Ver meu plano
+              {isRedirecting ? 'Redirecionando...' : 'Ir para a plataforma'}
             </Button>
             <Button
               variant='secondary'
               onClick={() => navigate(paths.home.getHref(), { replace: true })}
               className='w-full'
               leftIcon={<Home01Icon className='size-4' />}
+              disabled={isRedirecting}
             >
               Ir para o início
             </Button>

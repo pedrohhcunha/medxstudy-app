@@ -1,16 +1,18 @@
-# Dashboard Administrativo - MedX
+# Dashboard Administrativo - MedXStudy
 
 Dashboard administrativo completo e funcional seguindo o padrão visual do dashboard do aluno.
 
 ## 📊 Módulos Implementados
 
 ### 1. **Visão Geral de Usuários** (UserOverviewCards)
+
 - Total de usuários cadastrados
 - Usuários ativos (diários/semanais/mensais)
 - Taxa de novos cadastros com crescimento percentual
 - Cards com ícones e gradientes visuais
 
 ### 2. **Engajamento por Módulo** (ModuleEngagementChart)
+
 - Gráfico de barras mostrando usuários por módulo
 - Percentual de utilização de cada módulo:
   - Notes (Notas)
@@ -20,6 +22,7 @@ Dashboard administrativo completo e funcional seguindo o padrão visual do dashb
 - Cards detalhados com métricas individuais
 
 ### 3. **Retenção de Usuários** (RetentionMetrics)
+
 - Taxa de retenção semanal
 - Taxa de retenção mensal
 - Churn rate geral
@@ -27,6 +30,7 @@ Dashboard administrativo completo e funcional seguindo o padrão visual do dashb
 - Barras de progresso visuais
 
 ### 4. **Interações com IA - NeuroX** (AIInteractionsChart)
+
 - Volume total de interações
 - Distribuição por modo:
   - SIM (Simulados)
@@ -37,6 +41,7 @@ Dashboard administrativo completo e funcional seguindo o padrão visual do dashb
 - Cards detalhados por modo
 
 ### 5. **Progressão de Assinaturas** (SubscriptionProgressionChart)
+
 - Resumo geral:
   - Assinaturas ativas
   - Novas assinaturas
@@ -48,6 +53,7 @@ Dashboard administrativo completo e funcional seguindo o padrão visual do dashb
 ## 🎨 Design e UX
 
 ### Padrão Visual
+
 - Seguindo o design system do dashboard do aluno
 - Cards com bordas arredondadas e efeitos de blur
 - Gradientes sutis para destacar áreas
@@ -56,12 +62,14 @@ Dashboard administrativo completo e funcional seguindo o padrão visual do dashb
 - Modo escuro totalmente suportado
 
 ### Responsividade
+
 - Grid adaptativo para diferentes tamanhos de tela
 - Mobile-first approach
 - Breakpoints: sm, md, lg, xl
 - Layout flexível que se ajusta automaticamente
 
 ### Estados de Loading
+
 - Skeleton loaders para todos os componentes
 - Feedback visual durante carregamento
 - Estados de erro amigáveis
@@ -139,15 +147,19 @@ Retorna todos os dados necessários para o dashboard:
 O dashboard é carregado automaticamente na rota `/app/dashboard` com prefetch de dados via React Router loader.
 
 ### Loader Configuration
+
 ```typescript
 export const clientLoader = (queryClient: QueryClient) => async () => {
   const query = getDashboardStatsQueryOptions();
-  return queryClient.getQueryData(query.queryKey) 
-    ?? await queryClient.fetchQuery(query);
+  return (
+    queryClient.getQueryData(query.queryKey) ??
+    (await queryClient.fetchQuery(query))
+  );
 };
 ```
 
 ### React Query Integration
+
 - Cache automático de dados
 - Refetch em background
 - Estados de loading/error gerenciados
@@ -164,28 +176,33 @@ export const clientLoader = (queryClient: QueryClient) => async () => {
 ## 📈 Métricas Rastreadas
 
 ### Usuários
+
 - Total de cadastros
 - Atividade por período (dia/semana/mês)
 - Taxa de crescimento
 - Novos cadastros
 
 ### Engajamento
+
 - Uso por funcionalidade
 - Frequência de acesso
 - Usuários ativos por módulo
 - Percentual de adoção
 
 ### Retenção
+
 - Retorno de usuários (semanal/mensal)
 - Taxa de abandono (churn)
 - Comparativo temporal
 
 ### Assinaturas
+
 - Status de assinaturas
 - Movimentação (novas/renovações/cancelamentos)
 - Performance por tipo de plano
 
 ### IA (NeuroX)
+
 - Volume total de interações
 - Distribuição por modo de uso
 - Taxa de crescimento
@@ -206,6 +223,7 @@ Os componentes são modulares e podem ser facilmente customizados:
 ## 📱 Mobile Support
 
 Totalmente responsivo com:
+
 - Grid adaptativo
 - Fontes escaláveis
 - Touch-friendly

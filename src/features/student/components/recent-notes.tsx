@@ -53,7 +53,9 @@ export function RecentNotes() {
                 className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
                 onClick={() => {
                   if (user?.studentId?._id) {
-                    navigate(paths.student.notes.getHref(user.studentId._id, note._id));
+                    navigate(
+                      paths.student.notes.getHref(user.studentId._id, note._id),
+                    );
                   }
                 }}
               >

@@ -1,7 +1,9 @@
 import { useQuery, queryOptions } from '@tanstack/react-query';
 
+import { useUser } from '@/lib/auth';
 import { api } from '@/lib/api-client';
 import { type QueryConfig } from '@/lib/react-query';
+import { Role } from '@/types/api';
 
 export interface KeyMetrics {
   mrr: number;
@@ -71,8 +73,13 @@ type UseDashboardStatsOptions = {
 export const useDashboardStats = ({
   queryConfig,
 }: UseDashboardStatsOptions = {}) => {
+  const { data: user } = useUser();
+  const enabled =
+    user?.role === Role.ADMINISTRATOR && (queryConfig?.enabled ?? true);
+
   return useQuery({
     ...getDashboardStatsQueryOptions(),
     ...queryConfig,
+    enabled,
   });
 };

@@ -1,12 +1,17 @@
 import { Button } from '@/components/ui/button';
-import { Form, Textarea } from '@/components/ui/form';
+import { Form, Input, Textarea } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
 import { SentIcon } from 'hugeicons-react';
 import { useRef } from 'react';
-import {
-  createSupportMessageInputSchema,
-  useCreateSupportMessage,
-} from '../api/create-support-message';
+import { z } from 'zod';
+import { useCreateSupportMessage } from '../api/create-support-message';
+
+const supportFormSchema = z.object({
+  subject: z.string().min(3, 'Informe o assunto do chamado'),
+  description: z
+    .string()
+    .min(10, 'Descreva sua dúvida com pelo menos 10 caracteres'),
+});
 
 export const SupportForm = () => {
   const resetRef = useRef<(() => void) | null>(null);
@@ -14,7 +19,7 @@ export const SupportForm = () => {
   const createSupportMessageMutation = useCreateSupportMessage({
     mutationConfig: {
       onSuccess: () => {
-        toast.success('Mensagem enviada com sucesso!', {
+        toast.success('Chamado aberto com sucesso!', {
           description: 'Nossa equipe entrará em contato em breve.',
         });
         if (resetRef.current) {
@@ -22,7 +27,7 @@ export const SupportForm = () => {
         }
       },
       onError: () => {
-        toast.error('Erro ao enviar mensagem', {
+        toast.error('Erro ao enviar chamado', {
           description: 'Por favor, tente novamente mais tarde.',
         });
       },
@@ -30,31 +35,40 @@ export const SupportForm = () => {
   });
 
   return (
-    <Form
+    <Form<typeof supportFormSchema>
       onSubmit={(values) => {
-        createSupportMessageMutation.mutate(values);
+        createSupportMessageMutation.mutate({
+          message: `Assunto: ${values.subject}\n\n${values.description}`,
+        });
       }}
       options={{
         defaultValues: {
-          message: '',
+          subject: '',
+          description: '',
         },
       }}
-      schema={createSupportMessageInputSchema}
+      schema={supportFormSchema}
     >
       {({ register, formState, reset }) => {
         resetRef.current = reset;
 
         return (
-          <div className='space-y-4'>
+          <div className='space-y-3'>
+            <Input
+              label='Assunto'
+              placeholder='Ex: Problema ao acessar as notas...'
+              error={formState.errors.subject}
+              registration={register('subject')}
+            />
             <Textarea
-              label='Sua mensagem'
-              placeholder='Descreva sua dúvida, problema ou sugestão de forma detalhada...'
-              error={formState.errors['message']}
-              registration={register('message')}
-              rows={6}
+              label='Descrição'
+              placeholder='Descreva sua dúvida, problema ou sugestão com mais detalhes...'
+              error={formState.errors.description}
+              registration={register('description')}
+              rows={5}
               className='resize-none'
             />
-            <div className='flex items-center justify-between pt-2'>
+            <div className='flex items-center justify-between pt-1'>
               <p className='text-xs text-muted-foreground'>
                 Respondemos em até 24 horas úteis
               </p>
@@ -63,7 +77,7 @@ export const SupportForm = () => {
                 isLoading={createSupportMessageMutation.isPending}
                 leftIcon={<SentIcon className='size-4' />}
               >
-                Enviar Mensagem
+                Enviar
               </Button>
             </div>
           </div>

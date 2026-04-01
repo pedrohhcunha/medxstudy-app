@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowLeft01Icon as ArrowLeft } from 'hugeicons-react';
 import medxLogo from '@/assets/images/medx-vertical-branca.png';
+import { paths } from '@/config/paths';
 import { Footer } from '../footer';
 
 export const TermsPage = () => {
@@ -16,7 +17,7 @@ export const TermsPage = () => {
             <ArrowLeft className='w-5 h-5' />
             <span className='text-sm font-medium'>Voltar</span>
           </Link>
-          <img src={medxLogo} alt='MedX Study' className='h-5 w-auto' />
+          <img src={medxLogo} alt='MedXStudy' className='h-5 w-auto' />
         </div>
       </header>
 
@@ -377,7 +378,7 @@ export const TermsPage = () => {
                 <strong className='text-white'>12.1.</strong> O tratamento de
                 dados pessoais segue a{' '}
                 <Link
-                  to='/privacy'
+                  to={paths.documents.privacyPolicy.getHref()}
                   className='text-primary hover:text-primary-lighter transition underline'
                 >
                   Política de Privacidade

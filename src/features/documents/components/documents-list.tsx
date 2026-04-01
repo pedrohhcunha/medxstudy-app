@@ -8,6 +8,11 @@ import { formatDate, formatFileSize } from '@/lib/utils';
 
 import { useDocuments } from '../api/get-documents';
 import { DocumentActions } from './document-actions';
+import type { BaseEntity } from '@/types/api';
+import {
+  getDocumentSubjectsLabel,
+  getDocumentTypeLabel,
+} from '../lib/constants';
 
 export const DocumentsList = () => {
   const [searchParams] = useSearchParams();
@@ -30,6 +35,7 @@ export const DocumentsList = () => {
   const documentsQuery = useDocuments({
     page: Number(searchParams.get('page') ?? 1),
     search: searchParams.get('search') || undefined,
+    filters: searchParams.get('filters') || undefined,
     limit: Number(searchParams.get('limit') ?? 10),
   });
 
@@ -92,20 +98,46 @@ export const DocumentsList = () => {
           {
             title: 'Arquivo',
             field: 'fileName',
-            Cell: ({ entry: { fileName, fileType } }) => (
+            Cell: ({ entry: { fileName, metadata } }) => (
               <div className='flex items-center gap-3'>
                 <div className='size-9 rounded-lg bg-muted flex items-center justify-center shrink-0'>
                   <File01Icon className='size-4 text-muted-foreground' />
                 </div>
                 <div className='flex flex-col min-w-0'>
                   <span className='text-sm font-medium truncate'>
-                    {fileName}
+                    {metadata?.title}
                   </span>
                   <span className='text-xs text-muted-foreground'>
-                    {fileType}
+                    {fileName}
                   </span>
                 </div>
               </div>
+            ),
+          },
+          {
+            title: 'Assuntos',
+            field: 'subjects' as unknown as keyof BaseEntity,
+            Cell: ({ entry: { metadata } }) => (
+              <span className='text-sm text-muted-foreground'>
+                {getDocumentSubjectsLabel(
+                  metadata?.subjects ??
+                    (metadata?.topic ? [String(metadata.topic)] : undefined),
+                )}
+              </span>
+            ),
+          },
+          {
+            title: 'Tipo',
+            field: 'type' as unknown as keyof BaseEntity,
+            Cell: ({ entry: { metadata } }) => (
+              <span className='text-sm text-muted-foreground'>
+                {getDocumentTypeLabel(
+                  metadata?.type ??
+                    (metadata?.contentType
+                      ? String(metadata.contentType)
+                      : undefined),
+                )}
+              </span>
             ),
           },
           {

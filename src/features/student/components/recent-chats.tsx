@@ -7,6 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { useNavigate } from 'react-router';
 import { useUser } from '@/lib/auth';
 import { paths } from '@/config/paths';
+import { ChatMode } from '@/types/api';
 
 export function RecentChats() {
   const { data, isLoading, isError } = useStudentDashboard();
@@ -53,7 +54,13 @@ export function RecentChats() {
                 className='flex items-start gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer'
                 onClick={() => {
                   if (user?.studentId?._id) {
-                    navigate(paths.student.chat.getHref(user.studentId._id, chat._id));
+                    navigate(
+                      paths.student.chat.getHref(
+                        user.studentId._id,
+                        ChatMode.DEFAULT,
+                        chat._id,
+                      ),
+                    );
                   }
                 }}
               >

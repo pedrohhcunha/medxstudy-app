@@ -1,3 +1,5 @@
+import { ChatMode } from '@/types/api';
+
 export const paths = {
   home: {
     path: '/',
@@ -8,6 +10,17 @@ export const paths = {
     register: {
       path: '/auth/register',
       getHref: () => '/auth/register',
+    },
+    askEmailConfirmation: {
+      path: '/auth/ask-email-confirmation',
+      getHref: (email?: string | null | undefined) =>
+        `/auth/ask-email-confirmation${
+          email ? `?email=${encodeURIComponent(email)}` : ''
+        }`,
+    },
+    emailConfirmed: {
+      path: '/auth/email-confirmed',
+      getHref: () => '/auth/email-confirmed',
     },
     login: {
       path: '/auth/login',
@@ -78,6 +91,17 @@ export const paths = {
   },
 
   subscription: {
+    paywall: {
+      path: '/subscription/paywall',
+      getHref: (redirectTo?: string | null | undefined) =>
+        `/subscription/paywall${
+          redirectTo ? `?redirectTo=${encodeURIComponent(redirectTo)}` : ''
+        }`,
+    },
+    cancel: {
+      path: '/subscription/cancel',
+      getHref: () => '/subscription/cancel',
+    },
     success: {
       path: '/subscription/success',
       getHref: (sessionId?: string) =>
@@ -94,6 +118,10 @@ export const paths = {
       path: '/privacy-policy',
       getHref: () => '/privacy-policy',
     },
+    cookiePolicy: {
+      path: '/cookie-policy',
+      getHref: () => '/cookie-policy',
+    },
   },
 
   student: {
@@ -101,20 +129,30 @@ export const paths = {
       path: '/student/:studentId',
       getHref: (studentId: string) => `/student/${studentId}`,
     },
+    home: {
+      getHref: (studentId: string) => `/student/${studentId}/chat/default`,
+    },
     dashboard: {
       path: '',
-      getHref: (studentId: string) => `/student/${studentId}`,
+      getHref: (studentId: string) => `/student/${studentId}/chat/default`,
     },
     chats: {
       path: 'chat-sessions',
       getHref: (studentId: string) => `/student/${studentId}/chat-sessions`,
     },
     chat: {
-      path: 'chat/:sessionId?',
-      getHref: (studentId: string, sessionId?: string) =>
-        sessionId
-          ? `/student/${studentId}/chat/${sessionId}`
-          : `/student/${studentId}/chat`,
+      path: 'chat/:mode/:sessionId?',
+      getHref: (
+        studentId: string,
+        mode: ChatMode = ChatMode.DEFAULT,
+        sessionId?: string,
+        noteId?: string,
+      ) => {
+        const base = sessionId
+          ? `/student/${studentId}/chat/${mode}/${sessionId}`
+          : `/student/${studentId}/chat/${mode}`;
+        return noteId ? `${base}?noteId=${encodeURIComponent(noteId)}` : base;
+      },
     },
     settings: {
       path: 'settings',
@@ -134,6 +172,10 @@ export const paths = {
     schedule: {
       path: 'schedule',
       getHref: (studentId: string) => `/student/${studentId}/schedule`,
+    },
+    onboarding: {
+      path: 'onboarding',
+      getHref: (studentId: string) => `/student/${studentId}/onboarding`,
     },
   },
 } as const;

@@ -13,7 +13,7 @@ export function NewNoteButton({ onClick, disabled }: NewNoteButtonProps) {
       className='shrink-0'
       onClick={onClick}
       disabled={disabled}
-      title='Nova anotação'
+      title='Novo resumo'
     >
       <PlusSignIcon className='w-4 h-4' />
     </Button>

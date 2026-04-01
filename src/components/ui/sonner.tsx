@@ -65,7 +65,8 @@ const BannerToast = ({
   title,
   description,
   action,
-}: BannerToastProps) => {
+  toastId,
+}: BannerToastProps & { toastId?: string | number }) => {
   const getDefaultIcon = (
     variant: 'info' | 'warning' | 'error' | 'success' | 'default' = 'info',
   ) => {
@@ -151,6 +152,14 @@ const BannerToast = ({
             </button>
           )}
         </div>
+
+        <button
+          onClick={() => sonnerToast.dismiss(toastId)}
+          className='shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer'
+          aria-label='Fechar'
+        >
+          <Cancel01Icon className='size-4' />
+        </button>
       </div>
     </div>
   );
@@ -159,7 +168,9 @@ const BannerToast = ({
 const toast = {
   ...sonnerToast,
   withBanner: (options: BannerToastProps) => {
-    return sonnerToast.custom(() => <BannerToast {...options} />);
+    return sonnerToast.custom((id) => (
+      <BannerToast {...options} toastId={id} />
+    ));
   },
   info: (
     title: string,

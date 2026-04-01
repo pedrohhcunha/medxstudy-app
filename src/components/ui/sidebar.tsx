@@ -14,10 +14,22 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
+import { Sheet, SheetContent } from './sheet';
 
-const SIDEBAR_WIDTH = '60px';
-const EXPANDED_SIDEBAR_WIDTH = '330px';
+const SIDEBAR_ICON_WIDTH = '60px';
+const SIDEBAR_NAV_WIDTH = '200px';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
+
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return Boolean(
+    target.closest('input, textarea, select, [contenteditable="true"]') ||
+      target.isContentEditable,
+  );
+}
 
 type SidebarContextProps = {
   state: 'expanded' | 'collapsed';
@@ -67,6 +79,10 @@ function SidebarProvider({
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
       ) {
+        if (isEditableTarget(event.target)) {
+          return;
+        }
+
         event.preventDefault();
         toggleSidebar();
       }
@@ -96,14 +112,19 @@ function SidebarProvider({
           data-slot='sidebar-wrapper'
           style={
             {
-              '--sidebar-width': expandedWidth
-                ? EXPANDED_SIDEBAR_WIDTH
-                : SIDEBAR_WIDTH,
+              // Width used by the navigation column (icon + label).
+              '--sidebar-width-nav': SIDEBAR_NAV_WIDTH,
+              // Fallback / icon-only width used when the sidebar is in "icon" collapsible mode.
+              '--sidebar-width-icon': SIDEBAR_ICON_WIDTH,
+              // Extra width to account for an additional panel (e.g. sessions panel).
+              // When `expandedWidth` is true this will be set to the extra width in pixels,
+              // otherwise it will be 0.
+              '--sidebar-width-extra': expandedWidth ? '270px' : '0px',
               ...style,
             } as React.CSSProperties
           }
           className={cn(
-            'group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full',
+            'group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex h-svh w-full',
             className,
           )}
           {...props}
@@ -122,56 +143,96 @@ function Sidebar({
   className,
   children,
   aditionalComponent,
+  secondaryOpen,
+  onSecondaryOpenChange,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset';
   collapsible?: 'offcanvas' | 'icon' | 'none';
   aditionalComponent?: React.ReactNode;
+  secondaryOpen?: boolean;
+  onSecondaryOpenChange?: (open: boolean) => void;
 }) {
-  const { open } = useSidebar();
+  const { open, setOpen, isMobile } = useSidebar();
+  const hasMobileSecondaryPanel =
+    !!aditionalComponent &&
+    !!onSecondaryOpenChange &&
+    secondaryOpen !== undefined;
 
   return (
-    <div
-      className='group peer text-sidebar-foreground'
-      data-state={open ? 'expanded' : 'collapsed'}
-      data-collapsible={!open ? collapsible : ''}
-      data-variant={variant}
-      data-side={side}
-      data-slot='sidebar'
-      hidden={!open}
-    >
-      {/* This is what handles the sidebar gap on desktop */}
+    <>
       <div
-        data-slot='sidebar-gap'
-        className={cn(
-          'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
-          'group-data-[collapsible=offcanvas]:w-0',
-          'group-data-[side=right]:rotate-180',
-          'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
-        )}
-      />
-      <div
-        data-slot='sidebar-container'
-        className={cn(
-          'fixed inset-y-0 z-10 h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
-          'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]',
-          className,
-        )}
-        {...props}
+        className='group peer text-sidebar-foreground hidden md:block'
+        data-state={open ? 'expanded' : 'collapsed'}
+        data-collapsible={!open ? collapsible : ''}
+        data-variant={variant}
+        data-side={side}
+        data-slot='sidebar'
       >
         <div
-          data-sidebar='sidebar'
-          data-slot='sidebar-inner'
-          className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm'
+          data-slot='sidebar-gap'
+          className={cn(
+            'relative w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))] bg-transparent transition-[width] duration-200 ease-linear',
+            'group-data-[collapsible=offcanvas]:w-0',
+            'group-data-[side=right]:rotate-180',
+            'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
+          )}
+        ></div>
+        <div
+          data-slot='sidebar-container'
+          className={cn(
+            'fixed inset-y-0 z-10 h-svh transition-[left,right,width] duration-200 ease-linear md:flex',
+            'w-[calc(var(--sidebar-width-nav)+var(--sidebar-width-extra))]',
+            'left-0 group-data-[collapsible=offcanvas]:left-[calc((var(--sidebar-width-nav)+var(--sidebar-width-extra))*-1)]',
+            'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--sidebar-width-extra))]',
+            className,
+          )}
+          {...props}
         >
-          <div className='flex h-full flex-row w-full'>
-            <div className='flex h-full w-full flex-col'>{children}</div>
-            {aditionalComponent && aditionalComponent}
+          <div
+            data-sidebar='sidebar'
+            data-slot='sidebar-inner'
+            className='bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm overflow-hidden'
+          >
+            <div className='flex h-full flex-row w-full'>
+              <div className='flex h-full flex-col shrink-0 w-[var(--sidebar-width-nav)] group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] transition-[width] duration-200 ease-linear'>
+                {children}
+              </div>
+              <div className='h-full overflow-hidden transition-[width] duration-200 ease-linear shrink-0 w-[var(--sidebar-width-extra)]'>
+                {aditionalComponent}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {isMobile && (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side={side}
+            className='bg-sidebar border-sidebar-border w-[var(--sidebar-width-nav)] max-w-[85vw] p-0 md:hidden'
+            hideCloseButton
+          >
+            <div className='flex h-full flex-col overflow-hidden'>
+              {children}
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      {isMobile && hasMobileSecondaryPanel && (
+        <Sheet open={secondaryOpen} onOpenChange={onSecondaryOpenChange}>
+          <SheetContent
+            side='left'
+            className='w-[270px] max-w-[90vw] p-0 md:hidden'
+            hideCloseButton
+          >
+            <div className='h-full overflow-hidden'>{aditionalComponent}</div>
+          </SheetContent>
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -205,7 +266,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<'main'>) {
     <main
       data-slot='sidebar-inset'
       className={cn(
-        'bg-background relative flex w-full flex-1 flex-col overflow-auto',
+        'bg-background relative flex w-full flex-1 flex-col overflow-hidden',
         'md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
         className,
       )}
@@ -302,7 +363,7 @@ function SidebarGroupLabel({
       data-sidebar='group-label'
       className={cn(
         'text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
-        'group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0',
+        'group-data-[collapsible=icon]:hidden',
         className,
       )}
       {...props}
@@ -363,28 +424,30 @@ function SidebarMenuItem({
   children,
   className,
   ...props
-}: React.ComponentProps<'li'> & { description: string }) {
+}: React.ComponentProps<'li'> & { description?: string }) {
+  const { isMobile, state } = useSidebar();
+  const showTooltip = description && state === 'collapsed' && !isMobile;
+
   return (
     <li
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
       className={cn(
-        'group/menu-item relative flex items-center justify-center',
+        'group/menu-item relative flex items-center justify-start w-full',
         className,
       )}
       {...props}
     >
-      <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent
-          side='right'
-          align='center'
-          hidden={false}
-          className='group-data-[collapsible=icon]:hidden'
-        >
-          {description}
-        </TooltipContent>
-      </Tooltip>
+      {showTooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{children}</TooltipTrigger>
+          <TooltipContent side='right' align='center'>
+            {description}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        children
+      )}
     </li>
   );
 }

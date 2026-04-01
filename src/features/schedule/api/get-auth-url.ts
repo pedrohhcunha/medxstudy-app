@@ -5,10 +5,14 @@ export type GetAuthUrlResponse = {
 };
 
 export const getAuthUrl = async (
-  studentId?: string
+  studentId?: string,
+  returnTo?: string,
 ): Promise<GetAuthUrlResponse> => {
   const response = await api.get<GetAuthUrlResponse>('/schedule/auth-url', {
-    params: studentId ? { studentId } : undefined,
+    params: {
+      ...(studentId ? { studentId } : {}),
+      ...(returnTo ? { returnTo } : {}),
+    },
   });
   return response as unknown as GetAuthUrlResponse;
 };

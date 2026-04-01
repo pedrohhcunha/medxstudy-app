@@ -9,7 +9,7 @@ import {
   parseISO,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -27,6 +27,7 @@ import { Authorization, ROLES } from '@/lib/authorization';
 import { getConnectionStatus } from '../api/get-connection-status';
 import { useCreateEvent } from '../api/use-create-event';
 import { GoogleCalendarAuthDialog } from './google-calendar-auth-dialog';
+import { useModal } from '@ebay/nice-modal-react';
 
 const createEventSchema = z
   .object({
@@ -43,6 +44,22 @@ const createEventSchema = z
     repeatFrequency: z.enum(['day', 'week', 'month', 'year']).optional(),
     repeatCount: z.coerce.number().min(1).optional(),
   })
+  .refine(
+    (data) => {
+      if (data.startDate && data.startTime) {
+        const startDateTime = new Date(`${data.startDate}T${data.startTime}`);
+        const now = new Date();
+        now.setSeconds(0, 0);
+        return startDateTime >= now;
+      }
+      return true;
+    },
+    {
+      message:
+        'A data e hora de início não podem ser anteriores à data e hora atual',
+      path: ['startDate'],
+    },
+  )
   .refine(
     (data) => {
       if (data.startDate && data.startTime && data.endDate && data.endTime) {
@@ -72,8 +89,15 @@ const createEventSchema = z
     },
   );
 
-export const CreateEvent = () => {
-  const [showAuthDialog, setShowAuthDialog] = useState(false);
+import { env } from '@/config/env';
+import { toast } from '@/components/ui/sonner';
+
+type CreateEventProps = {
+  compactTrigger?: boolean;
+};
+
+export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
+  const { show } = useModal(GoogleCalendarAuthDialog);
 
   const { data: connectionStatus } = useQuery({
     queryKey: ['schedule', 'connection-status'],
@@ -143,6 +167,7 @@ export const CreateEvent = () => {
       eventsToCreate.forEach((event) => {
         createEventMutation.mutate(event);
       });
+      toast.success('Eventos criados com sucesso.');
     } else {
       createEventMutation.mutate({
         title: baseValues.title,
@@ -153,6 +178,7 @@ export const CreateEvent = () => {
         attendees,
         createMeetLink: baseValues.createMeetLink,
       });
+      toast.success('Evento criado com sucesso.');
     }
   };
 
@@ -160,23 +186,36 @@ export const CreateEvent = () => {
 
   return (
     <Authorization allowedRoles={[ROLES.STUDENT]}>
-      {!isConnected && (
+      {!isConnected && env.ENABLE_GOOGLE_CALENDAR && (
         <Button
-          size='sm'
+          size={compactTrigger ? 'icon' : 'sm'}
           leftIcon={<GoogleIcon className='size-4' />}
           variant='secondary'
-          onClick={() => setShowAuthDialog(true)}
+          onClick={() => show()}
           className='mr-2'
+          title='Conectar Google Calendar'
+          aria-label='Conectar Google Calendar'
         >
-          Conectar Google Calendar
+          {!compactTrigger && 'Conectar Google Calendar'}
         </Button>
       )}
       <FormDialog
         isDone={createEventMutation.isSuccess}
         triggerButton={
-          <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
-            Criar evento
-          </Button>
+          compactTrigger ? (
+            <Button
+              size='icon'
+              title='Criar evento'
+              aria-label='Criar evento'
+              className='shrink-0'
+            >
+              <PlusSignIcon className='size-4' />
+            </Button>
+          ) : (
+            <Button size='sm' leftIcon={<PlusSignIcon className='size-4' />}>
+              Criar evento
+            </Button>
+          )
         }
         title='Criar evento'
         submitButton={
@@ -211,7 +250,6 @@ export const CreateEvent = () => {
           schema={createEventSchema}
         >
           {({ register, formState, watch, setValue, control }) => {
-            console.log('🚀 ~ CreateEvent ~ formState:', formState.errors);
             const startDate = watch('startDate');
             const endDate = watch('endDate');
             const repeatEnabled = watch('repeat');
@@ -486,10 +524,6 @@ export const CreateEvent = () => {
           }}
         </Form>
       </FormDialog>
-      <GoogleCalendarAuthDialog
-        open={showAuthDialog}
-        onOpenChange={setShowAuthDialog}
-      />
     </Authorization>
   );
 };

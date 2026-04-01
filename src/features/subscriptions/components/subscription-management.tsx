@@ -7,21 +7,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ConfirmationDialog } from '@/components/ui/dialog/confirmation-dialog/confirmation-dialog';
 import { Spinner } from '@/components/ui/spinner';
 import {
   SubscriptionStatusEnum,
-  useCancelSubscription,
-  useCreateCheckoutSession,
+  useCreateCustomerPortalSession,
   useSubscriptionStatus,
 } from '@/lib/subscription';
+import { paths } from '@/config/paths';
 import type { User } from '@/types/api';
 import { Role } from '@/types/api';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Alert02Icon,
   Calendar03Icon,
-  CancelCircleIcon,
   CreditCardIcon,
   DollarCircleIcon,
   Settings02Icon,
@@ -51,19 +48,10 @@ const formatDate = (value?: string) => {
 export const SubscriptionManagement = ({
   user,
 }: SubscriptionManagementProps) => {
-  const queryClient = useQueryClient();
   const subscriptionQuery = useSubscriptionStatus(user ?? undefined);
 
-  const { mutate: createCheckout, isPending: isCreatingCheckout } =
-    useCreateCheckoutSession();
-  const { mutate: cancelSubscription, isPending: isCanceling } =
-    useCancelSubscription({
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: ['subscription-status', user?._id],
-        });
-      },
-    });
+  const { mutate: createCustomerPortal, isPending: isCreatingCustomerPortal } =
+    useCreateCustomerPortalSession();
 
   if (!user || user.role !== Role.STUDENT) {
     return (
@@ -173,7 +161,7 @@ export const SubscriptionManagement = ({
         currentPeriodEndDate && currentPeriodEndDate.getTime() > Date.now();
 
       return {
-        icon: CancelCircleIcon,
+        icon: Alert02Icon,
         iconColor: 'text-red-600 dark:text-red-300',
         bgColor: 'bg-red-50 dark:bg-red-900/40',
         title: 'Assinatura cancelada',
@@ -262,75 +250,36 @@ export const SubscriptionManagement = ({
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start'>
           {canStartCheckout && (
             <Button
-              onClick={() => createCheckout()}
-              disabled={isCreatingCheckout}
+              onClick={() =>
+                (window.location.href = paths.subscription.paywall.getHref())
+              }
               className='w-full'
               size='lg'
             >
               <span className='flex items-center justify-center gap-2'>
                 <CreditCardIcon className='w-4 h-4' />
-                {isCreatingCheckout ? 'Redirecionando...' : 'Ativar assinatura'}
+                Ativar assinatura
               </span>
             </Button>
           )}
 
-          {status?.renewalUrl && !canStartCheckout && (
+          {!canStartCheckout && (
             <Button
               variant='secondary'
               size='lg'
               className='w-full'
+              disabled={isCreatingCustomerPortal}
               onClick={() => {
-                window.location.href = status.renewalUrl!;
+                createCustomerPortal();
               }}
             >
               <span className='flex items-center justify-center gap-2'>
                 <Settings02Icon className='size-4' />
-                Gerenciar cobranças
+                {isCreatingCustomerPortal
+                  ? 'Redirecionando...'
+                  : 'Gerenciar assinatura'}
               </span>
             </Button>
-          )}
-
-          {!canStartCheckout && (trialing || isActive) && (
-            <ConfirmationDialog
-              icon='danger'
-              title={
-                trialing ? 'Cancelar teste gratuito' : 'Cancelar assinatura'
-              }
-              body={
-                trialing
-                  ? 'Ao cancelar o teste gratuito você terá acesso apenas até o fim dos 7 dias.'
-                  : 'Ao cancelar agora, o acesso permanece disponível apenas até o fim do ciclo já pago.'
-              }
-              confirmButton={
-                <Button
-                  variant='destructive'
-                  size='default'
-                  className='w-full gap-2 sm:w-auto flex items-center justify-center'
-                  disabled={isCanceling}
-                  onClick={() => cancelSubscription()}
-                >
-                  {isCanceling ? 'Cancelando...' : 'Confirmar cancelamento'}
-                </Button>
-              }
-              triggerButton={
-                <Button
-                  variant='secondary'
-                  size='lg'
-                  className='w-full'
-                  disabled={isCanceling}
-                >
-                  <span className='flex items-center justify-center gap-2'>
-                    <CancelCircleIcon className='w-4 h-4' />
-                    {isCanceling
-                      ? 'Cancelando...'
-                      : trialing
-                        ? 'Cancelar teste'
-                        : 'Cancelar assinatura'}
-                  </span>
-                </Button>
-              }
-              isDone={false}
-            />
           )}
         </div>
       </CardContent>

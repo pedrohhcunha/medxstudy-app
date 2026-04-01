@@ -5,12 +5,12 @@ import { toast } from '@/components/ui/sonner';
 import { paths } from '@/config/paths';
 import { studentSignUpSchema, useStudentSignUp } from '@/lib/auth';
 import { phoneMask } from '@/lib/masks';
-import { BRAZILIAN_STATES, type BrazilianStateCode } from '@/lib/states';
+import { StudentSemester } from '@/types/api';
 import { Link } from 'react-router';
 import { z } from 'zod';
 
 type RegisterFormProps = {
-  onSuccess: () => void;
+  onSuccess: (email: string) => void;
 };
 
 const registerFormSchema = studentSignUpSchema.extend({
@@ -20,8 +20,13 @@ const registerFormSchema = studentSignUpSchema.extend({
 });
 
 export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
+  const semesterOptions = Object.values(StudentSemester).map((semester) => ({
+    label: `${semester} semestre`,
+    value: semester,
+  }));
+
   const signup = useStudentSignUp({
-    onSuccess,
+    onSuccess: () => undefined,
     onError: (error: any) => {
       toast.error('Erro no cadastro', {
         description:
@@ -40,7 +45,11 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
             toast.error('As senhas devem corresponder');
             return;
           }
-          signup.mutate(values);
+          signup.mutate(values, {
+            onSuccess: () => {
+              onSuccess(values.email);
+            },
+          });
         }}
         schema={registerFormSchema}
         options={{
@@ -52,7 +61,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
             password: '',
             confirmPassword: '',
             university: '',
-            state: '' as BrazilianStateCode,
+            semester: StudentSemester.FIRST,
             acceptTerms: false,
           },
         }}
@@ -111,13 +120,11 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                 registration={register('university')}
               />
               <Select
-                label='Estado (UF)'
-                error={formState.errors['state'] as any}
-                registration={register('state')}
-                options={
-                  BRAZILIAN_STATES as Array<{ label: string; value: string }>
-                }
-                placeholder='Selecione o estado'
+                label='Semestre atual'
+                error={formState.errors['semester'] as any}
+                registration={register('semester')}
+                options={semesterOptions}
+                placeholder='Selecione o semestre'
               />
             </div>
 
@@ -132,7 +139,7 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                     shouldValidate: true,
                   });
                 }}
-                className='mt-0.5'
+                className='mt-0.5 border border-border bg-background shadow-none hover:bg-muted/40 focus:shadow-none dark:border-white/30 dark:bg-white/5 dark:hover:bg-white/10 data-[state=checked]:border-primary data-[state=checked]:shadow-none'
                 aria-invalid={
                   formState.errors['acceptTerms'] ? 'true' : 'false'
                 }
@@ -159,6 +166,15 @@ export const RegisterForm = ({ onSuccess }: RegisterFormProps) => {
                     className='text-primary underline-offset-4 hover:underline'
                   >
                     Política de Privacidade
+                  </Link>{' '}
+                  e a{' '}
+                  <Link
+                    to={paths.documents.cookiePolicy.getHref()}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary underline-offset-4 hover:underline'
+                  >
+                    Política de Cookies
                   </Link>
                 </label>
                 {formState.errors['acceptTerms'] && (

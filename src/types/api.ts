@@ -58,9 +58,81 @@ export enum Role {
 }
 
 export enum UserStatus {
-  ONBOARDING = 'ONBOARDING',
+  ACCOUNT_CREATED = 'ACCOUNT_CREATED',
+  EMAIL_VALIDATED = 'EMAIL_VALIDATED',
+  ONBOARDING_STARTED = 'ONBOARDING_STARTED',
   ACTIVE = 'ACTIVE',
   INACTIVE = 'INACTIVE',
+}
+
+export enum StudentSemester {
+  FIRST = '1º',
+  SECOND = '2º',
+  THIRD = '3º',
+  FOURTH = '4º',
+  FIFTH = '5º',
+  SIXTH = '6º',
+  SEVENTH = '7º',
+  EIGHTH = '8º',
+  NINTH = '9º',
+  TENTH = '10º',
+  ELEVENTH = '11º',
+  TWELFTH = '12º',
+}
+
+export enum DocumentType {
+  PROVA = 'Prova',
+  LIVRO = 'Livro',
+  DIRETRIZ = 'Diretriz',
+  ARTIGO = 'Artigo',
+  APOSTILA = 'Apostila',
+  RESUMO = 'Resumo',
+  PROTOCOLO = 'Protocolo',
+  AULA = 'Aula',
+  CASO_CLINICO = 'Caso Clínico',
+  BULA = 'Bula',
+}
+
+export enum DocumentSubject {
+  ANATOMIA = 'Anatomia',
+  FISIOLOGIA = 'Fisiologia',
+  FARMACOLOGIA = 'Farmacologia',
+  PATOLOGIA = 'Patologia',
+  HISTOLOGIA = 'Histologia',
+  BIOQUIMICA = 'Bioquímica',
+  GENETICA = 'Genética',
+  IMUNOLOGIA = 'Imunologia',
+  PARASITOLOGIA = 'Parasitologia',
+  MICROBIOLOGIA = 'Microbiologia',
+  EMBRIOLOGIA = 'Embriologia',
+  CLINICA_MEDICA = 'Clínica Médica',
+  CIRURGIA = 'Cirurgia',
+  PEDIATRIA = 'Pediatria',
+  GINECOLOGIA = 'Ginecologia',
+  OBSTETRICIA = 'Obstetrícia',
+  CARDIOLOGIA = 'Cardiologia',
+  NEUROLOGIA = 'Neurologia',
+  PSIQUIATRIA = 'Psiquiatria',
+  DERMATOLOGIA = 'Dermatologia',
+  INFECTOLOGIA = 'Infectologia',
+  ENDOCRINOLOGIA = 'Endocrinologia',
+  GASTROENTEROLOGIA = 'Gastroenterologia',
+  PNEUMOLOGIA = 'Pneumologia',
+  NEFROLOGIA = 'Nefrologia',
+  HEMATOLOGIA = 'Hematologia',
+  REUMATOLOGIA = 'Reumatologia',
+  ONCOLOGIA = 'Oncologia',
+  ORTOPEDIA = 'Ortopedia',
+  OFTALMOLOGIA = 'Oftalmologia',
+  OTORRINOLARINGOLOGIA = 'Otorrinolaringologia',
+  GERIATRIA = 'Geriatria',
+  EPIDEMIOLOGIA = 'Epidemiologia',
+  MEDICINA_PREVENTIVA = 'Medicina Preventiva e Social',
+  MEDICINA_DE_FAMILIA = 'Medicina de Família e Comunidade',
+  EMERGENCIA = 'Emergência',
+  TERAPIA_INTENSIVA = 'Terapia Intensiva',
+  RADIOLOGIA = 'Radiologia',
+  ANESTESIOLOGIA = 'Anestesiologia',
 }
 
 export type User = Entity<{
@@ -130,13 +202,23 @@ export type Document = BaseEntity & {
   fileSize: number;
   uploadDate: Date;
   tags: string[];
-  metadata: Record<string, any>;
+  metadata: {
+    title?: string;
+    type?: DocumentType;
+    subjects?: DocumentSubject[];
+    contentType?: string;
+    topic?: string;
+    [key: string]: unknown;
+  };
 };
 
 export type Message = {
   _id: string;
   content: string;
   role: MessageRole;
+  pageRedirect?: { path: string; label: string };
+  suggestedActions?: { path: string; label: string }[];
+  suggestedReplies?: string[];
   documentIds?: Document[];
   noteIds?: Note[];
   createdAt: string;
@@ -148,17 +230,25 @@ export type Student = Entity<{
   phone: string;
   state: string;
   fullName: string;
+  preferredName?: string;
+  birthDate?: string;
+  semester?: StudentSemester;
   preferences: StudentPreferences;
   accountClosureRequestedAt?: Date;
-  study: {
-    difficulties: string;
+  study?: {
+    difficulties?: string;
     objective?: string;
-    routine?: string;
   };
+  systemPrompt?: string;
   stats?: {
     notesCount: number;
     chatInteractions: number;
     agendaItems: number;
+  };
+  subscription?: {
+    status: string;
+    stripeSubscriptionId?: string;
+    stripeLink?: string;
   };
 }>;
 
@@ -185,7 +275,6 @@ export enum MemoryTopic {
   STUDY_DIFFICULTIES = 'study_difficulties',
   STUDY_PREFERENCES = 'study_preferences',
   STUDY_METHODS = 'study_methods',
-  STUDY_ROUTINE = 'study_routine',
   STRONG_AREAS = 'strong_areas',
   WEAK_AREAS = 'weak_areas',
 }

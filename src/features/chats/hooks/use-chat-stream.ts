@@ -1,5 +1,11 @@
-import { useCallback, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import {
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ChatMode,
@@ -17,14 +23,22 @@ import { getChatSessionsQueryOptions } from '../api/get-chat-sessions';
 import { useStreamingStore } from '../stores/streaming-store';
 import { useChatStore } from '../stores/chat-store';
 import { useMessageStore } from '../stores/message.store';
-import { useUpdateChatMode } from '../api/update-chat-mode';
-import { useMessages } from '../api/get-messages';
-import { useChatSession } from '../api/get-chat-session';
+import { useDNXChatStore } from '../stores/dnx-chat-store';
+import { useDNXMessageStore } from '../stores/dnx-message-store';
+import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
+import {
+  getChatSessionsQueryOptions as getMessagesQueryOptions,
+  useMessages,
+} from '../api/get-messages';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
 
 type UseChatStreamProps = {
   currentSessionId?: string;
+  currentMode?: ChatMode;
+  shouldNavigate?: boolean;
+  context?: 'main' | 'dnx';
+  syncWithRouteSession?: boolean;
 };
 
 type SendMessageInput = {
@@ -33,95 +47,308 @@ type SendMessageInput = {
   notes?: Note[];
 };
 
+type SendMessageResult = 'completed' | 'aborted' | 'error';
+
 enum EventType {
   SESSION = 'session',
   TEXT = 'text',
-  CHAT_MODE = 'chatMode',
   DONE = 'done',
+  PAGE_REDIRECT = 'page_redirect',
 }
+
+export type PageRedirectPayload = { path: string; label: string };
+
+const TEMP_USER_ID_PREFIX = 'temp-user-';
+
+const AUTO_SCROLL_THRESHOLD_PX = 96;
+const TOOL_REDIRECT_PATTERN = /Tool\s+suggestPageRedirect:\s*(\{[\s\S]*?\})/;
+const TOOL_RESULTS_PREFIX_PATTERN =
+  /RESULTADOS DE FERRAMENTAS NESTA MENSAGEM:\s*/g;
 
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
-  | { type: EventType.CHAT_MODE; mode: ChatMode }
-  | { type: EventType.DONE; assistantMessage: Message; userMessageId: string };
+  | {
+      type: EventType.DONE;
+      assistantMessage: Message;
+      userMessageId: string;
+      pageRedirect?: PageRedirectPayload;
+      suggestedActions?: PageRedirectPayload[];
+      suggestedReplies?: string[];
+    };
 
-export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
+const extractRedirectFromContent = (content: string) => {
+  const redirectMatch = content.match(TOOL_REDIRECT_PATTERN);
+
+  if (!redirectMatch) {
+    return {
+      cleanContent: content,
+      redirect: undefined as PageRedirectPayload | undefined,
+    };
+  }
+
+  let redirect: PageRedirectPayload | undefined;
+
+  try {
+    const parsed = JSON.parse(redirectMatch[1]) as Record<string, unknown>;
+    if (typeof parsed.path === 'string' && typeof parsed.label === 'string') {
+      redirect = { path: parsed.path, label: parsed.label };
+    }
+  } catch {
+    redirect = undefined;
+  }
+
+  const cleanContent = content
+    .replace(redirectMatch[0], '')
+    .replace(TOOL_RESULTS_PREFIX_PATTERN, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return { cleanContent, redirect };
+};
+
+const sanitizeAssistantMessage = (
+  message: Message,
+  eventRedirect?: PageRedirectPayload,
+  suggestedActions?: PageRedirectPayload[],
+  suggestedReplies?: string[],
+) => {
+  if (message.role !== MessageRole.Assistant) {
+    return message;
+  }
+
+  const { cleanContent, redirect } = extractRedirectFromContent(
+    message.content,
+  );
+
+  const pageRedirect = eventRedirect ?? message.pageRedirect ?? redirect;
+  const actions = suggestedActions ?? message.suggestedActions;
+  const replies = suggestedReplies ?? message.suggestedReplies;
+
+  return {
+    ...message,
+    content: cleanContent,
+    pageRedirect,
+    suggestedActions: actions,
+    suggestedReplies: replies,
+  };
+};
+
+export const useChatStream = ({
+  currentSessionId,
+  currentMode,
+  shouldNavigate = true,
+  context = 'main',
+  syncWithRouteSession = true,
+}: UseChatStreamProps = {}) => {
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const shouldAutoScrollRef = useRef(true);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const routeSessionRef = useRef<string | undefined>(undefined);
+  const [hasResponseError, setHasResponseError] = useState(false);
+  const isMutatingHistoryRef = useRef(false);
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // STORES
-  const { setChatMode, chatMode, sessionId, setSessionId } = useChatStore();
+  const isNearBottom = useCallback((element: HTMLDivElement) => {
+    const distanceFromBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight;
+
+    return distanceFromBottom <= AUTO_SCROLL_THRESHOLD_PX;
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    const viewport = scrollViewportRef.current;
+
+    if (!viewport) return;
+
+    viewport.scrollTop = viewport.scrollHeight;
+  }, []);
+
+  const mainChatStore = useChatStore();
+  const dnxChatStore = useDNXChatStore();
+  const { chatMode, sessionId, setSessionId, setChatMode } =
+    context === 'dnx' ? dnxChatStore : mainChatStore;
+
+  const mainMessageStore = useMessageStore();
+  const dnxMessageStore = useDNXMessageStore();
   const { messages, setMessages, addMessage, updateMessageId } =
-    useMessageStore();
-  const { setStreamingContent, setIsStreaming, streamingContent } =
-    useStreamingStore();
+    context === 'dnx' ? dnxMessageStore : mainMessageStore;
+
+  const mainStreamingStore = useStreamingStore();
+  const dnxStreamingStore = useDNXStreamingStore();
+  const { setStreamingContent, setIsStreaming, streamingContent, isStreaming } =
+    context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
+  const activeSessionId = syncWithRouteSession ? currentSessionId : sessionId;
+  const [isSessionLoading, setIsSessionLoading] = useState(
+    Boolean(currentSessionId),
+  );
 
   // QUERIES
   const { data: user } = useUser();
   const {
     data: fetchedMessages,
-    refetch,
     isLoading,
+    isFetching,
+    isFetched,
   } = useMessages({
-    sessionId,
+    sessionId: activeSessionId,
   });
-  const { mutateAsync: updateChatMode } = useUpdateChatMode();
-  const { mutateAsync: removeMessage } = useRemoveMessage(sessionId!);
+  const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
-  const { data: currentChatMode } = useChatSession({
-    chatSessionId: sessionId!,
-    queryConfig: {
-      enabled: !!sessionId,
+  const syncMessagesFromServer = useCallback(
+    async (targetSessionId?: string) => {
+      if (!targetSessionId) return;
+
+      await queryClient.invalidateQueries({
+        queryKey: getMessagesQueryOptions({
+          sessionId: targetSessionId,
+        }).queryKey,
+      });
+
+      await queryClient.fetchQuery(
+        getMessagesQueryOptions({
+          sessionId: targetSessionId,
+        }),
+      );
     },
-  });
+    [queryClient],
+  );
 
   // EFFECTS
   useEffect(() => {
-    if (fetchedMessages?.data?.length) {
+    if (!activeSessionId) {
+      setIsSessionLoading(false);
+      return;
+    }
+
+    if (fetchedMessages) {
       const sorted = [...fetchedMessages.data].sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
-      setMessages(sorted);
+
+      const sanitizedMessages = sorted.map((message) =>
+        sanitizeAssistantMessage(message),
+      );
+
+      const localMessagesById = new Map(
+        messages.map((message) => [message._id, message]),
+      );
+
+      const mergedMessages = sanitizedMessages.map((message) => {
+        const localMessage = localMessagesById.get(message._id);
+
+        if (
+          !localMessage ||
+          message.role !== MessageRole.Assistant ||
+          localMessage.role !== MessageRole.Assistant
+        ) {
+          return message;
+        }
+
+        return {
+          ...message,
+          pageRedirect: message.pageRedirect ?? localMessage.pageRedirect,
+          suggestedActions:
+            message.suggestedActions ?? localMessage.suggestedActions,
+          suggestedReplies:
+            message.suggestedReplies ?? localMessage.suggestedReplies,
+        };
+      });
+
+      if (messages.length > sanitizedMessages.length) {
+        setIsSessionLoading(false);
+        return;
+      }
+
+      if (
+        isMutatingHistoryRef.current &&
+        sanitizedMessages.length > messages.length
+      ) {
+        setIsSessionLoading(false);
+        return;
+      }
+
+      setMessages(mergedMessages);
+      setIsSessionLoading(false);
+      return;
     }
-  }, [fetchedMessages?.data, sessionId]);
+
+    if (!isLoading && !isFetching && isFetched) {
+      setMessages([]);
+      setIsSessionLoading(false);
+    }
+  }, [
+    activeSessionId,
+    fetchedMessages,
+    isFetched,
+    isFetching,
+    isLoading,
+    messages.length,
+    setMessages,
+  ]);
 
   useEffect(() => {
-    if (currentChatMode?.mode) {
-      setChatMode(currentChatMode.mode);
-    } else if (!sessionId) {
-      setChatMode(undefined);
-    }
-  }, [currentChatMode?.mode, sessionId]);
+    setChatMode(currentMode);
+  }, [currentMode, setChatMode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!syncWithRouteSession) return;
+
+    shouldAutoScrollRef.current = true;
+
     if (!currentSessionId) {
+      routeSessionRef.current = undefined;
       setSessionId(undefined);
       setMessages([]);
+      setIsSessionLoading(false);
+      setIsStreaming(false);
       setStreamingContent('');
+      setHasResponseError(false);
     } else {
+      const isSessionChanged = routeSessionRef.current !== currentSessionId;
+      routeSessionRef.current = currentSessionId;
+
       setSessionId(currentSessionId);
-      // setMessages([]);
-      refetch();
+
+      if (isSessionChanged) {
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
+        setMessages([]);
+        setHasResponseError(false);
+        setIsSessionLoading(true);
+      }
+
+      setIsStreaming(false);
       setStreamingContent('');
     }
-  }, [currentSessionId]);
+  }, [
+    currentSessionId,
+    setIsStreaming,
+    setMessages,
+    setSessionId,
+    setStreamingContent,
+    syncWithRouteSession,
+  ]);
 
   useEffect(() => {
-    if (scrollViewportRef.current) {
-      requestAnimationFrame(() => {
-        if (scrollViewportRef.current) {
-          scrollViewportRef.current.scrollTop =
-            scrollViewportRef.current.scrollHeight;
-        }
-      });
-    }
-  }, [messages.length, streamingContent]);
+    const viewport = scrollViewportRef.current;
+
+    if (!viewport) return;
+
+    const handleScroll = () => {
+      shouldAutoScrollRef.current = isNearBottom(viewport);
+    };
+
+    handleScroll();
+    viewport.addEventListener('scroll', handleScroll);
+
+    return () => viewport.removeEventListener('scroll', handleScroll);
+  }, [isNearBottom, currentSessionId]);
 
   // HANDLERS
   const handleSendMessage = useCallback(
@@ -132,6 +359,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      shouldAutoScrollRef.current = true;
 
       const userMessage: Message = {
         _id: `temp-user-${Date.now()}`,
@@ -142,9 +370,16 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         noteIds: notes,
       };
       addMessage(userMessage);
+      requestAnimationFrame(() => {
+        scrollToBottom();
+      });
+      setHasResponseError(false);
 
       setIsStreaming(true);
       setStreamingContent('');
+
+      let streamSessionId: string | undefined = sessionId;
+      let didReceiveDone = false;
 
       try {
         const token = tokenStorage.getToken();
@@ -158,6 +393,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
             prompt: message,
             sessionId: sessionId,
             mode: chatMode,
+            pathname,
             documentIds: documents?.map((d) => d._id),
             noteIds: notes?.map((n) => n._id),
           }),
@@ -191,6 +427,7 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
                 if (data.type === EventType.SESSION) {
                   newSessionId = data.chatSessionId;
+                  streamSessionId = data.chatSessionId;
 
                   if (
                     !currentSessionId &&
@@ -198,27 +435,62 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                     user?.studentId?._id
                   ) {
                     setSessionId(newSessionId);
-                    navigate(
-                      paths.student.chat.getHref(
-                        user.studentId._id,
-                        newSessionId,
-                      ),
-                      { replace: true },
-                    );
                   }
                 } else if (data.type === EventType.TEXT) {
                   accumulatedContent += data.content;
                   setStreamingContent(accumulatedContent);
                 } else if (data.type === EventType.DONE) {
-                  addMessage(data.assistantMessage);
+                  didReceiveDone = true;
+                  const assistantMessage = sanitizeAssistantMessage(
+                    data.assistantMessage,
+                    data.pageRedirect,
+                    data.suggestedActions,
+                    data.suggestedReplies,
+                  );
+
+                  if (
+                    assistantMessage.content ||
+                    assistantMessage.pageRedirect ||
+                    assistantMessage.suggestedActions?.length ||
+                    assistantMessage.suggestedReplies?.length
+                  ) {
+                    addMessage(assistantMessage);
+                  }
                   updateMessageId(userMessage._id, data.userMessageId);
                   setStreamingContent('');
+                  setHasResponseError(false);
 
                   queryClient.invalidateQueries({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
-                } else if (data.type === EventType.CHAT_MODE) {
-                  setChatMode(data.mode);
+
+                  const targetSessionId = newSessionId ?? sessionId;
+                  if (targetSessionId) {
+                    queryClient.invalidateQueries({
+                      queryKey: getMessagesQueryOptions({
+                        sessionId: targetSessionId,
+                      }).queryKey,
+                    });
+                  }
+
+                  if (
+                    shouldNavigate &&
+                    !currentSessionId &&
+                    newSessionId &&
+                    user?.studentId?._id
+                  ) {
+                    routeSessionRef.current = newSessionId;
+                    navigate(
+                      paths.student.chat.getHref(
+                        user.studentId._id,
+                        currentMode,
+                        newSessionId,
+                      ),
+                      { replace: true },
+                    );
+                  }
+
+                  return 'completed' as SendMessageResult;
                 }
               } catch (error) {
                 console.error(
@@ -229,17 +501,39 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
             }
           }
         }
+        if (!didReceiveDone) {
+          await syncMessagesFromServer(streamSessionId);
+          return 'aborted' as SendMessageResult;
+        }
       } catch (error) {
         if ((error as Error).name !== 'AbortError') {
           console.error('Erro no streaming:', error);
           toast.error('Erro ao processar sua mensagem');
+          setHasResponseError(true);
+          return 'error' as SendMessageResult;
         }
+
+        await syncMessagesFromServer(streamSessionId);
+
+        return 'aborted' as SendMessageResult;
       } finally {
         setIsStreaming(false);
         abortControllerRef.current = null;
       }
+
+      return 'completed' as SendMessageResult;
     },
-    [sessionId, currentSessionId, user?.studentId?._id, navigate, queryClient],
+    [
+      sessionId,
+      currentSessionId,
+      user?.studentId?._id,
+      navigate,
+      queryClient,
+      pathname,
+      chatMode,
+      scrollToBottom,
+      syncMessagesFromServer,
+    ],
   );
 
   const handleRegenerate = useCallback(
@@ -250,9 +544,11 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      shouldAutoScrollRef.current = true;
 
       setIsStreaming(true);
       setStreamingContent('');
+      setHasResponseError(false);
 
       try {
         const token = tokenStorage.getToken();
@@ -297,15 +593,34 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
                 accumulatedContent += data.content;
                 setStreamingContent(accumulatedContent);
               } else if (data.type === EventType.DONE) {
-                addMessage(data.assistantMessage);
+                const assistantMessage = sanitizeAssistantMessage(
+                  data.assistantMessage,
+                  data.pageRedirect,
+                  data.suggestedActions,
+                  data.suggestedReplies,
+                );
+
+                if (
+                  assistantMessage.content ||
+                  assistantMessage.pageRedirect ||
+                  assistantMessage.suggestedActions?.length ||
+                  assistantMessage.suggestedReplies?.length
+                ) {
+                  addMessage(assistantMessage);
+                }
                 setStreamingContent('');
                 setIsStreaming(false);
+                setHasResponseError(false);
 
                 queryClient.invalidateQueries({
                   queryKey: getChatSessionsQueryOptions().queryKey,
                 });
-              } else if (data.type === EventType.CHAT_MODE) {
-                setChatMode(data.mode);
+
+                queryClient.invalidateQueries({
+                  queryKey: getMessagesQueryOptions({
+                    sessionId: regenerateSessionId,
+                  }).queryKey,
+                });
               }
             } catch (error) {
               console.error(
@@ -319,32 +634,14 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
         if ((error as Error).name !== 'AbortError') {
           console.error('Erro ao regenerar:', error);
           toast.error('Erro ao regenerar resposta');
+          setHasResponseError(true);
         }
         setIsStreaming(false);
       } finally {
         abortControllerRef.current = null;
       }
     },
-    [queryClient, setChatMode],
-  );
-
-  const handleUpdateChatMode = useCallback(
-    async (mode: ChatMode) => {
-      if (!sessionId) return setChatMode(mode);
-
-      try {
-        await updateChatMode({
-          chatSessionId: sessionId,
-          mode,
-        });
-        setChatMode(mode);
-        toast.success('Modo de chat atualizado');
-      } catch (error) {
-        toast.error('Erro ao atualizar modo de chat');
-        console.error('Error updating chat mode:', error);
-      }
-    },
-    [sessionId],
+    [queryClient],
   );
 
   const handleEditMessage = async (messageId: string, newContent: string) => {
@@ -353,19 +650,106 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
       return;
     }
     try {
+      let editableMessageId = messageId;
+
+      if (messageId.startsWith(TEMP_USER_ID_PREFIX)) {
+        const localMessage = messages.find((m) => m._id === messageId);
+
+        await syncMessagesFromServer(sessionId);
+
+        const latestMessages = await queryClient.fetchQuery(
+          getMessagesQueryOptions({
+            sessionId,
+          }),
+        );
+
+        const sortedServerMessages = [...latestMessages.data].sort(
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+        );
+
+        const matchingCandidates = sortedServerMessages.filter(
+          (message) =>
+            message.role === MessageRole.User &&
+            message.content === localMessage?.content,
+        );
+
+        if (matchingCandidates.length > 0) {
+          if (matchingCandidates.length === 1 || !localMessage?.createdAt) {
+            editableMessageId = matchingCandidates[0]._id;
+          } else {
+            const localTimestamp = new Date(localMessage.createdAt).getTime();
+            const nearestMessage = matchingCandidates.reduce(
+              (nearest, current) => {
+                const nearestDistance = Math.abs(
+                  new Date(nearest.createdAt).getTime() - localTimestamp,
+                );
+                const currentDistance = Math.abs(
+                  new Date(current.createdAt).getTime() - localTimestamp,
+                );
+
+                return currentDistance < nearestDistance ? current : nearest;
+              },
+            );
+
+            editableMessageId = nearestMessage._id;
+          }
+
+          updateMessageId(messageId, editableMessageId);
+        }
+      }
+
+      if (editableMessageId.startsWith(TEMP_USER_ID_PREFIX)) {
+        toast.error('A mensagem ainda está sincronizando. Tente novamente.');
+        return;
+      }
+
       await editMessage({
         chatSessionId: sessionId,
-        messageId,
+        messageId: editableMessageId,
         content: newContent,
       });
-      const editedIndex = messages.findIndex((m) => m._id === messageId);
+
+      const editedIndex = messages.findIndex(
+        (m) => m._id === editableMessageId || m._id === messageId,
+      );
       if (editedIndex === -1) return;
+
+      isMutatingHistoryRef.current = true;
+
       const messagesUpToEdited = messages
         .slice(0, editedIndex + 1)
-        .map((m) => (m._id === messageId ? { ...m, content: newContent } : m));
+        .map((m) =>
+          m._id === editableMessageId || m._id === messageId
+            ? { ...m, _id: editableMessageId, content: newContent }
+            : m,
+        );
+
+      queryClient.setQueryData(
+        getMessagesQueryOptions({
+          sessionId,
+        }).queryKey,
+        (previous: any) => {
+          if (!previous) {
+            return previous;
+          }
+
+          return {
+            ...previous,
+            data: messagesUpToEdited,
+          };
+        },
+      );
+
       setMessages(messagesUpToEdited);
-      await handleRegenerate(sessionId);
+
+      try {
+        await handleRegenerate(sessionId);
+      } finally {
+        isMutatingHistoryRef.current = false;
+      }
     } catch {
+      isMutatingHistoryRef.current = false;
       toast.error('Erro ao editar mensagem');
     }
   };
@@ -375,23 +759,74 @@ export const useChatStream = ({ currentSessionId }: UseChatStreamProps) => {
       const editedIndex = messages.findIndex((m) => m._id === messageId);
 
       if (editedIndex === -1) return;
+
+      isMutatingHistoryRef.current = true;
+
       await removeMessage({ messageId });
 
       const previousMessages = messages.slice(0, editedIndex);
+
+      queryClient.setQueryData(
+        getMessagesQueryOptions({
+          sessionId,
+        }).queryKey,
+        (previous: any) => {
+          if (!previous) {
+            return previous;
+          }
+
+          return {
+            ...previous,
+            data: previousMessages,
+          };
+        },
+      );
+
       setMessages(previousMessages);
-      await handleRegenerate(sessionId!, details);
+
+      try {
+        await handleRegenerate(sessionId!, details);
+      } finally {
+        isMutatingHistoryRef.current = false;
+      }
     },
-    [sessionId, messages.length],
+    [sessionId, messages, removeMessage, queryClient, handleRegenerate],
   );
 
+  const clearChat = useCallback(() => {
+    shouldAutoScrollRef.current = true;
+    setMessages([]);
+    setStreamingContent('');
+    setIsStreaming(false);
+    abortControllerRef.current = null;
+    setSessionId(undefined);
+    setHasResponseError(false);
+  }, [setIsStreaming, setMessages, setSessionId, setStreamingContent]);
+
+  const handleStopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setIsStreaming(false);
+      setStreamingContent('');
+    }
+  }, [setIsStreaming, setStreamingContent]);
+
   return {
+    sessionId,
     messages,
+    setSessionId,
+    isStreaming,
+    streamingContent,
+    hasResponseError,
+    isSessionLoading,
     scrollViewportRef,
     handleSendMessage,
     handleEditMessage,
     handleReloadMessage,
     handleRegenerate,
+    handleStopGeneration,
     isLoading,
-    setChatMode: handleUpdateChatMode,
+    clearChat,
   };
 };

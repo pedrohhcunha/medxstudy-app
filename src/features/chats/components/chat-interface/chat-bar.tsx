@@ -2,13 +2,13 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/form/textarea';
 import { useAudioRecording } from '@/hooks/use-audio-recording';
-import { ArrowRight01Icon, Mic01Icon } from 'hugeicons-react';
+import { ArrowRight01Icon, Cancel01Icon, Mic01Icon } from 'hugeicons-react';
 import { z } from 'zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
-import { ChatModeBadge } from './chat-module-badge';
-import { ChatMode, type Document, type Note } from '@/types/api';
-import { useChatStore } from '../../stores/chat-store';
+import { useGetNote } from '@/features/notes/api/use-get-note';
+import { type Document, type Note } from '@/types/api';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -20,16 +20,25 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
 };
 
 type ChatBarProps = {
-  handleSendMessage: (values: ChatMessageInput) => void;
+  handleSendMessage: (
+    values: ChatMessageInput,
+  ) => Promise<'completed' | 'aborted' | 'error'> | void;
   disabled?: boolean;
-  setChatMode: (mode: ChatMode) => void;
+  isStreaming?: boolean;
+  onStopGeneration?: () => void;
+  placeholder?: string;
+  initialNoteId?: string;
 };
 
 export const ChatBar = ({
   handleSendMessage,
   disabled,
-  setChatMode,
+  isStreaming = false,
+  onStopGeneration,
+  placeholder = 'Pergunte alguma coisa ou envie uma mensagem...',
+  initialNoteId,
 }: ChatBarProps) => {
+  const isMobile = useIsMobile();
   const {
     recording,
     transcribing,
@@ -41,22 +50,37 @@ export const ChatBar = ({
   } = useAudioRecording();
   const [selectedNotes, setSelectedNotes] = useState<Note[]>([]);
   const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
-  const { chatMode } = useChatStore();
+
+  const { data: initialNote } = useGetNote(initialNoteId);
+
+  useEffect(() => {
+    if (initialNote && initialNoteId) {
+      setSelectedNotes((prev) =>
+        prev.some((n) => n._id === initialNote._id)
+          ? prev
+          : [initialNote, ...prev],
+      );
+    }
+  }, [initialNote, initialNoteId]);
 
   const handleSelectNotes = (note: Note) => {
-    if (selectedNotes.includes(note)) {
-      setSelectedNotes((prev) => prev.filter((p) => p != note));
-    } else {
-      setSelectedNotes((prev) => [...prev, note]);
-    }
+    setSelectedNotes((prev) => {
+      const exists = prev.some((n) => n._id === note._id);
+      if (exists) {
+        return prev.filter((n) => n._id !== note._id);
+      }
+      return [...prev, note];
+    });
   };
 
   const handleSelectDocuments = (document: Document) => {
-    if (selectedDocuments.includes(document)) {
-      setSelectedDocuments((prev) => prev.filter((p) => p != document));
-    } else {
-      setSelectedDocuments((prev) => [...prev, document]);
-    }
+    setSelectedDocuments((prev) => {
+      const exists = prev.some((d) => d._id === document._id);
+      if (exists) {
+        return prev.filter((d) => d._id !== document._id);
+      }
+      return [...prev, document];
+    });
   };
 
   return (
@@ -76,12 +100,17 @@ export const ChatBar = ({
         const messageValue = watch('message');
 
         const onSubmit = async (values: ChatMessageInput) => {
-          reset(); // Limpa imediatamente
-          await handleSendMessage({
+          const result = await handleSendMessage({
             message: values.message,
             notes: selectedNotes,
             documents: selectedDocuments,
           });
+
+          if (result === 'completed') {
+            reset();
+            setSelectedNotes([]);
+            setSelectedDocuments([]);
+          }
         };
 
         const handleKeyPress = (
@@ -89,27 +118,23 @@ export const ChatBar = ({
         ) => {
           if (e.key === 'Enter' && !e.shiftKey && messageValue.trim()) {
             e.preventDefault();
+            if (isStreaming) {
+              return;
+            }
             handleSubmit(onSubmit)();
           }
         };
 
         return (
-          <div
-            className='w-full rounded-lg border border-border/50 flex flex-col overflow-hidden'
-            style={{
-              background:
-                'linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 88.89%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow:
-                '0px 10px 10px 0px #0000001A, 0px 4px 4px 0px #0000000D, 0px 1px 0px 0px #0000000D',
-            }}
-          >
+          <div className='w-full rounded-xl border border-border/60 bg-card shadow-none flex flex-col overflow-hidden'>
             {/* Textarea sempre visível */}
             <Textarea
               registration={register('message')}
-              placeholder='Pergunte alguma coisa ou envie uma mensagem...'
-              disabled={recording || transcribing || disabled}
-              className='border-0 shadow-none bg-transparent resize-none backdrop-blur-none min-h-16 max-h-32 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none'
+              placeholder={placeholder}
+              disabled={recording || transcribing || disabled || isStreaming}
+              rows={isMobile ? 3 : 2}
+              autoResize={false}
+              className='border-0 shadow-none bg-transparent dark:bg-transparent dark:border-0 dark:shadow-none dark:backdrop-blur-none resize-none backdrop-blur-none min-h-[6rem] sm:min-h-[5.5rem] max-h-[38vh] overflow-y-auto text-[13px] leading-5 sm:text-base sm:leading-6 placeholder:text-muted-foreground text-foreground hover:bg-transparent hover:border-0 dark:hover:bg-transparent dark:hover:border-0 focus:bg-transparent focus:border-0 focus:shadow-none dark:focus:bg-transparent dark:focus:border-0 dark:focus:shadow-none'
               onKeyDown={handleKeyPress}
             />
 
@@ -121,17 +146,17 @@ export const ChatBar = ({
                     {transcribing ? (
                       <>
                         <div className='w-2 h-2 bg-blue-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-foreground/80 font-medium'>
+                        <span className='text-xs text-foreground/80 font-medium'>
                           Transcrevendo áudio...
                         </span>
                       </>
                     ) : (
                       <>
                         <div className='w-2 h-2 bg-red-500 rounded-full animate-pulse' />
-                        <span className='text-sm text-foreground/80 font-medium'>
+                        <span className='text-xs text-foreground/80 font-medium'>
                           Gravando
                         </span>
-                        <span className='text-sm text-muted-foreground font-mono'>
+                        <span className='text-xs text-muted-foreground font-mono'>
                           {formatTime(duration)}
                         </span>
                       </>
@@ -145,7 +170,7 @@ export const ChatBar = ({
                         size='sm'
                         variant='ghost'
                         onClick={cancelRecording}
-                        className='h-8 px-3 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors'
+                        className='h-8 px-3 hover:bg-red-500/20 text-red-400 hover:text-red-600 transition-colors'
                       >
                         Cancelar
                       </Button>
@@ -153,7 +178,7 @@ export const ChatBar = ({
                         type='button'
                         size='sm'
                         onClick={() => stopRecording(setValue)}
-                        className='h-8 px-3 bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border-0 transition-colors'
+                        className='h-8 px-3 bg-blue-500/20 hover:bg-blue-500/30 text-blue-600 border-0 transition-colors'
                       >
                         Finalizar
                       </Button>
@@ -165,9 +190,7 @@ export const ChatBar = ({
 
             {!recording && !transcribing && (
               <div className='flex items-center justify-between gap-3 px-4 py-2'>
-                <div className='flex items-center gap-2'>
-                  <ChatModeBadge mode={chatMode} setMode={setChatMode} />
-                </div>
+                <div className='flex items-center gap-2'></div>
 
                 <div className='flex items-center gap-2'>
                   {!recording && !transcribing && (
@@ -189,16 +212,29 @@ export const ChatBar = ({
                         onSelectNotes={handleSelectNotes}
                       />
 
-                      {messageValue?.trim() && (
+                      {isStreaming ? (
                         <Button
                           type='button'
                           size='icon'
-                          onClick={() => handleSubmit(onSubmit)()}
-                          className='h-9 w-9 rounded-lg bg-blue-500 hover:bg-blue-600 border-0 transition-colors shadow-lg shadow-blue-500/20'
+                          onClick={onStopGeneration}
+                          className='h-9 w-9 rounded-lg bg-red-500 hover:bg-red-600 border-0 transition-colors shadow-lg shadow-red-500/20'
                         >
-                          <ArrowRight01Icon className='size-5 text-white' />
+                          <Cancel01Icon className='size-5 text-white' />
                         </Button>
+                      ) : (
+                        messageValue?.trim() && (
+                          <Button
+                            type='button'
+                            size='icon'
+                            onClick={() => handleSubmit(onSubmit)()}
+                            className='h-9 w-9 rounded-lg bg-blue-500 hover:bg-blue-600 border-0 transition-colors shadow-lg shadow-blue-500/20'
+                          >
+                            <ArrowRight01Icon className='size-5 text-white' />
+                          </Button>
+                        )
                       )}
+
+                      {!isStreaming && !messageValue?.trim() && null}
                     </>
                   )}
                 </div>

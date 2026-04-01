@@ -47,7 +47,7 @@ export function ContentStatsCards({ data, isLoading }: ContentStatsCardsProps) {
       borderColor: 'border-blue-500/20',
     },
     {
-      title: 'Notas Criadas',
+      title: 'Notas Criados',
       total: data.totalNotes,
       average: data.averageNotesPerUser,
       icon: Note02Icon,

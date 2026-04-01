@@ -65,7 +65,7 @@ export function CombinedStatistics() {
                 <File02Icon className='h-8 w-8 text-success' />
               </div>
               <div className='flex-1 min-w-0'>
-                <p className='text-sm text-muted-foreground'>Notas Criadas</p>
+                <p className='text-sm text-muted-foreground'>Notas Criados</p>
                 <p className='text-3xl font-bold mt-1'>
                   {stats?.totalNotes ?? 0}
                 </p>

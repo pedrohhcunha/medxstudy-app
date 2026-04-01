@@ -1,33 +1,38 @@
 import {
   addMonths,
-  addYears,
   format,
   getDaysInMonth,
   isSameDay,
   isSameMonth,
   startOfMonth,
-  startOfYear,
   subMonths,
-  subYears,
   addDays,
-  eachMonthOfInterval,
   startOfWeek,
   endOfWeek,
   eachDayOfInterval,
   addWeeks,
   subWeeks,
+  subYears,
+  addYears,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
 import { useSearchParams } from 'react-router';
 import { useGetStudentEvents } from '../api/use-get-student-events';
 import { EventViewDialog } from './event-view-dialog';
+import { CreateEvent } from './create-event';
 import type { CalendarViewMode } from '@/app/routes/student/schedule/schedule-page';
 
 type ScheduleCalendarProps = {
@@ -45,12 +50,18 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
     null,
   );
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedDayEvents, setSelectedDayEvents] = useState<{
+    date: Date;
+    events: ScheduleEvent[];
+  } | null>(null);
   const [searchParams] = useSearchParams();
   const { currentFilters } = useFilterParams();
 
   const { data, isError, isLoading } = useGetStudentEvents({
     page: Number(searchParams.get('page') ?? 1),
     filters: currentFilters ?? undefined,
+    limit: 1000,
+    yearMonth: format(currentDate, 'yyyy-MM'),
   });
 
   const goToPrevious = () => {
@@ -80,6 +91,10 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
   const handleEventClick = (event: ScheduleEvent) => {
     setSelectedEvent(event);
     setIsDialogOpen(true);
+  };
+
+  const handleDayClick = (date: Date, events: ScheduleEvent[]) => {
+    setSelectedDayEvents({ date, events });
   };
 
   if (isLoading) {
@@ -183,10 +198,8 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
             currentDate={currentDate}
             eventsByDay={eventsByDay}
             onEventClick={handleEventClick}
+            onDayClick={handleDayClick}
           />
-        )}
-        {viewMode === 'year' && (
-          <YearView currentDate={currentDate} eventsByDay={eventsByDay} />
         )}
       </div>
 
@@ -197,6 +210,15 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
           onOpenChange={setIsDialogOpen}
         />
       )}
+
+      <DayEventsDialog
+        selectedDay={selectedDayEvents}
+        onClose={() => setSelectedDayEvents(null)}
+        onEventClick={(event) => {
+          setSelectedDayEvents(null);
+          handleEventClick(event);
+        }}
+      />
     </div>
   );
 };
@@ -383,15 +405,68 @@ const WeekView = ({
   );
 };
 
+// Modal de eventos do dia
+const DayEventsDialog = ({
+  selectedDay,
+  onClose,
+  onEventClick,
+}: {
+  selectedDay: { date: Date; events: ScheduleEvent[] } | null;
+  onClose: () => void;
+  onEventClick: (event: ScheduleEvent) => void;
+}) => {
+  if (!selectedDay) return null;
+
+  const { date, events } = selectedDay;
+  const title = format(date, "d 'de' MMMM", { locale: ptBR });
+
+  return (
+    <Dialog open={!!selectedDay} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='max-w-sm'>
+        <DialogHeader>
+          <DialogTitle className='capitalize'>{title}</DialogTitle>
+        </DialogHeader>
+        {events.length === 0 ? (
+          <div className='flex flex-col items-center gap-3 py-4'>
+            <p className='text-sm text-muted-foreground text-center'>
+              Nenhum evento neste dia.
+            </p>
+            <CreateEvent compactTrigger />
+          </div>
+        ) : (
+          <div className='space-y-2 max-h-[60vh] overflow-y-auto pr-1'>
+            {events.map((event) => (
+              <button
+                key={event._id}
+                onClick={() => onEventClick(event)}
+                className='w-full text-left text-xs px-3 py-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 border-l-4 border-primary transition-all cursor-pointer'
+              >
+                <div className='font-semibold text-foreground truncate'>
+                  {event.title}
+                </div>
+                <div className='text-[10px] text-muted-foreground mt-0.5'>
+                  {formatTime(event.startTime)} – {formatTime(event.endTime)}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 // Visualização por Mês
 const MonthView = ({
   currentDate,
   eventsByDay,
   onEventClick,
+  onDayClick,
 }: {
   currentDate: Date;
   eventsByDay: Record<string, ScheduleEvent[]>;
   onEventClick: (event: ScheduleEvent) => void;
+  onDayClick: (date: Date, events: ScheduleEvent[]) => void;
 }) => {
   const daysInMonth = getDaysInMonth(currentDate);
   const firstDayOfMonth = startOfMonth(currentDate);
@@ -438,13 +513,14 @@ const MonthView = ({
           return (
             <div
               key={dateKey}
+              onClick={() => onDayClick(day, dayEvents)}
               className={cn(
                 'min-h-32 p-3 transition-all hover:bg-muted/20 cursor-pointer',
                 !isCurrentMonth && 'bg-muted/5 text-muted-foreground',
                 isToday && 'bg-primary/5',
               )}
             >
-              <div className='flex items-center justify-between mb-2'>
+              <div className='flex items-center mb-2'>
                 <div
                   className={cn(
                     'flex items-center justify-center w-8 h-8 text-sm font-semibold rounded-full transition-all',
@@ -454,18 +530,16 @@ const MonthView = ({
                 >
                   {day.getDate()}
                 </div>
-                {dayEvents.length > 0 && (
-                  <div className='bg-primary/15 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full'>
-                    {dayEvents.length}
-                  </div>
-                )}
               </div>
 
               <div className='space-y-1.5'>
                 {dayEvents.slice(0, 3).map((event) => (
                   <div
                     key={event._id}
-                    onClick={() => onEventClick(event)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEventClick(event);
+                    }}
                     className='text-xs px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 border-l-3 border-primary transition-all cursor-pointer shadow-sm'
                   >
                     <div className='truncate font-semibold text-foreground'>
@@ -477,7 +551,13 @@ const MonthView = ({
                   </div>
                 ))}
                 {dayEvents.length > 3 && (
-                  <div className='text-[10px] text-primary font-semibold text-center pt-1'>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDayClick(day, dayEvents);
+                    }}
+                    className='text-[10px] text-primary font-semibold text-center pt-1 cursor-pointer hover:underline'
+                  >
                     +{dayEvents.length - 3} eventos
                   </div>
                 )}
@@ -490,99 +570,4 @@ const MonthView = ({
   );
 };
 
-// Visualização por Ano
-const YearView = ({
-  currentDate,
-  eventsByDay,
-}: {
-  currentDate: Date;
-  eventsByDay: Record<string, ScheduleEvent[]>;
-}) => {
-  const yearStart = startOfYear(currentDate);
-  const months = eachMonthOfInterval({
-    start: yearStart,
-    end: new Date(currentDate.getFullYear(), 11, 31),
-  });
-
-  return (
-    <div className='grid grid-cols-4 gap-6'>
-      {months.map((month) => (
-        <MiniMonth
-          key={month.toString()}
-          month={month}
-          eventsByDay={eventsByDay}
-        />
-      ))}
-    </div>
-  );
-};
-
-const MiniMonth = ({
-  month,
-  eventsByDay,
-}: {
-  month: Date;
-  eventsByDay: Record<string, ScheduleEvent[]>;
-}) => {
-  const daysInMonth = getDaysInMonth(month);
-  const firstDayOfMonth = startOfMonth(month);
-  const firstDayOfWeek = firstDayOfMonth.getDay();
-  const today = new Date();
-
-  const weekDays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-  const days: (Date | null)[] = [];
-
-  for (let i = 0; i < firstDayOfWeek; i++) {
-    days.push(null);
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    days.push(new Date(month.getFullYear(), month.getMonth(), day));
-  }
-
-  return (
-    <div className='border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow'>
-      <div className='text-base font-bold mb-3 text-center capitalize border-b pb-2'>
-        {format(month, 'MMMM', { locale: ptBR })}
-      </div>
-
-      <div className='grid grid-cols-7 gap-1'>
-        {weekDays.map((day, i) => (
-          <div
-            key={i}
-            className='text-[10px] text-center text-muted-foreground font-semibold mb-1'
-          >
-            {day}
-          </div>
-        ))}
-
-        {days.map((day, index) => {
-          if (!day) {
-            return <div key={`empty-${index}`} className='h-7' />;
-          }
-
-          const dateKey = format(day, 'yyyy-MM-dd');
-          const hasEvents = eventsByDay[dateKey]?.length > 0;
-          const isToday = isSameDay(day, today);
-
-          return (
-            <div
-              key={dateKey}
-              className={cn(
-                'h-7 flex items-center justify-center text-xs rounded-lg transition-all',
-                isToday &&
-                  'bg-primary text-primary-foreground font-bold shadow-sm scale-110',
-                hasEvents &&
-                  !isToday &&
-                  'bg-primary/15 font-semibold text-primary hover:bg-primary/25',
-                !hasEvents && !isToday && 'hover:bg-muted/50',
-              )}
-            >
-              {day.getDate()}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+// fim

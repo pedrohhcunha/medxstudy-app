@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import {
   Tick02Icon,
   Copy01Icon,
   Cancel01Icon,
   Edit03Icon,
+  ArrowRight01Icon,
 } from 'hugeicons-react';
 import { toast } from '@/components/ui/sonner';
 import { MessageRole, type Message } from '@/types/api';
@@ -14,31 +16,57 @@ import { ReloadAiResponse } from './reload-ai-response';
 import { AttachmentsSlider } from '../attachments/attachments-slider';
 
 type MessageBubbleProps = Message & {
+  layout?: 'page' | 'floating';
   onEditMessage?: (id: string, content: string) => void;
   reloadMessage: (id: string, details: string) => void;
+  sendMessage?: (input: {
+    message: string;
+    notes: any[];
+    documents: any[];
+  }) => void;
+  isLast?: boolean;
 };
 
 export const MessageBubble = ({
   content,
   role,
   _id,
+  layout = 'page',
   onEditMessage,
   reloadMessage,
+  sendMessage,
+  isLast,
   documentIds = [],
   noteIds = [],
+  pageRedirect,
+  suggestedActions = [],
+  suggestedReplies = [],
 }: MessageBubbleProps) => {
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
   const hasAttachments = documentIds.length + noteIds.length > 0;
+  const maxWidthClass =
+    layout === 'floating'
+      ? 'max-w-full sm:max-w-[85%]'
+      : 'max-w-full sm:max-w-[75%]';
+  const rowClass =
+    layout === 'floating' ? 'w-full min-w-0' : 'w-full min-w-0 max-w-full';
 
   return (
     <div
       key={_id}
-      className={`flex gap-4 ${isUser ? 'justify-end' : 'justify-start'}`}
+      className={`flex gap-4 ${rowClass} ${isUser ? 'justify-end' : 'justify-start'}`}
     >
-      <div className={`flex gap-3 max-w-[75%]`}>
-        <div className='flex flex-col gap-2 flex-1'>
+      <div
+        className={cn(
+          'flex gap-3 min-w-0',
+          maxWidthClass,
+          isEditing && 'w-full',
+        )}
+      >
+        <div className='flex flex-col gap-2 flex-1 min-w-0'>
           {hasAttachments && (
             <AttachmentsSlider documents={documentIds} notes={noteIds} />
           )}
@@ -51,6 +79,65 @@ export const MessageBubble = ({
             setIsEditing={setIsEditing}
             onEditMessage={onEditMessage}
           />
+          {isAssistant && pageRedirect && (
+            <div className='flex justify-start'>
+              <div className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'>
+                <span className='sr-only text-xs'>
+                  A IA sugeriu ir para: {pageRedirect.label}
+                </span>
+                <Button
+                  variant='secondary'
+                  size='sm'
+                  className='h-8 gap-1.5 text-xs font-medium'
+                  onClick={() => navigate(pageRedirect.path)}
+                >
+                  <span className='flex items-center gap-1 text-xs'>
+                    Ir para {pageRedirect.label}
+                    <ArrowRight01Icon className='h-3.5 w-3.5' />
+                  </span>
+                </Button>
+              </div>
+            </div>
+          )}
+          {isAssistant && suggestedActions?.length > 0 && (
+            <div className='flex flex-col gap-2 justify-start mt-1'>
+              {suggestedActions.map((action, idx) => (
+                <div
+                  key={idx}
+                  className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'
+                >
+                  <Button
+                    variant='secondary'
+                    size='sm'
+                    className='h-8 gap-1.5 text-xs font-medium'
+                    onClick={() => navigate(action.path)}
+                  >
+                    <span className='flex items-center gap-1 text-xs'>
+                      {action.label}
+                      <ArrowRight01Icon className='h-3.5 w-3.5' />
+                    </span>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          {isAssistant && isLast && suggestedReplies?.length > 0 && (
+            <div className='flex flex-wrap gap-2 justify-start mt-2'>
+              {suggestedReplies.map((reply, idx) => (
+                <Button
+                  key={idx}
+                  variant='outline'
+                  size='sm'
+                  className='text-xs rounded-full px-4 h-8 bg-background border-border/50 hover:bg-muted font-normal'
+                  onClick={() =>
+                    sendMessage?.({ message: reply, notes: [], documents: [] })
+                  }
+                >
+                  {reply}
+                </Button>
+              ))}
+            </div>
+          )}
           {isAssistant && (
             <AiMessageActions
               content={content}
@@ -109,7 +196,7 @@ const MessageContent = ({
 
   if (isEditing) {
     return (
-      <div className='rounded-2xl w-full mb-3 px-4 py-3 backdrop-blur-sm bg-muted/50 text-foreground shadow-lg border border-border/50'>
+      <div className='rounded-2xl w-full max-w-full min-w-0 mb-3 px-4 py-3 backdrop-blur-sm bg-muted/50 text-foreground shadow-lg border border-border/50'>
         <textarea
           value={editedContent}
           onChange={(e) => setEditedContent(e.target.value)}
@@ -121,7 +208,7 @@ const MessageContent = ({
             if (e.key === 'Escape') handleCancelEdit();
           }}
           className={cn(
-            'min-h-[80px] w-[400px] text-[15px] resize-none border-0 bg-transparent p-0',
+            'min-h-[80px] w-full max-w-full text-[15px] resize-none border-0 bg-transparent p-0',
             'focus:outline-none focus:ring-0',
           )}
           autoFocus
@@ -159,7 +246,7 @@ const MessageContent = ({
         isUser
           ? 'bg-muted/50 text-foreground shadow-lg border border-border/50'
           : 'bg-white/5 text-foreground shadow-lg border border-border/50'
-      }`}
+      } max-w-full min-w-0 overflow-hidden`}
     >
       {isAssistant ? (
         <MarkdownRenderer content={content} className='text-[15px]' />
@@ -245,9 +332,9 @@ type StreamingMessageProps = {
 };
 
 export const StreamingMessage = ({ content }: StreamingMessageProps) => (
-  <div className='flex gap-4 justify-start'>
-    <div className='flex gap-3 max-w-[75%]'>
-      <div className='flex flex-col gap-2 flex-1'>
+  <div className='flex w-full min-w-0 max-w-full gap-4 justify-start'>
+    <div className='flex min-w-0 max-w-full gap-3 sm:max-w-[75%]'>
+      <div className='flex min-w-0 flex-1 flex-col gap-2'>
         <div className='rounded-2xl mb-5 px-4 py-3 backdrop-blur-sm bg-white/5 text-foreground shadow-lg border border-white/5'>
           {content ? (
             <MarkdownRenderer content={content} className='text-[15px]' />

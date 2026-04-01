@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Head } from '@/components/seo';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
+import { tokenStorage } from '@/lib/token';
 import medxLogoWhite from '@/assets/images/medx-vertical-branca.png';
 import medxLogo from '@/assets/images/medx-vertical.png';
 import {
@@ -18,6 +19,7 @@ type LayoutProps = {
   title: string;
   pageTitle: string;
   pageSubtitle: string;
+  disableAuthenticatedRedirect?: boolean;
 };
 
 export const AuthLayout = ({
@@ -25,6 +27,7 @@ export const AuthLayout = ({
   title,
   pageTitle,
   pageSubtitle,
+  disableAuthenticatedRedirect = false,
 }: LayoutProps) => {
   const user = useUser();
   const [searchParams] = useSearchParams();
@@ -32,18 +35,20 @@ export const AuthLayout = ({
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user.data) {
+    const hasToken = tokenStorage.hasToken();
+
+    if (!disableAuthenticatedRedirect && user.data && hasToken) {
       let targetPath = paths.app.dashboard.getHref();
 
       if (user.data.role === Role.STUDENT) {
-        targetPath = paths.student.dashboard.getHref(user.data.studentId?._id!);
+        targetPath = paths.student.home.getHref(user.data.studentId?._id!);
       }
 
       navigate(redirectTo ? redirectTo : targetPath, {
         replace: true,
       });
     }
-  }, [user.data, navigate, redirectTo]);
+  }, [disableAuthenticatedRedirect, user.data, navigate, redirectTo]);
 
   return (
     <>
@@ -84,12 +89,12 @@ export const AuthLayout = ({
             <Link to={paths.home.path} className='flex justify-center mb-8'>
               <img
                 src={medxLogo}
-                alt='MedX Study Logo'
+                alt='MedXStudy Logo'
                 className='h-10 w-auto dark:hidden'
               />
               <img
                 src={medxLogoWhite}
-                alt='MedX Study Logo'
+                alt='MedXStudy Logo'
                 className='h-10 w-auto hidden dark:block'
               />
             </Link>
