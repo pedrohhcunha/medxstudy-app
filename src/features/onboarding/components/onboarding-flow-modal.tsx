@@ -20,6 +20,7 @@ import {
 import { Form } from '@/components/ui/form';
 import { toast } from '@/components/ui/sonner';
 import { paths } from '@/config/paths';
+import { env } from '@/config/env';
 import { getAuthUrl } from '@/features/schedule/api/get-auth-url';
 import { useUser } from '@/lib/auth';
 import { uploadApi } from '@/lib/upload';
@@ -231,6 +232,7 @@ export const OnboardingFlowModal = ({
             ]);
 
             useEffect(() => {
+              if (!env.ENABLE_GOOGLE_CALENDAR) return;
               if (!studentId || !draftRestored) return;
               const params = new URLSearchParams(location.search);
               if (params.get('googleCalendar') !== 'connected') return;
@@ -253,6 +255,7 @@ export const OnboardingFlowModal = ({
             }, [draftRestored, location.search, queryClient, studentId]);
 
             useEffect(() => {
+              if (!env.ENABLE_GOOGLE_CALENDAR) return;
               if (
                 !studentId ||
                 !draftRestored ||
@@ -440,7 +443,11 @@ export const OnboardingFlowModal = ({
                   {step === 7 && (
                     <IntegrationsStep
                       isGoogleConnected={isGoogleConnected}
+                      isGoogleCalendarEnabled={env.ENABLE_GOOGLE_CALENDAR}
                       onConnect={async () => {
+                        if (!env.ENABLE_GOOGLE_CALENDAR) {
+                          return;
+                        }
                         try {
                           if (studentId) {
                             saveOnboardingDraft(studentId, {

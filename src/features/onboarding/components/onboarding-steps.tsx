@@ -1,6 +1,7 @@
 import { OnboardStep } from '../api/use-proccess-step';
 import { StudyMatrixUpload } from './upload-study-matrix';
 import { GoogleCalendarConnectorCard } from './google-calendar-connector-card';
+import { env } from '@/config/env';
 
 export const onboardingSteps: Record<
   OnboardStep,
@@ -40,10 +41,14 @@ export const onboardingSteps: Record<
   },
   [OnboardStep.GoogleCalendar]: {
     title: 'Integrações',
-    start: 'Você deseja integrar sua agenda do Google com o MedXStudy?',
+    start: env.ENABLE_GOOGLE_CALENDAR
+      ? 'Você deseja integrar sua agenda do Google com o MedXStudy?'
+      : 'Integração com Google Calendar em breve. Você poderá ativar essa funcionalidade em Configurações quando estiver disponível.',
     reply:
       'Recebi suas informações de integrações. Próxima etapa: contexto. Me conte mais sobre voce',
-    customComponent: GoogleCalendarConnectorCard,
+    customComponent: env.ENABLE_GOOGLE_CALENDAR
+      ? GoogleCalendarConnectorCard
+      : undefined,
     placeholder: 'Descreva seu contexto / disponibilidade',
   },
   [OnboardStep.Context]: {

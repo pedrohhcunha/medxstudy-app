@@ -318,9 +318,11 @@ export const MatrixStep = ({
 export const IntegrationsStep = ({
   onConnect,
   isGoogleConnected,
+  isGoogleCalendarEnabled,
 }: {
   onConnect: () => Promise<void>;
   isGoogleConnected: boolean;
+  isGoogleCalendarEnabled: boolean;
 }) => {
   return (
     <div className='space-y-4'>
@@ -348,14 +350,17 @@ export const IntegrationsStep = ({
         ) : (
           <>
             <p className='text-sm text-muted-foreground'>
-              Você poderá conectar ou desconectar integrações depois em
-              Configurações.
+              {isGoogleCalendarEnabled
+                ? 'Você poderá conectar ou desconectar integrações depois em Configurações.'
+                : 'Integração com Google Calendar em breve. Você poderá ativar essa funcionalidade em Configurações quando estiver disponível.'}
             </p>
-            <div className='mt-3 flex flex-wrap gap-2'>
-              <Button variant='outline' size='sm' onClick={onConnect}>
-                Conectar Google Calendar
-              </Button>
-            </div>
+            {isGoogleCalendarEnabled && (
+              <div className='mt-3 flex flex-wrap gap-2'>
+                <Button variant='outline' size='sm' onClick={onConnect}>
+                  Conectar Google Calendar
+                </Button>
+              </div>
+            )}
           </>
         )}
       </div>
