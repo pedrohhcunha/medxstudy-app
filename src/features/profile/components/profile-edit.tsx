@@ -11,6 +11,7 @@ import {
   Select,
   MaskedInput,
   Textarea,
+  Label,
 } from '@/components/ui/form';
 
 import { useUser } from '@/lib/auth';
@@ -28,6 +29,9 @@ import {
   updateStudentInputSchema,
 } from '@/features/student/api/update-student';
 import { z } from 'zod';
+import { useState } from 'react';
+import { StudyMatrixUpload } from '@/features/onboarding/components/upload-study-matrix';
+import { useUploadDocument } from '@/features/documents/hooks/use-upload-document';
 
 interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
@@ -58,6 +62,29 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { data: user } = useUser();
   const student = user?.studentId;
   const queryClient = useQueryClient();
+  const [studyMatrixFile, setStudyMatrixFile] = useState<File | null>(null);
+  const { mutateAsync: uploadDocument, isPending: isUploadingMatrix } =
+    useUploadDocument();
+
+  const handleUploadMatrix = async () => {
+    if (studyMatrixFile) {
+      try {
+        await uploadDocument({
+          file: studyMatrixFile,
+          title: 'Matriz Curricular',
+          tags: ['study-matrix'],
+        });
+        toast.success('Sucesso!', {
+          description: 'Matriz curricular enviada com sucesso!',
+        });
+      } catch {
+        toast.error('Erro!', {
+          description: 'Erro ao enviar matriz curricular.',
+        });
+        return;
+      }
+    }
+  };
 
   const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
@@ -266,6 +293,17 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         registration={register('study.difficulties')}
                         autoResize
                       />
+                      <div>
+                        <Label>Matriz curricular</Label>
+                        <div className='mt-1'>
+                          <StudyMatrixUpload
+                            handleFileChange={setStudyMatrixFile}
+                            handleConfirm={handleUploadMatrix}
+                            isSaving={isUploadingMatrix}
+                            variant='edit'
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
