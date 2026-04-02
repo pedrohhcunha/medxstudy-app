@@ -9,7 +9,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import {
   ArrowDown01Icon,
-  BubbleChatSpark01Icon,
   SparklesIcon,
   Calendar01Icon,
   Cancel01Icon,
@@ -17,6 +16,7 @@ import {
   Activity01Icon,
   HelpSquareIcon,
 } from 'hugeicons-react';
+import { DnxIcon } from '@/components/ui/dnx-icon';
 import { cn } from '@/lib/utils';
 import { useChatSessions } from '../api/get-chat-sessions';
 import { ChatMode, UserStatus, type Message } from '@/types/api';
@@ -168,10 +168,7 @@ const EmptyChat = ({
   return (
     <div className='flex flex-col items-center justify-center h-full px-4 pt-12 pb-4'>
       <div className='flex items-center justify-center h-12 w-12 rounded-2xl bg-primary/10 mb-5'>
-        <BubbleChatSpark01Icon
-          className='h-6 w-6 text-primary-lighter'
-          strokeWidth={1.5}
-        />
+        <DnxIcon className='h-6 w-6 text-primary-lighter' />
       </div>
       <h3 className='text-base font-semibold text-foreground mb-1'>
         Como posso ajudar?
@@ -253,10 +250,7 @@ const SidebarInner = ({
     <div className='flex items-center justify-between px-4 py-3 border-b border-border/40 shrink-0'>
       <div className='flex items-center gap-3 min-w-0'>
         <div className='flex items-center justify-center h-7 w-7 rounded-lg bg-primary/15 shrink-0'>
-          <SparklesIcon
-            className='h-4 w-4 text-primary-lighter'
-            strokeWidth={2}
-          />
+          <DnxIcon className='h-4 w-4 text-primary-lighter' />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger

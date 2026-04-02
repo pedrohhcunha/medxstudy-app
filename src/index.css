@@ -271,6 +271,26 @@
   --shadow-2xl: var(--shadow-2xl);
 }
 
+@keyframes dnx-glow-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklch, var(--primary) 20%, transparent),
+      0 0 6px 0 color-mix(in oklch, var(--primary) 15%, transparent),
+      inset 0 0 0 1px color-mix(in oklch, var(--primary) 25%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px color-mix(in oklch, var(--primary) 10%, transparent),
+      0 0 14px 2px color-mix(in oklch, var(--primary) 28%, transparent),
+      inset 0 0 0 1px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+}
+
+.dnx-glow-pulse {
+  animation: dnx-glow-pulse 2.5s ease-in-out infinite;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

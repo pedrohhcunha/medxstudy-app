@@ -13,6 +13,7 @@ import { onboardingSteps } from '@/features/onboarding/components/onboarding-ste
 import { useNavigate } from 'react-router';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
+import { env } from '@/config/env';
 
 export enum MessageRole {
   User = 'user',
@@ -27,14 +28,22 @@ type Message = {
   step: OnboardStep;
 };
 
-const stepMap = [
-  OnboardStep.PersonalInfo,
-  OnboardStep.AcademicInfo,
-  OnboardStep.StudyMatrix,
-  OnboardStep.GoogleCalendar,
-  OnboardStep.Context,
-  OnboardStep.Finalize,
-];
+const stepMap = env.ENABLE_GOOGLE_CALENDAR
+  ? [
+      OnboardStep.PersonalInfo,
+      OnboardStep.AcademicInfo,
+      OnboardStep.StudyMatrix,
+      OnboardStep.GoogleCalendar,
+      OnboardStep.Context,
+      OnboardStep.Finalize,
+    ]
+  : [
+      OnboardStep.PersonalInfo,
+      OnboardStep.AcademicInfo,
+      OnboardStep.StudyMatrix,
+      OnboardStep.Context,
+      OnboardStep.Finalize,
+    ];
 
 const generateMessageId = () => {
   return `m-${Math.random().toString(36).substring(2, 15)}`;
@@ -60,16 +69,20 @@ export default function StudentOnboardingRoute() {
   useEffect(() => {
     if (!data) return;
     const backendStep = data?.step ?? OnboardStep.PersonalInfo;
+    const normalizedBackendStep =
+      !env.ENABLE_GOOGLE_CALENDAR && backendStep === OnboardStep.GoogleCalendar
+        ? OnboardStep.Context
+        : backendStep;
 
-    setCurrentStep(backendStep);
+    setCurrentStep(normalizedBackendStep);
 
     if (messages.length === 0) {
       setMessages([
         {
           id: generateMessageId(),
           role: MessageRole.Assistant,
-          text: onboardingSteps[backendStep ?? currentStep].start,
-          step: backendStep,
+          text: onboardingSteps[normalizedBackendStep ?? currentStep].start,
+          step: normalizedBackendStep,
         },
       ]);
     }
@@ -85,8 +98,9 @@ export default function StudentOnboardingRoute() {
     refetch();
 
     const stepIndex = stepMap.indexOf(currentStep);
+    const currentIndex = stepIndex === -1 ? 0 : stepIndex;
     setCurrentStep(
-      stepMap[Math.min(stepIndex + 1, stepMap.length - 1)] as OnboardStep,
+      stepMap[Math.min(currentIndex + 1, stepMap.length - 1)] as OnboardStep,
     );
   };
 

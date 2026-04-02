@@ -27,7 +27,7 @@ function isEditableTarget(target: EventTarget | null) {
 
   return Boolean(
     target.closest('input, textarea, select, [contenteditable="true"]') ||
-      target.isContentEditable,
+    target.isContentEditable,
   );
 }
 
@@ -680,6 +680,7 @@ function SidebarMenuSubButton({
 function SidebarTrigger({
   className,
   onClick,
+  children,
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
@@ -690,13 +691,14 @@ function SidebarTrigger({
       data-slot='sidebar-trigger'
       variant='ghost'
       size='icon'
+      className={className}
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
       }}
       {...props}
     >
-      <SidebarLeftIcon className='w-[1.2rem] h-[1.2rem]' />
+      {children ?? <SidebarLeftIcon className='w-[1.2rem] h-[1.2rem]' />}
     </Button>
   );
 }

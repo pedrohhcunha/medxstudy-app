@@ -66,7 +66,7 @@ export const ChatInferface = ({
           navigate(paths.student.schedule.getHref(studentId))
         }
         onOpenGenome={(studentId) =>
-          navigate(`${paths.student.settings.getHref(studentId)}?tab=memories`)
+          navigate(paths.student.settings.getHref(studentId))
         }
         onOpenSupport={(studentId) =>
           navigate(paths.student.support.getHref(studentId))
