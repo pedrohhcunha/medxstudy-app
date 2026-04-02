@@ -106,13 +106,15 @@ export const ContentLayout = ({
                 onClick={openSessionsPanel}
                 title='Abrir conversas DNX'
                 className='h-8 px-3 gap-1.5 rounded-full bg-primary/10 border border-primary/20 hover:bg-primary/15 hover:border-primary/35 text-primary shadow-sm hover:shadow-md hover:shadow-primary/20 transition-all duration-200'
+                leftIcon={
+                  <img
+                    src='/medxstudy-dnx-icons/DNX ICON_Science Blue.svg'
+                    alt='DNX'
+                    className='size-4'
+                    draggable={false}
+                  />
+                }
               >
-                <img
-                  src='/medxstudy-dnx-icons/DNX ICON_Science Blue.svg'
-                  alt='DNX'
-                  className='size-4'
-                  draggable={false}
-                />
                 <span className='text-[11px] font-black tracking-[0.14em]'>
                   DNX
                 </span>
