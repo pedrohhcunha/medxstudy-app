@@ -33,7 +33,7 @@ export const CTASection = () => {
         </h2>
 
         <p className='text-lg sm:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed'>
-          Crie sua conta gratuitamente e comece hoje a transformar a sua relação
+          Crie sua conta e comece hoje a transformar a sua relação
           com o estudo da medicina.
         </p>
 
@@ -41,10 +41,10 @@ export const CTASection = () => {
           <Link
             to='/auth/register'
             className='group relative w-full sm:w-auto px-10 py-5 bg-linear-to-r from-primary to-primary-lighter hover:from-primary/90 hover:to-primary text-white text-lg font-bold rounded-xl transition-all shadow-[0_0_40px_rgba(27,100,211,0.4)] hover:shadow-[0_0_60px_rgba(27,100,211,0.7)] hover:scale-105 flex items-center justify-center gap-3'
-            aria-label='Criar conta gratuita no MedXStudy'
+            aria-label='Criar conta no MedXStudy'
           >
             <UserAdd01Icon className='w-5 h-5' aria-hidden='true' />
-            <span>Criar conta grátis</span>
+            <span>Criar conta</span>
             <ArrowRight01Icon
               className='w-5 h-5 group-hover:translate-x-2 transition-transform'
               aria-hidden='true'
