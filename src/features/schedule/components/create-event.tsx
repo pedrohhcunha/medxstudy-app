@@ -121,6 +121,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
       )}
       <FormDialog
         isDone={createEventMutation.isSuccess}
+        maxWidthClassName='max-w-[calc(100vw-1rem)] sm:max-w-[560px]'
         triggerButton={
           compactTrigger ? (
             <Button
@@ -195,7 +196,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
                     registration={register('description')}
                     rows={4}
                   />
-                  <div className='grid grid-cols-2 gap-4'>
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
                     <Input
                       label='Data de início *'
                       type='date'
@@ -209,7 +210,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
                       registration={register('startTime')}
                     />
                   </div>
-                  <div className='grid grid-cols-2 gap-4'>
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
                     <Input
                       label='Data de término *'
                       type='date'

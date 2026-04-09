@@ -30,6 +30,7 @@ import { useFilterParams } from '@/hooks/use-filter-params';
 import { cn } from '@/lib/utils';
 import type { ScheduleEvent } from '@/types/api';
 import { useSearchParams } from 'react-router';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useGetStudentEvents } from '../api/use-get-student-events';
 import { EventViewDialog } from './event-view-dialog';
 import { CreateEvent } from './create-event';
@@ -44,7 +45,35 @@ const formatTime = (dateString: string) => {
   return format(date, 'HH:mm');
 };
 
+const formatTimeFromDate = (date: Date) => {
+  return format(date, 'HH:mm');
+};
+
+const getEventSegmentForDay = (event: ScheduleEvent, day: Date) => {
+  const eventStart = new Date(event.startTime);
+  const eventEnd = new Date(event.endTime);
+  const dayStart = new Date(day);
+  dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+
+  if (eventEnd <= dayStart || eventStart >= dayEnd) {
+    return null;
+  }
+
+  const segmentStart = eventStart > dayStart ? eventStart : dayStart;
+  const segmentEnd = eventEnd < dayEnd ? eventEnd : dayEnd;
+
+  return {
+    segmentStart,
+    segmentEnd,
+    isContinuedFromPreviousDay: eventStart < dayStart,
+    continuesOnNextDay: eventEnd > dayEnd,
+  };
+};
+
 export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
+  const isMobile = useIsMobile();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedEvent, setSelectedEvent] = useState<ScheduleEvent | null>(
     null,
@@ -149,20 +178,20 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
   };
 
   return (
-    <div className='flex flex-col h-[calc(100vh-120px)] px-4'>
+    <div className='flex min-h-0 h-full flex-col px-3 sm:px-4'>
       {/* Header */}
-      <div className='flex items-center justify-between mb-6 pb-4'>
+      <div className='mb-4 pb-2 sm:mb-6 sm:pb-4'>
         <div className='flex items-center gap-3'>
           <Button
             variant='ghost'
             size='icon'
             onClick={goToPrevious}
-            className='h-9 w-9'
+            className='h-8 w-8 sm:h-9 sm:w-9'
           >
             <ArrowLeft01Icon className='h-4 w-4' />
           </Button>
 
-          <h2 className='text-lg font-normal capitalize min-w-52 text-center'>
+          <h2 className='w-44 text-center text-sm font-normal capitalize leading-tight sm:w-auto sm:text-lg'>
             {getHeaderTitle()}
           </h2>
 
@@ -170,7 +199,7 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
             variant='ghost'
             size='icon'
             onClick={goToNext}
-            className='h-9 w-9'
+            className='h-8 w-8 sm:h-9 sm:w-9'
           >
             <ArrowRight01Icon className='h-4 w-4' />
           </Button>
@@ -182,15 +211,16 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
         {viewMode === 'day' && (
           <DayView
             currentDate={currentDate}
-            events={eventsByDay[format(currentDate, 'yyyy-MM-dd')] || []}
+            events={events}
             onEventClick={handleEventClick}
           />
         )}
         {viewMode === 'week' && (
           <WeekView
             currentDate={currentDate}
-            eventsByDay={eventsByDay}
+            events={events}
             onEventClick={handleEventClick}
+            isMobile={isMobile}
           />
         )}
         {viewMode === 'month' && (
@@ -199,6 +229,7 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
             eventsByDay={eventsByDay}
             onEventClick={handleEventClick}
             onDayClick={handleDayClick}
+            isMobile={isMobile}
           />
         )}
       </div>
@@ -237,6 +268,21 @@ const DayView = ({
   const today = new Date();
   const isToday = isSameDay(currentDate, today);
 
+  const dayEventSegments = events
+    .map((event) => {
+      const segment = getEventSegmentForDay(event, currentDate);
+      if (!segment) {
+        return null;
+      }
+
+      return {
+        event,
+        ...segment,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => a.segmentStart.getTime() - b.segmentStart.getTime());
+
   return (
     <div className='border rounded-xl overflow-hidden bg-card shadow-sm'>
       <div className='grid grid-cols-[70px_1fr]'>
@@ -262,13 +308,12 @@ const DayView = ({
             />
           ))}
 
-          {events.map((event) => {
-            const startTime = new Date(event.startTime);
-            const endTime = new Date(event.endTime);
+          {dayEventSegments.map(({ event, segmentStart, segmentEnd }) => {
             const startHour =
-              startTime.getHours() + startTime.getMinutes() / 60;
+              segmentStart.getHours() + segmentStart.getMinutes() / 60;
             const duration =
-              (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60);
+              (segmentEnd.getTime() - segmentStart.getTime()) /
+              (1000 * 60 * 60);
 
             return (
               <div
@@ -281,7 +326,8 @@ const DayView = ({
                 }}
               >
                 <div className='text-xs font-semibold text-primary'>
-                  {formatTime(event.startTime)} - {formatTime(event.endTime)}
+                  {formatTimeFromDate(segmentStart)} -{' '}
+                  {formatTimeFromDate(segmentEnd)}
                 </div>
                 <div className='text-sm font-medium truncate'>
                   {event.title}
@@ -298,12 +344,14 @@ const DayView = ({
 // Visualização por Semana
 const WeekView = ({
   currentDate,
-  eventsByDay,
+  events,
   onEventClick,
+  isMobile,
 }: {
   currentDate: Date;
-  eventsByDay: Record<string, ScheduleEvent[]>;
+  events: ScheduleEvent[];
   onEventClick: (event: ScheduleEvent) => void;
+  isMobile: boolean;
 }) => {
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 0 });
   const weekDays = eachDayOfInterval({
@@ -314,92 +362,118 @@ const WeekView = ({
   const today = new Date();
 
   return (
-    <div className='border rounded-xl overflow-hidden bg-card shadow-sm'>
-      <div className='grid grid-cols-[70px_repeat(7,1fr)] border-b bg-muted/20'>
-        <div className='border-r' />
-        {weekDays.map((day) => {
-          const isToday = isSameDay(day, today);
-          return (
-            <div
-              key={day.toString()}
-              className={cn(
-                'py-3 text-center border-r',
-                isToday && 'bg-primary/10',
-              )}
-            >
-              <div
-                className={cn(
-                  'text-xs font-medium text-muted-foreground mb-1',
-                  isToday && 'text-primary',
-                )}
-              >
-                {format(day, 'EEE', { locale: ptBR })}
-              </div>
-              <div
-                className={cn(
-                  'text-lg font-semibold',
-                  isToday && 'text-primary',
-                )}
-              >
-                {format(day, 'd')}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className='grid grid-cols-[70px_repeat(7,1fr)]'>
-        <div className='border-r bg-muted/20'>
-          {hours.map((hour) => (
-            <div
-              key={hour}
-              className='h-16 border-b text-xs text-muted-foreground text-right pr-3 pt-1 font-medium'
-            >
-              {hour.toString().padStart(2, '0')}:00
-            </div>
-          ))}
-        </div>
-
-        {weekDays.map((day) => {
-          const dateKey = format(day, 'yyyy-MM-dd');
-          const dayEvents = eventsByDay[dateKey] || [];
-
-          return (
-            <div key={day.toString()} className='relative border-r'>
-              {hours.map((hour) => (
-                <div key={hour} className='h-16 border-b border-border/40' />
-              ))}
-
-              {dayEvents.map((event) => {
-                const startTime = new Date(event.startTime);
-                const endTime = new Date(event.endTime);
-                const startHour =
-                  startTime.getHours() + startTime.getMinutes() / 60;
-                const duration =
-                  (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60);
-
-                return (
+    <div className='rounded-xl border bg-card shadow-sm'>
+      <div className='overflow-x-auto'>
+        <div className='min-w-[760px] md:min-w-0'>
+          <div className='grid grid-cols-[56px_repeat(7,minmax(96px,1fr))] border-b bg-muted/20 md:grid-cols-[70px_repeat(7,minmax(120px,1fr))]'>
+            <div className='border-r' />
+            {weekDays.map((day) => {
+              const isToday = isSameDay(day, today);
+              return (
+                <div
+                  key={day.toString()}
+                  className={cn(
+                    'border-r py-2 text-center md:py-3',
+                    isToday && 'bg-primary/10',
+                  )}
+                >
                   <div
-                    key={event._id}
-                    onClick={() => onEventClick(event)}
-                    className='absolute left-1 right-1 bg-primary/15 border-l-2 border-primary rounded px-1.5 py-1 cursor-pointer hover:bg-primary/25 transition-all text-xs'
-                    style={{
-                      top: `${startHour * 4}rem`,
-                      height: `${Math.max(duration * 4, 2)}rem`,
-                    }}
+                    className={cn(
+                      'mb-1 text-[11px] font-medium uppercase tracking-[0.02em] text-muted-foreground md:text-xs',
+                      isToday && 'text-primary',
+                    )}
                   >
-                    <div className='font-medium truncate text-[10px]'>
-                      {event.title}
-                    </div>
-                    <div className='text-[9px] text-muted-foreground'>
-                      {formatTime(event.startTime)}
-                    </div>
+                    {format(day, isMobile ? 'EE' : 'EEE', { locale: ptBR })}
                   </div>
-                );
-              })}
+                  <div
+                    className={cn(
+                      'text-sm font-semibold md:text-lg',
+                      isToday && 'text-primary',
+                    )}
+                  >
+                    {format(day, 'd')}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className='grid grid-cols-[56px_repeat(7,minmax(96px,1fr))] md:grid-cols-[70px_repeat(7,minmax(120px,1fr))]'>
+            <div className='border-r bg-muted/20'>
+              {hours.map((hour) => (
+                <div
+                  key={hour}
+                  className='h-16 border-b pr-2 pt-1 text-right text-[10px] font-medium text-muted-foreground md:pr-3 md:text-xs'
+                >
+                  {hour.toString().padStart(2, '0')}:00
+                </div>
+              ))}
             </div>
-          );
-        })}
+
+            {weekDays.map((day) => {
+              const dayEventSegments = events
+                .map((event) => {
+                  const segment = getEventSegmentForDay(event, day);
+                  if (!segment) {
+                    return null;
+                  }
+
+                  return {
+                    event,
+                    ...segment,
+                  };
+                })
+                .filter(
+                  (item): item is NonNullable<typeof item> => item !== null,
+                )
+                .sort(
+                  (a, b) => a.segmentStart.getTime() - b.segmentStart.getTime(),
+                );
+
+              return (
+                <div key={day.toString()} className='relative border-r'>
+                  {hours.map((hour) => (
+                    <div
+                      key={hour}
+                      className='h-16 border-b border-border/40'
+                    />
+                  ))}
+
+                  {dayEventSegments.map(
+                    ({ event, segmentStart, segmentEnd }) => {
+                      const startHour =
+                        segmentStart.getHours() +
+                        segmentStart.getMinutes() / 60;
+                      const duration =
+                        (segmentEnd.getTime() - segmentStart.getTime()) /
+                        (1000 * 60 * 60);
+
+                      return (
+                        <div
+                          key={event._id}
+                          onClick={() => onEventClick(event)}
+                          className='absolute left-1.5 right-1.5 cursor-pointer rounded-md border-l-2 border-primary bg-primary/15 px-1.5 py-1 text-[11px] transition-all hover:bg-primary/25 md:left-1 md:right-1 md:text-xs'
+                          style={{
+                            top: `${startHour * 4}rem`,
+                            height: `${Math.max(duration * 4, 2)}rem`,
+                          }}
+                        >
+                          <div className='truncate font-medium'>
+                            {event.title}
+                          </div>
+                          <div className='text-[10px] text-muted-foreground md:text-[9px]'>
+                            {formatTimeFromDate(segmentStart)} -{' '}
+                            {formatTimeFromDate(segmentEnd)}
+                          </div>
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -462,18 +536,22 @@ const MonthView = ({
   eventsByDay,
   onEventClick,
   onDayClick,
+  isMobile,
 }: {
   currentDate: Date;
   eventsByDay: Record<string, ScheduleEvent[]>;
   onEventClick: (event: ScheduleEvent) => void;
   onDayClick: (date: Date, events: ScheduleEvent[]) => void;
+  isMobile: boolean;
 }) => {
   const daysInMonth = getDaysInMonth(currentDate);
   const firstDayOfMonth = startOfMonth(currentDate);
   const firstDayOfWeek = firstDayOfMonth.getDay();
   const today = new Date();
 
-  const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const weekDays = isMobile
+    ? ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+    : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const days: (Date | null)[] = [];
 
   for (let i = 0; i < firstDayOfWeek; i++) {
@@ -485,86 +563,97 @@ const MonthView = ({
   }
 
   return (
-    <div className='rounded-xl overflow-hidden bg-card shadow-sm border'>
-      <div className='grid grid-cols-7 border-b bg-gradient-to-b from-muted/30 to-muted/10'>
-        {weekDays.map((day) => (
-          <div
-            key={day}
-            className='py-4 text-center text-sm font-semibold text-foreground/80'
-          >
-            {day}
+    <div className='rounded-xl border bg-card shadow-sm'>
+      <div className='overflow-x-auto'>
+        <div className='min-w-[700px] md:min-w-0'>
+          <div className='grid grid-cols-7 border-b bg-gradient-to-b from-muted/30 to-muted/10'>
+            {weekDays.map((day, index) => (
+              <div
+                key={`${day}-${index}`}
+                className='py-3 text-center text-xs font-semibold text-foreground/80 md:py-4 md:text-sm'
+              >
+                {day}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <div className='grid grid-cols-7 divide-x divide-y divide-border/50'>
-        {days.map((day, index) => {
-          if (!day) {
-            return (
-              <div key={`empty-${index}`} className='min-h-32 bg-muted/5' />
-            );
-          }
+          <div className='grid grid-cols-7 divide-x divide-y divide-border/50'>
+            {days.map((day, index) => {
+              if (!day) {
+                return (
+                  <div
+                    key={`empty-${index}`}
+                    className='min-h-24 bg-muted/5 md:min-h-32'
+                  />
+                );
+              }
 
-          const dateKey = format(day, 'yyyy-MM-dd');
-          const dayEvents = eventsByDay[dateKey] || [];
-          const isToday = isSameDay(day, today);
-          const isCurrentMonth = isSameMonth(day, currentDate);
+              const dateKey = format(day, 'yyyy-MM-dd');
+              const dayEvents = eventsByDay[dateKey] || [];
+              const isToday = isSameDay(day, today);
+              const isCurrentMonth = isSameMonth(day, currentDate);
+              const visibleEvents = isMobile
+                ? dayEvents.slice(0, 1)
+                : dayEvents.slice(0, 3);
 
-          return (
-            <div
-              key={dateKey}
-              onClick={() => onDayClick(day, dayEvents)}
-              className={cn(
-                'min-h-32 p-3 transition-all hover:bg-muted/20 cursor-pointer',
-                !isCurrentMonth && 'bg-muted/5 text-muted-foreground',
-                isToday && 'bg-primary/5',
-              )}
-            >
-              <div className='flex items-center mb-2'>
+              return (
                 <div
+                  key={dateKey}
+                  onClick={() => onDayClick(day, dayEvents)}
                   className={cn(
-                    'flex items-center justify-center w-8 h-8 text-sm font-semibold rounded-full transition-all',
-                    isToday && 'bg-primary text-primary-foreground shadow-sm',
-                    !isToday && 'hover:bg-muted/50',
+                    'min-h-24 cursor-pointer p-2 transition-all hover:bg-muted/20 md:min-h-32 md:p-3',
+                    !isCurrentMonth && 'bg-muted/5 text-muted-foreground',
+                    isToday && 'bg-primary/5',
                   )}
                 >
-                  {day.getDate()}
-                </div>
-              </div>
+                  <div className='mb-1.5 flex items-center md:mb-2'>
+                    <div
+                      className={cn(
+                        'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-all md:h-8 md:w-8 md:text-sm',
+                        isToday &&
+                          'bg-primary text-primary-foreground shadow-sm',
+                        !isToday && 'hover:bg-muted/50',
+                      )}
+                    >
+                      {day.getDate()}
+                    </div>
+                  </div>
 
-              <div className='space-y-1.5'>
-                {dayEvents.slice(0, 3).map((event) => (
-                  <div
-                    key={event._id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEventClick(event);
-                    }}
-                    className='text-xs px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 border-l-3 border-primary transition-all cursor-pointer shadow-sm'
-                  >
-                    <div className='truncate font-semibold text-foreground'>
-                      {event.title}
-                    </div>
-                    <div className='text-[10px] text-muted-foreground font-medium mt-0.5'>
-                      {formatTime(event.startTime)}
-                    </div>
+                  <div className='space-y-1'>
+                    {visibleEvents.map((event) => (
+                      <div
+                        key={event._id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEventClick(event);
+                        }}
+                        className='cursor-pointer rounded-md border-l-3 border-primary bg-primary/10 px-2 py-1 text-[11px] shadow-sm transition-all hover:bg-primary/20 md:rounded-lg md:px-2.5 md:py-1.5 md:text-xs'
+                      >
+                        <div className='truncate font-semibold text-foreground'>
+                          {event.title}
+                        </div>
+                        <div className='mt-0.5 text-[10px] font-medium text-muted-foreground'>
+                          {formatTime(event.startTime)}
+                        </div>
+                      </div>
+                    ))}
+                    {dayEvents.length > visibleEvents.length && (
+                      <div
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDayClick(day, dayEvents);
+                        }}
+                        className='cursor-pointer pt-0.5 text-center text-[10px] font-semibold text-primary hover:underline md:pt-1'
+                      >
+                        +{dayEvents.length - visibleEvents.length} eventos
+                      </div>
+                    )}
                   </div>
-                ))}
-                {dayEvents.length > 3 && (
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDayClick(day, dayEvents);
-                    }}
-                    className='text-[10px] text-primary font-semibold text-center pt-1 cursor-pointer hover:underline'
-                  >
-                    +{dayEvents.length - 3} eventos
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
