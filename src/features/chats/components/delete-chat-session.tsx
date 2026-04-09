@@ -4,18 +4,26 @@ import { toast } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/ui/dialog/index';
 import { useDeleteChatSession } from '../api/use-delete-chat-session';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { paths } from '@/config/paths';
 import { useUser } from '@/lib/auth';
+import { ChatMode } from '@/types/api';
+import { isChatMode } from '../chat-mode-config';
 
 type DeleteChatSessionProps = {
   id: string;
+  mode?: ChatMode;
   onDelete?: () => void;
 };
 
-export const DeleteChatSession = ({ id, onDelete }: DeleteChatSessionProps) => {
+export const DeleteChatSession = ({
+  id,
+  mode,
+  onDelete,
+}: DeleteChatSessionProps) => {
   const { isPending, mutateAsync } = useDeleteChatSession(id);
   const navigate = useNavigate();
+  const { mode: routeMode } = useParams();
   const { data: user } = useUser();
 
   const handleDelete = async () => {
@@ -26,7 +34,10 @@ export const DeleteChatSession = ({ id, onDelete }: DeleteChatSessionProps) => {
       if (onDelete) {
         onDelete();
       } else if (user?.studentId?._id) {
-        navigate(paths.student.chat.getHref(user.studentId._id));
+        const targetMode =
+          mode ?? (isChatMode(routeMode) ? routeMode : ChatMode.DEFAULT);
+
+        navigate(paths.student.chat.getHref(user.studentId._id, targetMode));
       }
     } catch (err: any) {
       console.error('Falha ao deletar chat', err?.message);
