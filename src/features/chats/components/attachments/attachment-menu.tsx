@@ -22,8 +22,9 @@ import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 import { useModal } from '@ebay/nice-modal-react';
 import { UploadFileDialog } from './upload-file-dialog';
-import { useGetDocuments } from '@/features/documents/hooks/use-list-documents';
-import type { Document, Note } from '@/types/api';
+import { useDocuments } from '@/features/documents/api/get-documents';
+import { DocumentStatus, type Document, type Note } from '@/types/api';
+import { Badge } from '@/components/ui/badge';
 
 type AttachmentMenuProps = {
   children?: React.ReactNode;
@@ -89,10 +90,11 @@ export const AttachmentMenu = ({
     search: debouncedSearch,
   });
 
-  const { data: documents, isLoading: documentsIsLoading } = useGetDocuments({
+  const { data: documents, isLoading: documentsIsLoading } = useDocuments({
     page: 1,
     limit: 50,
-    filters: debouncedSearch,
+    search: debouncedSearch,
+    enableProcessingPolling: true,
   });
 
   const attachments = selectedNotes?.length + selectedDocuments?.length;
@@ -125,10 +127,10 @@ export const AttachmentMenu = ({
         align='end'
         side='top'
         sideOffset={8}
-        className='w-80 p-0 rounded-xl border border-border/60 shadow-xl overflow-hidden'
+        className='w-80 max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] p-0 rounded-xl border border-border/60 shadow-xl overflow-hidden flex flex-col'
       >
         {/* Header */}
-        <div className='flex items-center gap-1 p-3 border-b border-border/50 bg-muted/30'>
+        <div className='flex shrink-0 items-center gap-1 p-3 border-b border-border/50 bg-muted/30'>
           <button
             type='button'
             onClick={() => setActiveTab('files')}
@@ -156,12 +158,12 @@ export const AttachmentMenu = ({
         </div>
 
         {/* Search */}
-        <div className='px-3 pt-3 pb-2'>
+        <div className='shrink-0 px-3 pt-3 pb-2'>
           <SearchInput value={search} onChange={setSearch} />
         </div>
 
         {/* Content */}
-        <div className='px-3 pb-2 min-h-45 max-h-70 overflow-y-auto'>
+        <div className='flex-1 min-h-0 overflow-y-auto px-3 pb-2'>
           {activeTab === 'files' && (
             <>
               {documentsIsLoading ? (
@@ -203,6 +205,8 @@ export const AttachmentMenu = ({
                     const isSelected = selectedDocuments.some(
                       (d) => d._id === doc._id,
                     );
+                    const isProcessing =
+                      doc.status === DocumentStatus.PROCESSING;
                     const { Icon, bg, text } = getFileAppearance(doc.fileName);
                     const name = doc.fileName.replace(/\.[^/.]+$/, '');
                     return (
@@ -210,10 +214,11 @@ export const AttachmentMenu = ({
                         key={doc._id}
                         name={name}
                         isSelected={isSelected}
-                        disabled={isAtLimit && !isSelected}
+                        disabled={(isAtLimit && !isSelected) || isProcessing}
                         bg={bg}
                         text={text}
                         Icon={Icon}
+                        status={doc.status}
                         onSelect={() => onSelectDocuments(doc)}
                       />
                     );
@@ -284,7 +289,7 @@ export const AttachmentMenu = ({
         </div>
 
         {/* Footer */}
-        <div className='px-3 py-2.5 border-t border-border/50 bg-muted/20 flex flex-col gap-2'>
+        <div className='sticky bottom-0 z-10 shrink-0 px-3 py-2.5 border-t border-border/50 bg-muted/20 flex flex-col gap-2'>
           <div className='flex items-center gap-2'>
             {activeTab === 'files' ? (
               <Button
@@ -341,6 +346,7 @@ const FileCard = ({
   bg,
   text,
   Icon,
+  status,
   onSelect,
 }: {
   name: string;
@@ -349,8 +355,12 @@ const FileCard = ({
   bg: string;
   text: string;
   Icon: React.ElementType;
+  status?: DocumentStatus;
   onSelect: () => void;
 }) => {
+  const isProcessing = status === DocumentStatus.PROCESSING;
+  const isFailed = status === DocumentStatus.FAILED;
+
   return (
     <button
       type='button'
@@ -365,6 +375,7 @@ const FileCard = ({
         isSelected &&
           'ring-2 ring-primary ring-offset-1 ring-offset-background',
         disabled && 'opacity-35 pointer-events-none',
+        isFailed && 'ring-1 ring-red-400/50',
       )}
     >
       {/* Thumbnail */}
@@ -381,6 +392,16 @@ const FileCard = ({
           </div>
         )}
       </div>
+      {isProcessing && (
+        <Badge variant='warning' className='px-1.5 py-0.5 text-[9px]'>
+          PROCESSANDO
+        </Badge>
+      )}
+      {isFailed && (
+        <Badge variant='destructive' className='px-1.5 py-0.5 text-[9px]'>
+          FALHOU
+        </Badge>
+      )}
       {/* Name */}
       <span className='w-full text-center text-[10px] leading-tight text-muted-foreground group-hover:text-foreground line-clamp-2 break-all transition-colors'>
         {name}

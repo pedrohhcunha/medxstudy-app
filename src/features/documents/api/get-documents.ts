@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import { documentApi } from '@/lib/document';
 import type { QueryConfig } from '@/lib/react-query';
-import type { Document } from '@/types/api';
+import { DocumentStatus, type Document } from '@/types/api';
 
 export type DocumentsResponse = {
   data: Document[];
@@ -45,8 +45,15 @@ export const getDocumentsQueryOptions = (options?: {
   search?: string;
   filters?: string;
   limit?: number;
+  enableProcessingPolling?: boolean;
 }) => {
-  const { page = 1, search, filters, limit = 10 } = options || {};
+  const {
+    page = 1,
+    search,
+    filters,
+    limit = 10,
+    enableProcessingPolling = false,
+  } = options || {};
   return queryOptions({
     queryKey: [
       'documents',
@@ -58,6 +65,16 @@ export const getDocumentsQueryOptions = (options?: {
       },
     ],
     queryFn: () => getDocuments({ page, search, filters, limit }),
+    refetchInterval: enableProcessingPolling
+      ? (query) => {
+          const documents = query.state.data?.data ?? [];
+          const hasProcessing = documents.some(
+            (document) => document.status === DocumentStatus.PROCESSING,
+          );
+
+          return hasProcessing ? 5000 : false;
+        }
+      : false,
   });
 };
 
@@ -67,6 +84,7 @@ type UseDocumentsOptions = {
   search?: string;
   filters?: string;
   limit?: number;
+  enableProcessingPolling?: boolean;
 };
 
 export const useDocuments = ({
@@ -75,9 +93,16 @@ export const useDocuments = ({
   search,
   filters,
   limit = 10,
+  enableProcessingPolling = false,
 }: UseDocumentsOptions = {}) => {
   return useQuery({
-    ...getDocumentsQueryOptions({ page, search, filters, limit }),
+    ...getDocumentsQueryOptions({
+      page,
+      search,
+      filters,
+      limit,
+      enableProcessingPolling,
+    }),
     ...queryConfig,
   });
 };
