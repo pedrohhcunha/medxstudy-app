@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import medxLogo from '@/assets/images/medx-vertical.png';
@@ -43,6 +43,10 @@ export function LegalDocumentLayout({
   effectiveLabel,
   children,
 }: LegalDocumentLayoutProps) {
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   return (
     <div className='min-h-screen bg-background font-sans'>
       <div className='relative z-10 mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14 lg:max-w-4xl'>
