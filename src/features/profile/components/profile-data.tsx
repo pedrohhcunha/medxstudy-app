@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useUser } from '@/lib/auth';
 import { getFirstAndLastWord, getInitials, getRoleLabel } from '@/lib/utils';
 import { Role } from '@/types/api';
+import { useDocuments } from '@/features/documents/api/get-documents';
 
 interface ProfileDataProps {
   setIsEditing: (value: boolean) => void;
@@ -24,6 +25,15 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
         }
       })()
     : '-';
+  const { data: documentsData } = useDocuments({
+    filters: JSON.stringify({ tags: ['study-matrix'] }),
+  });
+  const studyMatrixDoc = documentsData?.data
+    ?.filter((doc) => doc.tags?.includes('study-matrix'))
+    ?.sort(
+      (a, b) =>
+        new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime(),
+    )[0];
 
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
@@ -137,7 +147,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
 
               <div className='mt-6'>
                 <h4 className='text-sm font-medium'>Informações de estudo</h4>
-                <div className='mt-3 grid grid-cols-1 md:grid-cols-2 gap-4'>
+                <div className='mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
                   <div>
                     <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
                       Objetivo / Contexto
@@ -152,6 +162,14 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                     </div>
                     <div className='text-sm font-medium'>
                       {student?.study?.difficulties || '-'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                      Matriz curricular
+                    </div>
+                    <div className='text-sm font-medium'>
+                      {studyMatrixDoc?.fileName || '-'}
                     </div>
                   </div>
                 </div>

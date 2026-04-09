@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useRef, useState } from 'react';
 import { Label } from 'recharts';
 import { toast } from 'sonner';
@@ -9,10 +10,12 @@ export const StudyMatrixUpload = ({
   handleFileChange,
   handleConfirm,
   isSaving,
+  variant,
 }: {
   handleFileChange: (file: File | null) => void;
   handleConfirm: () => void;
   isSaving: boolean;
+  variant?: 'default' | 'edit';
 }) => {
   const [localFile, setLocalFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +72,16 @@ export const StudyMatrixUpload = ({
           role='button'
           tabIndex={0}
           onKeyDown={() => {}}
-          className='border border-dashed rounded-md p-4 flex items-center justify-between gap-4 hover:bg-muted/5'
+          className={cn(
+            'border border-dashed rounded-md p-4 flex items-center justify-between gap-4 transition-colors',
+            variant === 'default' && 'hover:bg-muted/5',
+            variant === 'edit' && [
+              'bg-transparent dark:bg-white/5 dark:backdrop-blur-[20px]',
+              'border-input dark:border-white/10',
+              'shadow-none dark:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
+              'hover:border-border dark:hover:border-white/20 hover:bg-transparent dark:hover:bg-white/10',
+            ],
+          )}
         >
           <div className='flex items-center gap-3'>
             <div className='text-sm text-muted-foreground'>
@@ -113,7 +125,11 @@ export const StudyMatrixUpload = ({
               className='hidden'
               onChange={onInputChange}
             />
-            <Button onClick={handleConfirm} disabled={!localFile || isSaving}>
+            <Button
+              type='button'
+              onClick={handleConfirm}
+              disabled={!localFile || isSaving}
+            >
               {isSaving ? 'Enviando...' : 'Confirmar'}
             </Button>
           </div>
