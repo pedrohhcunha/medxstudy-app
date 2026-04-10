@@ -27,6 +27,7 @@ import type { Document } from '@/types/api';
 interface UploadFileDialogProps {
   onUploadComplete?: (documents: Document[]) => void;
   currentAttachmentsCount?: number;
+  onDialogClosed?: () => void;
 }
 
 interface FileWithProgress {
@@ -78,6 +79,7 @@ export const UploadFileDialog = NiceModal.create(
   ({
     onUploadComplete,
     currentAttachmentsCount = 0,
+    onDialogClosed,
   }: UploadFileDialogProps) => {
     const { remove, visible } = useModal();
     const [files, setFiles] = useState<FileWithProgress[]>([]);
@@ -168,6 +170,7 @@ export const UploadFileDialog = NiceModal.create(
       const filesToUpload = [...files];
       setIsUploading(true);
       remove();
+      onDialogClosed?.();
       setTimeout(() => setFiles([]), 300);
 
       toast.success('Upload iniciado', {
@@ -221,6 +224,7 @@ export const UploadFileDialog = NiceModal.create(
     const handleClose = () => {
       if (isUploading) return;
       remove();
+      onDialogClosed?.();
       setTimeout(() => setFiles([]), 300);
     };
 
