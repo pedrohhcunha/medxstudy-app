@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { Document } from '@/types/api';
+import { DocumentStatus, type Document } from '@/types/api';
 
 import { DeleteDocument } from './delete-document';
 import { DocumentViewDialog } from './document-view-dialog';
@@ -20,6 +20,7 @@ interface DocumentActionsProps {
 
 export const DocumentActions = ({ document }: DocumentActionsProps) => {
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const isProcessing = document.status === DocumentStatus.PROCESSING;
 
   return (
     <>
@@ -31,9 +32,12 @@ export const DocumentActions = ({ document }: DocumentActionsProps) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-48'>
-          <DropdownMenuItem onClick={() => setViewDialogOpen(true)}>
+          <DropdownMenuItem
+            onClick={() => setViewDialogOpen(true)}
+            disabled={isProcessing}
+          >
             <ViewIcon className='size-4 mr-2' />
-            Visualizar
+            {isProcessing ? 'Processando...' : 'Visualizar'}
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />

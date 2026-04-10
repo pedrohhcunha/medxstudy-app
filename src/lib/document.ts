@@ -1,4 +1,5 @@
 import { api } from './api-client';
+import { uploadApi } from './upload';
 import type { PaginatedApiResponse } from '@/types/api';
 import type { Document } from '@/types/api';
 
@@ -26,21 +27,22 @@ export const documentApi = {
     type,
     subjects,
     tags,
+    onProgress,
   }: UploadDocumentOptions): Promise<Document> {
-    const form = new FormData();
-    form.append('file', file);
+    const fileUrl = await uploadApi.uploadFile({
+      file,
+      onProgress,
+    });
 
-    if (title) form.append('title', title);
-    if (type) form.append('type', type);
-    if (subjects && subjects.length > 0) {
-      form.append('subjects', JSON.stringify(subjects));
-    }
-    if (tags && tags.length > 0) {
-      form.append('tags', JSON.stringify(tags));
-    }
-
-    const response = await api.post<any, Document>(`/documents`, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+    const response = await api.post<any, Document>(`/documents`, {
+      fileUrl,
+      fileName: file.name,
+      mimetype: file.type,
+      size: file.size,
+      ...(title && { title }),
+      ...(type && { type }),
+      ...(subjects && subjects.length > 0 && { subjects }),
+      ...(tags && tags.length > 0 && { tags }),
     });
 
     return response;

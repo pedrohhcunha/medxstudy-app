@@ -7,11 +7,13 @@ import {
 import {
   Attachment01Icon,
   CheckmarkCircle01Icon,
+  Delete01Icon,
   FileUploadIcon,
   NoteIcon,
   File02Icon,
   Mic01Icon,
   Image01Icon,
+  Loading03Icon,
   Pdf01Icon,
 } from 'hugeicons-react';
 import { Button } from '@/components/ui/button';
@@ -22,8 +24,11 @@ import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 import { useModal } from '@ebay/nice-modal-react';
 import { UploadFileDialog } from './upload-file-dialog';
-import { useGetDocuments } from '@/features/documents/hooks/use-list-documents';
-import type { Document, Note } from '@/types/api';
+import { useDocuments } from '@/features/documents/api/get-documents';
+import { DocumentStatus, type Document, type Note } from '@/types/api';
+import { Badge } from '@/components/ui/badge';
+import { useDeleteDocument } from '@/features/documents/api/delete-document';
+import { ConfirmationDialog } from '@/components/ui/dialog/confirmation-dialog/confirmation-dialog';
 
 type AttachmentMenuProps = {
   children?: React.ReactNode;
@@ -80,8 +85,16 @@ export const AttachmentMenu = ({
 }: AttachmentMenuProps) => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('files');
   const [open, setOpen] = useState(false);
+  const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(
+    null,
+  );
   const { search, setSearch, debouncedSearch } = useNoteSearch();
   const uploadFileDialog = useModal(UploadFileDialog);
+  const { mutate: deleteDocument } = useDeleteDocument({
+    mutationConfig: {
+      onSettled: () => setDeletingDocumentId(null),
+    },
+  });
 
   const { data: notes, isLoading: notesIsLoading } = useGetStudentNotes({
     page: 1,
@@ -89,10 +102,11 @@ export const AttachmentMenu = ({
     search: debouncedSearch,
   });
 
-  const { data: documents, isLoading: documentsIsLoading } = useGetDocuments({
+  const { data: documents, isLoading: documentsIsLoading } = useDocuments({
     page: 1,
     limit: 50,
-    filters: debouncedSearch,
+    search: debouncedSearch,
+    enableProcessingPolling: true,
   });
 
   const attachments = selectedNotes?.length + selectedDocuments?.length;
@@ -125,10 +139,10 @@ export const AttachmentMenu = ({
         align='end'
         side='top'
         sideOffset={8}
-        className='w-80 p-0 rounded-xl border border-border/60 shadow-xl overflow-hidden'
+        className='w-80 max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] p-0 rounded-xl border border-border/60 shadow-xl overflow-hidden flex flex-col'
       >
         {/* Header */}
-        <div className='flex items-center gap-1 p-3 border-b border-border/50 bg-muted/30'>
+        <div className='flex shrink-0 items-center gap-1 p-3 border-b border-border/50 bg-muted/30'>
           <button
             type='button'
             onClick={() => setActiveTab('files')}
@@ -156,12 +170,12 @@ export const AttachmentMenu = ({
         </div>
 
         {/* Search */}
-        <div className='px-3 pt-3 pb-2'>
+        <div className='shrink-0 px-3 pt-3 pb-2'>
           <SearchInput value={search} onChange={setSearch} />
         </div>
 
         {/* Content */}
-        <div className='px-3 pb-2 min-h-45 max-h-70 overflow-y-auto'>
+        <div className='flex-1 min-h-0 overflow-y-auto px-3 pb-2'>
           {activeTab === 'files' && (
             <>
               {documentsIsLoading ? (
@@ -203,6 +217,11 @@ export const AttachmentMenu = ({
                     const isSelected = selectedDocuments.some(
                       (d) => d._id === doc._id,
                     );
+                    const isProcessing =
+                      doc.status === DocumentStatus.PROCESSING;
+                    const isFailed = doc.status === DocumentStatus.FAILED;
+                    const isUnavailableForSelection = isProcessing || isFailed;
+                    const isDeleting = deletingDocumentId === doc._id;
                     const { Icon, bg, text } = getFileAppearance(doc.fileName);
                     const name = doc.fileName.replace(/\.[^/.]+$/, '');
                     return (
@@ -210,10 +229,28 @@ export const AttachmentMenu = ({
                         key={doc._id}
                         name={name}
                         isSelected={isSelected}
-                        disabled={isAtLimit && !isSelected}
+                        disabled={
+                          isDeleting ||
+                          (isAtLimit && !isSelected) ||
+                          (isUnavailableForSelection && !isSelected)
+                        }
                         bg={bg}
                         text={text}
                         Icon={Icon}
+                        status={doc.status}
+                        isDeleting={isDeleting}
+                        shouldConfirmDelete={!isFailed}
+                        deleteConfirmTitle='Remover arquivo'
+                        deleteConfirmBody={`Tem certeza que deseja remover o documento "${doc.fileName}"? Esta acao nao pode ser desfeita.`}
+                        onDelete={() => {
+                          setDeletingDocumentId(doc._id);
+                          if (
+                            selectedDocuments.some((d) => d._id === doc._id)
+                          ) {
+                            onSelectDocuments(doc);
+                          }
+                          deleteDocument({ id: doc._id });
+                        }}
                         onSelect={() => onSelectDocuments(doc)}
                       />
                     );
@@ -284,7 +321,7 @@ export const AttachmentMenu = ({
         </div>
 
         {/* Footer */}
-        <div className='px-3 py-2.5 border-t border-border/50 bg-muted/20 flex flex-col gap-2'>
+        <div className='sticky bottom-0 z-10 shrink-0 px-3 py-2.5 border-t border-border/50 bg-muted/20 flex flex-col gap-2'>
           <div className='flex items-center gap-2'>
             {activeTab === 'files' ? (
               <Button
@@ -297,8 +334,16 @@ export const AttachmentMenu = ({
                 onClick={() =>
                   uploadFileDialog.show({
                     currentAttachmentsCount: attachments,
+                    onDialogClosed: () => {
+                      setActiveTab('files');
+                      setOpen(true);
+                    },
                     onUploadComplete: (uploadedDocuments: Document[]) => {
                       uploadedDocuments.forEach((document) => {
+                        if (document.status !== DocumentStatus.READY) {
+                          return;
+                        }
+
                         const isAlreadySelected = selectedDocuments.some(
                           (d) => d._id === document._id,
                         );
@@ -341,6 +386,12 @@ const FileCard = ({
   bg,
   text,
   Icon,
+  status,
+  isDeleting,
+  shouldConfirmDelete,
+  deleteConfirmTitle,
+  deleteConfirmBody,
+  onDelete,
   onSelect,
 }: {
   name: string;
@@ -349,42 +400,120 @@ const FileCard = ({
   bg: string;
   text: string;
   Icon: React.ElementType;
+  status?: DocumentStatus;
+  isDeleting?: boolean;
+  shouldConfirmDelete?: boolean;
+  deleteConfirmTitle?: string;
+  deleteConfirmBody?: string;
+  onDelete?: () => void;
   onSelect: () => void;
 }) => {
+  const isProcessing = status === DocumentStatus.PROCESSING;
+  const isFailed = status === DocumentStatus.FAILED;
+
   return (
-    <button
-      type='button'
-      disabled={disabled}
-      onClick={(e) => {
-        e.preventDefault();
-        onSelect();
-      }}
+    <div
       className={cn(
         'group relative flex flex-col items-center gap-1.5 rounded-lg p-1.5 transition-all duration-150',
         'hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         isSelected &&
           'ring-2 ring-primary ring-offset-1 ring-offset-background',
-        disabled && 'opacity-35 pointer-events-none',
+        disabled && 'opacity-35',
+        isFailed && 'ring-1 ring-red-400/50',
       )}
     >
-      {/* Thumbnail */}
-      <div
-        className={cn(
-          'relative w-full aspect-square rounded-md flex items-center justify-center',
-          bg,
-        )}
+      {onDelete &&
+        (shouldConfirmDelete ? (
+          <ConfirmationDialog
+            title={deleteConfirmTitle ?? 'Remover arquivo'}
+            body={deleteConfirmBody}
+            triggerButton={
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='absolute right-1 top-1 z-10 h-5 w-5 rounded-full bg-background/90 hover:bg-background'
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <Loading03Icon className='size-3 animate-spin' />
+                ) : (
+                  <Delete01Icon className='size-3.5 text-destructive' />
+                )}
+              </Button>
+            }
+            confirmButton={
+              <Button
+                type='button'
+                variant='destructive'
+                onClick={onDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Removendo...' : 'Remover'}
+              </Button>
+            }
+          />
+        ) : (
+          <Button
+            type='button'
+            size='icon'
+            variant='ghost'
+            className='absolute right-1 top-1 z-10 h-5 w-5 rounded-full bg-background/90 hover:bg-background'
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDelete();
+            }}
+            disabled={isDeleting}
+          >
+            {isDeleting ? (
+              <Loading03Icon className='size-3 animate-spin' />
+            ) : (
+              <Delete01Icon className='size-3.5 text-destructive' />
+            )}
+          </Button>
+        ))}
+
+      <button
+        type='button'
+        disabled={disabled}
+        onClick={(e) => {
+          e.preventDefault();
+          onSelect();
+        }}
+        className='flex w-full flex-col items-center gap-1.5'
       >
-        <Icon className={cn('size-6', text)} />
-        {isSelected && (
-          <div className='absolute inset-0 rounded-md bg-primary/20 flex items-center justify-center'>
-            <CheckmarkCircle01Icon className='size-5 text-primary' />
-          </div>
+        {/* Thumbnail */}
+        <div
+          className={cn(
+            'relative w-full aspect-square rounded-md flex items-center justify-center',
+            bg,
+          )}
+        >
+          {isSelected ? (
+            <CheckmarkCircle01Icon className='size-6 text-primary' />
+          ) : (
+            <Icon className={cn('size-6', text)} />
+          )}
+        </div>
+        {isProcessing && (
+          <Badge variant='warning' className='px-1.5 py-0.5 text-[9px]'>
+            PROCESSANDO
+          </Badge>
         )}
-      </div>
-      {/* Name */}
-      <span className='w-full text-center text-[10px] leading-tight text-muted-foreground group-hover:text-foreground line-clamp-2 break-all transition-colors'>
-        {name}
-      </span>
-    </button>
+        {isFailed && (
+          <Badge variant='destructive' className='px-1.5 py-0.5 text-[9px]'>
+            FALHOU
+          </Badge>
+        )}
+        {/* Name */}
+        <span className='w-full text-center text-[10px] leading-tight text-muted-foreground group-hover:text-foreground line-clamp-2 break-all transition-colors'>
+          {name}
+        </span>
+      </button>
+    </div>
   );
 };
