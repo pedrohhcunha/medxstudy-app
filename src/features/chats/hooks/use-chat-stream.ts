@@ -247,7 +247,14 @@ export const useChatStream = ({
 
   // EFFECTS
   useEffect(() => {
+    if (syncWithRouteSession && !currentSessionId) {
+      setMessages([]);
+      setIsSessionLoading(false);
+      return;
+    }
+
     if (!activeSessionId) {
+      setMessages([]);
       setIsSessionLoading(false);
       return;
     }
@@ -311,12 +318,14 @@ export const useChatStream = ({
     }
   }, [
     activeSessionId,
+    currentSessionId,
     fetchedMessages,
     isFetched,
     isFetching,
     isLoading,
     messages.length,
     setMessages,
+    syncWithRouteSession,
   ]);
 
   useEffect(() => {
@@ -405,7 +414,10 @@ export const useChatStream = ({
       setIsStreaming(true);
       setStreamingContent('');
 
-      let streamSessionId: string | undefined = sessionId;
+      const requestSessionId = syncWithRouteSession
+        ? currentSessionId
+        : sessionId;
+      let streamSessionId: string | undefined = requestSessionId;
       let didReceiveDone = false;
 
       try {
@@ -418,7 +430,7 @@ export const useChatStream = ({
           },
           body: JSON.stringify({
             prompt: message,
-            sessionId: sessionId,
+            sessionId: requestSessionId,
             mode: chatMode,
             pathname,
             documentIds: documents?.map((d) => d._id),
@@ -500,7 +512,7 @@ export const useChatStream = ({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
 
-                  const targetSessionId = newSessionId ?? sessionId;
+                  const targetSessionId = newSessionId ?? requestSessionId;
                   if (targetSessionId) {
                     queryClient.invalidateQueries({
                       queryKey: getMessagesQueryOptions({
@@ -561,6 +573,7 @@ export const useChatStream = ({
     },
     [
       sessionId,
+      syncWithRouteSession,
       currentSessionId,
       user?.studentId?._id,
       navigate,
