@@ -5,8 +5,9 @@ import { MessageBubble, StreamingMessage } from './message-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
-import { ChatMode } from '@/types/api';
+import { ChatMode, MessageRole } from '@/types/api';
 import { useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
 import { paths } from '@/config/paths';
 import { ChatHomeActions } from './chat-home-actions';
 import { getChatModePlaceholder } from '../../chat-mode-config';
@@ -45,6 +46,22 @@ export const ChatInferface = ({
     context: isDNXContext ? 'dnx' : 'main',
     syncWithRouteSession: true,
   });
+
+  const autoFiredRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      !isStreaming &&
+      !isSessionLoading &&
+      messages.length === 1 &&
+      messages[0].role === MessageRole.Assistant &&
+      sessionId &&
+      sessionId === currentSessionId &&
+      autoFiredRef.current !== sessionId
+    ) {
+      autoFiredRef.current = sessionId;
+    }
+  }, [isStreaming, isSessionLoading, messages, sessionId, currentSessionId]);
 
   if (isSessionLoading && currentSessionId && !isStreaming) {
     return <LoadingState />;
