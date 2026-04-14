@@ -11,11 +11,15 @@ export const StudyMatrixUpload = ({
   handleConfirm,
   isSaving,
   variant,
+  initialFileName,
+  onRemove,
 }: {
   handleFileChange: (file: File | null) => void;
   handleConfirm: () => void;
   isSaving: boolean;
   variant?: 'default' | 'edit';
+  initialFileName?: string;
+  onRemove?: () => void;
 }) => {
   const [localFile, setLocalFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +63,9 @@ export const StudyMatrixUpload = ({
   const removeFile = () => {
     setLocalFile(null);
     handleFileChange(null);
+
+    if (onRemove) onRemove();
+
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -92,6 +99,13 @@ export const StudyMatrixUpload = ({
                     {(localFile.size / 1024 / 1024).toFixed(2)} MB
                   </div>
                 </div>
+              ) : initialFileName ? (
+                <div>
+                  <div className='font-medium'>{initialFileName}</div>
+                  <div className='text-xs text-muted-foreground'>
+                    Arquivo já enviado
+                  </div>
+                </div>
               ) : (
                 <div>
                   Arraste e solte o PDF aqui ou
@@ -108,8 +122,9 @@ export const StudyMatrixUpload = ({
           </div>
 
           <div className='flex items-center gap-2'>
-            {localFile && (
+            {(localFile || initialFileName) && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 onClick={removeFile}

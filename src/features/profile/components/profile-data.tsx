@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useUser } from '@/lib/auth';
 import { getFirstAndLastWord, getInitials, getRoleLabel } from '@/lib/utils';
 import { Role } from '@/types/api';
-import { useDocuments } from '@/features/documents/api/get-documents';
 
 interface ProfileDataProps {
   setIsEditing: (value: boolean) => void;
@@ -25,15 +24,11 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
         }
       })()
     : '-';
-  const { data: documentsData } = useDocuments({
-    filters: JSON.stringify({ tags: ['study-matrix'] }),
-  });
-  const studyMatrixDoc = documentsData?.data
-    ?.filter((doc) => doc.tags?.includes('study-matrix'))
-    ?.sort(
-      (a, b) =>
-        new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime(),
-    )[0];
+  const studyMatrixFileName =
+    student?.studyMatrixDocumentId &&
+    typeof student.studyMatrixDocumentId === 'object'
+      ? student.studyMatrixDocumentId.fileName
+      : undefined;
 
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
@@ -169,7 +164,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                       Matriz curricular
                     </div>
                     <div className='text-sm font-medium'>
-                      {studyMatrixDoc?.fileName || '-'}
+                      {studyMatrixFileName || '-'}
                     </div>
                   </div>
                 </div>

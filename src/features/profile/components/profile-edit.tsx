@@ -67,6 +67,10 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { mutateAsync: uploadDocument, isPending: isUploadingMatrix } =
     useUploadDocument();
 
+  const [studyMatrixDocumentId, setStudyMatrixDocumentId] = useState<
+    string | undefined
+  >();
+  const [removedMatrix, setRemovedMatrix] = useState(false);
   const getUploadErrorMessage = (error: unknown) => {
     if (axios.isAxiosError(error)) {
       if (!error.response) {
@@ -89,14 +93,17 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const handleUploadMatrix = async () => {
     if (studyMatrixFile) {
       try {
-        await uploadDocument({
+        const result = await uploadDocument({
           file: studyMatrixFile,
           title: 'Matriz Curricular',
           tags: ['study-matrix'],
         });
+        setStudyMatrixDocumentId(result._id);
+        setRemovedMatrix(false);
         toast.success('Sucesso!', {
           description: 'Matriz curricular enviada com sucesso!',
         });
+        return result;
       } catch (error) {
         toast.error('Erro!', {
           description: getUploadErrorMessage(error),
@@ -147,6 +154,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             birthDate: data.birthDate,
             semester: data.semester,
             study: data.study,
+            studyMatrixDocumentId: removedMatrix ? null : studyMatrixDocumentId,
           },
         });
       }
@@ -167,6 +175,15 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
     label: `${semester} semestre`,
     value: semester,
   }));
+
+  const studyMatrixFileName =
+    !removedMatrix &&
+    student?.studyMatrixDocumentId &&
+    typeof student.studyMatrixDocumentId === 'object'
+      ? student.studyMatrixDocumentId.fileName
+      : undefined;
+
+  console.log('studyMatrixDocumentId:', student?.studyMatrixDocumentId);
 
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
@@ -321,6 +338,12 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                             handleConfirm={handleUploadMatrix}
                             isSaving={isUploadingMatrix}
                             variant='edit'
+                            initialFileName={studyMatrixFileName}
+                            onRemove={() => {
+                              setStudyMatrixFile(null);
+                              setStudyMatrixDocumentId(undefined);
+                              setRemovedMatrix(true);
+                            }}
                           />
                         </div>
                       </div>
