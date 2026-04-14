@@ -45,12 +45,13 @@ export const ChatInferface = ({
     context: isDNXContext ? 'dnx' : 'main',
     syncWithRouteSession: true,
   });
+  const shouldRenderEmptyByRoute = !currentSessionId && !isStreaming;
 
   if (isSessionLoading && currentSessionId && !isStreaming) {
     return <LoadingState />;
   }
 
-  if (!(messages.length > 0 || isStreaming)) {
+  if (shouldRenderEmptyByRoute || !(messages.length > 0 || isStreaming)) {
     return (
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
@@ -84,7 +85,7 @@ export const ChatInferface = ({
         className='flex-1 min-h-0 w-full'
         viewportClassName='overflow-y-auto [&>div]:!block [&>div]:!w-full [&>div]:!min-w-0'
       >
-        <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-44 sm:pb-39'>
+        <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-52 sm:pb-48'>
           {messages.map((message, index) => (
             <MessageBubble
               key={message._id}
@@ -229,7 +230,7 @@ export const LoadingState = () => (
       className='flex-1 w-full min-h-0'
       viewportClassName='overflow-y-auto [&>div]:!block [&>div]:!w-full [&>div]:!min-w-0'
     >
-      <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-32'>
+      <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-40'>
         {[1, 2, 3, 4].map((message) => {
           const isUser = message % 2 === 1;
           return (
