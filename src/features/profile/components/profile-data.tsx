@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useUser } from '@/lib/auth';
 import { getFirstAndLastWord, getInitials, getRoleLabel } from '@/lib/utils';
 import { Role } from '@/types/api';
-import { useDocuments } from '@/features/documents/api/get-documents';
 
 interface ProfileDataProps {
   setIsEditing: (value: boolean) => void;
