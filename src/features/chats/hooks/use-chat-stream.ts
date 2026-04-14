@@ -30,6 +30,7 @@ import {
   getChatSessionsQueryOptions as getMessagesQueryOptions,
   useMessages,
 } from '../api/get-messages';
+import { useChatSession } from '../api/get-chat-session';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
 
@@ -199,6 +200,14 @@ export const useChatStream = ({
   } = useMessages({
     sessionId: activeSessionId,
   });
+
+  const { data: sessionDetails } = useChatSession({
+    chatSessionId: activeSessionId ?? '',
+    queryConfig: {
+      enabled: !!activeSessionId,
+    },
+  });
+
   const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
@@ -875,6 +884,7 @@ export const useChatStream = ({
     handleReloadMessage,
     handleRegenerate,
     handleStopGeneration,
+    sessionDetails,
     isLoading,
     clearChat,
   };
