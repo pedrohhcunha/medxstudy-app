@@ -26,6 +26,17 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const isPassword = type === 'password';
     const isDate = type === 'date';
     const isTime = type === 'time';
+    const isIOS = React.useMemo(() => {
+      if (typeof navigator === 'undefined') {
+        return false;
+      }
+
+      return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      );
+    }, []);
+    const shouldHideNativePickerIndicator = (isDate || isTime) && !isIOS;
     const inputType = isPassword && showPassword ? 'text' : type;
 
     const togglePasswordVisibility = (
@@ -60,11 +71,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               'hover:border-border dark:hover:border-white/20 hover:bg-transparent dark:hover:bg-white/10',
               'focus:border-primary/50 focus:bg-transparent dark:focus:bg-white/10 focus:shadow-none dark:focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
               'aria-invalid:border-destructive/50 aria-invalid:bg-transparent dark:aria-invalid:bg-destructive/5',
-              'text-foreground dark:text-white',
+              'text-foreground dark:text-white max-w-full',
               isPassword && 'pr-12',
-              isDate &&
-                '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
-              isTime &&
+              isIOS &&
+                (isDate || isTime) &&
+                '[&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-datetime-edit]:min-w-0 [&::-webkit-datetime-edit]:w-full',
+              shouldHideNativePickerIndicator &&
                 '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
               className,
             )}
@@ -87,10 +99,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               )}
             </button>
           )}
-          {isDate && (
+          {isDate && !isIOS && (
             <CalendarIcon className='absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none' />
           )}
-          {isTime && (
+          {isTime && !isIOS && (
             <ClockIcon className='absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none' />
           )}
         </div>

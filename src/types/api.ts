@@ -135,6 +135,12 @@ export enum DocumentSubject {
   ANESTESIOLOGIA = 'Anestesiologia',
 }
 
+export enum DocumentStatus {
+  PROCESSING = 'PROCESSING',
+  READY = 'READY',
+  FAILED = 'FAILED',
+}
+
 export type User = Entity<{
   studentId?: Student;
   fullName: string;
@@ -202,6 +208,7 @@ export type Document = BaseEntity & {
   fileSize: number;
   uploadDate: Date;
   tags: string[];
+  status?: DocumentStatus;
   metadata: {
     title?: string;
     type?: DocumentType;

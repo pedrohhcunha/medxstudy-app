@@ -1,6 +1,7 @@
 import { Add01Icon } from 'hugeicons-react';
 import { useRef, useState } from 'react';
 import { toast } from '@/components/ui/sonner';
+import axios from 'axios';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -42,6 +43,25 @@ export const CreateDocument = () => {
   const uploadMutation = useUploadDocument();
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
 
+  const getUploadErrorMessage = (error: unknown) => {
+    if (axios.isAxiosError(error)) {
+      if (!error.response) {
+        return 'Falha de rede durante o envio. Verifique sua conexao e tente novamente.';
+      }
+
+      const message = error.response.data?.message;
+      if (Array.isArray(message)) {
+        return message.join(' ');
+      }
+
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+
+    return 'Nao foi possivel enviar o arquivo. Tente novamente.';
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -56,8 +76,8 @@ export const CreateDocument = () => {
         <DialogHeader>
           <DialogTitle>Enviar documento</DialogTitle>
           <DialogDescription>
-            Preencha os campos do documento e selecione um arquivo (PDF). O
-            documento será processado e disponibilizado no sistema.
+            Preencha os campos e selecione um arquivo suportado. O documento
+            sera processado e disponibilizado no sistema.
           </DialogDescription>
         </DialogHeader>
         <div>
@@ -66,7 +86,7 @@ export const CreateDocument = () => {
             onSubmit={async (values) => {
               const file = fileInputRef.current?.files?.[0];
               if (!file) {
-                toast.error('Selecione um arquivo PDF antes de enviar.');
+                toast.error('Selecione um arquivo antes de enviar.');
                 return;
               }
 
@@ -84,15 +104,19 @@ export const CreateDocument = () => {
                   type: values.type,
                   subjects: values.subjects,
                   tags: tagsArray,
-                } as any);
+                });
 
-                toast.success('Sucesso!', {
-                  description: 'Documento enviado com sucesso',
+                toast.success('Upload concluido!', {
+                  description:
+                    'Documento enviado. A IA esta processando o arquivo.',
                 });
                 setOpen(false);
                 if (fileInputRef.current) fileInputRef.current.value = '';
-              } catch {
-                toast.error('Erro ao enviar documento');
+                setSelectedFileName(null);
+              } catch (error) {
+                toast.error('Falha no upload', {
+                  description: getUploadErrorMessage(error),
+                });
               }
             }}
           >
@@ -149,7 +173,7 @@ export const CreateDocument = () => {
                     ref={fileInputRef}
                     type='file'
                     className='hidden'
-                    accept='application/pdf'
+                    accept='application/pdf,text/plain,text/csv,text/markdown,text/x-markdown,audio/*'
                     disabled={uploadMutation.isPending}
                     onChange={(e) => {
                       const f = e.target.files?.[0];
@@ -186,10 +210,10 @@ export const CreateDocument = () => {
                       <div>
                         <div className='text-sm font-medium'>
                           {selectedFileName ??
-                            'Selecionar PDF ou arrastar aqui'}
+                            'Selecionar arquivo ou arrastar aqui'}
                         </div>
                         <div className='text-xs text-muted-foreground'>
-                          Somente PDF
+                          PDF, TXT, CSV, Markdown e Audio
                         </div>
                       </div>
                     </div>

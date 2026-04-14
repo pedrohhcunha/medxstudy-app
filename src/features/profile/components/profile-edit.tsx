@@ -32,6 +32,7 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { StudyMatrixUpload } from '@/features/onboarding/components/upload-study-matrix';
 import { useUploadDocument } from '@/features/documents/hooks/use-upload-document';
+import axios from 'axios';
 
 interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
@@ -70,6 +71,24 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
     string | undefined
   >();
   const [removedMatrix, setRemovedMatrix] = useState(false);
+  const getUploadErrorMessage = (error: unknown) => {
+    if (axios.isAxiosError(error)) {
+      if (!error.response) {
+        return 'Falha de rede durante o envio. Verifique sua conexao e tente novamente.';
+      }
+
+      const message = error.response.data?.message;
+      if (Array.isArray(message)) {
+        return message.join(' ');
+      }
+
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+
+    return 'Nao foi possivel enviar a matriz curricular.';
+  };
 
   const handleUploadMatrix = async () => {
     if (studyMatrixFile) {
@@ -85,9 +104,9 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
           description: 'Matriz curricular enviada com sucesso!',
         });
         return result;
-      } catch {
+      } catch (error) {
         toast.error('Erro!', {
-          description: 'Erro ao enviar matriz curricular.',
+          description: getUploadErrorMessage(error),
         });
         return;
       }

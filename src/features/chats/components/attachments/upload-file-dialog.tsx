@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import axios from 'axios';
 import { useDropzone } from 'react-dropzone';
 import {
   Dialog,
@@ -26,6 +27,7 @@ import type { Document } from '@/types/api';
 interface UploadFileDialogProps {
   onUploadComplete?: (documents: Document[]) => void;
   currentAttachmentsCount?: number;
+  onDialogClosed?: () => void;
 }
 
 interface FileWithProgress {
@@ -50,19 +52,34 @@ const formatFileSize = (bytes: number): string => {
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
-const updateFile = (
-  files: FileWithProgress[],
-  index: number,
-  updates: Partial<FileWithProgress>,
-) => files.map((f, idx) => (idx === index ? { ...f, ...updates } : f));
-
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 const MAX_FILES = 5;
+
+const getUploadErrorMessage = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    if (!error.response) {
+      return 'Falha de rede durante o envio. Verifique sua conexao e tente novamente.';
+    }
+
+    const message = error.response.data?.message;
+
+    if (Array.isArray(message)) {
+      return message.join(' ');
+    }
+
+    if (typeof message === 'string') {
+      return message;
+    }
+  }
+
+  return 'Nao foi possivel enviar o arquivo.';
+};
 
 export const UploadFileDialog = NiceModal.create(
   ({
     onUploadComplete,
     currentAttachmentsCount = 0,
+    onDialogClosed,
   }: UploadFileDialogProps) => {
     const { remove, visible } = useModal();
     const [files, setFiles] = useState<FileWithProgress[]>([]);
@@ -150,50 +167,64 @@ export const UploadFileDialog = NiceModal.create(
     const handleUpload = async () => {
       if (files.length === 0 || isUploading) return;
 
+      const filesToUpload = [...files];
       setIsUploading(true);
-      const uploadedDocuments: Document[] = [];
+      remove();
+      onDialogClosed?.();
+      setTimeout(() => setFiles([]), 300);
 
-      for (let i = 0; i < files.length; i++) {
-        const fileItem = files[i];
+      toast.success('Upload iniciado', {
+        description:
+          'Voce pode continuar usando o chat. O envio e o processamento seguem em segundo plano.',
+      });
 
+      void (async () => {
         try {
-          setFiles((prev) => updateFile(prev, i, { status: 'uploading' }));
-
-          const document = await uploadDocument({ file: fileItem.file });
-
-          setFiles((prev) =>
-            updateFile(prev, i, { status: 'completed', id: document._id }),
+          const settledUploads = await Promise.allSettled(
+            filesToUpload.map((fileItem) =>
+              uploadDocument({ file: fileItem.file }),
+            ),
           );
-          uploadedDocuments.push(document);
-        } catch (error) {
-          console.error('Upload error:', error);
-          setFiles((prev) =>
-            updateFile(prev, i, {
-              status: 'error',
-              error: 'Erro ao enviar arquivo',
-            }),
-          );
+
+          const uploadedDocuments: Document[] = [];
+          const failedMessages: string[] = [];
+
+          settledUploads.forEach((result) => {
+            if (result.status === 'fulfilled') {
+              uploadedDocuments.push(result.value);
+              return;
+            }
+
+            const message = getUploadErrorMessage(result.reason);
+            failedMessages.push(message);
+          });
+
+          if (uploadedDocuments.length > 0) {
+            onUploadComplete?.(uploadedDocuments);
+          }
+
+          if (failedMessages.length > 0) {
+            const uniqueMessages = Array.from(new Set(failedMessages));
+            toast.error('Alguns uploads falharam', {
+              description: uniqueMessages[0],
+            });
+          }
+
+          if (uploadedDocuments.length > 0) {
+            toast.success('Upload concluido!', {
+              description: `${uploadedDocuments.length} arquivo(s) enviado(s). A IA esta processando os documentos.`,
+            });
+          }
+        } finally {
+          setIsUploading(false);
         }
-      }
-
-      setIsUploading(false);
-
-      if (uploadedDocuments.length > 0) {
-        toast.success('Sucesso!', {
-          description: `${uploadedDocuments.length} arquivo(s) enviado(s) com sucesso!`,
-        });
-
-        onUploadComplete?.(uploadedDocuments);
-        setTimeout(() => {
-          remove();
-          setFiles([]);
-        }, 1000);
-      }
+      })();
     };
 
     const handleClose = () => {
       if (isUploading) return;
       remove();
+      onDialogClosed?.();
       setTimeout(() => setFiles([]), 300);
     };
 
@@ -233,8 +264,8 @@ export const UploadFileDialog = NiceModal.create(
                       ou arraste e solte
                     </p>
                     <p className='text-xs text-muted-foreground'>
-                      PDF, TXT, CSV, MD, Imagens e Áudios até 25MB
-                      (Limite de 5 arquivos por interação)
+                      PDF, TXT, CSV, MD, Imagens e Áudios até 25MB (Limite de 5
+                      arquivos por interação)
                     </p>
                   </div>
                 )}
@@ -337,15 +368,9 @@ export const UploadFileDialog = NiceModal.create(
                 type='button'
                 onClick={handleUpload}
                 disabled={files.length === 0 || isUploading}
+                isLoading={isUploading}
               >
-                {isUploading ? (
-                  <>
-                    <Loading03Icon className='size-4 mr-2 animate-spin' />
-                    Enviando...
-                  </>
-                ) : (
-                  `Enviar (${files.length})`
-                )}
+                Enviar ({files.length})
               </Button>
             </div>
           </div>
