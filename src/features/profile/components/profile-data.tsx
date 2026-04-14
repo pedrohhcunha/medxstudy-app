@@ -24,10 +24,10 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
         }
       })()
     : '-';
-  const studyMatrixFileName =
+  const studyMatrix =
     student?.studyMatrixDocumentId &&
     typeof student.studyMatrixDocumentId === 'object'
-      ? student.studyMatrixDocumentId.fileName
+      ? student.studyMatrixDocumentId
       : undefined;
 
   return (
@@ -164,7 +164,17 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                       Matriz curricular
                     </div>
                     <div className='text-sm font-medium'>
-                      {studyMatrixFileName || '-'}
+                      {studyMatrix?.fileUrl ? (
+                        <a
+                          href={studyMatrix.fileUrl}
+                          target='_blank'
+                          className='all-unset transition-all duration-300 ease-in-out hover:text-primary'
+                        >
+                          {studyMatrix.fileName}
+                        </a>
+                      ) : (
+                        '-'
+                      )}
                     </div>
                   </div>
                 </div>

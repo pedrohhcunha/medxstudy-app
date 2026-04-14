@@ -164,8 +164,6 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
       ? student.studyMatrixDocumentId.fileName
       : undefined;
 
-  console.log('studyMatrixDocumentId:', student?.studyMatrixDocumentId);
-
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
       <CardHeader className='pb-6'>
