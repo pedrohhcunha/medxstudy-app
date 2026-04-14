@@ -31,7 +31,7 @@ export const FormDialog = ({
   triggerButton,
   submitButton,
   description,
-  maxWidthClassName = 'sm:max-w-[540px] max-w-[800px]',
+  maxWidthClassName = 'max-w-[calc(100vw-1rem)] sm:max-w-[540px]',
 }: FormDialogProps) => {
   const { close, open, isOpen } = useDisclosure();
 
@@ -54,7 +54,7 @@ export const FormDialog = ({
     >
       <DialogTrigger asChild>{triggerButton}</DialogTrigger>
       <DialogContent
-        className={`p-0 flex w-full flex-col justify-between ${maxWidthClassName} !overflow-hidden rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[90vh]`}
+        className={`p-0 flex flex-col justify-between ${maxWidthClassName} !overflow-hidden rounded-2xl sm:rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[calc(100dvh-1rem)] sm:max-h-[90vh]`}
         showCloseButton={false}
       >
         <div className='flex flex-col min-h-0'>
@@ -90,7 +90,9 @@ export const FormDialog = ({
 
             <div className='absolute inset-0 bg-gradient-to-r from-primary/3 via-primary-lighter/10 to-primary-darker/3 pointer-events-none rounded-lg'></div>
           </DialogHeader>
-          <div className='p-6 flex-1 overflow-y-auto min-h-0'>{children}</div>
+          <div className='p-6 flex-1 overflow-y-auto overflow-x-hidden min-h-0'>
+            {children}
+          </div>
         </div>
         <DialogFooter className='p-6 border-t dark:border-border/40 flex items-center justify-center'>
           {submitButton}

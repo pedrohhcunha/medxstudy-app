@@ -30,6 +30,7 @@ import {
   getChatSessionsQueryOptions as getMessagesQueryOptions,
   useMessages,
 } from '../api/get-messages';
+import { useChatSession } from '../api/get-chat-session';
 import { useEditMessage } from '../api/use-edit-message';
 import { useRemoveMessage } from '../api/use-remove-message';
 
@@ -54,6 +55,7 @@ enum EventType {
   TEXT = 'text',
   DONE = 'done',
   PAGE_REDIRECT = 'page_redirect',
+  RESOURCE_INVALIDATED = 'resource-invalidated',
 }
 
 export type PageRedirectPayload = { path: string; label: string };
@@ -68,6 +70,7 @@ const TOOL_RESULTS_PREFIX_PATTERN =
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
   | { type: EventType.TEXT; content: string }
+  | { type: EventType.RESOURCE_INVALIDATED; resource: string }
   | {
       type: EventType.DONE;
       assistantMessage: Message;
@@ -75,6 +78,7 @@ type StreamEvent =
       pageRedirect?: PageRedirectPayload;
       suggestedActions?: PageRedirectPayload[];
       suggestedReplies?: string[];
+      invalidatedResources?: string[];
     };
 
 const extractRedirectFromContent = (content: string) => {
@@ -196,6 +200,14 @@ export const useChatStream = ({
   } = useMessages({
     sessionId: activeSessionId,
   });
+
+  const { data: sessionDetails } = useChatSession({
+    chatSessionId: activeSessionId ?? '',
+    queryConfig: {
+      enabled: !!activeSessionId,
+    },
+  });
+
   const { mutateAsync: removeMessage } = useRemoveMessage(activeSessionId!);
   const { mutateAsync: editMessage } = useEditMessage();
 
@@ -218,9 +230,31 @@ export const useChatStream = ({
     [queryClient],
   );
 
+  const refetchSchedule = useCallback(async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const [rootKey] = query.queryKey;
+
+        return (
+          rootKey === 'student-events' ||
+          rootKey === 'event' ||
+          rootKey === 'google-calendar-status' ||
+          rootKey === 'schedule'
+        );
+      },
+    });
+  }, [queryClient]);
+
   // EFFECTS
   useEffect(() => {
+    if (syncWithRouteSession && !currentSessionId) {
+      setMessages([]);
+      setIsSessionLoading(false);
+      return;
+    }
+
     if (!activeSessionId) {
+      setMessages([]);
       setIsSessionLoading(false);
       return;
     }
@@ -284,12 +318,14 @@ export const useChatStream = ({
     }
   }, [
     activeSessionId,
+    currentSessionId,
     fetchedMessages,
     isFetched,
     isFetching,
     isLoading,
     messages.length,
     setMessages,
+    syncWithRouteSession,
   ]);
 
   useEffect(() => {
@@ -378,7 +414,10 @@ export const useChatStream = ({
       setIsStreaming(true);
       setStreamingContent('');
 
-      let streamSessionId: string | undefined = sessionId;
+      const requestSessionId = syncWithRouteSession
+        ? currentSessionId
+        : sessionId;
+      let streamSessionId: string | undefined = requestSessionId;
       let didReceiveDone = false;
 
       try {
@@ -391,7 +430,7 @@ export const useChatStream = ({
           },
           body: JSON.stringify({
             prompt: message,
-            sessionId: sessionId,
+            sessionId: requestSessionId,
             mode: chatMode,
             pathname,
             documentIds: documents?.map((d) => d._id),
@@ -439,8 +478,17 @@ export const useChatStream = ({
                 } else if (data.type === EventType.TEXT) {
                   accumulatedContent += data.content;
                   setStreamingContent(accumulatedContent);
+                } else if (data.type === EventType.RESOURCE_INVALIDATED) {
+                  if (data.resource === 'schedule') {
+                    void refetchSchedule();
+                  }
                 } else if (data.type === EventType.DONE) {
                   didReceiveDone = true;
+
+                  if (data.invalidatedResources?.includes('schedule')) {
+                    void refetchSchedule();
+                  }
+
                   const assistantMessage = sanitizeAssistantMessage(
                     data.assistantMessage,
                     data.pageRedirect,
@@ -464,7 +512,7 @@ export const useChatStream = ({
                     queryKey: getChatSessionsQueryOptions().queryKey,
                   });
 
-                  const targetSessionId = newSessionId ?? sessionId;
+                  const targetSessionId = newSessionId ?? requestSessionId;
                   if (targetSessionId) {
                     queryClient.invalidateQueries({
                       queryKey: getMessagesQueryOptions({
@@ -525,12 +573,14 @@ export const useChatStream = ({
     },
     [
       sessionId,
+      syncWithRouteSession,
       currentSessionId,
       user?.studentId?._id,
       navigate,
       queryClient,
       pathname,
       chatMode,
+      refetchSchedule,
       scrollToBottom,
       syncMessagesFromServer,
     ],
@@ -592,7 +642,15 @@ export const useChatStream = ({
               if (data.type === EventType.TEXT) {
                 accumulatedContent += data.content;
                 setStreamingContent(accumulatedContent);
+              } else if (data.type === EventType.RESOURCE_INVALIDATED) {
+                if (data.resource === 'schedule') {
+                  void refetchSchedule();
+                }
               } else if (data.type === EventType.DONE) {
+                if (data.invalidatedResources?.includes('schedule')) {
+                  void refetchSchedule();
+                }
+
                 const assistantMessage = sanitizeAssistantMessage(
                   data.assistantMessage,
                   data.pageRedirect,
@@ -641,7 +699,7 @@ export const useChatStream = ({
         abortControllerRef.current = null;
       }
     },
-    [queryClient],
+    [queryClient, refetchSchedule],
   );
 
   const handleEditMessage = async (messageId: string, newContent: string) => {
@@ -826,6 +884,7 @@ export const useChatStream = ({
     handleReloadMessage,
     handleRegenerate,
     handleStopGeneration,
+    sessionDetails,
     isLoading,
     clearChat,
   };

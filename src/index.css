@@ -341,10 +341,6 @@
     height: 100%;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
-
   .chat-logo-filter {
     filter: brightness(0.3) saturate(0.2);
   }

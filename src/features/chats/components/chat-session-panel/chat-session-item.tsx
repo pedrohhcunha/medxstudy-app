@@ -49,7 +49,11 @@ export function ChatSessionItem({
           'opacity-0 group-hover/chat:opacity-100',
         )}
       >
-        <DeleteChatSession id={session._id} onDelete={onDelete} />
+        <DeleteChatSession
+          id={session._id}
+          mode={session.mode}
+          onDelete={onDelete}
+        />
       </div>
     </div>
   );

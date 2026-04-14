@@ -3,8 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { documentApi } from '@/lib/document';
 import type { MutationConfig } from '@/lib/react-query';
 
-import { getDocumentsQueryOptions } from './get-documents';
-
 export type DeleteDocumentDTO = {
   id: string;
 };
@@ -27,7 +25,7 @@ export const useDeleteDocument = ({
   return useMutation({
     onSuccess: (...args) => {
       queryClient.invalidateQueries({
-        queryKey: getDocumentsQueryOptions().queryKey,
+        queryKey: ['documents'],
       });
       onSuccess?.(...args);
     },

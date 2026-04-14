@@ -7,8 +7,9 @@ import { z } from 'zod';
 import { useState, useEffect } from 'react';
 import { AttachmentMenu } from '../attachments/attachment-menu';
 import { useGetNote } from '@/features/notes/api/use-get-note';
-import { type Document, type Note } from '@/types/api';
+import { DocumentStatus, type Document, type Note } from '@/types/api';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { toast } from '@/components/ui/sonner';
 
 const chatMessageSchema = z.object({
   message: z.string().min(1, 'A mensagem não pode estar vazia'),
@@ -100,10 +101,28 @@ export const ChatBar = ({
         const messageValue = watch('message');
 
         const onSubmit = async (values: ChatMessageInput) => {
+          const unavailableDocuments = selectedDocuments.filter(
+            (document) =>
+              document.status === DocumentStatus.PROCESSING ||
+              document.status === DocumentStatus.FAILED ||
+              document.status !== DocumentStatus.READY,
+          );
+          const availableDocuments = selectedDocuments.filter(
+            (document) => document.status === DocumentStatus.READY,
+          );
+
+          if (unavailableDocuments.length > 0) {
+            toast.warning('Alguns arquivos nao estao prontos', {
+              description:
+                'Somente arquivos processados serao enviados para a IA.',
+            });
+            setSelectedDocuments(availableDocuments);
+          }
+
           const result = await handleSendMessage({
             message: values.message,
             notes: selectedNotes,
-            documents: selectedDocuments,
+            documents: availableDocuments,
           });
 
           if (result === 'completed') {

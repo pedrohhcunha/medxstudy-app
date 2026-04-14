@@ -74,7 +74,7 @@ export const ConfirmationDialog = ({
     >
       <DialogTrigger asChild>{triggerButton}</DialogTrigger>
       <DialogContent
-        className='sm:max-w-100 p-0 overflow-hidden! border border-border/60 rounded-2xl! gap-0'
+        className='max-w-[calc(100vw-1rem)] sm:max-w-100 p-0 overflow-hidden! border border-border/60 rounded-2xl! gap-0 max-h-[calc(100dvh-1rem)] sm:max-h-[90vh]'
         showCloseButton={false}
       >
         {/* Header with gradient blobs */}
