@@ -90,7 +90,9 @@ export const FormDialog = ({
 
             <div className='absolute inset-0 bg-gradient-to-r from-primary/3 via-primary-lighter/10 to-primary-darker/3 pointer-events-none rounded-lg'></div>
           </DialogHeader>
-          <div className='p-6 flex-1 overflow-y-auto min-h-0'>{children}</div>
+          <div className='p-6 flex-1 overflow-y-auto overflow-x-hidden min-h-0'>
+            {children}
+          </div>
         </div>
         <DialogFooter className='p-6 border-t dark:border-border/40 flex items-center justify-center'>
           {submitButton}

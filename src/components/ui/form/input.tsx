@@ -71,8 +71,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               'hover:border-border dark:hover:border-white/20 hover:bg-transparent dark:hover:bg-white/10',
               'focus:border-primary/50 focus:bg-transparent dark:focus:bg-white/10 focus:shadow-none dark:focus:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1),0_0_0_3px_rgba(27,100,211,0.1)]',
               'aria-invalid:border-destructive/50 aria-invalid:bg-transparent dark:aria-invalid:bg-destructive/5',
-              'text-foreground dark:text-white',
+              'text-foreground dark:text-white max-w-full',
               isPassword && 'pr-12',
+              isIOS &&
+                (isDate || isTime) &&
+                '[&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-datetime-edit]:min-w-0 [&::-webkit-datetime-edit]:w-full',
               shouldHideNativePickerIndicator &&
                 '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
               className,
