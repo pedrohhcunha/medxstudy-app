@@ -240,6 +240,13 @@ export type Student = Entity<{
     objective?: string;
   };
   systemPrompt?: string;
+  studyMatrixDocumentId?:
+    | string
+    | {
+        _id: string;
+        fileName?: string;
+        url?: string;
+      };
   stats?: {
     notesCount: number;
     chatInteractions: number;
