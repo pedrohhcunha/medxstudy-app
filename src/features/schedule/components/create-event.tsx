@@ -144,6 +144,7 @@ export const CreateEvent = ({ compactTrigger = false }: CreateEventProps) => {
             type='submit'
             isLoading={createEventMutation.isPending}
             form='create-event'
+            className='w-full'
           >
             Criar
           </Button>

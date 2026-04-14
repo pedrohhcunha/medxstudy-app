@@ -26,6 +26,17 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const isPassword = type === 'password';
     const isDate = type === 'date';
     const isTime = type === 'time';
+    const isIOS = React.useMemo(() => {
+      if (typeof navigator === 'undefined') {
+        return false;
+      }
+
+      return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      );
+    }, []);
+    const shouldHideNativePickerIndicator = (isDate || isTime) && !isIOS;
     const inputType = isPassword && showPassword ? 'text' : type;
 
     const togglePasswordVisibility = (
@@ -62,9 +73,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               'aria-invalid:border-destructive/50 aria-invalid:bg-transparent dark:aria-invalid:bg-destructive/5',
               'text-foreground dark:text-white',
               isPassword && 'pr-12',
-              isDate &&
-                '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
-              isTime &&
+              shouldHideNativePickerIndicator &&
                 '[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:w-5 [&::-webkit-calendar-picker-indicator]:h-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer',
               className,
             )}
@@ -87,10 +96,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               )}
             </button>
           )}
-          {isDate && (
+          {isDate && !isIOS && (
             <CalendarIcon className='absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none' />
           )}
-          {isTime && (
+          {isTime && !isIOS && (
             <ClockIcon className='absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none' />
           )}
         </div>

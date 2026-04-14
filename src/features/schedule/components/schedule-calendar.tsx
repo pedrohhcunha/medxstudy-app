@@ -17,7 +17,7 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowLeft01Icon, ArrowRight01Icon } from 'hugeicons-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import {
@@ -72,6 +72,146 @@ const getEventSegmentForDay = (event: ScheduleEvent, day: Date) => {
   };
 };
 
+type DayEventSegment = {
+  event: ScheduleEvent;
+  segmentStart: Date;
+  segmentEnd: Date;
+  isContinuedFromPreviousDay: boolean;
+  continuesOnNextDay: boolean;
+};
+
+type EventSegmentLayout = DayEventSegment & {
+  lane: number;
+  totalColumns: number;
+  hiddenInView: boolean;
+};
+
+type OverflowIndicator = {
+  start: Date;
+  hiddenCount: number;
+};
+
+const MAX_WEEK_VISIBLE_COLUMNS = 3;
+const EVENT_COLUMN_GAP_REM = 0.2;
+const TIME_SLOT_HEIGHT_REM = 3;
+
+const buildDayEventSegments = (events: ScheduleEvent[], day: Date) => {
+  return events
+    .map((event) => {
+      const segment = getEventSegmentForDay(event, day);
+      if (!segment) {
+        return null;
+      }
+
+      return {
+        event,
+        ...segment,
+      };
+    })
+    .filter((item): item is DayEventSegment => item !== null)
+    .sort((a, b) => a.segmentStart.getTime() - b.segmentStart.getTime());
+};
+
+const getHorizontalPositionStyles = (
+  lane: number,
+  totalColumns: number,
+  gapRem: number,
+) => {
+  const totalGapRem = (totalColumns - 1) * gapRem;
+
+  return {
+    width: `calc((100% - ${totalGapRem}rem) / ${totalColumns})`,
+    left: `calc(${lane} * ((100% - ${totalGapRem}rem) / ${totalColumns} + ${gapRem}rem))`,
+  };
+};
+
+const layoutEventSegments = (
+  segments: DayEventSegment[],
+  maxVisibleColumns?: number,
+): {
+  layouts: EventSegmentLayout[];
+  overflowIndicators: OverflowIndicator[];
+} => {
+  const layouts: EventSegmentLayout[] = segments.map((segment) => ({
+    ...segment,
+    lane: 0,
+    totalColumns: 1,
+    hiddenInView: false,
+  }));
+
+  const clusters: number[][] = [];
+  let currentCluster: number[] = [];
+  let active: Array<{ end: number; lane: number; index: number }> = [];
+
+  layouts.forEach((layout, index) => {
+    const start = layout.segmentStart.getTime();
+
+    active = active.filter((item) => item.end > start);
+
+    if (active.length === 0 && currentCluster.length > 0) {
+      clusters.push(currentCluster);
+      currentCluster = [];
+    }
+
+    const usedLanes = new Set(active.map((item) => item.lane));
+    let lane = 0;
+    while (usedLanes.has(lane)) {
+      lane += 1;
+    }
+
+    layout.lane = lane;
+    active.push({
+      end: layout.segmentEnd.getTime(),
+      lane,
+      index,
+    });
+    currentCluster.push(index);
+  });
+
+  if (currentCluster.length > 0) {
+    clusters.push(currentCluster);
+  }
+
+  const overflowIndicators: OverflowIndicator[] = [];
+
+  clusters.forEach((cluster) => {
+    const clusterColumns =
+      Math.max(...cluster.map((index) => layouts[index].lane)) + 1;
+
+    cluster.forEach((index) => {
+      layouts[index].totalColumns = clusterColumns;
+    });
+
+    if (maxVisibleColumns && clusterColumns > maxVisibleColumns) {
+      const hiddenIndexes = cluster.filter(
+        (index) => layouts[index].lane >= maxVisibleColumns,
+      );
+
+      hiddenIndexes.forEach((index) => {
+        layouts[index].hiddenInView = true;
+      });
+
+      if (hiddenIndexes.length > 0) {
+        const firstHiddenStart = Math.min(
+          ...hiddenIndexes.map((index) =>
+            layouts[index].segmentStart.getTime(),
+          ),
+        );
+
+        overflowIndicators.push({
+          start: new Date(firstHiddenStart),
+          hiddenCount: hiddenIndexes.length,
+        });
+      }
+    }
+  });
+
+  return {
+    layouts,
+    overflowIndicators,
+  };
+};
+
 export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
   const isMobile = useIsMobile();
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -92,6 +232,28 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
     limit: 1000,
     yearMonth: format(currentDate, 'yyyy-MM'),
   });
+
+  const events = data?.data || [];
+
+  useEffect(() => {
+    if (!isDialogOpen || !selectedEvent || !data) {
+      return;
+    }
+
+    const updatedSelectedEvent = events.find(
+      (event) => event._id === selectedEvent._id,
+    );
+
+    if (!updatedSelectedEvent) {
+      setIsDialogOpen(false);
+      setSelectedEvent(null);
+      return;
+    }
+
+    if (updatedSelectedEvent !== selectedEvent) {
+      setSelectedEvent(updatedSelectedEvent);
+    }
+  }, [events, isDialogOpen, selectedEvent]);
 
   const goToPrevious = () => {
     if (viewMode === 'day') {
@@ -142,8 +304,6 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
     );
   }
 
-  const events = data.data || [];
-
   // Agrupar eventos por dia
   const eventsByDay: Record<string, ScheduleEvent[]> = {};
   events.forEach((event) => {
@@ -178,20 +338,20 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
   };
 
   return (
-    <div className='flex min-h-0 h-full flex-col px-3 sm:px-4'>
+    <div className='flex min-h-0 h-full flex-col px-2 sm:px-3'>
       {/* Header */}
-      <div className='mb-4 pb-2 sm:mb-6 sm:pb-4'>
-        <div className='flex items-center gap-3'>
+      <div className='mb-3 pb-1 sm:mb-4 sm:pb-2'>
+        <div className='flex items-center gap-2'>
           <Button
             variant='ghost'
             size='icon'
             onClick={goToPrevious}
-            className='h-8 w-8 sm:h-9 sm:w-9'
+            className='h-7 w-7 sm:h-8 sm:w-8'
           >
-            <ArrowLeft01Icon className='h-4 w-4' />
+            <ArrowLeft01Icon className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
           </Button>
 
-          <h2 className='w-44 text-center text-sm font-normal capitalize leading-tight sm:w-auto sm:text-lg'>
+          <h2 className='w-40 text-center text-xs font-normal capitalize leading-tight sm:w-auto sm:text-base'>
             {getHeaderTitle()}
           </h2>
 
@@ -199,20 +359,21 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
             variant='ghost'
             size='icon'
             onClick={goToNext}
-            className='h-8 w-8 sm:h-9 sm:w-9'
+            className='h-7 w-7 sm:h-8 sm:w-8'
           >
-            <ArrowRight01Icon className='h-4 w-4' />
+            <ArrowRight01Icon className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
           </Button>
         </div>
       </div>
 
       {/* Calendar Content */}
-      <div className='flex-1 overflow-auto pb-6'>
+      <div className='flex-1 overflow-auto pb-4'>
         {viewMode === 'day' && (
           <DayView
             currentDate={currentDate}
             events={events}
             onEventClick={handleEventClick}
+            isMobile={isMobile}
           />
         )}
         {viewMode === 'week' && (
@@ -220,6 +381,7 @@ export const ScheduleCalendar = ({ viewMode }: ScheduleCalendarProps) => {
             currentDate={currentDate}
             events={events}
             onEventClick={handleEventClick}
+            onDayClick={handleDayClick}
             isMobile={isMobile}
           />
         )}
@@ -259,38 +421,40 @@ const DayView = ({
   currentDate,
   events,
   onEventClick,
+  isMobile,
 }: {
   currentDate: Date;
   events: ScheduleEvent[];
   onEventClick: (event: ScheduleEvent) => void;
+  isMobile: boolean;
 }) => {
   const hours = Array.from({ length: 24 }, (_, i) => i);
   const today = new Date();
   const isToday = isSameDay(currentDate, today);
 
   const dayEventSegments = events
-    .map((event) => {
-      const segment = getEventSegmentForDay(event, currentDate);
-      if (!segment) {
-        return null;
-      }
+    ? buildDayEventSegments(events, currentDate)
+    : [];
 
-      return {
-        event,
-        ...segment,
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null)
-    .sort((a, b) => a.segmentStart.getTime() - b.segmentStart.getTime());
+  const { layouts } = layoutEventSegments(dayEventSegments);
+  const maxDayColumns = layouts.reduce(
+    (maxColumns, layout) => Math.max(maxColumns, layout.totalColumns),
+    1,
+  );
+  const dayEventColumnMinWidth = isMobile ? 170 : 210;
+  const dayViewMinWidth = 56 + maxDayColumns * dayEventColumnMinWidth;
 
   return (
-    <div className='border rounded-xl overflow-hidden bg-card shadow-sm'>
-      <div className='grid grid-cols-[70px_1fr]'>
+    <div className='border rounded-xl bg-card shadow-sm overflow-x-auto'>
+      <div
+        className='grid grid-cols-[56px_1fr]'
+        style={{ minWidth: dayViewMinWidth }}
+      >
         <div className='border-r bg-muted/20'>
           {hours.map((hour) => (
             <div
               key={hour}
-              className='h-16 border-b text-xs text-muted-foreground text-right pr-3 pt-1 font-medium'
+              className='h-12 border-b text-[10px] text-muted-foreground text-right pr-2 pt-0.5 font-medium sm:text-[11px]'
             >
               {hour.toString().padStart(2, '0')}:00
             </div>
@@ -302,39 +466,49 @@ const DayView = ({
             <div
               key={hour}
               className={cn(
-                'h-16 border-b border-border/40',
+                'h-12 border-b border-border/40',
                 isToday && hour === today.getHours() && 'bg-primary/5',
               )}
             />
           ))}
 
-          {dayEventSegments.map(({ event, segmentStart, segmentEnd }) => {
-            const startHour =
-              segmentStart.getHours() + segmentStart.getMinutes() / 60;
-            const duration =
-              (segmentEnd.getTime() - segmentStart.getTime()) /
-              (1000 * 60 * 60);
+          <div className='absolute inset-y-0 left-2 right-2'>
+            {layouts.map(
+              ({ event, segmentStart, segmentEnd, lane, totalColumns }) => {
+                const startHour =
+                  segmentStart.getHours() + segmentStart.getMinutes() / 60;
+                const duration =
+                  (segmentEnd.getTime() - segmentStart.getTime()) /
+                  (1000 * 60 * 60);
+                const horizontalStyle = getHorizontalPositionStyles(
+                  lane,
+                  totalColumns,
+                  EVENT_COLUMN_GAP_REM,
+                );
 
-            return (
-              <div
-                key={event._id}
-                onClick={() => onEventClick(event)}
-                className='absolute left-3 right-3 bg-primary/15 border-l-4 border-primary rounded-lg p-2.5 cursor-pointer hover:bg-primary/25 transition-all shadow-sm hover:shadow-md'
-                style={{
-                  top: `${startHour * 4}rem`,
-                  height: `${Math.max(duration * 4, 2)}rem`,
-                }}
-              >
-                <div className='text-xs font-semibold text-primary'>
-                  {formatTimeFromDate(segmentStart)} -{' '}
-                  {formatTimeFromDate(segmentEnd)}
-                </div>
-                <div className='text-sm font-medium truncate'>
-                  {event.title}
-                </div>
-              </div>
-            );
-          })}
+                return (
+                  <div
+                    key={event._id}
+                    onClick={() => onEventClick(event)}
+                    className='absolute bg-primary/15 border-l-3 border-primary rounded-md px-1.5 py-1 cursor-pointer hover:bg-primary/25 transition-all shadow-sm hover:shadow-md'
+                    style={{
+                      ...horizontalStyle,
+                      top: `${startHour * TIME_SLOT_HEIGHT_REM}rem`,
+                      height: `${Math.max(duration * TIME_SLOT_HEIGHT_REM, 1.5)}rem`,
+                    }}
+                  >
+                    <div className='text-[10px] font-semibold text-primary sm:text-[11px]'>
+                      {formatTimeFromDate(segmentStart)} -{' '}
+                      {formatTimeFromDate(segmentEnd)}
+                    </div>
+                    <div className='text-[11px] leading-tight font-medium truncate sm:text-xs'>
+                      {event.title}
+                    </div>
+                  </div>
+                );
+              },
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -346,11 +520,13 @@ const WeekView = ({
   currentDate,
   events,
   onEventClick,
+  onDayClick,
   isMobile,
 }: {
   currentDate: Date;
   events: ScheduleEvent[];
   onEventClick: (event: ScheduleEvent) => void;
+  onDayClick: (date: Date, events: ScheduleEvent[]) => void;
   isMobile: boolean;
 }) => {
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 0 });
@@ -361,25 +537,60 @@ const WeekView = ({
   const hours = Array.from({ length: 24 }, (_, i) => i);
   const today = new Date();
 
+  const weekDayLayouts = weekDays.map((day) => {
+    const dayEventSegments = buildDayEventSegments(events, day);
+    const { layouts, overflowIndicators } = layoutEventSegments(
+      dayEventSegments,
+      MAX_WEEK_VISIBLE_COLUMNS,
+    );
+    const maxVisibleColumns = layouts.reduce((maxColumns, layout) => {
+      return Math.max(
+        maxColumns,
+        Math.min(layout.totalColumns, MAX_WEEK_VISIBLE_COLUMNS),
+      );
+    }, 1);
+
+    return {
+      day,
+      layouts,
+      overflowIndicators,
+      orderedDayEvents: dayEventSegments.map(({ event }) => event),
+      maxVisibleColumns,
+    };
+  });
+
+  const maxWeekColumns = weekDayLayouts.reduce(
+    (maxColumns, dayLayout) =>
+      Math.max(maxColumns, dayLayout.maxVisibleColumns),
+    1,
+  );
+  const weekTimeColumnWidth = isMobile ? 52 : 60;
+  const weekDayBaseWidth = isMobile ? 96 : 104;
+  const weekDayMinWidth = weekDayBaseWidth * maxWeekColumns;
+  const weekGridTemplateColumns = `${weekTimeColumnWidth}px repeat(7, minmax(${weekDayMinWidth}px, 1fr))`;
+
   return (
     <div className='rounded-xl border bg-card shadow-sm'>
       <div className='overflow-x-auto'>
-        <div className='min-w-[760px] md:min-w-0'>
-          <div className='grid grid-cols-[56px_repeat(7,minmax(96px,1fr))] border-b bg-muted/20 md:grid-cols-[70px_repeat(7,minmax(120px,1fr))]'>
+        <div>
+          <div
+            className='grid border-b bg-muted/20'
+            style={{ gridTemplateColumns: weekGridTemplateColumns }}
+          >
             <div className='border-r' />
-            {weekDays.map((day) => {
+            {weekDayLayouts.map(({ day }) => {
               const isToday = isSameDay(day, today);
               return (
                 <div
                   key={day.toString()}
                   className={cn(
-                    'border-r py-2 text-center md:py-3',
+                    'border-r py-1.5 text-center md:py-2',
                     isToday && 'bg-primary/10',
                   )}
                 >
                   <div
                     className={cn(
-                      'mb-1 text-[11px] font-medium uppercase tracking-[0.02em] text-muted-foreground md:text-xs',
+                      'mb-0.5 text-[10px] font-medium uppercase tracking-[0.01em] text-muted-foreground md:text-[11px]',
                       isToday && 'text-primary',
                     )}
                   >
@@ -387,7 +598,7 @@ const WeekView = ({
                   </div>
                   <div
                     className={cn(
-                      'text-sm font-semibold md:text-lg',
+                      'text-xs font-semibold md:text-sm',
                       isToday && 'text-primary',
                     )}
                   >
@@ -398,80 +609,105 @@ const WeekView = ({
             })}
           </div>
 
-          <div className='grid grid-cols-[56px_repeat(7,minmax(96px,1fr))] md:grid-cols-[70px_repeat(7,minmax(120px,1fr))]'>
+          <div
+            className='grid'
+            style={{ gridTemplateColumns: weekGridTemplateColumns }}
+          >
             <div className='border-r bg-muted/20'>
               {hours.map((hour) => (
                 <div
                   key={hour}
-                  className='h-16 border-b pr-2 pt-1 text-right text-[10px] font-medium text-muted-foreground md:pr-3 md:text-xs'
+                  className='h-12 border-b pr-1.5 pt-0.5 text-right text-[9px] font-medium text-muted-foreground md:pr-2 md:text-[10px]'
                 >
                   {hour.toString().padStart(2, '0')}:00
                 </div>
               ))}
             </div>
 
-            {weekDays.map((day) => {
-              const dayEventSegments = events
-                .map((event) => {
-                  const segment = getEventSegmentForDay(event, day);
-                  if (!segment) {
-                    return null;
-                  }
+            {weekDayLayouts.map(
+              ({ day, layouts, overflowIndicators, orderedDayEvents }) => {
+                return (
+                  <div key={day.toString()} className='relative border-r'>
+                    {hours.map((hour) => (
+                      <div
+                        key={hour}
+                        className='h-12 border-b border-border/40'
+                      />
+                    ))}
 
-                  return {
-                    event,
-                    ...segment,
-                  };
-                })
-                .filter(
-                  (item): item is NonNullable<typeof item> => item !== null,
-                )
-                .sort(
-                  (a, b) => a.segmentStart.getTime() - b.segmentStart.getTime(),
+                    <div className='absolute inset-y-0 left-1 right-1'>
+                      {layouts
+                        .filter(({ hiddenInView }) => !hiddenInView)
+                        .map(
+                          ({
+                            event,
+                            segmentStart,
+                            segmentEnd,
+                            lane,
+                            totalColumns,
+                          }) => {
+                            const visibleColumns = Math.min(
+                              totalColumns,
+                              MAX_WEEK_VISIBLE_COLUMNS,
+                            );
+                            const startHour =
+                              segmentStart.getHours() +
+                              segmentStart.getMinutes() / 60;
+                            const duration =
+                              (segmentEnd.getTime() - segmentStart.getTime()) /
+                              (1000 * 60 * 60);
+                            const horizontalStyle = getHorizontalPositionStyles(
+                              lane,
+                              visibleColumns,
+                              EVENT_COLUMN_GAP_REM,
+                            );
+
+                            return (
+                              <div
+                                key={event._id}
+                                onClick={() => onEventClick(event)}
+                                className='absolute cursor-pointer rounded-sm border-l-2 border-primary bg-primary/15 px-1 py-0.5 text-[10px] transition-all hover:bg-primary/25 md:text-[11px]'
+                                style={{
+                                  ...horizontalStyle,
+                                  top: `${startHour * TIME_SLOT_HEIGHT_REM}rem`,
+                                  height: `${Math.max(duration * TIME_SLOT_HEIGHT_REM, 1.4)}rem`,
+                                }}
+                              >
+                                <div className='truncate leading-tight font-medium'>
+                                  {event.title}
+                                </div>
+                                <div className='text-[9px] text-muted-foreground md:text-[10px]'>
+                                  {formatTimeFromDate(segmentStart)} -{' '}
+                                  {formatTimeFromDate(segmentEnd)}
+                                </div>
+                              </div>
+                            );
+                          },
+                        )}
+
+                      {overflowIndicators.map((indicator) => {
+                        const startHour =
+                          indicator.start.getHours() +
+                          indicator.start.getMinutes() / 60;
+
+                        return (
+                          <button
+                            key={`${day.toISOString()}-${indicator.start.toISOString()}`}
+                            onClick={() => onDayClick(day, orderedDayEvents)}
+                            className='absolute right-0 z-20 rounded-md bg-background/90 px-1 py-0.5 text-[9px] font-semibold text-primary shadow-sm ring-1 ring-border/60 hover:bg-background md:text-[10px]'
+                            style={{
+                              top: `${startHour * TIME_SLOT_HEIGHT_REM}rem`,
+                            }}
+                          >
+                            +{indicator.hiddenCount}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
-
-              return (
-                <div key={day.toString()} className='relative border-r'>
-                  {hours.map((hour) => (
-                    <div
-                      key={hour}
-                      className='h-16 border-b border-border/40'
-                    />
-                  ))}
-
-                  {dayEventSegments.map(
-                    ({ event, segmentStart, segmentEnd }) => {
-                      const startHour =
-                        segmentStart.getHours() +
-                        segmentStart.getMinutes() / 60;
-                      const duration =
-                        (segmentEnd.getTime() - segmentStart.getTime()) /
-                        (1000 * 60 * 60);
-
-                      return (
-                        <div
-                          key={event._id}
-                          onClick={() => onEventClick(event)}
-                          className='absolute left-1.5 right-1.5 cursor-pointer rounded-md border-l-2 border-primary bg-primary/15 px-1.5 py-1 text-[11px] transition-all hover:bg-primary/25 md:left-1 md:right-1 md:text-xs'
-                          style={{
-                            top: `${startHour * 4}rem`,
-                            height: `${Math.max(duration * 4, 2)}rem`,
-                          }}
-                        >
-                          <div className='truncate font-medium'>
-                            {event.title}
-                          </div>
-                          <div className='text-[10px] text-muted-foreground md:text-[9px]'>
-                            {formatTimeFromDate(segmentStart)} -{' '}
-                            {formatTimeFromDate(segmentEnd)}
-                          </div>
-                        </div>
-                      );
-                    },
-                  )}
-                </div>
-              );
-            })}
+              },
+            )}
           </div>
         </div>
       </div>
@@ -565,12 +801,12 @@ const MonthView = ({
   return (
     <div className='rounded-xl border bg-card shadow-sm'>
       <div className='overflow-x-auto'>
-        <div className='min-w-[700px] md:min-w-0'>
+        <div className='min-w-[620px] md:min-w-0'>
           <div className='grid grid-cols-7 border-b bg-gradient-to-b from-muted/30 to-muted/10'>
             {weekDays.map((day, index) => (
               <div
                 key={`${day}-${index}`}
-                className='py-3 text-center text-xs font-semibold text-foreground/80 md:py-4 md:text-sm'
+                className='py-2 text-center text-[10px] font-semibold text-foreground/80 md:py-2.5 md:text-xs'
               >
                 {day}
               </div>
@@ -592,24 +828,23 @@ const MonthView = ({
               const dayEvents = eventsByDay[dateKey] || [];
               const isToday = isSameDay(day, today);
               const isCurrentMonth = isSameMonth(day, currentDate);
-              const visibleEvents = isMobile
-                ? dayEvents.slice(0, 1)
-                : dayEvents.slice(0, 3);
+              const maxVisibleEvents = isMobile ? 4 : 6;
+              const visibleEvents = dayEvents.slice(0, maxVisibleEvents);
 
               return (
                 <div
                   key={dateKey}
                   onClick={() => onDayClick(day, dayEvents)}
                   className={cn(
-                    'min-h-24 cursor-pointer p-2 transition-all hover:bg-muted/20 md:min-h-32 md:p-3',
+                    'min-h-20 cursor-pointer p-1.5 transition-all hover:bg-muted/20 md:min-h-28 md:p-2',
                     !isCurrentMonth && 'bg-muted/5 text-muted-foreground',
                     isToday && 'bg-primary/5',
                   )}
                 >
-                  <div className='mb-1.5 flex items-center md:mb-2'>
+                  <div className='mb-1 flex items-center md:mb-1.5'>
                     <div
                       className={cn(
-                        'flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-all md:h-8 md:w-8 md:text-sm',
+                        'flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold transition-all md:h-6 md:w-6 md:text-xs',
                         isToday &&
                           'bg-primary text-primary-foreground shadow-sm',
                         !isToday && 'hover:bg-muted/50',
@@ -619,7 +854,7 @@ const MonthView = ({
                     </div>
                   </div>
 
-                  <div className='space-y-1'>
+                  <div className='space-y-1 md:grid md:grid-cols-2 md:gap-1 md:space-y-0'>
                     {visibleEvents.map((event) => (
                       <div
                         key={event._id}
@@ -627,12 +862,12 @@ const MonthView = ({
                           e.stopPropagation();
                           onEventClick(event);
                         }}
-                        className='cursor-pointer rounded-md border-l-3 border-primary bg-primary/10 px-2 py-1 text-[11px] shadow-sm transition-all hover:bg-primary/20 md:rounded-lg md:px-2.5 md:py-1.5 md:text-xs'
+                        className='cursor-pointer rounded-sm border-l-2 border-primary bg-primary/10 px-1.5 py-0.5 text-[10px] shadow-sm transition-all hover:bg-primary/20 md:rounded-md md:px-1.5 md:py-1 md:text-[11px]'
                       >
-                        <div className='truncate font-semibold text-foreground'>
+                        <div className='truncate leading-tight font-semibold text-foreground'>
                           {event.title}
                         </div>
-                        <div className='mt-0.5 text-[10px] font-medium text-muted-foreground'>
+                        <div className='text-[9px] font-medium text-muted-foreground md:text-[10px]'>
                           {formatTime(event.startTime)}
                         </div>
                       </div>
@@ -643,7 +878,7 @@ const MonthView = ({
                           e.stopPropagation();
                           onDayClick(day, dayEvents);
                         }}
-                        className='cursor-pointer pt-0.5 text-center text-[10px] font-semibold text-primary hover:underline md:pt-1'
+                        className='cursor-pointer pt-0.5 text-center text-[9px] font-semibold text-primary hover:underline md:col-span-2 md:text-[10px]'
                       >
                         +{dayEvents.length - visibleEvents.length} eventos
                       </div>
