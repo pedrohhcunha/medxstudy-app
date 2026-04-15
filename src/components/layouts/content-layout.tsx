@@ -130,7 +130,7 @@ export const ContentLayout = ({
               onClick={toggle}
               title='DNX AI (⌘J)'
               className={cn(
-                'relative flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-black tracking-[0.14em] transition-all duration-300 outline-none select-none',
+                'cursor-pointer relative flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-black tracking-[0.14em] transition-all duration-300 outline-none select-none',
                 isOpen
                   ? 'bg-primary text-primary-foreground scale-[1.04] shadow-[0_0_18px_3px_color-mix(in_oklch,var(--primary)_45%,transparent)]'
                   : 'bg-primary/10 text-primary hover:bg-primary/15 hover:scale-[1.03] dnx-glow-pulse',

@@ -19,6 +19,7 @@ export type ChatMessageInput = z.infer<typeof chatMessageSchema> & {
   notes: Note[];
   documents: Document[];
 };
+type ChatMessageFormValues = z.infer<typeof chatMessageSchema>;
 
 type ChatBarProps = {
   handleSendMessage: (
@@ -86,10 +87,7 @@ export const ChatBar = ({
 
   return (
     <Form
-      onSubmit={async (values: ChatMessageInput) => {
-        handleSendMessage(values);
-        return Promise.resolve();
-      }}
+      onSubmit={async () => Promise.resolve()}
       schema={chatMessageSchema}
       options={{
         defaultValues: {
@@ -100,7 +98,7 @@ export const ChatBar = ({
       {({ register, watch, setValue, handleSubmit, reset }) => {
         const messageValue = watch('message');
 
-        const onSubmit = async (values: ChatMessageInput) => {
+        const submitMessage = async (values: ChatMessageFormValues) => {
           const unavailableDocuments = selectedDocuments.filter(
             (document) =>
               document.status === DocumentStatus.PROCESSING ||
@@ -131,6 +129,7 @@ export const ChatBar = ({
             setSelectedDocuments([]);
           }
         };
+        const submitForm = () => handleSubmit(submitMessage)();
 
         const handleKeyPress = (
           e: React.KeyboardEvent<HTMLTextAreaElement>,
@@ -140,7 +139,7 @@ export const ChatBar = ({
             if (isStreaming) {
               return;
             }
-            handleSubmit(onSubmit)();
+            submitForm();
           }
         };
 
@@ -245,7 +244,7 @@ export const ChatBar = ({
                           <Button
                             type='button'
                             size='icon'
-                            onClick={() => handleSubmit(onSubmit)()}
+                            onClick={submitForm}
                             className='h-9 w-9 rounded-lg bg-blue-500 hover:bg-blue-600 border-0 transition-colors shadow-lg shadow-blue-500/20'
                           >
                             <ArrowRight01Icon className='size-5 text-white' />
