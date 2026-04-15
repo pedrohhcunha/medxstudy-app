@@ -148,6 +148,7 @@ export const useChatStream = ({
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
+  const pendingInitialScrollSessionRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const routeSessionRef = useRef<string | undefined>(undefined);
   const [hasResponseError, setHasResponseError] = useState(false);
@@ -171,6 +172,37 @@ export const useChatStream = ({
     viewport.scrollTop = viewport.scrollHeight;
   }, []);
 
+  const scheduleScrollToBottom = useCallback(
+    (mode: 'force' | 'auto' = 'auto') => {
+      let attempts = 0;
+
+      const runScroll = () => {
+        const viewport = scrollViewportRef.current;
+
+        if (!viewport) {
+          if (attempts < 4) {
+            attempts += 1;
+            requestAnimationFrame(runScroll);
+          }
+
+          return;
+        }
+
+        if (mode === 'force' || shouldAutoScrollRef.current) {
+          scrollToBottom();
+          requestAnimationFrame(() => {
+            if (mode === 'force' || shouldAutoScrollRef.current) {
+              scrollToBottom();
+            }
+          });
+        }
+      };
+
+      requestAnimationFrame(runScroll);
+    },
+    [scrollToBottom],
+  );
+
   const mainChatStore = useChatStore();
   const dnxChatStore = useDNXChatStore();
   const { chatMode, sessionId, setSessionId, setChatMode } =
@@ -189,6 +221,15 @@ export const useChatStream = ({
   const [isSessionLoading, setIsSessionLoading] = useState(
     Boolean(currentSessionId),
   );
+
+  useEffect(() => {
+    shouldAutoScrollRef.current = true;
+    pendingInitialScrollSessionRef.current = activeSessionId;
+
+    if (!activeSessionId) {
+      pendingInitialScrollSessionRef.current = undefined;
+    }
+  }, [activeSessionId]);
 
   // QUERIES
   const { data: user } = useUser();
@@ -309,12 +350,19 @@ export const useChatStream = ({
 
       setMessages(mergedMessages);
       setIsSessionLoading(false);
+
+      if (pendingInitialScrollSessionRef.current === activeSessionId) {
+        pendingInitialScrollSessionRef.current = undefined;
+        scheduleScrollToBottom('force');
+      }
+
       return;
     }
 
     if (!isLoading && !isFetching && isFetched) {
       setMessages([]);
       setIsSessionLoading(false);
+      pendingInitialScrollSessionRef.current = undefined;
     }
   }, [
     activeSessionId,
@@ -324,6 +372,7 @@ export const useChatStream = ({
     isFetching,
     isLoading,
     messages.length,
+    scheduleScrollToBottom,
     setMessages,
     syncWithRouteSession,
   ]);
@@ -384,7 +433,29 @@ export const useChatStream = ({
     viewport.addEventListener('scroll', handleScroll);
 
     return () => viewport.removeEventListener('scroll', handleScroll);
-  }, [isNearBottom, currentSessionId]);
+  }, [activeSessionId, isNearBottom]);
+
+  useEffect(() => {
+    if (!activeSessionId || isSessionLoading) {
+      return;
+    }
+
+    if (pendingInitialScrollSessionRef.current === activeSessionId) {
+      return;
+    }
+
+    if (!messages.length && !streamingContent) {
+      return;
+    }
+
+    scheduleScrollToBottom();
+  }, [
+    activeSessionId,
+    isSessionLoading,
+    messages.length,
+    scheduleScrollToBottom,
+    streamingContent,
+  ]);
 
   // HANDLERS
   const handleSendMessage = useCallback(
@@ -853,6 +924,7 @@ export const useChatStream = ({
 
   const clearChat = useCallback(() => {
     shouldAutoScrollRef.current = true;
+    pendingInitialScrollSessionRef.current = undefined;
     setMessages([]);
     setStreamingContent('');
     setIsStreaming(false);
