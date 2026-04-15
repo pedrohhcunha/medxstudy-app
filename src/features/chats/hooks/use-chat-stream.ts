@@ -153,6 +153,7 @@ export const useChatStream = ({
   const routeSessionRef = useRef<string | undefined>(undefined);
   const [hasResponseError, setHasResponseError] = useState(false);
   const isMutatingHistoryRef = useRef(false);
+  const isCreatingSessionRef = useRef(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -289,7 +290,9 @@ export const useChatStream = ({
   // EFFECTS
   useEffect(() => {
     if (syncWithRouteSession && !currentSessionId) {
-      setMessages([]);
+      if (!isCreatingSessionRef.current) {
+        setMessages([]);
+      }
       setIsSessionLoading(false);
       return;
     }
@@ -329,9 +332,13 @@ export const useChatStream = ({
           ...message,
           pageRedirect: message.pageRedirect ?? localMessage.pageRedirect,
           suggestedActions:
-            message.suggestedActions ?? localMessage.suggestedActions,
+            (message.suggestedActions?.length
+              ? message.suggestedActions
+              : null) ?? localMessage.suggestedActions,
           suggestedReplies:
-            message.suggestedReplies ?? localMessage.suggestedReplies,
+            (message.suggestedReplies?.length
+              ? message.suggestedReplies
+              : null) ?? localMessage.suggestedReplies,
         };
       });
 
@@ -387,13 +394,15 @@ export const useChatStream = ({
     shouldAutoScrollRef.current = true;
 
     if (!currentSessionId) {
-      routeSessionRef.current = undefined;
-      setSessionId(undefined);
-      setMessages([]);
-      setIsSessionLoading(false);
-      setIsStreaming(false);
-      setStreamingContent('');
-      setHasResponseError(false);
+      if (!isCreatingSessionRef.current) {
+        routeSessionRef.current = undefined;
+        setSessionId(undefined);
+        setMessages([]);
+        setIsSessionLoading(false);
+        setIsStreaming(false);
+        setStreamingContent('');
+        setHasResponseError(false);
+      }
     } else {
       const isSessionChanged = routeSessionRef.current !== currentSessionId;
       routeSessionRef.current = currentSessionId;
@@ -468,6 +477,19 @@ export const useChatStream = ({
       abortControllerRef.current = controller;
       shouldAutoScrollRef.current = true;
 
+      const requestSessionId = syncWithRouteSession
+        ? currentSessionId
+        : sessionId;
+      let streamSessionId: string | undefined = requestSessionId;
+
+      if (!requestSessionId) {
+        isCreatingSessionRef.current = true;
+      }
+
+      setIsStreaming(true);
+      setStreamingContent('');
+      setHasResponseError(false);
+
       const userMessage: Message = {
         _id: `temp-user-${Date.now()}`,
         content: message,
@@ -480,15 +502,6 @@ export const useChatStream = ({
       requestAnimationFrame(() => {
         scrollToBottom();
       });
-      setHasResponseError(false);
-
-      setIsStreaming(true);
-      setStreamingContent('');
-
-      const requestSessionId = syncWithRouteSession
-        ? currentSessionId
-        : sessionId;
-      let streamSessionId: string | undefined = requestSessionId;
       let didReceiveDone = false;
 
       try {
@@ -585,11 +598,25 @@ export const useChatStream = ({
 
                   const targetSessionId = newSessionId ?? requestSessionId;
                   if (targetSessionId) {
-                    queryClient.invalidateQueries({
-                      queryKey: getMessagesQueryOptions({
-                        sessionId: targetSessionId,
-                      }).queryKey,
-                    });
+                    if (!requestSessionId && newSessionId) {
+                      queryClient.setQueryData(
+                        getMessagesQueryOptions({ sessionId: newSessionId })
+                          .queryKey,
+                        {
+                          data: [
+                            { ...userMessage, _id: data.userMessageId },
+                            assistantMessage,
+                          ],
+                          metadata: { page: '1', total: 2, limit: '100' },
+                        },
+                      );
+                    } else {
+                      queryClient.invalidateQueries({
+                        queryKey: getMessagesQueryOptions({
+                          sessionId: targetSessionId,
+                        }).queryKey,
+                      });
+                    }
                   }
 
                   if (
@@ -637,6 +664,7 @@ export const useChatStream = ({
         return 'aborted' as SendMessageResult;
       } finally {
         setIsStreaming(false);
+        isCreatingSessionRef.current = false;
         abortControllerRef.current = null;
       }
 
