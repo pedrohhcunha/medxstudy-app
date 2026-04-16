@@ -151,11 +151,11 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
     value: semester,
   }));
 
-  const studyMatrixFileName =
+  const studyMatrix =
     !removedMatrix &&
     student?.studyMatrixDocumentId &&
     typeof student.studyMatrixDocumentId === 'object'
-      ? student.studyMatrixDocumentId.fileName
+      ? student.studyMatrixDocumentId
       : undefined;
 
   return (
@@ -310,7 +310,8 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                             handleFileChange={setStudyMatrixFile}
                             isSaving={isUploadingMatrix}
                             variant='edit'
-                            initialFileName={studyMatrixFileName}
+                            initialFileName={studyMatrix?.fileName}
+                            fileUrl={studyMatrix?.fileUrl}
                             onRemove={() => {
                               setStudyMatrixFile(null);
                               setRemovedMatrix(true);
