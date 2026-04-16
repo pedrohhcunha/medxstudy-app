@@ -15,7 +15,7 @@ export const StudyMatrixUpload = ({
   onRemove,
 }: {
   handleFileChange: (file: File | null) => void;
-  handleConfirm: () => void;
+  handleConfirm?: () => void;
   isSaving: boolean;
   variant?: 'default' | 'edit';
   initialFileName?: string;
@@ -140,13 +140,15 @@ export const StudyMatrixUpload = ({
               className='hidden'
               onChange={onInputChange}
             />
-            <Button
-              type='button'
-              onClick={handleConfirm}
-              disabled={!localFile || isSaving}
-            >
-              {isSaving ? 'Enviando...' : 'Confirmar'}
-            </Button>
+            {variant !== 'edit' && (
+              <Button
+                type='button'
+                onClick={handleConfirm}
+                disabled={!localFile || isSaving}
+              >
+                {isSaving ? 'Enviando...' : 'Confirmar'}
+              </Button>
+            )}
           </div>
         </div>
         {error && <p className='text-sm text-red-500 mt-2'>{error}</p>}

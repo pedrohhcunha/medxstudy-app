@@ -32,7 +32,6 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { StudyMatrixUpload } from '@/features/onboarding/components/upload-study-matrix';
 import { useUploadDocument } from '@/features/documents/hooks/use-upload-document';
-import axios from 'axios';
 
 interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
@@ -67,51 +66,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { mutateAsync: uploadDocument, isPending: isUploadingMatrix } =
     useUploadDocument();
 
-  const [studyMatrixDocumentId, setStudyMatrixDocumentId] = useState<
-    string | undefined
-  >();
   const [removedMatrix, setRemovedMatrix] = useState(false);
-  const getUploadErrorMessage = (error: unknown) => {
-    if (axios.isAxiosError(error)) {
-      if (!error.response) {
-        return 'Falha de rede durante o envio. Verifique sua conexao e tente novamente.';
-      }
-
-      const message = error.response.data?.message;
-      if (Array.isArray(message)) {
-        return message.join(' ');
-      }
-
-      if (typeof message === 'string') {
-        return message;
-      }
-    }
-
-    return 'Nao foi possivel enviar a matriz curricular.';
-  };
-
-  const handleUploadMatrix = async () => {
-    if (studyMatrixFile) {
-      try {
-        const result = await uploadDocument({
-          file: studyMatrixFile,
-          title: 'Matriz Curricular',
-          tags: ['study-matrix'],
-        });
-        setStudyMatrixDocumentId(result._id);
-        setRemovedMatrix(false);
-        toast.success('Sucesso!', {
-          description: 'Matriz curricular enviada com sucesso!',
-        });
-        return result;
-      } catch (error) {
-        toast.error('Erro!', {
-          description: getUploadErrorMessage(error),
-        });
-        return;
-      }
-    }
-  };
 
   const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
@@ -135,6 +90,26 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
 
   const handleSubmit = async (data: z.infer<typeof combinedSchema>) => {
     try {
+      let studyMatrixDocumentId: string | null | undefined;
+
+      if (removedMatrix) {
+        studyMatrixDocumentId = null;
+      } else if (studyMatrixFile) {
+        const result = await uploadDocument({
+          file: studyMatrixFile,
+          title: 'Matriz Curricular',
+          tags: ['study-matrix'],
+        });
+
+        studyMatrixDocumentId = result._id;
+      } else {
+        studyMatrixDocumentId = student?.studyMatrixDocumentId
+          ? typeof student.studyMatrixDocumentId === 'string'
+            ? student.studyMatrixDocumentId
+            : (student.studyMatrixDocumentId as any)?._id
+          : undefined;
+      }
+
       // Atualizar perfil
       await updateProfileMutation.mutateAsync({
         data: {
@@ -154,7 +129,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             birthDate: data.birthDate,
             semester: data.semester,
             study: data.study,
-            studyMatrixDocumentId: removedMatrix ? null : studyMatrixDocumentId,
+            studyMatrixDocumentId,
           },
         });
       }
@@ -333,13 +308,11 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         <div className='mt-1'>
                           <StudyMatrixUpload
                             handleFileChange={setStudyMatrixFile}
-                            handleConfirm={handleUploadMatrix}
                             isSaving={isUploadingMatrix}
                             variant='edit'
                             initialFileName={studyMatrixFileName}
                             onRemove={() => {
                               setStudyMatrixFile(null);
-                              setStudyMatrixDocumentId(undefined);
                               setRemovedMatrix(true);
                             }}
                           />
