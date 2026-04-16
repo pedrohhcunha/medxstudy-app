@@ -7,7 +7,6 @@ import {
   UserCircleIcon,
   UserIcon,
   ZapIcon,
-  Upload01Icon,
 } from 'hugeicons-react';
 import type {
   FieldErrors,
