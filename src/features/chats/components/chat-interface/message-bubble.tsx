@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import {
   Tick02Icon,
@@ -43,6 +44,7 @@ export const MessageBubble = ({
   suggestedReplies = [],
 }: MessageBubbleProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
@@ -89,7 +91,10 @@ export const MessageBubble = ({
                   variant='secondary'
                   size='sm'
                   className='h-8 gap-1.5 text-xs font-medium'
-                  onClick={() => navigate(pageRedirect.path)}
+                  onClick={() => {
+                    queryClient.invalidateQueries({ queryKey: ['student-notes'] });
+                    navigate(pageRedirect.path);
+                  }}
                 >
                   <span className='flex items-center gap-1 text-xs'>
                     Ir para {pageRedirect.label}
@@ -110,7 +115,10 @@ export const MessageBubble = ({
                     variant='secondary'
                     size='sm'
                     className='h-8 gap-1.5 text-xs font-medium'
-                    onClick={() => navigate(action.path)}
+                    onClick={() => {
+                      queryClient.invalidateQueries({ queryKey: ['student-notes'] });
+                      navigate(action.path);
+                    }}
                   >
                     <span className='flex items-center gap-1 text-xs'>
                       {action.label}

@@ -287,6 +287,20 @@ export const OnboardingFlowModal = ({
               }
 
               try {
+                setIsUploadingMatrix(true);
+
+                let fileUrl = values.studyMatrixFileUrl;
+
+                if (!fileUrl && values.studyMatrixFile) {
+                  fileUrl = await uploadApi.uploadFile({
+                    file: values.studyMatrixFile,
+                  });
+
+                  setValue('studyMatrixFileUrl', fileUrl, {
+                    shouldValidate: false,
+                  });
+                }
+
                 await submitMutation.mutateAsync({
                   preferredName: values.preferredName,
                   birthDate: isoBirthDate,
@@ -294,7 +308,7 @@ export const OnboardingFlowModal = ({
                   difficulties: values.difficulties,
                   googleCalendarRefreshToken: values.googleCalendarRefreshToken,
                   studyMatrixFile: values.studyMatrixFile,
-                  studyMatrixFileUrl: values.studyMatrixFileUrl,
+                  studyMatrixFileUrl: fileUrl,
                   studyMatrixFileName: values.studyMatrixFileName,
                   studyMatrixFileType: values.studyMatrixFileType,
                   studyMatrixFileSize: values.studyMatrixFileSize,
@@ -320,57 +334,11 @@ export const OnboardingFlowModal = ({
             };
 
             const handleContinue = async () => {
-              if (step === 6) {
-                const existingFileUrl = getValues('studyMatrixFileUrl');
-                if (!existingFileUrl) {
-                  const file = getValues('studyMatrixFile');
-                  if (!file) {
-                    goNext();
-                    return;
-                  }
-
-                  try {
-                    setIsUploadingMatrix(true);
-                    const fileUrl = await uploadApi.uploadFile({ file });
-                    setValue('studyMatrixFileUrl', fileUrl, {
-                      shouldValidate: true,
-                    });
-                    setValue('studyMatrixFileName', file.name, {
-                      shouldValidate: true,
-                    });
-                    setValue(
-                      'studyMatrixFileType',
-                      file.type || 'application/octet-stream',
-                      { shouldValidate: true },
-                    );
-                    setValue('studyMatrixFileSize', file.size, {
-                      shouldValidate: true,
-                    });
-                    setValue('studyMatrixFile', undefined, {
-                      shouldValidate: false,
-                    });
-                  } catch (error: any) {
-                    toast.error('Erro ao enviar matriz curricular', {
-                      description:
-                        error?.response?.data?.message ||
-                        error?.message ||
-                        'Tente novamente em instantes.',
-                    });
-                    return;
-                  } finally {
-                    setIsUploadingMatrix(false);
-                  }
-                }
-              }
-
               const fields = stepFieldMap[step];
+
               if (fields.length > 0) {
-                const fieldsToValidate =
-                  step === 6 && getValues('studyMatrixFileUrl') ? [] : fields;
-                if (fieldsToValidate.length > 0) {
-                  const valid = await trigger(fieldsToValidate as any);
-                  if (!valid) return;
-                }
+                const valid = await trigger(fields as any);
+                if (!valid) return;
               }
 
               if (step < TOTAL_STEPS) {

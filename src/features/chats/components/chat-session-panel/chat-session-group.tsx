@@ -8,6 +8,7 @@ type ChatSessionGroupProps = {
   sessions: ChatSession[];
   onSessionClick: (session: ChatSession) => void;
   activeSessionId?: string;
+  streamingSessionIds?: Set<string>;
 };
 
 export function ChatSessionGroup({
@@ -15,13 +16,14 @@ export function ChatSessionGroup({
   sessions,
   onSessionClick,
   activeSessionId,
+  streamingSessionIds,
 }: ChatSessionGroupProps) {
   const date = parseISO(dayKey);
   const dayLabel = formatDayLabel(date);
 
   return (
     <div className='mb-3 first:mt-0'>
-      <div className='px-3 py-1 text-[11px] font-medium text-muted-foreground/70 uppercase tracking-wider flex items-center flex-shrink-0'>
+      <div className='px-3 py-1 text-[11px] font-medium text-muted-foreground/70 uppercase tracking-wider flex items-center shrink-0'>
         {dayLabel}
       </div>
       <div className='space-y-0.5'>
@@ -31,6 +33,7 @@ export function ChatSessionGroup({
             session={session}
             onClick={onSessionClick}
             isActive={activeSessionId === session._id}
+            isStreaming={streamingSessionIds?.has(session._id)}
             index={index}
           />
         ))}

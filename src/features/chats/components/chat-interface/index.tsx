@@ -46,7 +46,12 @@ export const ChatInferface = ({
     context: isDNXContext ? 'dnx' : 'main',
     syncWithRouteSession: true,
   });
-  const shouldRenderEmptyByRoute = !currentSessionId && !isStreaming;
+  const hasStreamingPreview = Boolean(streamingContent?.trim());
+  const shouldRenderEmptyByRoute =
+    !currentSessionId &&
+    !isStreaming &&
+    !hasStreamingPreview &&
+    messages.length === 0;
 
   const autoFiredRef = useRef<string | null>(null);
 
@@ -68,7 +73,10 @@ export const ChatInferface = ({
     return <LoadingState />;
   }
 
-  if (shouldRenderEmptyByRoute || !(messages.length > 0 || isStreaming)) {
+  if (
+    shouldRenderEmptyByRoute ||
+    !(messages.length > 0 || isStreaming || hasStreamingPreview)
+  ) {
     return (
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}

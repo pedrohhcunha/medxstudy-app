@@ -18,6 +18,7 @@ import { useSessionsPanelStore } from '../stores/sessions-panel-store';
 import { useDNXChatStore } from '../stores/dnx-chat-store';
 import { useDNXMessageStore } from '../stores/dnx-message-store';
 import { useDNXStreamingStore } from '../stores/dnx-streaming-store';
+import { useStreamingStore } from '../stores/streaming-store';
 
 export default function ChatSessionsPanel() {
   const { data: user } = useUser();
@@ -25,15 +26,17 @@ export default function ChatSessionsPanel() {
   const { search, setSearch, debouncedSearch } = useChatSearch();
   const { sessionId, mode } = useParams();
   const closePanel = useSessionsPanelStore((s) => s.close);
+  const dnxSessionId = useDNXChatStore((s) => s.sessionId);
   const dnxSetSessionId = useDNXChatStore((s) => s.setSessionId);
   const dnxSetSuggestiveRedirect = useDNXChatStore(
     (s) => s.setSuggestiveRedirect,
   );
-  const dnxSetMessages = useDNXMessageStore((s) => s.setMessages);
-  const dnxSetStreamingContent = useDNXStreamingStore(
-    (s) => s.setStreamingContent,
+  const dnxClearMessages = useDNXMessageStore((s) => s.clearMessages);
+  const dnxClearSessionStreaming = useDNXStreamingStore(
+    (s) => s.clearSessionStreaming,
   );
-  const dnxSetIsStreaming = useDNXStreamingStore((s) => s.setIsStreaming);
+  const dnxSessionStreaming = useDNXStreamingStore((s) => s.sessionStreaming);
+  const mainSessionStreaming = useStreamingStore((s) => s.sessionStreaming);
 
   const config = getChatModeMeta(mode);
   const ModeIcon = config.icon;
@@ -57,12 +60,25 @@ export default function ChatSessionsPanel() {
   const sortedGroupKeys = useMemo(() => {
     return sortGroupKeys(Object.keys(groupedChats));
   }, [groupedChats]);
+  const streamingSessionIds = useMemo(() => {
+    const sourceStreaming =
+      mode === ChatMode.DEFAULT ? dnxSessionStreaming : mainSessionStreaming;
+
+    return new Set(
+      Object.entries(sourceStreaming)
+        .filter(([, streamingState]) => streamingState.isStreaming)
+        .map(([sessionKey]) => sessionKey),
+    );
+  }, [dnxSessionStreaming, mainSessionStreaming, mode]);
 
   const handleNewChat = () => {
     if (mode === ChatMode.DEFAULT) {
-      dnxSetMessages([]);
-      dnxSetStreamingContent('');
-      dnxSetIsStreaming(false);
+      const activeDNXSessionKey = sessionId ?? dnxSessionId;
+
+      if (activeDNXSessionKey) {
+        dnxClearMessages(activeDNXSessionKey);
+        dnxClearSessionStreaming(activeDNXSessionKey);
+      }
       dnxSetSessionId(undefined);
       dnxSetSuggestiveRedirect(undefined);
     }
@@ -146,6 +162,7 @@ export default function ChatSessionsPanel() {
             sessions={groupedChats[dayKey]}
             onSessionClick={handleSessionClick}
             activeSessionId={sessionId}
+            streamingSessionIds={streamingSessionIds}
           />
         ))}
       </div>

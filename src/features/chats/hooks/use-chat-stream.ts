@@ -66,6 +66,8 @@ const AUTO_SCROLL_THRESHOLD_PX = 96;
 const TOOL_REDIRECT_PATTERN = /Tool\s+suggestPageRedirect:\s*(\{[\s\S]*?\})/;
 const TOOL_RESULTS_PREFIX_PATTERN =
   /RESULTADOS DE FERRAMENTAS NESTA MENSAGEM:\s*/g;
+const DRAFT_SESSION_PREFIX = 'draft';
+const MAX_CONCURRENT_STREAMS = 3;
 
 type StreamEvent =
   | { type: EventType.SESSION; chatSessionId: string }
@@ -138,6 +140,9 @@ const sanitizeAssistantMessage = (
   };
 };
 
+const createDraftSessionKey = () =>
+  `${DRAFT_SESSION_PREFIX}:${Date.now()}:${crypto.randomUUID()}`;
+
 export const useChatStream = ({
   currentSessionId,
   currentMode,
@@ -148,10 +153,16 @@ export const useChatStream = ({
   // REFS
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const isUserScrollLockedRef = useRef(false);
+  const lastUserScrollTopRef = useRef(0);
+  const pendingInitialScrollSessionRef = useRef<string | undefined>(undefined);
+  const streamControllersRef = useRef(new Map<string, AbortController>());
   const routeSessionRef = useRef<string | undefined>(undefined);
+  const draftSessionKeyRef = useRef<string>(createDraftSessionKey());
   const [hasResponseError, setHasResponseError] = useState(false);
   const isMutatingHistoryRef = useRef(false);
+  const isCreatingSessionRef = useRef(false);
+  const activeSendCountRef = useRef(0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -171,6 +182,43 @@ export const useChatStream = ({
     viewport.scrollTop = viewport.scrollHeight;
   }, []);
 
+  const scheduleScrollToBottom = useCallback(
+    (mode: 'force' | 'auto' = 'auto') => {
+      let attempts = 0;
+
+      const runScroll = () => {
+        const viewport = scrollViewportRef.current;
+
+        if (!viewport) {
+          if (attempts < 4) {
+            attempts += 1;
+            requestAnimationFrame(runScroll);
+          }
+
+          return;
+        }
+
+        if (
+          mode === 'force' ||
+          (shouldAutoScrollRef.current && !isUserScrollLockedRef.current)
+        ) {
+          scrollToBottom();
+          requestAnimationFrame(() => {
+            if (
+              mode === 'force' ||
+              (shouldAutoScrollRef.current && !isUserScrollLockedRef.current)
+            ) {
+              scrollToBottom();
+            }
+          });
+        }
+      };
+
+      requestAnimationFrame(runScroll);
+    },
+    [scrollToBottom],
+  );
+
   const mainChatStore = useChatStore();
   const dnxChatStore = useDNXChatStore();
   const { chatMode, sessionId, setSessionId, setChatMode } =
@@ -178,17 +226,92 @@ export const useChatStream = ({
 
   const mainMessageStore = useMessageStore();
   const dnxMessageStore = useDNXMessageStore();
-  const { messages, setMessages, addMessage, updateMessageId } =
-    context === 'dnx' ? dnxMessageStore : mainMessageStore;
+  const {
+    getMessages,
+    setMessages,
+    addMessage,
+    updateMessageId,
+    clearMessages,
+    moveMessages,
+  } = context === 'dnx' ? dnxMessageStore : mainMessageStore;
 
   const mainStreamingStore = useStreamingStore();
   const dnxStreamingStore = useDNXStreamingStore();
-  const { setStreamingContent, setIsStreaming, streamingContent, isStreaming } =
-    context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
+  const {
+    sessionStreaming,
+    getSessionStreaming,
+    setStreamingContent,
+    setIsStreaming,
+    setPendingRequestId,
+    clearSessionStreaming,
+    moveSessionStreaming,
+  } = context === 'dnx' ? dnxStreamingStore : mainStreamingStore;
   const activeSessionId = syncWithRouteSession ? currentSessionId : sessionId;
+  const activeSessionKey = activeSessionId ?? draftSessionKeyRef.current;
+  const messages = getMessages(activeSessionKey);
+  const { streamingContent, isStreaming } =
+    getSessionStreaming(activeSessionKey);
+  const hasPendingOptimisticUserMessage = messages.some(
+    (message) =>
+      message.role === MessageRole.User &&
+      message._id.startsWith(TEMP_USER_ID_PREFIX),
+  );
+  const shouldPreserveOptimisticMessages =
+    activeSendCountRef.current > 0 || hasPendingOptimisticUserMessage;
   const [isSessionLoading, setIsSessionLoading] = useState(
     Boolean(currentSessionId),
   );
+  const activeStreamingCount = Object.values(sessionStreaming).filter(
+    (stream) => stream.isStreaming,
+  ).length;
+
+  const setStreamController = useCallback(
+    (sessionKey: string, controller: AbortController) => {
+      streamControllersRef.current.set(sessionKey, controller);
+    },
+    [],
+  );
+
+  const getStreamController = useCallback((sessionKey: string) => {
+    return streamControllersRef.current.get(sessionKey);
+  }, []);
+
+  const clearStreamController = useCallback((sessionKey: string) => {
+    streamControllersRef.current.delete(sessionKey);
+  }, []);
+
+  const moveStreamController = useCallback(
+    (fromSessionKey: string, toSessionKey: string) => {
+      if (fromSessionKey === toSessionKey) {
+        return;
+      }
+
+      const controller = getStreamController(fromSessionKey);
+      if (!controller) {
+        return;
+      }
+
+      clearStreamController(fromSessionKey);
+      setStreamController(toSessionKey, controller);
+    },
+    [clearStreamController, getStreamController, setStreamController],
+  );
+
+  useEffect(() => {
+    return () => {
+      streamControllersRef.current.forEach((controller) => {
+        controller.abort();
+      });
+      streamControllersRef.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    shouldAutoScrollRef.current = true;
+    isUserScrollLockedRef.current = false;
+    lastUserScrollTopRef.current = 0;
+    pendingInitialScrollSessionRef.current = activeSessionKey;
+  }, [activeSessionKey]);
 
   // QUERIES
   const { data: user } = useUser();
@@ -248,13 +371,19 @@ export const useChatStream = ({
   // EFFECTS
   useEffect(() => {
     if (syncWithRouteSession && !currentSessionId) {
-      setMessages([]);
+      if (!isCreatingSessionRef.current && !shouldPreserveOptimisticMessages) {
+        clearMessages(activeSessionKey);
+        clearSessionStreaming(activeSessionKey);
+      }
       setIsSessionLoading(false);
       return;
     }
 
     if (!activeSessionId) {
-      setMessages([]);
+      if (!shouldPreserveOptimisticMessages) {
+        clearMessages(activeSessionKey);
+        clearSessionStreaming(activeSessionKey);
+      }
       setIsSessionLoading(false);
       return;
     }
@@ -288,9 +417,13 @@ export const useChatStream = ({
           ...message,
           pageRedirect: message.pageRedirect ?? localMessage.pageRedirect,
           suggestedActions:
-            message.suggestedActions ?? localMessage.suggestedActions,
+            (message.suggestedActions?.length
+              ? message.suggestedActions
+              : null) ?? localMessage.suggestedActions,
           suggestedReplies:
-            message.suggestedReplies ?? localMessage.suggestedReplies,
+            (message.suggestedReplies?.length
+              ? message.suggestedReplies
+              : null) ?? localMessage.suggestedReplies,
         };
       });
 
@@ -307,23 +440,41 @@ export const useChatStream = ({
         return;
       }
 
-      setMessages(mergedMessages);
+      setMessages(activeSessionKey, mergedMessages);
       setIsSessionLoading(false);
+
+      if (pendingInitialScrollSessionRef.current === activeSessionKey) {
+        pendingInitialScrollSessionRef.current = undefined;
+        scheduleScrollToBottom('force');
+      }
+
       return;
     }
 
-    if (!isLoading && !isFetching && isFetched) {
-      setMessages([]);
+    if (
+      !isLoading &&
+      !isFetching &&
+      isFetched &&
+      !shouldPreserveOptimisticMessages
+    ) {
+      clearMessages(activeSessionKey);
+      clearSessionStreaming(activeSessionKey);
       setIsSessionLoading(false);
+      pendingInitialScrollSessionRef.current = undefined;
     }
   }, [
     activeSessionId,
+    activeSessionKey,
+    clearMessages,
+    clearSessionStreaming,
     currentSessionId,
     fetchedMessages,
     isFetched,
     isFetching,
     isLoading,
     messages.length,
+    shouldPreserveOptimisticMessages,
+    scheduleScrollToBottom,
     setMessages,
     syncWithRouteSession,
   ]);
@@ -338,13 +489,14 @@ export const useChatStream = ({
     shouldAutoScrollRef.current = true;
 
     if (!currentSessionId) {
-      routeSessionRef.current = undefined;
-      setSessionId(undefined);
-      setMessages([]);
-      setIsSessionLoading(false);
-      setIsStreaming(false);
-      setStreamingContent('');
-      setHasResponseError(false);
+      if (!isCreatingSessionRef.current && !shouldPreserveOptimisticMessages) {
+        routeSessionRef.current = undefined;
+        setSessionId(undefined);
+        clearMessages(activeSessionKey);
+        clearSessionStreaming(activeSessionKey);
+        setIsSessionLoading(false);
+        setHasResponseError(false);
+      }
     } else {
       const isSessionChanged = routeSessionRef.current !== currentSessionId;
       routeSessionRef.current = currentSessionId;
@@ -352,22 +504,17 @@ export const useChatStream = ({
       setSessionId(currentSessionId);
 
       if (isSessionChanged) {
-        abortControllerRef.current?.abort();
-        abortControllerRef.current = null;
-        setMessages([]);
         setHasResponseError(false);
         setIsSessionLoading(true);
       }
-
-      setIsStreaming(false);
-      setStreamingContent('');
     }
   }, [
+    activeSessionKey,
+    clearMessages,
+    clearSessionStreaming,
     currentSessionId,
-    setIsStreaming,
-    setMessages,
     setSessionId,
-    setStreamingContent,
+    shouldPreserveOptimisticMessages,
     syncWithRouteSession,
   ]);
 
@@ -377,25 +524,92 @@ export const useChatStream = ({
     if (!viewport) return;
 
     const handleScroll = () => {
-      shouldAutoScrollRef.current = isNearBottom(viewport);
+      const nearBottom = isNearBottom(viewport);
+      const currentScrollTop = viewport.scrollTop;
+      const isScrollingUp = currentScrollTop < lastUserScrollTopRef.current - 2;
+
+      if (nearBottom) {
+        shouldAutoScrollRef.current = true;
+        isUserScrollLockedRef.current = false;
+      } else {
+        shouldAutoScrollRef.current = false;
+
+        if (isStreaming && isScrollingUp) {
+          isUserScrollLockedRef.current = true;
+        }
+      }
+
+      lastUserScrollTopRef.current = currentScrollTop;
     };
 
     handleScroll();
     viewport.addEventListener('scroll', handleScroll);
 
     return () => viewport.removeEventListener('scroll', handleScroll);
-  }, [isNearBottom, currentSessionId]);
+  }, [activeSessionKey, isNearBottom, isStreaming]);
+
+  useEffect(() => {
+    if (isSessionLoading) {
+      return;
+    }
+
+    if (pendingInitialScrollSessionRef.current === activeSessionKey) {
+      return;
+    }
+
+    if (!messages.length && !streamingContent) {
+      return;
+    }
+
+    scheduleScrollToBottom();
+  }, [
+    activeSessionKey,
+    isSessionLoading,
+    messages.length,
+    scheduleScrollToBottom,
+    streamingContent,
+  ]);
 
   // HANDLERS
   const handleSendMessage = useCallback(
     async ({ message, documents, notes }: SendMessageInput) => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+      const requestSessionId = syncWithRouteSession
+        ? currentSessionId
+        : sessionId;
+      let streamSessionId: string | undefined = requestSessionId;
+      const requestId = `request:${Date.now()}:${crypto.randomUUID()}`;
+      let requestSessionKey = requestSessionId ?? activeSessionKey;
+      const isSessionAlreadyStreaming =
+        getSessionStreaming(requestSessionKey).isStreaming;
+
+      if (
+        !isSessionAlreadyStreaming &&
+        activeStreamingCount >= MAX_CONCURRENT_STREAMS
+      ) {
+        toast.error(
+          `Você já possui ${MAX_CONCURRENT_STREAMS} conversas gerando resposta.`,
+        );
+        return 'error' as SendMessageResult;
       }
 
+      const existingController = getStreamController(requestSessionKey);
+      existingController?.abort();
+      clearStreamController(requestSessionKey);
+
       const controller = new AbortController();
-      abortControllerRef.current = controller;
+      setStreamController(requestSessionKey, controller);
       shouldAutoScrollRef.current = true;
+      isUserScrollLockedRef.current = false;
+      activeSendCountRef.current += 1;
+      const shouldDelaySessionMigration =
+        !requestSessionId && syncWithRouteSession;
+      let hasMigratedToResolvedSession = false;
+      let resolvedSessionId: string | undefined;
+
+      if (!requestSessionId) {
+        isCreatingSessionRef.current = true;
+        draftSessionKeyRef.current = requestSessionKey;
+      }
 
       const userMessage: Message = {
         _id: `temp-user-${Date.now()}`,
@@ -405,19 +619,15 @@ export const useChatStream = ({
         documentIds: documents,
         noteIds: notes,
       };
-      addMessage(userMessage);
+      addMessage(requestSessionKey, userMessage);
+
+      setPendingRequestId(requestSessionKey, requestId);
+      setIsStreaming(requestSessionKey, true);
+      setStreamingContent(requestSessionKey, '');
+      setHasResponseError(false);
       requestAnimationFrame(() => {
         scrollToBottom();
       });
-      setHasResponseError(false);
-
-      setIsStreaming(true);
-      setStreamingContent('');
-
-      const requestSessionId = syncWithRouteSession
-        ? currentSessionId
-        : sessionId;
-      let streamSessionId: string | undefined = requestSessionId;
       let didReceiveDone = false;
 
       try {
@@ -451,6 +661,27 @@ export const useChatStream = ({
         const decoder = new TextDecoder();
         let accumulatedContent = '';
         let newSessionId: string | undefined;
+        const isCurrentRequest = () =>
+          getSessionStreaming(requestSessionKey).pendingRequestId === requestId;
+        const migrateToResolvedSession = () => {
+          if (
+            !shouldDelaySessionMigration ||
+            hasMigratedToResolvedSession ||
+            !resolvedSessionId
+          ) {
+            return;
+          }
+
+          if (requestSessionKey !== resolvedSessionId) {
+            moveMessages(requestSessionKey, resolvedSessionId);
+            moveSessionStreaming(requestSessionKey, resolvedSessionId);
+            moveStreamController(requestSessionKey, resolvedSessionId);
+            requestSessionKey = resolvedSessionId;
+            setPendingRequestId(requestSessionKey, requestId);
+          }
+
+          hasMigratedToResolvedSession = true;
+        };
 
         while (true) {
           const { done, value } = await reader.read();
@@ -466,7 +697,19 @@ export const useChatStream = ({
 
                 if (data.type === EventType.SESSION) {
                   newSessionId = data.chatSessionId;
+                  resolvedSessionId = data.chatSessionId;
                   streamSessionId = data.chatSessionId;
+
+                  if (
+                    requestSessionKey !== data.chatSessionId &&
+                    !shouldDelaySessionMigration
+                  ) {
+                    moveMessages(requestSessionKey, data.chatSessionId);
+                    moveSessionStreaming(requestSessionKey, data.chatSessionId);
+                    moveStreamController(requestSessionKey, data.chatSessionId);
+                    requestSessionKey = data.chatSessionId;
+                    setPendingRequestId(requestSessionKey, requestId);
+                  }
 
                   if (
                     !currentSessionId &&
@@ -476,13 +719,23 @@ export const useChatStream = ({
                     setSessionId(newSessionId);
                   }
                 } else if (data.type === EventType.TEXT) {
+                  if (!isCurrentRequest()) {
+                    continue;
+                  }
+
                   accumulatedContent += data.content;
-                  setStreamingContent(accumulatedContent);
+                  setStreamingContent(requestSessionKey, accumulatedContent);
                 } else if (data.type === EventType.RESOURCE_INVALIDATED) {
                   if (data.resource === 'schedule') {
                     void refetchSchedule();
                   }
                 } else if (data.type === EventType.DONE) {
+                  if (!isCurrentRequest()) {
+                    return 'aborted' as SendMessageResult;
+                  }
+
+                  migrateToResolvedSession();
+
                   didReceiveDone = true;
 
                   if (data.invalidatedResources?.includes('schedule')) {
@@ -502,10 +755,15 @@ export const useChatStream = ({
                     assistantMessage.suggestedActions?.length ||
                     assistantMessage.suggestedReplies?.length
                   ) {
-                    addMessage(assistantMessage);
+                    addMessage(requestSessionKey, assistantMessage);
                   }
-                  updateMessageId(userMessage._id, data.userMessageId);
-                  setStreamingContent('');
+                  updateMessageId(
+                    requestSessionKey,
+                    userMessage._id,
+                    data.userMessageId,
+                  );
+                  setStreamingContent(requestSessionKey, '');
+                  setPendingRequestId(requestSessionKey, undefined);
                   setHasResponseError(false);
 
                   queryClient.invalidateQueries({
@@ -514,11 +772,25 @@ export const useChatStream = ({
 
                   const targetSessionId = newSessionId ?? requestSessionId;
                   if (targetSessionId) {
-                    queryClient.invalidateQueries({
-                      queryKey: getMessagesQueryOptions({
-                        sessionId: targetSessionId,
-                      }).queryKey,
-                    });
+                    if (!requestSessionId && newSessionId) {
+                      queryClient.setQueryData(
+                        getMessagesQueryOptions({ sessionId: newSessionId })
+                          .queryKey,
+                        {
+                          data: [
+                            { ...userMessage, _id: data.userMessageId },
+                            assistantMessage,
+                          ],
+                          metadata: { page: '1', total: 2, limit: '100' },
+                        },
+                      );
+                    } else {
+                      queryClient.invalidateQueries({
+                        queryKey: getMessagesQueryOptions({
+                          sessionId: targetSessionId,
+                        }).queryKey,
+                      });
+                    }
                   }
 
                   if (
@@ -565,8 +837,24 @@ export const useChatStream = ({
 
         return 'aborted' as SendMessageResult;
       } finally {
-        setIsStreaming(false);
-        abortControllerRef.current = null;
+        if (!hasMigratedToResolvedSession) {
+          if (resolvedSessionId && requestSessionKey !== resolvedSessionId) {
+            moveMessages(requestSessionKey, resolvedSessionId);
+            moveSessionStreaming(requestSessionKey, resolvedSessionId);
+            moveStreamController(requestSessionKey, resolvedSessionId);
+            requestSessionKey = resolvedSessionId;
+          }
+          hasMigratedToResolvedSession = true;
+        }
+
+        setPendingRequestId(requestSessionKey, undefined);
+        setIsStreaming(requestSessionKey, false);
+        isCreatingSessionRef.current = false;
+        activeSendCountRef.current = Math.max(
+          0,
+          activeSendCountRef.current - 1,
+        );
+        clearStreamController(requestSessionKey);
       }
 
       return 'completed' as SendMessageResult;
@@ -575,6 +863,8 @@ export const useChatStream = ({
       sessionId,
       syncWithRouteSession,
       currentSessionId,
+      activeSessionKey,
+      activeStreamingCount,
       user?.studentId?._id,
       navigate,
       queryClient,
@@ -583,21 +873,50 @@ export const useChatStream = ({
       refetchSchedule,
       scrollToBottom,
       syncMessagesFromServer,
+      clearStreamController,
+      addMessage,
+      getStreamController,
+      getSessionStreaming,
+      moveMessages,
+      moveStreamController,
+      moveSessionStreaming,
+      setStreamController,
+      setIsStreaming,
+      setPendingRequestId,
+      setStreamingContent,
+      updateMessageId,
     ],
   );
 
   const handleRegenerate = useCallback(
     async (regenerateSessionId: string, details?: string) => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+      const regenerateSessionKey = regenerateSessionId;
+      const isSessionAlreadyStreaming =
+        getSessionStreaming(regenerateSessionKey).isStreaming;
+
+      if (
+        !isSessionAlreadyStreaming &&
+        activeStreamingCount >= MAX_CONCURRENT_STREAMS
+      ) {
+        toast.error(
+          `Você já possui ${MAX_CONCURRENT_STREAMS} conversas gerando resposta.`,
+        );
+        return;
       }
 
-      const controller = new AbortController();
-      abortControllerRef.current = controller;
-      shouldAutoScrollRef.current = true;
+      const existingController = getStreamController(regenerateSessionKey);
+      existingController?.abort();
+      clearStreamController(regenerateSessionKey);
 
-      setIsStreaming(true);
-      setStreamingContent('');
+      const controller = new AbortController();
+      setStreamController(regenerateSessionKey, controller);
+      shouldAutoScrollRef.current = true;
+      isUserScrollLockedRef.current = false;
+      const requestId = `request:${Date.now()}:${crypto.randomUUID()}`;
+
+      setPendingRequestId(regenerateSessionKey, requestId);
+      setIsStreaming(regenerateSessionKey, true);
+      setStreamingContent(regenerateSessionKey, '');
       setHasResponseError(false);
 
       try {
@@ -626,6 +945,9 @@ export const useChatStream = ({
 
         const decoder = new TextDecoder();
         let accumulatedContent = '';
+        const isCurrentRequest = () =>
+          getSessionStreaming(regenerateSessionKey).pendingRequestId ===
+          requestId;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -640,13 +962,21 @@ export const useChatStream = ({
               const data = JSON.parse(line.slice(6)) as StreamEvent;
 
               if (data.type === EventType.TEXT) {
+                if (!isCurrentRequest()) {
+                  continue;
+                }
+
                 accumulatedContent += data.content;
-                setStreamingContent(accumulatedContent);
+                setStreamingContent(regenerateSessionKey, accumulatedContent);
               } else if (data.type === EventType.RESOURCE_INVALIDATED) {
                 if (data.resource === 'schedule') {
                   void refetchSchedule();
                 }
               } else if (data.type === EventType.DONE) {
+                if (!isCurrentRequest()) {
+                  return;
+                }
+
                 if (data.invalidatedResources?.includes('schedule')) {
                   void refetchSchedule();
                 }
@@ -664,10 +994,11 @@ export const useChatStream = ({
                   assistantMessage.suggestedActions?.length ||
                   assistantMessage.suggestedReplies?.length
                 ) {
-                  addMessage(assistantMessage);
+                  addMessage(regenerateSessionKey, assistantMessage);
                 }
-                setStreamingContent('');
-                setIsStreaming(false);
+                setStreamingContent(regenerateSessionKey, '');
+                setPendingRequestId(regenerateSessionKey, undefined);
+                setIsStreaming(regenerateSessionKey, false);
                 setHasResponseError(false);
 
                 queryClient.invalidateQueries({
@@ -694,30 +1025,44 @@ export const useChatStream = ({
           toast.error('Erro ao regenerar resposta');
           setHasResponseError(true);
         }
-        setIsStreaming(false);
+        setPendingRequestId(regenerateSessionKey, undefined);
+        setIsStreaming(regenerateSessionKey, false);
       } finally {
-        abortControllerRef.current = null;
+        clearStreamController(regenerateSessionKey);
       }
     },
-    [queryClient, refetchSchedule],
+    [
+      addMessage,
+      activeStreamingCount,
+      clearStreamController,
+      getStreamController,
+      getSessionStreaming,
+      queryClient,
+      refetchSchedule,
+      setStreamController,
+      setIsStreaming,
+      setPendingRequestId,
+      setStreamingContent,
+    ],
   );
 
   const handleEditMessage = async (messageId: string, newContent: string) => {
-    if (!sessionId) {
+    if (!activeSessionId) {
       toast.error('Sessão não encontrada');
       return;
     }
+    const targetSessionId = activeSessionId;
     try {
       let editableMessageId = messageId;
 
       if (messageId.startsWith(TEMP_USER_ID_PREFIX)) {
         const localMessage = messages.find((m) => m._id === messageId);
 
-        await syncMessagesFromServer(sessionId);
+        await syncMessagesFromServer(targetSessionId);
 
         const latestMessages = await queryClient.fetchQuery(
           getMessagesQueryOptions({
-            sessionId,
+            sessionId: targetSessionId,
           }),
         );
 
@@ -753,7 +1098,7 @@ export const useChatStream = ({
             editableMessageId = nearestMessage._id;
           }
 
-          updateMessageId(messageId, editableMessageId);
+          updateMessageId(targetSessionId, messageId, editableMessageId);
         }
       }
 
@@ -763,7 +1108,7 @@ export const useChatStream = ({
       }
 
       await editMessage({
-        chatSessionId: sessionId,
+        chatSessionId: targetSessionId,
         messageId: editableMessageId,
         content: newContent,
       });
@@ -785,7 +1130,7 @@ export const useChatStream = ({
 
       queryClient.setQueryData(
         getMessagesQueryOptions({
-          sessionId,
+          sessionId: targetSessionId,
         }).queryKey,
         (previous: any) => {
           if (!previous) {
@@ -799,10 +1144,10 @@ export const useChatStream = ({
         },
       );
 
-      setMessages(messagesUpToEdited);
+      setMessages(targetSessionId, messagesUpToEdited);
 
       try {
-        await handleRegenerate(sessionId);
+        await handleRegenerate(targetSessionId);
       } finally {
         isMutatingHistoryRef.current = false;
       }
@@ -814,6 +1159,8 @@ export const useChatStream = ({
 
   const handleReloadMessage = useCallback(
     async (messageId: string, details: string) => {
+      if (!activeSessionId) return;
+
       const editedIndex = messages.findIndex((m) => m._id === messageId);
 
       if (editedIndex === -1) return;
@@ -826,7 +1173,7 @@ export const useChatStream = ({
 
       queryClient.setQueryData(
         getMessagesQueryOptions({
-          sessionId,
+          sessionId: activeSessionId,
         }).queryKey,
         (previous: any) => {
           if (!previous) {
@@ -840,35 +1187,63 @@ export const useChatStream = ({
         },
       );
 
-      setMessages(previousMessages);
+      setMessages(activeSessionId, previousMessages);
 
       try {
-        await handleRegenerate(sessionId!, details);
+        await handleRegenerate(activeSessionId, details);
       } finally {
         isMutatingHistoryRef.current = false;
       }
     },
-    [sessionId, messages, removeMessage, queryClient, handleRegenerate],
+    [
+      activeSessionId,
+      messages,
+      removeMessage,
+      queryClient,
+      handleRegenerate,
+      setMessages,
+    ],
   );
 
   const clearChat = useCallback(() => {
     shouldAutoScrollRef.current = true;
-    setMessages([]);
-    setStreamingContent('');
-    setIsStreaming(false);
-    abortControllerRef.current = null;
+    isUserScrollLockedRef.current = false;
+    lastUserScrollTopRef.current = 0;
+    pendingInitialScrollSessionRef.current = undefined;
+    clearMessages(activeSessionKey);
+    clearSessionStreaming(activeSessionKey);
+    const activeController = getStreamController(activeSessionKey);
+    activeController?.abort();
+    clearStreamController(activeSessionKey);
+    draftSessionKeyRef.current = createDraftSessionKey();
     setSessionId(undefined);
     setHasResponseError(false);
-  }, [setIsStreaming, setMessages, setSessionId, setStreamingContent]);
+  }, [
+    activeSessionKey,
+    clearMessages,
+    clearSessionStreaming,
+    clearStreamController,
+    getStreamController,
+    setSessionId,
+  ]);
 
   const handleStopGeneration = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-      setIsStreaming(false);
-      setStreamingContent('');
+    const activeController = getStreamController(activeSessionKey);
+    if (activeController) {
+      activeController.abort();
+      clearStreamController(activeSessionKey);
+      setPendingRequestId(activeSessionKey, undefined);
+      setIsStreaming(activeSessionKey, false);
+      setStreamingContent(activeSessionKey, '');
     }
-  }, [setIsStreaming, setStreamingContent]);
+  }, [
+    activeSessionKey,
+    clearStreamController,
+    getStreamController,
+    setIsStreaming,
+    setPendingRequestId,
+    setStreamingContent,
+  ]);
 
   return {
     sessionId,

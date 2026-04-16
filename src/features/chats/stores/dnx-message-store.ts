@@ -2,26 +2,86 @@ import { create } from 'zustand';
 import { type Message } from '@/types/api';
 
 type DNXMessageState = {
-  messages: Message[];
+  sessionMessages: Record<string, Message[]>;
 
-  addMessage: (message: Message) => void;
-  setMessages: (messages: Message[]) => void;
-  updateMessageId: (oldId: string, newId: string) => void;
+  getMessages: (sessionKey?: string) => Message[];
+  addMessage: (sessionKey: string, message: Message) => void;
+  setMessages: (sessionKey: string, messages: Message[]) => void;
+  updateMessageId: (sessionKey: string, oldId: string, newId: string) => void;
+  clearMessages: (sessionKey: string) => void;
+  moveMessages: (fromSessionKey: string, toSessionKey: string) => void;
 };
 
-export const useDNXMessageStore = create<DNXMessageState>((set) => ({
-  messages: [],
+const EMPTY_MESSAGES: Message[] = [];
 
-  addMessage: (message: Message) => {
-    set((state) => ({ messages: [...state.messages, message] }));
+export const useDNXMessageStore = create<DNXMessageState>((set, get) => ({
+  sessionMessages: {},
+
+  getMessages: (sessionKey) => {
+    if (!sessionKey) {
+      return EMPTY_MESSAGES;
+    }
+
+    return get().sessionMessages[sessionKey] ?? EMPTY_MESSAGES;
   },
 
-  setMessages: (messages) => set({ messages }),
-  updateMessageId: (oldId, newId) => {
+  addMessage: (sessionKey, message) => {
     set((state) => ({
-      messages: state.messages.map((message) =>
-        message._id === oldId ? { ...message, _id: newId } : message,
-      ),
+      sessionMessages: {
+        ...state.sessionMessages,
+        [sessionKey]: [...(state.sessionMessages[sessionKey] ?? []), message],
+      },
     }));
+  },
+
+  setMessages: (sessionKey, messages) =>
+    set((state) => ({
+      sessionMessages: {
+        ...state.sessionMessages,
+        [sessionKey]: messages,
+      },
+    })),
+
+  updateMessageId: (sessionKey, oldId, newId) => {
+    set((state) => ({
+      sessionMessages: {
+        ...state.sessionMessages,
+        [sessionKey]: (state.sessionMessages[sessionKey] ?? []).map(
+          (message) =>
+            message._id === oldId ? { ...message, _id: newId } : message,
+        ),
+      },
+    }));
+  },
+
+  clearMessages: (sessionKey) => {
+    set((state) => ({
+      sessionMessages: {
+        ...state.sessionMessages,
+        [sessionKey]: [],
+      },
+    }));
+  },
+
+  moveMessages: (fromSessionKey, toSessionKey) => {
+    if (fromSessionKey === toSessionKey) {
+      return;
+    }
+
+    set((state) => {
+      const sourceMessages = state.sessionMessages[fromSessionKey];
+
+      if (!sourceMessages) {
+        return state;
+      }
+
+      const nextSessionMessages = { ...state.sessionMessages };
+      nextSessionMessages[toSessionKey] = sourceMessages;
+      delete nextSessionMessages[fromSessionKey];
+
+      return {
+        sessionMessages: nextSessionMessages,
+      };
+    });
   },
 }));
