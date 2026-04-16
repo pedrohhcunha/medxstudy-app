@@ -12,6 +12,7 @@ export const StudyMatrixUpload = ({
   isSaving,
   variant,
   initialFileName,
+  fileUrl,
   onRemove,
 }: {
   handleFileChange: (file: File | null) => void;
@@ -19,6 +20,7 @@ export const StudyMatrixUpload = ({
   isSaving: boolean;
   variant?: 'onboarding' | 'edit';
   initialFileName?: string;
+  fileUrl?: string;
   onRemove?: () => void;
 }) => {
   const [localFile, setLocalFile] = useState<File | null>(null);
@@ -105,7 +107,14 @@ export const StudyMatrixUpload = ({
                 </div>
               ) : initialFileName ? (
                 <div>
-                  <div className='font-medium'>{initialFileName}</div>
+                  <a
+                    href={fileUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='font-medium hover:text-primary transition cursor-pointer'
+                  >
+                    {initialFileName}
+                  </a>
                   <div className='text-xs text-muted-foreground'>
                     Arquivo já enviado
                   </div>
@@ -144,7 +153,7 @@ export const StudyMatrixUpload = ({
               className='hidden'
               onChange={onInputChange}
             />
-            {handleConfirm && (
+            {variant !== 'edit' && handleConfirm && (
               <Button
                 type='button'
                 onClick={handleConfirm}

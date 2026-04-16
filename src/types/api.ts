@@ -252,7 +252,7 @@ export type Student = Entity<{
     | {
         _id: string;
         fileName?: string;
-        url?: string;
+        fileUrl?: string;
       };
   stats?: {
     notesCount: number;

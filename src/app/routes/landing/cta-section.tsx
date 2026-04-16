@@ -33,8 +33,8 @@ export const CTASection = () => {
         </h2>
 
         <p className='text-lg sm:text-xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed'>
-          Crie sua conta e comece hoje a transformar a sua relação
-          com o estudo da medicina.
+          Crie sua conta e comece hoje a transformar a sua relação com o estudo
+          da medicina.
         </p>
 
         <div className='flex flex-col sm:flex-row items-center justify-center gap-4 mb-6'>
