@@ -15,9 +15,9 @@ export const StudyMatrixUpload = ({
   onRemove,
 }: {
   handleFileChange: (file: File | null) => void;
-  handleConfirm: () => void;
+  handleConfirm?: () => void;
   isSaving: boolean;
-  variant?: 'default' | 'edit';
+  variant?: 'onboarding' | 'edit';
   initialFileName?: string;
   onRemove?: () => void;
 }) => {
@@ -81,7 +81,11 @@ export const StudyMatrixUpload = ({
           onKeyDown={() => {}}
           className={cn(
             'border border-dashed rounded-md p-4 flex items-center justify-between gap-4 transition-colors',
-            variant === 'default' && 'hover:bg-muted/5',
+            variant === 'onboarding' && [
+              'cursor-pointer',
+              'border-primary/40 bg-primary/5 p-6',
+              'hover:bg-primary/10',
+            ],
             variant === 'edit' && [
               'bg-transparent dark:bg-white/5 dark:backdrop-blur-[20px]',
               'border-input dark:border-white/10',
@@ -140,13 +144,15 @@ export const StudyMatrixUpload = ({
               className='hidden'
               onChange={onInputChange}
             />
-            <Button
-              type='button'
-              onClick={handleConfirm}
-              disabled={!localFile || isSaving}
-            >
-              {isSaving ? 'Enviando...' : 'Confirmar'}
-            </Button>
+            {handleConfirm && (
+              <Button
+                type='button'
+                onClick={handleConfirm}
+                disabled={!localFile || isSaving}
+              >
+                {isSaving ? 'Enviando...' : 'Confirmar'}
+              </Button>
+            )}
           </div>
         </div>
         {error && <p className='text-sm text-red-500 mt-2'>{error}</p>}
