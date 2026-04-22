@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -56,6 +56,14 @@ export const MessageBubble = ({
   const rowClass =
     layout === 'floating' ? 'w-full min-w-0' : 'w-full min-w-0 max-w-full';
 
+  const dedupedSuggestedActions = useMemo(
+    () =>
+      suggestedActions.filter(
+        (action) => !pageRedirect || action.path !== pageRedirect.path,
+      ),
+    [suggestedActions, pageRedirect],
+  );
+
   return (
     <div
       key={_id}
@@ -92,7 +100,9 @@ export const MessageBubble = ({
                   size='sm'
                   className='h-8 gap-1.5 text-xs font-medium'
                   onClick={() => {
-                    queryClient.invalidateQueries({ queryKey: ['student-notes'] });
+                    queryClient.invalidateQueries({
+                      queryKey: ['student-notes'],
+                    });
                     navigate(pageRedirect.path);
                   }}
                 >
@@ -104,9 +114,9 @@ export const MessageBubble = ({
               </div>
             </div>
           )}
-          {isAssistant && suggestedActions?.length > 0 && (
+          {isAssistant && dedupedSuggestedActions.length > 0 && (
             <div className='flex flex-col gap-2 justify-start mt-1'>
-              {suggestedActions.map((action, idx) => (
+              {dedupedSuggestedActions.map((action, idx) => (
                 <div
                   key={idx}
                   className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'
@@ -116,7 +126,9 @@ export const MessageBubble = ({
                     size='sm'
                     className='h-8 gap-1.5 text-xs font-medium'
                     onClick={() => {
-                      queryClient.invalidateQueries({ queryKey: ['student-notes'] });
+                      queryClient.invalidateQueries({
+                        queryKey: ['student-notes'],
+                      });
                       navigate(action.path);
                     }}
                   >
