@@ -92,9 +92,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
     try {
       let studyMatrixDocumentId: string | null | undefined;
 
-      if (removedMatrix) {
-        studyMatrixDocumentId = null;
-      } else if (studyMatrixFile) {
+      if (studyMatrixFile) {
         const result = await uploadDocument({
           file: studyMatrixFile,
           title: 'Matriz Curricular',
@@ -102,6 +100,8 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
         });
 
         studyMatrixDocumentId = result._id;
+      } else if (removedMatrix) {
+        studyMatrixDocumentId = null;
       } else {
         studyMatrixDocumentId = student?.studyMatrixDocumentId
           ? typeof student.studyMatrixDocumentId === 'string'
