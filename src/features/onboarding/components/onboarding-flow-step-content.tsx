@@ -271,6 +271,11 @@ export const MatrixStep = ({
           setValue('studyMatrixFile', file || undefined, {
             shouldValidate: true,
           });
+          if (file) {
+            setValue('studyMatrixFileName', file.name);
+            setValue('studyMatrixFileType', file.type);
+            setValue('studyMatrixFileSize', file.size);
+          }
         }}
         isSaving={isUploading}
         initialFileName={uploadedFileName}
