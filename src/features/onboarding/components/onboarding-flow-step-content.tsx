@@ -7,7 +7,6 @@ import {
   UserCircleIcon,
   UserIcon,
   ZapIcon,
-  Upload01Icon,
 } from 'hugeicons-react';
 import type {
   FieldErrors,
@@ -18,6 +17,7 @@ import type {
 
 import { Input, Textarea } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
+import { StudyMatrixUpload } from './upload-study-matrix';
 
 export type OnboardingFormValues = {
   preferredName: string;
@@ -250,10 +250,8 @@ export const DifficultiesStep = ({ register, errors }: FormStepProps) => {
 export const MatrixStep = ({
   setValue,
   watch,
-  errors,
   isUploading = false,
 }: FormStepProps & { isUploading?: boolean }) => {
-  const selectedFile = watch('studyMatrixFile');
   const uploadedFileName = watch('studyMatrixFileName');
 
   return (
@@ -267,50 +265,28 @@ export const MatrixStep = ({
         </p>
       </div>
 
-      <label
-        className={`block rounded-xl border border-dashed border-primary/40 bg-primary/5 p-5 text-center transition-colors ${
-          isUploading
-            ? 'cursor-not-allowed opacity-70'
-            : 'cursor-pointer hover:bg-primary/10'
-        }`}
-      >
-        <Upload01Icon className='mx-auto mb-2 size-6 text-primary' />
-        <p className='text-sm text-muted-foreground'>
-          {isUploading
-            ? 'Enviando matriz curricular...'
-            : 'Clique para escolher um arquivo PDF'}
-        </p>
-        <input
-          type='file'
-          className='hidden'
-          accept='.pdf,application/pdf'
-          disabled={isUploading}
-          onChange={(e) => {
-            const file = e.target.files?.[0] || null;
-            setValue('studyMatrixFile', file || undefined, {
-              shouldValidate: true,
-            });
-          }}
-        />
-      </label>
-
-      {selectedFile && (
-        <div className='rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-300'>
-          Arquivo selecionado: {selectedFile.name}
-        </div>
-      )}
-
-      {!selectedFile && uploadedFileName && (
-        <div className='rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:border-emerald-500/20 dark:text-emerald-300'>
-          Matriz já enviada: {uploadedFileName}
-        </div>
-      )}
-
-      {errors['studyMatrixFile'] && (
-        <p className='text-xs text-destructive'>
-          {String(errors['studyMatrixFile']?.message)}
-        </p>
-      )}
+      <StudyMatrixUpload
+        variant='onboarding'
+        handleFileChange={(file) => {
+          setValue('studyMatrixFile', file || undefined, {
+            shouldValidate: true,
+          });
+          if (file) {
+            setValue('studyMatrixFileName', file.name);
+            setValue('studyMatrixFileType', file.type);
+            setValue('studyMatrixFileSize', file.size);
+          }
+        }}
+        isSaving={isUploading}
+        initialFileName={uploadedFileName}
+        onRemove={() => {
+          setValue('studyMatrixFile', undefined);
+          setValue('studyMatrixFileName', undefined);
+          setValue('studyMatrixFileUrl', undefined);
+          setValue('studyMatrixFileType', undefined);
+          setValue('studyMatrixFileSize', undefined);
+        }}
+      />
     </div>
   );
 };

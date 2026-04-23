@@ -32,6 +32,7 @@ export const updateStudentInputSchema = z.object({
     .min(1, { message: 'Telefone deve ter no mínimo 1 caractere' })
     .max(20, { message: 'Telefone deve ter no máximo 20 caracteres' })
     .optional(),
+  studyMatrixDocumentId: z.string().nullable().optional(),
 });
 
 export type UpdateStudentInput = z.infer<typeof updateStudentInputSchema>;

@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useRef, useState } from 'react';
 import { Label } from 'recharts';
 import { toast } from 'sonner';
@@ -9,10 +10,18 @@ export const StudyMatrixUpload = ({
   handleFileChange,
   handleConfirm,
   isSaving,
+  variant,
+  initialFileName,
+  fileUrl,
+  onRemove,
 }: {
   handleFileChange: (file: File | null) => void;
-  handleConfirm: () => void;
+  handleConfirm?: () => void;
   isSaving: boolean;
+  variant?: 'onboarding' | 'edit';
+  initialFileName?: string;
+  fileUrl?: string;
+  onRemove?: () => void;
 }) => {
   const [localFile, setLocalFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +65,9 @@ export const StudyMatrixUpload = ({
   const removeFile = () => {
     setLocalFile(null);
     handleFileChange(null);
+
+    if (onRemove) onRemove();
+
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -69,7 +81,20 @@ export const StudyMatrixUpload = ({
           role='button'
           tabIndex={0}
           onKeyDown={() => {}}
-          className='border border-dashed rounded-md p-4 flex items-center justify-between gap-4 hover:bg-muted/5'
+          className={cn(
+            'border border-dashed rounded-md p-4 flex items-center justify-between gap-4 transition-colors',
+            variant === 'onboarding' && [
+              'cursor-pointer',
+              'border-primary/40 bg-primary/5 p-6',
+              'hover:bg-primary/10',
+            ],
+            variant === 'edit' && [
+              'bg-transparent dark:bg-white/5 dark:backdrop-blur-[20px]',
+              'border-input dark:border-white/10',
+              'shadow-none dark:shadow-[0px_1px_0px_0px_rgba(0,0,0,0.05),0px_4px_4px_0px_rgba(0,0,0,0.05),0px_10px_10px_0px_rgba(0,0,0,0.1)]',
+              'hover:border-border dark:hover:border-white/20 hover:bg-transparent dark:hover:bg-white/10',
+            ],
+          )}
         >
           <div className='flex items-center gap-3'>
             <div className='text-sm text-muted-foreground'>
@@ -78,6 +103,20 @@ export const StudyMatrixUpload = ({
                   <div className='font-medium'>{localFile.name}</div>
                   <div className='text-xs text-muted-foreground'>
                     {(localFile.size / 1024 / 1024).toFixed(2)} MB
+                  </div>
+                </div>
+              ) : initialFileName ? (
+                <div>
+                  <a
+                    href={fileUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='font-medium hover:text-primary transition cursor-pointer'
+                  >
+                    {initialFileName}
+                  </a>
+                  <div className='text-xs text-muted-foreground'>
+                    Arquivo já enviado
                   </div>
                 </div>
               ) : (
@@ -96,8 +135,9 @@ export const StudyMatrixUpload = ({
           </div>
 
           <div className='flex items-center gap-2'>
-            {localFile && (
+            {(localFile || initialFileName) && (
               <Button
+                type='button'
                 variant='ghost'
                 size='sm'
                 onClick={removeFile}
@@ -113,9 +153,15 @@ export const StudyMatrixUpload = ({
               className='hidden'
               onChange={onInputChange}
             />
-            <Button onClick={handleConfirm} disabled={!localFile || isSaving}>
-              {isSaving ? 'Enviando...' : 'Confirmar'}
-            </Button>
+            {variant !== 'edit' && handleConfirm && (
+              <Button
+                type='button'
+                onClick={handleConfirm}
+                disabled={!localFile || isSaving}
+              >
+                {isSaving ? 'Enviando...' : 'Confirmar'}
+              </Button>
+            )}
           </div>
         </div>
         {error && <p className='text-sm text-red-500 mt-2'>{error}</p>}

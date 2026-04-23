@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import {
   Tick02Icon,
@@ -43,6 +44,7 @@ export const MessageBubble = ({
   suggestedReplies = [],
 }: MessageBubbleProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const isUser = role === MessageRole.User;
   const isAssistant = role === MessageRole.Assistant;
@@ -53,6 +55,14 @@ export const MessageBubble = ({
       : 'max-w-full sm:max-w-[75%]';
   const rowClass =
     layout === 'floating' ? 'w-full min-w-0' : 'w-full min-w-0 max-w-full';
+
+  const dedupedSuggestedActions = useMemo(
+    () =>
+      suggestedActions.filter(
+        (action) => !pageRedirect || action.path !== pageRedirect.path,
+      ),
+    [suggestedActions, pageRedirect],
+  );
 
   return (
     <div
@@ -89,7 +99,12 @@ export const MessageBubble = ({
                   variant='secondary'
                   size='sm'
                   className='h-8 gap-1.5 text-xs font-medium'
-                  onClick={() => navigate(pageRedirect.path)}
+                  onClick={() => {
+                    queryClient.invalidateQueries({
+                      queryKey: ['student-notes'],
+                    });
+                    navigate(pageRedirect.path);
+                  }}
                 >
                   <span className='flex items-center gap-1 text-xs'>
                     Ir para {pageRedirect.label}
@@ -99,9 +114,9 @@ export const MessageBubble = ({
               </div>
             </div>
           )}
-          {isAssistant && suggestedActions?.length > 0 && (
+          {isAssistant && dedupedSuggestedActions.length > 0 && (
             <div className='flex flex-col gap-2 justify-start mt-1'>
-              {suggestedActions.map((action, idx) => (
+              {dedupedSuggestedActions.map((action, idx) => (
                 <div
                   key={idx}
                   className='inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-xl border border-border/50 bg-muted/60 p-2 text-sm'
@@ -110,7 +125,12 @@ export const MessageBubble = ({
                     variant='secondary'
                     size='sm'
                     className='h-8 gap-1.5 text-xs font-medium'
-                    onClick={() => navigate(action.path)}
+                    onClick={() => {
+                      queryClient.invalidateQueries({
+                        queryKey: ['student-notes'],
+                      });
+                      navigate(action.path);
+                    }}
                   >
                     <span className='flex items-center gap-1 text-xs'>
                       {action.label}

@@ -24,6 +24,11 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
         }
       })()
     : '-';
+  const studyMatrix =
+    student?.studyMatrixDocumentId &&
+    typeof student.studyMatrixDocumentId === 'object'
+      ? student.studyMatrixDocumentId
+      : undefined;
 
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
@@ -137,7 +142,7 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
 
               <div className='mt-6'>
                 <h4 className='text-sm font-medium'>Informações de estudo</h4>
-                <div className='mt-3 grid grid-cols-1 md:grid-cols-2 gap-4'>
+                <div className='mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
                   <div>
                     <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
                       Objetivo / Contexto
@@ -152,6 +157,24 @@ export const ProfileData = ({ setIsEditing }: ProfileDataProps) => {
                     </div>
                     <div className='text-sm font-medium'>
                       {student?.study?.difficulties || '-'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className='text-xs font-semibold text-muted-foreground uppercase tracking-wide'>
+                      Matriz curricular
+                    </div>
+                    <div className='text-sm font-medium'>
+                      {studyMatrix?.fileUrl ? (
+                        <a
+                          href={studyMatrix.fileUrl}
+                          target='_blank'
+                          className='all-unset transition-all duration-300 ease-in-out hover:text-primary'
+                        >
+                          {studyMatrix.fileName}
+                        </a>
+                      ) : (
+                        '-'
+                      )}
                     </div>
                   </div>
                 </div>

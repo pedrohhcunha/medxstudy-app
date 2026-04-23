@@ -27,7 +27,7 @@ export function GradientDialog(props: GradientDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        className='p-0 flex w-full flex-col justify-between sm:max-w-[640px] max-w-[840px] !overflow-hidden rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[90vh]'
+        className='p-0 flex flex-col justify-between max-w-[calc(100vw-1rem)] sm:max-w-[640px] !overflow-hidden rounded-2xl sm:rounded-6xl border dark:border-border/60 dark:bg-background/95 max-h-[calc(100dvh-1rem)] sm:max-h-[90vh]'
         showCloseButton={false}
       >
         <div className='flex flex-col min-h-0 flex-1'>

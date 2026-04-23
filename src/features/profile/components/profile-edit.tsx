@@ -11,6 +11,7 @@ import {
   Select,
   MaskedInput,
   Textarea,
+  Label,
 } from '@/components/ui/form';
 
 import { useUser } from '@/lib/auth';
@@ -28,6 +29,9 @@ import {
   updateStudentInputSchema,
 } from '@/features/student/api/update-student';
 import { z } from 'zod';
+import { useState } from 'react';
+import { StudyMatrixUpload } from '@/features/onboarding/components/upload-study-matrix';
+import { useUploadDocument } from '@/features/documents/hooks/use-upload-document';
 
 interface ProfileEditProps {
   setIsEditing: (value: boolean) => void;
@@ -58,6 +62,11 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
   const { data: user } = useUser();
   const student = user?.studentId;
   const queryClient = useQueryClient();
+  const [studyMatrixFile, setStudyMatrixFile] = useState<File | null>(null);
+  const { mutateAsync: uploadDocument, isPending: isUploadingMatrix } =
+    useUploadDocument();
+
+  const [removedMatrix, setRemovedMatrix] = useState(false);
 
   const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
@@ -81,6 +90,26 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
 
   const handleSubmit = async (data: z.infer<typeof combinedSchema>) => {
     try {
+      let studyMatrixDocumentId: string | null | undefined;
+
+      if (studyMatrixFile) {
+        const result = await uploadDocument({
+          file: studyMatrixFile,
+          title: 'Matriz Curricular',
+          tags: ['study-matrix'],
+        });
+
+        studyMatrixDocumentId = result._id;
+      } else if (removedMatrix) {
+        studyMatrixDocumentId = null;
+      } else {
+        studyMatrixDocumentId = student?.studyMatrixDocumentId
+          ? typeof student.studyMatrixDocumentId === 'string'
+            ? student.studyMatrixDocumentId
+            : (student.studyMatrixDocumentId as any)?._id
+          : undefined;
+      }
+
       // Atualizar perfil
       await updateProfileMutation.mutateAsync({
         data: {
@@ -100,6 +129,7 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
             birthDate: data.birthDate,
             semester: data.semester,
             study: data.study,
+            studyMatrixDocumentId,
           },
         });
       }
@@ -120,6 +150,13 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
     label: `${semester} semestre`,
     value: semester,
   }));
+
+  const studyMatrix =
+    !removedMatrix &&
+    student?.studyMatrixDocumentId &&
+    typeof student.studyMatrixDocumentId === 'object'
+      ? student.studyMatrixDocumentId
+      : undefined;
 
   return (
     <Card className='w-full border shadow-none dark:shadow-sm'>
@@ -266,6 +303,22 @@ export const ProfileEdit = ({ setIsEditing }: ProfileEditProps) => {
                         registration={register('study.difficulties')}
                         autoResize
                       />
+                      <div>
+                        <Label>Matriz curricular</Label>
+                        <div className='mt-1'>
+                          <StudyMatrixUpload
+                            handleFileChange={setStudyMatrixFile}
+                            isSaving={isUploadingMatrix}
+                            variant='edit'
+                            initialFileName={studyMatrix?.fileName}
+                            fileUrl={studyMatrix?.fileUrl}
+                            onRemove={() => {
+                              setStudyMatrixFile(null);
+                              setRemovedMatrix(true);
+                            }}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

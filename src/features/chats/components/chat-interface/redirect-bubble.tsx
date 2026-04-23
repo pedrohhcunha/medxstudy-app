@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useChatStore } from '../../stores/chat-store';
 import { Button } from '@/components/ui/button';
 import { ArrowRight01Icon } from 'hugeicons-react';
@@ -19,6 +20,7 @@ export const RedirectBubble = ({
   setSuggestiveRedirect: externalSetRedirect,
 }: RedirectBubbleProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const mainStore = useChatStore();
   const dnxStore = useDNXChatStore();
 
@@ -37,6 +39,7 @@ export const RedirectBubble = ({
 
   const handleRedirect = () => {
     setSuggestiveRedirect(undefined);
+    queryClient.invalidateQueries({ queryKey: ['student-notes'] });
     navigate(suggestiveRedirect.path);
   };
 

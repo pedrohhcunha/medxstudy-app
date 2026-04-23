@@ -1,11 +1,13 @@
 import { cn } from '@/lib/utils';
 import type { ChatSession } from '@/types/api';
 import { DeleteChatSession } from '../delete-chat-session';
+import { Spinner } from '@/components/ui/spinner';
 
 type ChatSessionItemProps = {
   session: ChatSession;
   onClick: (session: ChatSession) => void;
   isActive?: boolean;
+  isStreaming?: boolean;
   onDelete?: () => void;
   index?: number;
 };
@@ -14,6 +16,7 @@ export function ChatSessionItem({
   session,
   onClick,
   isActive,
+  isStreaming,
   onDelete,
   index = 0,
 }: ChatSessionItemProps) {
@@ -45,11 +48,21 @@ export function ChatSessionItem({
       </div>
       <div
         className={cn(
-          'shrink-0 transition-all duration-150',
-          'opacity-0 group-hover/chat:opacity-100',
+          'shrink-0 flex items-center justify-center',
+          isStreaming
+            ? 'opacity-100'
+            : 'transition-all duration-150 opacity-0 group-hover/chat:opacity-100',
         )}
       >
-        <DeleteChatSession id={session._id} onDelete={onDelete} />
+        {isStreaming ? (
+          <Spinner size='sm' className='text-primary' />
+        ) : (
+          <DeleteChatSession
+            id={session._id}
+            mode={session.mode}
+            onDelete={onDelete}
+          />
+        )}
       </div>
     </div>
   );

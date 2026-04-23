@@ -5,8 +5,9 @@ import { MessageBubble, StreamingMessage } from './message-bubble';
 import { useChatStream } from '../../hooks/use-chat-stream';
 import { cn } from '@/lib/utils';
 import { RewriteMessage } from './rewrite-message';
-import { ChatMode } from '@/types/api';
+import { ChatMode, MessageRole } from '@/types/api';
 import { useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
 import { paths } from '@/config/paths';
 import { ChatHomeActions } from './chat-home-actions';
 import { getChatModePlaceholder } from '../../chat-mode-config';
@@ -45,12 +46,37 @@ export const ChatInferface = ({
     context: isDNXContext ? 'dnx' : 'main',
     syncWithRouteSession: true,
   });
+  const hasStreamingPreview = Boolean(streamingContent?.trim());
+  const shouldRenderEmptyByRoute =
+    !currentSessionId &&
+    !isStreaming &&
+    !hasStreamingPreview &&
+    messages.length === 0;
+
+  const autoFiredRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      !isStreaming &&
+      !isSessionLoading &&
+      messages.length === 1 &&
+      messages[0].role === MessageRole.Assistant &&
+      sessionId &&
+      sessionId === currentSessionId &&
+      autoFiredRef.current !== sessionId
+    ) {
+      autoFiredRef.current = sessionId;
+    }
+  }, [isStreaming, isSessionLoading, messages, sessionId, currentSessionId]);
 
   if (isSessionLoading && currentSessionId && !isStreaming) {
     return <LoadingState />;
   }
 
-  if (!(messages.length > 0 || isStreaming)) {
+  if (
+    shouldRenderEmptyByRoute ||
+    !(messages.length > 0 || isStreaming || hasStreamingPreview)
+  ) {
     return (
       <EmptyState
         userName={user?.fullName?.split(' ')[0] || 'Usuário'}
@@ -84,7 +110,7 @@ export const ChatInferface = ({
         className='flex-1 min-h-0 w-full'
         viewportClassName='overflow-y-auto [&>div]:!block [&>div]:!w-full [&>div]:!min-w-0'
       >
-        <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-44 sm:pb-39'>
+        <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-52 sm:pb-48'>
           {messages.map((message, index) => (
             <MessageBubble
               key={message._id}
@@ -229,7 +255,7 @@ export const LoadingState = () => (
       className='flex-1 w-full min-h-0'
       viewportClassName='overflow-y-auto [&>div]:!block [&>div]:!w-full [&>div]:!min-w-0'
     >
-      <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-32'>
+      <div className='w-full min-w-0 max-w-4xl mx-auto px-4 py-6 space-y-6 pb-40'>
         {[1, 2, 3, 4].map((message) => {
           const isUser = message % 2 === 1;
           return (

@@ -4,11 +4,13 @@ import { File01Icon, Search01Icon } from 'hugeicons-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Spinner } from '@/components/ui/spinner';
 import { Table } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 import { formatDate, formatFileSize } from '@/lib/utils';
 
 import { useDocuments } from '../api/get-documents';
 import { DocumentActions } from './document-actions';
 import type { BaseEntity } from '@/types/api';
+import { DocumentStatus } from '@/types/api';
 import {
   getDocumentSubjectsLabel,
   getDocumentTypeLabel,
@@ -37,6 +39,7 @@ export const DocumentsList = () => {
     search: searchParams.get('search') || undefined,
     filters: searchParams.get('filters') || undefined,
     limit: Number(searchParams.get('limit') ?? 10),
+    enableProcessingPolling: true,
   });
 
   if (documentsQuery.isLoading) {
@@ -139,6 +142,45 @@ export const DocumentsList = () => {
                 )}
               </span>
             ),
+          },
+          {
+            title: 'Status',
+            field: 'status' as unknown as keyof BaseEntity,
+            Cell: ({ entry }) => {
+              const status = entry.status;
+
+              if (status === DocumentStatus.FAILED) {
+                return (
+                  <div className='flex flex-col gap-1'>
+                    <Badge variant='destructive' dot>
+                      Falhou
+                    </Badge>
+                    <span className='text-xs text-destructive'>
+                      Falha na vetorizacao
+                    </span>
+                  </div>
+                );
+              }
+
+              if (status === DocumentStatus.PROCESSING) {
+                return (
+                  <div className='flex flex-col gap-1'>
+                    <Badge variant='warning' dot>
+                      Processando
+                    </Badge>
+                    <span className='text-xs text-muted-foreground'>
+                      Extraindo texto...
+                    </span>
+                  </div>
+                );
+              }
+
+              return (
+                <Badge variant='success' dot>
+                  Pronto
+                </Badge>
+              );
+            },
           },
           {
             title: 'Tamanho',

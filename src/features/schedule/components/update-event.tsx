@@ -105,8 +105,13 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
     <Authorization allowedRoles={[ROLES.STUDENT]}>
       <FormDialog
         isDone={updateEventMutation.isSuccess}
+        maxWidthClassName='max-w-[calc(100vw-1rem)] sm:max-w-[560px]'
         triggerButton={
-          <Button variant='outline' size='sm' leftIcon={<PencilEdit01Icon className='size-4' />}>
+          <Button
+            variant='outline'
+            size='sm'
+            leftIcon={<PencilEdit01Icon className='size-4' />}
+          >
             Editar
           </Button>
         }
@@ -156,7 +161,7 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
                     registration={register('description')}
                     rows={4}
                   />
-                  <div className='grid grid-cols-2 gap-4'>
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
                     <Input
                       label='Data de início *'
                       type='date'
@@ -170,7 +175,7 @@ export const UpdateEvent = ({ eventId, event }: UpdateEventProps) => {
                       registration={register('startTime')}
                     />
                   </div>
-                  <div className='grid grid-cols-2 gap-4'>
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
                     <Input
                       label='Data de término *'
                       type='date'
